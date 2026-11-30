@@ -20,7 +20,7 @@
       "decision": "GitHub Pages is not used.",
       "decidedBy": "Repository owner",
       "decidedOn": "2026-11-30",
-      "details": "The repository reports no Pages site and has no gh-pages branch. The pages pipeline's steps are still in .zazzle/zizd/pages/; whether the orchestrator still runs them, and what if anything is to serve the site, is not recorded.",
+      "details": "The repository reports no Pages site and has no gh-pages branch. On 2026-11-30 the owner also had the pages pipeline removed: its steps (.zazzle/zizd/pages/), the staging files (.github/pages/) and the key Y_PAGES_GITHUB_TOKEN are gone, so the documentation site is neither built nor served.",
       "evidenceStatus": "documented",
       "origin": {
         "kind": "owner answer",
@@ -32,16 +32,6 @@
         {
           "path": ".zazzle/zizd/README.md",
           "symbol": "GitHub Pages"
-        }
-      ],
-      "relationships": [
-        {
-          "relation": "affects",
-          "ref": ".#deployment"
-        },
-        {
-          "relation": "affects",
-          "ref": ".zazzle/zizd#pipeline/pages"
         }
       ]
     }
