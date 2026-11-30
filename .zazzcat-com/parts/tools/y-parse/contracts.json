@@ -1,0 +1,39 @@
+{
+  "kind": "contracts",
+  "title": "y-parse's promises",
+  "entities": [
+    {
+      "id": "tree",
+      "title": "The syntax tree",
+      "summary": "Every node is an object with a kind, a line (from 1) and the fields of its kind; a node over several lines has an end. The README's table lists the fields of each kind.",
+      "contractType": "data format (Rust Node, and JSON from the command)",
+      "consumers": [
+        "tools/y-compile (src/model.rs and the lowering), through the Rust library",
+        "tools/bare-rust's example checks: tests/y_examples.rs, y_levels, y_paths, y_lint",
+        "tools/paths: ytree.py and every script that reads Y through it (regen.py, pathfacts.py, places.py, yp.py, ylint.py, trace.py)"
+      ],
+      "guarantees": [
+        "Every node has kind and line; a node over several lines has end.",
+        "Declarations carry visibility, doc and comment; declarations and statements carry blank and gap, for the layout rules of § 3.1.",
+        "The command prints one JSON object mapping each file, as given, to its tree."
+      ],
+      "compatibility": "Not stated. The Rust tree and the JSON are the same nodes; a change to a node's fields reaches every consumer listed here, in Rust and in Python.",
+      "definition": "tools/y-parse/README.md, section The tree; tools/y-parse/src/tree.rs",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "tools/y-parse/README.md",
+          "symbol": "The tree"
+        },
+        {
+          "path": "tools/y-parse/README.md",
+          "symbol": "Who uses it"
+        },
+        {
+          "path": "tools/y-parse/src/tree.rs",
+          "symbol": "Node"
+        }
+      ]
+    }
+  ]
+}

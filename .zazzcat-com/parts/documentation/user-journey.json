@@ -1,0 +1,109 @@
+{
+  "kind": "user-journey",
+  "title": "Journeys through the toolchain",
+  "description": "The journey the documentation specifies; every step is still a gap in the prototype, so it describes the intended experience, not today's.",
+  "evidenceStatus": "proposed",
+  "sources": [
+    {
+      "path": "documentation/journeys/agent-writes-a-function.md",
+      "symbol": "Journey: an agent writes a function"
+    }
+  ],
+  "entities": [
+    {
+      "id": "agent-writes-a-function",
+      "name": "An agent writes a function",
+      "description": "A coding agent adds a capability to a Y program from a human's request, and the compiler, not the reviewer, catches the bugs a reviewer would have needed a convention to see. Every step is marked as a gap.",
+      "evidenceStatus": "proposed",
+      "details": "The documentation calls this \"the journey Y exists for\". All fourteen steps carry the gap mark, and the journey is \"anchored to a toolchain invocation that is only partly runnable\": it stays a specification until a committed Y program and a scripted sequence of y-compile runs cover its steps. The stages here keep the journey's own grouping; the step table in the document has the detail.",
+      "sources": [
+        {
+          "path": "documentation/journeys/agent-writes-a-function.md",
+          "symbol": "Steps"
+        }
+      ],
+      "persona": "Coding agent",
+      "actorRef": ".#actor/coding-agent",
+      "goal": "A change committed whose safety the reviewer does not have to establish by reading it.",
+      "supportingActors": [
+        {
+          "name": "Human reviewer",
+          "actorRef": ".#actor/reviewer"
+        }
+      ],
+      "stages": [
+        {
+          "id": "read",
+          "context": "Asked to add a capability to a Y program.",
+          "touchpoint": "The capability documents",
+          "action": "Reads the documents for the area it is changing.",
+          "outcome": "Knows which statements are true yet.",
+          "sources": [
+            {
+              "path": "documentation/journeys/agent-writes-a-function.md",
+              "symbol": "Steps"
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "context": "Writing the function, guessing at a signature.",
+          "touchpoint": "The compiler's diagnostics",
+          "action": "Writes the function; puts an external effect inside atomic and forgets a deadline.",
+          "outcome": "The compiler rejects each, naming the effect or the suspension and the remedy; the agent moves the charge to a durable command and adds within.",
+          "sources": [
+            {
+              "path": "documentation/journeys/agent-writes-a-function.md",
+              "symbol": "Steps"
+            }
+          ]
+        },
+        {
+          "id": "inspect",
+          "context": "The program compiles.",
+          "touchpoint": "The compiler's reports",
+          "action": "Asks what the function may do and what the compiler concluded that the source does not say.",
+          "outcome": "The effect set, authority, suspension points and the elaborated program.",
+          "sources": [
+            {
+              "path": "documentation/journeys/agent-writes-a-function.md",
+              "symbol": "Steps"
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "context": "Checking failure paths it cannot provoke by hand.",
+          "touchpoint": "Tests and oracles",
+          "action": "Runs the tests, generates property tests and asks rustc for an independent verdict.",
+          "outcome": "Conflicts, expiry and crashes forced reproducibly; the projection's verdict.",
+          "sources": [
+            {
+              "path": "documentation/journeys/agent-writes-a-function.md",
+              "symbol": "Steps"
+            }
+          ]
+        },
+        {
+          "id": "commit",
+          "context": "The change is ready.",
+          "touchpoint": "The documentation and the repository",
+          "action": "Updates the marks its change made true, and commits.",
+          "outcome": "A committed change; the reviewer is the only check on the marks.",
+          "sources": [
+            {
+              "path": "documentation/journeys/agent-writes-a-function.md",
+              "symbol": "Steps"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "tools/y-compile#operation",
+      "relationship": "The prototype compiler the journey is to be anchored to."
+    }
+  ]
+}

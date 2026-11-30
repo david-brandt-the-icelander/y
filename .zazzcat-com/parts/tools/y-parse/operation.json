@@ -1,0 +1,70 @@
+{
+  "kind": "operation",
+  "title": "y-parse commands",
+  "description": "The y-parse command line: print the trees of Y files as JSON, or only check that they parse.",
+  "evidenceStatus": "source-verified",
+  "sources": [
+    {
+      "path": "tools/y-parse/src/main.rs",
+      "symbol": "main"
+    }
+  ],
+  "entities": [
+    {
+      "id": "parse",
+      "name": "Parse Y files",
+      "description": "Parses each file given and prints one JSON object that maps each file, as given, to its tree.",
+      "sources": [
+        {
+          "path": "tools/y-parse/src/main.rs",
+          "symbol": "main"
+        },
+        {
+          "path": "tools/y-parse/src/lib.rs",
+          "symbol": "parse_file"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/y-parse/src/main.rs",
+        "symbol": "main"
+      },
+      "action": "query",
+      "transport": "Command line: y-parse <file.y>…",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The JSON object of trees on standard output.",
+      "failures": [
+        "No file given: prints the usage and exits with status 2.",
+        "A file does not parse: prints file:line: message on standard error, and exits with status 1 after reading every file."
+      ]
+    },
+    {
+      "id": "check",
+      "name": "Check Y files",
+      "description": "Parses each file given and reports only errors.",
+      "sources": [
+        {
+          "path": "tools/y-parse/src/main.rs",
+          "symbol": "main"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/y-parse/src/main.rs",
+        "symbol": "main"
+      },
+      "action": "query",
+      "transport": "Command line: y-parse --check <file.y>…",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "Nothing on success.",
+      "failures": [
+        "No file given: prints the usage and exits with status 2.",
+        "A file does not parse: prints file:line: message and exits with status 1."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "tools/paths#operation",
+      "relationship": "The path scripts call parse through ytree.py."
+    }
+  ]
+}

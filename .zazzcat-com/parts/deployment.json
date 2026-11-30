@@ -1,0 +1,96 @@
+{
+  "kind": "deployment",
+  "title": "The documentation site",
+  "description": "How documentation/ and the working design are built into a Jekyll site and published to GitHub Pages from the branch gh-pages by the zizd pages pipeline.",
+  "evidenceStatus": "documented",
+  "sources": [
+    {
+      "path": ".github/pages/stage.py",
+      "symbol": "stage.py"
+    },
+    {
+      "path": ".github/pages/_config.yml",
+      "symbol": "_config.yml"
+    },
+    {
+      "path": ".zazzle/zizd/pages/site/run.sh",
+      "symbol": "run.sh"
+    },
+    {
+      "path": ".zazzle/zizd/pages/deploy/run.sh",
+      "symbol": "run.sh"
+    },
+    {
+      "path": ".zazzle/zizd/README.md",
+      "symbol": "pages: the documentation site"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "site-step",
+      "name": "pages/site step",
+      "kind": "process",
+      "description": "A container of zazzle's builder (the jekyll-build-pages image plus python3, linux/amd64) that stages the documentation and builds the site."
+    },
+    {
+      "id": "deploy-step",
+      "name": "pages/deploy step",
+      "kind": "process",
+      "description": "A container of zazzle's deployer that commits the built site to gh-pages; it never rebuilds."
+    },
+    {
+      "id": "github-repository",
+      "name": "GitHub repository, branch gh-pages",
+      "kind": "external-service",
+      "description": "The repository's gh-pages branch, which holds the built site plus .nojekyll."
+    },
+    {
+      "id": "github-pages",
+      "name": "GitHub Pages",
+      "kind": "external-service",
+      "description": "Serves the site, once the repository's Pages source is the branch gh-pages.",
+      "condition": "Only after the cutover the zizd README describes; see the open decision on it."
+    },
+    {
+      "id": "reader",
+      "name": "Reader's browser",
+      "kind": "client",
+      "description": "Whoever reads the documentation site."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "site",
+      "name": "site.tar.gz",
+      "source": "documentation",
+      "deployedTo": "github-repository",
+      "description": "The built site (_site), from documentation/ and Y-current-language-design.md staged by .github/pages/stage.py, with links to unstaged files rewritten to GitHub."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "site-step",
+      "to": "deploy-step",
+      "kind": "connects-to",
+      "description": "Hands over site.tar.gz and BUILD as the pipeline's artifacts."
+    },
+    {
+      "from": "deploy-step",
+      "to": "github-repository",
+      "kind": "connects-to",
+      "description": "Pushes one commit to gh-pages over HTTPS with git, never forced, nothing when the site did not change."
+    },
+    {
+      "from": "github-pages",
+      "to": "github-repository",
+      "kind": "connects-to",
+      "description": "Serves the branch gh-pages."
+    },
+    {
+      "from": "reader",
+      "to": "github-pages",
+      "kind": "connects-to",
+      "description": "Reads the site over HTTPS."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "feature",
+  "title": "y-compile's lowering",
+  "description": "What the prototype compiler does with a Y program.",
+  "evidenceStatus": "source-verified",
+  "sources": [
+    {
+      "path": "tools/y-compile/README.md",
+      "symbol": "How it works"
+    },
+    {
+      "path": "tools/y-compile/src/lib.rs",
+      "symbol": "compile"
+    }
+  ],
+  "entities": [
+    {
+      "id": "lower-y",
+      "name": "Lowering Y to bare Rust",
+      "description": "Parses, resolves and lowers a Y module, its tests and main to typed Rust, strips it to bare bodies and constraint files, evaluates each compile f(…), and writes y-facts.json.",
+      "sources": [
+        {
+          "path": "tools/y-compile/README.md",
+          "symbol": "How it works"
+        }
+      ],
+      "behavior": "Each Y file is parsed by y-parse; the module's declarations are resolved with the types their documentation gives; statements become typed Rust with each named decision marked // y: #name; the typed Rust is stripped by bare-rust's strip in memory, and the lowering adds each injected parameter's mark, each module's level and each function's clauses from the Y source; each compile f(…) is evaluated by a build step; y-facts.json records facets, capabilities, claims, decisions, paths and what each test covers.",
+      "outcome": "bare-rust weave of the output gives Rust that builds and passes the example's lowered tests, and is the typed Rust the lowering wrote apart from the mut weave derives.",
+      "constraints": [
+        "Only the forms the examples and the test programs in tests/programs use.",
+        "Rust is the only target.",
+        "What the source asks for that the lowering cannot give is a compile error, file:line: message."
+      ],
+      "implementation": [
+        {
+          "path": "tools/y-compile/src/lib.rs",
+          "symbol": "compile"
+        },
+        {
+          "path": "tools/y-compile/src/model.rs",
+          "symbol": "declarations"
+        },
+        {
+          "path": "tools/y-compile/src/emit.rs",
+          "symbol": "module_file"
+        },
+        {
+          "path": "tools/y-compile/src/bare.rs",
+          "symbol": "strip"
+        },
+        {
+          "path": "tools/y-compile/src/facts.rs",
+          "symbol": "facts"
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "tools/y-compile#operation",
+      "relationship": "The command that runs it."
+    },
+    {
+      "ref": "tools/bare-rust#operation",
+      "relationship": "weave makes Rust of its output."
+    }
+  ]
+}

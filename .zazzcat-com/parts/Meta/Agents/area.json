@@ -1,0 +1,33 @@
+{
+  "kind": "area",
+  "title": "Meta/Agents",
+  "entities": [
+    {
+      "id": "agents",
+      "title": "Skills, knowledge rules, schemas and checker",
+      "summary": "How this repository's zspace is written and checked.",
+      "purpose": "The skills that say how to write each kind of zspace document (Skills), the rules for knowledge (Knowledge), the zspace schemas and their checker (Zspace), and a fictional example zspace (Examples).",
+      "boundaries": [
+        "Copies of Agents/Skills, Agents/Knowledge, Agents/Zspace and Agents/Examples in human-assisted-software-development: change them there and copy them here.",
+        "Every file in Examples is fictional and is never documented as part of this repository."
+      ],
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "symbol": "The zspace: this repository's description of itself"
+        },
+        {
+          "path": "Meta/Agents/Zspace/README.md",
+          "symbol": "Zspace"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://github.com/david-brandt-the-icelander/human-assisted-software-development",
+          "label": "human-assisted-software-development"
+        }
+      ]
+    }
+  ]
+}

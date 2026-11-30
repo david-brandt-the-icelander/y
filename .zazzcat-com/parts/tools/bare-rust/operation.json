@@ -1,0 +1,454 @@
+{
+  "kind": "operation",
+  "title": "bare-rust commands",
+  "description": "The bare-rust command line, one subcommand per action, as its usage text and run function define them.",
+  "evidenceStatus": "source-verified",
+  "sources": [
+    {
+      "path": "tools/bare-rust/src/main.rs",
+      "symbol": "USAGE"
+    },
+    {
+      "path": "tools/bare-rust/src/main.rs",
+      "symbol": "run"
+    }
+  ],
+  "entities": [
+    {
+      "id": "strip",
+      "name": "strip",
+      "description": "Strips a Rust file, or a whole crate, to bare bodies (.brs) and constraint files; for a crate it also chooses the builds each #[cfg] is checked in and writes builds.json.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "command",
+      "transport": "Command line: bare-rust strip <file.rs> --crate <name> --module <path> [--out <dir>] | strip <crate-dir> [--out <dir>] [--src-only] [--no-cargo]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The .brs and .constraints.json files; for a crate, a count of files and of files refused.",
+      "failures": [
+        "A file without --crate or --module: refused.",
+        "A file of a crate that cannot be stripped: reported as refused, the others are written.",
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "bind",
+      "name": "bind",
+      "description": "Prints the source with every cast and suffixed literal bound to a typed let, and on standard error each site it left and why.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "query",
+      "transport": "Command line: bare-rust bind <file.rs>",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The rewritten source on standard output.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "rename-list",
+      "name": "rename --list",
+      "description": "Lists the names each function's body binds, with their lines, and the crate's realizations: what rename can rename.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "query",
+      "transport": "Command line: bare-rust rename <dir> --list",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The names, on standard output.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "rename",
+      "name": "rename",
+      "description": "Renames names of a stripped crate in its .brs and .constraints.json files together, from a JSON map.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "command",
+      "transport": "Command line: bare-rust rename <dir> <map.json> [--check] [--lenient]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The files rewritten; with --check, only checked.",
+      "failures": [
+        "A new name is already bound there, an old one is not, a format string captures it, or the result weaves differently: refused (with --lenient an entry that does not apply is skipped).",
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "weave",
+      "name": "weave",
+      "description": "Weaves bare bodies and constraint files back into Rust; for a folder, runs cargo check, derives mut, and reports undetermined holes and errors at their place in the .brs file and the JSON pointer of the slot.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "command",
+      "transport": "Command line: bare-rust weave <file.brs> <file.constraints.json> [--out <dir>] | weave <dir> --out <dir> [--crate <crate-dir>] [--no-cargo] [--drop-holes] [--json]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The woven Rust (printed, or written to --out), and for a folder a report, as JSON with --json.",
+      "failures": [
+        "A folder without --out: refused.",
+        "An undetermined hole or a compile error: reported, and weave failed.",
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "scaffold",
+      "name": "scaffold",
+      "description": "Writes a bare stub for a new fn, impl, alias or struct and its constraint entries, with TODO where a type goes; printed, or appended with --write.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "command",
+      "transport": "Command line: bare-rust scaffold <fn|impl|alias|struct> <path> [options] [--write <dir>]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The stub, printed or appended to the module's files.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "check",
+      "name": "check",
+      "description": "Runs checks 1 to 5 of the plan on one crate (strip, weave, cargo check, clippy and cargo test, and the library files) and writes check.json.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "command",
+      "transport": "Command line: bare-rust check <crate-dir> [--check-only] [--src-only] [--work <dir>] [--libraries <dir>] [--allow-missing-libraries]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The report printed, and <work>/<name>/check.json.",
+      "failures": [
+        "A failed check: check failed for <crate>.",
+        "An external item with no entry in the library file, unless --allow-missing-libraries.",
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "externals",
+      "name": "externals",
+      "description": "Lists every external (std) item the crate uses, as canonical paths with files and use counts, from rustc's MIR and tree-sitter.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "command",
+      "transport": "Command line: bare-rust externals <crate-dir> [--all-targets] [--out <file>] [--libraries <dir>]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "<libraries>/externals/<crate>.json written, and a summary.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "libcheck",
+      "name": "libcheck",
+      "description": "Check 5's mechanical half: coverage of the crate's externals by the library file, schema validity, a syntactic check of every clause, and the signature compile check.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "query",
+      "transport": "Command line: bare-rust libcheck <crate-dir> [--libraries <dir>] [--work <dir>] [--allow-missing]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The report.",
+      "failures": [
+        "A missing item (unless --allow-missing), an invalid file or a mismatched signature: libcheck failed for <crate>.",
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "libfmt",
+      "name": "libfmt",
+      "description": "Rewrites library files in canonical form; with --expand, prints what each type's derive list expands to.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "command",
+      "transport": "Command line: bare-rust libfmt <library-file>… | libfmt --expand <library-file>",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "How many files were rewritten, or the expansion.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "levels",
+      "name": "levels",
+      "description": "Gives the level each module needs (data, calculations, structured, shared, effects) from what its bare bodies use, against the level pinned on it; or checks libraries/levels.json against what each library crate calls.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "query",
+      "transport": "Command line: bare-rust levels <bare-dir> [--crate <crate-dir> --out <dir> [--show-calls]] | levels --libraries <library-crate-dir>…",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The levels, and the calls with --show-calls.",
+      "failures": [
+        "A construct above its module's pinned level.",
+        "A library function that calls a library at a higher level than the table gives it, or one the table does not list.",
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "libstats",
+      "name": "libstats",
+      "description": "Counts a library file's entries and clauses by kind, status and source, and, unless --no-signatures, how its signatures checked against the real std.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "query",
+      "transport": "Command line: bare-rust libstats <library-file> [--work <dir>] [--no-signatures]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The counts.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "stats",
+      "name": "stats",
+      "description": "Prints the statistics of a strip's output folder as JSON.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "query",
+      "transport": "Command line: bare-rust stats <out-dir>",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "JSON on standard output.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "e3",
+      "name": "e3",
+      "description": "Experiment E3: for each commit in a range that changes a .rs file, weaves the new bare body with the old constraint file and counts what does not bind or build; or renders the tables of results/e3.md from its records.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "command",
+      "transport": "Command line: bare-rust e3 <git-repo-dir> [--from <rev>] [--to <rev>] [--work <dir>] [--no-cargo] [--max-commits <n>] | e3 --render <e3-repo.json>…",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "Records in <work>/e3-<repo>.json, or the tables.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "e2",
+      "name": "e2",
+      "description": "Renders the tables of results/e2.md (holes dropped and holes rustc could not infer, functions needing a hint) from check's work folders.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "query",
+      "transport": "Command line: bare-rust e2 <check-dir>…",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The tables.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    },
+    {
+      "id": "report",
+      "name": "report",
+      "description": "Renders the tables of results/e1.md from check's work folders.",
+      "sources": [
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/bare-rust/src/main.rs",
+        "symbol": "run"
+      },
+      "action": "query",
+      "transport": "Command line: bare-rust report <check-dir>…",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The tables.",
+      "failures": [
+        "Any error: bare-rust: <error> on standard error and status 1."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "tools/paths#use-case",
+      "relationship": "rebare.sh runs strip, libfmt and weave."
+    },
+    {
+      "ref": "tools/y-compile#feature",
+      "relationship": "The compiler's output is woven by weave."
+    }
+  ]
+}

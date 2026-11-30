@@ -1,0 +1,31 @@
+{
+  "kind": "area",
+  "title": "y-compile",
+  "entities": [
+    {
+      "id": "y-compile",
+      "title": "y-compile",
+      "summary": "The prototype Y compiler.",
+      "purpose": "Reads an example's Y source (y/src: the module, its tests and main) and writes what the examples' bare/ folders hold: the bare Rust bodies, the constraint files and y-facts.json, which bare-rust weave makes into Rust that builds and passes the example's lowered tests. The Y test programs in tests/programs prove the forms no example uses.",
+      "boundaries": [
+        "Lowers to Rust only, by the rules in the examples' READMEs; what it cannot lower is a compile error, never Rust that fails to build.",
+        "Depends on y-parse, bare-rust and examples/y-runtime by path."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "tools/y-compile/README.md",
+          "symbol": "y-compile"
+        },
+        {
+          "path": "tools/y-compile/Cargo.toml",
+          "symbol": "dependencies"
+        },
+        {
+          "path": "tools/y-compile/src/lib.rs",
+          "symbol": "compile"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "area",
+  "title": "bare-rust",
+  "entities": [
+    {
+      "id": "bare-rust",
+      "title": "bare-rust",
+      "summary": "A stripper and a weaver for Rust: the first host of the constraint language.",
+      "purpose": "Tests the constraint language's claim that a host language splits into a bare body (what the program does) and a constraint file (what must hold), and that strip and weave move code between the two without loss. It strips Rust to .brs bodies and y-constraints/0 JSON files, weaves them back into Rust, checks crates against the plan's checks, and keeps library constraint files for std and pinned external crates. It also holds the checks of every example (tests/y_examples.rs).",
+      "boundaries": [
+        "A proof of concept, not a complete tool (proposal/bare-rust.md).",
+        "Its library checks read the standard library's description for Rust 1.97.0 (libraries/std-1.97.0.constraints.json, host-rust-1.97.0.json); with another rustc they find nothing.",
+        "experiments/ and results/ hold the trials and their tables; they are records, not part of the tool."
+      ],
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/bare-rust.md",
+          "symbol": "0. The plan on one page"
+        },
+        {
+          "path": "tools/bare-rust/src/main.rs",
+          "symbol": "USAGE"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "checks: the validators and the tests"
+        }
+      ],
+      "links": [
+        {
+          "path": "proposal/bare-rust.md",
+          "label": "The plan"
+        },
+        {
+          "path": "tools/bare-rust/docs/bare-format.md",
+          "label": "The bare format"
+        }
+      ]
+    }
+  ]
+}

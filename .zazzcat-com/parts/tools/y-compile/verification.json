@@ -1,0 +1,50 @@
+{
+  "kind": "verification",
+  "title": "How y-compile is checked",
+  "entities": [
+    {
+      "id": "end-to-end",
+      "title": "Every example and test program, end to end",
+      "summary": "Each example and each program in tests/programs is compiled, woven, built, tested and traced; Y that must not compile is checked for its error; the lowering's runtime operations are checked against the crates.",
+      "subject": [
+        {
+          "ref": "tools/y-compile#feature/lower-y"
+        }
+      ],
+      "criteria": [
+        "y-compile's output for each example and test program weaves (with cargo) into Rust that builds and passes the lowered tests.",
+        "tools/paths/trace.py finds that each test takes the path it claims.",
+        "Y that must not compile fails with the error expected."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "tools/y-compile/tests/examples.rs",
+          "symbol": "end_to_end",
+          "command": "cargo test --release --test examples"
+        },
+        {
+          "type": "automated",
+          "path": "tools/y-compile/tests/errors.rs",
+          "command": "cargo test --release --test errors"
+        },
+        {
+          "type": "automated",
+          "path": "tools/y-compile/tests/library.rs",
+          "command": "cargo test --release --test library"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "tools/y-compile/tests/examples.rs",
+          "symbol": "end_to_end_in"
+        },
+        {
+          "path": "tools/y-compile/README.md",
+          "symbol": "y-compile"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "decisions",
+  "title": "Decisions the documentation waits on",
+  "entities": [
+    {
+      "id": "one-record-of-y",
+      "title": "Which document owns Y's description",
+      "summary": "Y is described both in Y-current-language-design.md and in this corpus, which restates it; the two will contradict each other on the first change that lands in only one.",
+      "status": "open",
+      "context": "The annotation convention says a fact belongs in exactly one document; the corpus says it is not entitled to choose. Until the choice, prefer the working design on any disagreement and fix the corpus.",
+      "options": [
+        {
+          "title": "Retire the working design in favour of the corpus"
+        },
+        {
+          "title": "Declare the corpus a derived view that is regenerated from the working design"
+        }
+      ],
+      "waitingOn": "Language owner",
+      "evidenceStatus": "documented",
+      "origin": "documentation/README.md, The state of this corpus",
+      "sources": [
+        {
+          "path": "documentation/README.md",
+          "symbol": "The state of this corpus"
+        }
+      ]
+    },
+    {
+      "id": "runtime-generations-scope",
+      "title": "Whether Y includes runtime generations",
+      "summary": "Replay, the physical optimizer, function-level hot swap and live state migration come from the transcript, not the design; whether Y has them is undecided.",
+      "status": "open",
+      "context": "None of it appears in Y-current-language-design.md or its fifteen settled decisions. The journey's defect-fixing variant, which ends at a promoted function version, depends on it.",
+      "options": [
+        {
+          "title": "A v1 requirement"
+        },
+        {
+          "title": "A post-v1 capability whose foundations v1 must not foreclose"
+        },
+        {
+          "title": "Out of scope"
+        }
+      ],
+      "waitingOn": "Language owner",
+      "blocks": [
+        {
+          "path": "documentation/toolchain/runtime-generations.md"
+        },
+        {
+          "ref": "documentation#user-journey/agent-writes-a-function",
+          "description": "Its variant where the agent fixes a defect."
+        }
+      ],
+      "evidenceStatus": "documented",
+      "origin": "documentation/toolchain/runtime-generations.md, Status of this document",
+      "sources": [
+        {
+          "path": "documentation/toolchain/runtime-generations.md",
+          "symbol": "Status of this document"
+        },
+        {
+          "path": "documentation/journeys/agent-writes-a-function.md",
+          "symbol": "Variants"
+        }
+      ]
+    }
+  ]
+}

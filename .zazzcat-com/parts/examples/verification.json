@@ -1,0 +1,60 @@
+{
+  "kind": "verification",
+  "title": "How the examples are checked",
+  "entities": [
+    {
+      "id": "paths-covered",
+      "title": "Every path tested, and the lowering round-trips",
+      "summary": "For each example, bare-rust's example checks weave the bare files into the committed Rust and strip it back, validate the constraint files, and check that the paths the tests cover are exactly the module's paths that need a test.",
+      "criteria": [
+        "The bare files weave to the committed Rust and strip back to themselves.",
+        "Every constraint file is valid.",
+        "The paths the tests claim to cover equal the paths of the module that need a test.",
+        "Each example's own tests pass with cargo test."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "tools/bare-rust/tests/y_examples.rs",
+          "symbol": "weaves_and_strips_back",
+          "command": "cd tools/bare-rust && cargo test --release --test y_examples"
+        },
+        {
+          "type": "automated",
+          "path": "tools/bare-rust/tests/y_examples.rs",
+          "symbol": "constraint_files_are_valid"
+        },
+        {
+          "type": "automated",
+          "path": "tools/bare-rust/tests/y_examples.rs",
+          "symbol": "facts_match_the_y_source_and_the_bare_bodies"
+        },
+        {
+          "type": "automated",
+          "command": "cargo test (in each folder under examples/)"
+        },
+        {
+          "type": "manual",
+          "path": "tools/paths/trace.py",
+          "command": "python3 tools/paths/trace.py examples/<example> <module>",
+          "description": "Not in any pipeline: checks that each test takes the path it claims, not only that it claims it."
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "tools/bare-rust/tests/y_examples.rs",
+          "symbol": "facts_match_the_y_source_and_the_bare_bodies"
+        },
+        {
+          "path": "examples/README.md",
+          "symbol": "Examples"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "checks: the validators and the tests"
+        }
+      ]
+    }
+  ]
+}

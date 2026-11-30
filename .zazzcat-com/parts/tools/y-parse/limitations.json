@@ -1,0 +1,32 @@
+{
+  "kind": "limitations",
+  "title": "What y-parse does not handle",
+  "entities": [
+    {
+      "id": "form-not-meaning",
+      "title": "Form only, and only the forms in use",
+      "summary": "It parses the forms the examples and the compiler's test programs write; it resolves no names, infers no types, and does not check that a reserved word stands only where it may, nor the layout and lint rules of § 3.1, § 3.2 and § 3.5.",
+      "impact": "A file that parses may still be invalid Y; the layout and lint rules are checked on the tree by tools/bare-rust/tests/y_examples.rs, and the compiler's lints by y-compile.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "tools/y-parse/README.md",
+          "symbol": "What it does not handle yet"
+        }
+      ]
+    },
+    {
+      "id": "uninterpreted-text",
+      "title": "Some text is kept as written",
+      "summary": "A string's value is its text between the quotes (escapes and {…} interpolations are not interpreted); a test's covers path and a region's constraints are kept as text.",
+      "impact": "Readers of the tree interpret that text themselves (regen.py makes a region subject's clauses from it).",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "tools/y-parse/README.md",
+          "symbol": "Forms the proposal does not fix"
+        }
+      ]
+    }
+  ]
+}

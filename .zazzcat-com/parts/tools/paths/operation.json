@@ -1,0 +1,108 @@
+{
+  "kind": "operation",
+  "title": "Path tool commands",
+  "description": "The scripts a toolchain developer runs on an example.",
+  "evidenceStatus": "source-verified",
+  "sources": [
+    {
+      "path": "tools/paths/README.md",
+      "symbol": "Path tools"
+    }
+  ],
+  "entities": [
+    {
+      "id": "rebare",
+      "name": "rebare.sh",
+      "description": "Remakes examples/<example>/bare/ from the example's Rust and Y (bare-rust strip, regen.py, libfmt, pathfacts.py), runs ylint.py, then the example's y_examples checks; with --from-y takes bare/ from y-compile and src/ from its weave.",
+      "sources": [
+        {
+          "path": "tools/paths/rebare.sh",
+          "symbol": "rebare.sh"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/paths/rebare.sh",
+        "symbol": "rebare.sh"
+      },
+      "action": "command",
+      "transport": "Command line: tools/paths/rebare.sh [--from-y] <example>",
+      "authorization": "None: a local script; nothing is checked.",
+      "result": "examples/<example>/bare/ rewritten (and src/ with --from-y), and the checks' outcome; uncovered: [] unknown: [] when every path that needs a test is claimed.",
+      "failures": [
+        "No example given: the usage, status 2.",
+        "regen.py fails: its output, status 1.",
+        "A y_examples check fails: cargo test's failure."
+      ]
+    },
+    {
+      "id": "trace",
+      "name": "trace.py",
+      "description": "Runs the example's tests with every decision of the module instrumented, and reports a test that does not take the path it claims, a path no test takes or claims, and a path taken that the enumerator does not know.",
+      "sources": [
+        {
+          "path": "tools/paths/trace.py",
+          "symbol": "main"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/paths/trace.py",
+        "symbol": "main"
+      },
+      "action": "query",
+      "transport": "Command line: python3 tools/paths/trace.py examples/<example> <module>",
+      "authorization": "None: a local script; nothing is checked.",
+      "result": "The counts of paths to test, taken and claimed, and each problem.",
+      "failures": [
+        "Any problem reported: status 1."
+      ]
+    },
+    {
+      "id": "yp",
+      "name": "yp.py",
+      "description": "The path enumerator: lists the paths of a Y module.",
+      "sources": [
+        {
+          "path": "tools/paths/yp.py",
+          "symbol": "Module"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/paths/yp.py",
+        "symbol": "Module"
+      },
+      "action": "query",
+      "transport": "Command line: python3 tools/paths/yp.py <module.y> all",
+      "authorization": "None: a local script; nothing is checked.",
+      "result": "The paths, on standard output.",
+      "failures": []
+    },
+    {
+      "id": "ylint",
+      "name": "ylint.py",
+      "description": "The lint type_argument_name (Y § 3.1): an argument that takes a type is named …_type, and one that takes a value is not, unless suppressed.",
+      "sources": [
+        {
+          "path": "tools/paths/ylint.py",
+          "symbol": "type_argument_names"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/paths/ylint.py",
+        "symbol": "type_argument_names"
+      },
+      "action": "query",
+      "transport": "Command line: python3 tools/paths/ylint.py <file.y>…",
+      "authorization": "None: a local script; nothing is checked.",
+      "result": "Each finding.",
+      "failures": [
+        "Any finding: status 1."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "tools/paths#use-case",
+      "relationship": "The use case that runs them."
+    }
+  ]
+}

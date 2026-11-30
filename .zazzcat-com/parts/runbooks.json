@@ -1,0 +1,54 @@
+{
+  "kind": "runbooks",
+  "title": "Working with the repository",
+  "entities": [
+    {
+      "id": "run-an-example",
+      "title": "Build and run an example",
+      "summary": "Each example is a Cargo crate; a stable Rust toolchain is all a terminal example needs.",
+      "purpose": "setup",
+      "steps": [
+        "Install a stable Rust toolchain (cargo).",
+        "cd examples/hangman (or any folder under examples/).",
+        "cargo run to play it; cargo test to run its tests."
+      ],
+      "verify": "cargo test passes in the example's folder.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Build and run an example"
+        }
+      ]
+    },
+    {
+      "id": "test-the-tools",
+      "title": "Test the toolchain",
+      "summary": "Run each tool's tests from its own folder, in release mode.",
+      "purpose": "verify",
+      "steps": [
+        "cd tools/y-parse && cargo test --release",
+        "cd tools/y-compile && cargo test --release",
+        "In tools/bare-rust: sh corpora/fetch.sh, then cargo test --release (tests/corpora.rs is slow: it builds whole pinned crates)."
+      ],
+      "verify": "Every cargo test passes.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "The toolchain"
+        },
+        {
+          "path": ".zazzle/zizd/checks/test/run.sh",
+          "symbol": "run.sh"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "relates-to",
+          "ref": ".zazzle/zizd#pipeline/checks"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "contracts",
+  "title": "bare-rust's promises",
+  "entities": [
+    {
+      "id": "constraint-file",
+      "title": "The constraint file, y-constraints/0",
+      "summary": "The JSON constraint file of a bare module, or of a library crate written by hand: format, host, crate, module, status and subjects, as the schema fixes them.",
+      "contractType": "file format (JSON Schema)",
+      "consumers": [
+        "bare-rust weave, check and libcheck",
+        "tools/y-compile, which writes them",
+        "tools/paths/regen.py, which rebuilds them for the examples",
+        "The committed bare/ folders of the examples and the library files under libraries/"
+      ],
+      "guarantees": [
+        "format is y-constraints/0 and host is rust.",
+        "The file is authoritative: weave prints what it says and does not infer; a hole the body leaves and the file does not fill makes weaving fail."
+      ],
+      "compatibility": "The format carries its version in its name (y-constraints/0); the agents read and write the JSON, which is the source of truth.",
+      "definition": "tools/bare-rust/schema/y-constraints-0.schema.json",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "tools/bare-rust/schema/y-constraints-0.schema.json",
+          "symbol": "y-constraints/0"
+        },
+        {
+          "path": "proposal/bare-rust.md",
+          "symbol": "0. The plan on one page"
+        }
+      ]
+    }
+  ]
+}
