@@ -4,8 +4,7 @@
 #   1. prepare: fetch gh-pages (or start it), and make one commit whose tree is exactly the built site plus .nojekyll
 #      (the site is built already; GitHub must not run Jekyll on it again);
 #   2. publish: push that commit to gh-pages. Nothing is pushed when the site did not change.
-# The site appears at the Pages address only once the repository's Pages source is the branch gh-pages (Settings, Pages;
-# today it is GitHub Actions, served by .github/workflows/pages.yml): that switch is part of the cutover.
+# GitHub Pages is not used (the repository owner, 2026-11-30): nothing serves the branch gh-pages.
 # Refuses without Y_PAGES_GITHUB_TOKEN (a token that may push to y's contents) or without the site's artifacts. The
 # token reaches git through a credential helper from the environment, never on a command line.
 #

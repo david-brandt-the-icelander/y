@@ -42,11 +42,16 @@ the paths the tests claim are already checked by bare-rust's tests.
 
 ## `pages`: the documentation site
 
-What `.github/workflows/pages.yml` does today, as two steps:
+**GitHub Pages is not used** (the repository owner, 2026-11-30): nothing serves the site this pipeline builds, and the
+repository has no `gh-pages` branch. `.github/workflows/pages.yml` is gone (removed in 3da97e8). The two steps below
+build the site and push it to the branch `gh-pages`; nothing reads that branch. Whether the orchestrator still runs
+this pipeline is not recorded here.
+
+The steps, as they were written to replace `pages.yml`:
 
 | Step | Phase | Image | What it does | Leaves in `/zazzle/output` |
 |---|---|---|---|---|
-| `site` | build | `ghcr.io/actions/jekyll-build-pages:v1.0.13` (the image of `actions/jekyll-build-pages@v1`: the github-pages gem 232, Jekyll 3.10) plus python3; **linux/amd64 only** | `.github/pages/stage.py`, then `github-pages build`, as the workflow's build job | `site.tar.gz` (the built `_site`, 37 files), `BUILD` (the commit) |
+| `site` | build | `ghcr.io/actions/jekyll-build-pages:v1.0.13` (the image of `actions/jekyll-build-pages@v1`: the github-pages gem 232, Jekyll 3.10) plus python3; **linux/amd64 only** | `.github/pages/stage.py`, then `github-pages build`, as the removed workflow's build job did | `site.tar.gz` (the built `_site`, 37 files), `BUILD` (the commit) |
 | `deploy` | deploy (`deploys: true`) | `python:3.13.9-slim` with git | from `/zazzle/input/artifacts/site/` only: one commit whose tree is the site plus `.nojekyll`, pushed to the branch `gh-pages` (nothing when the site did not change; never forced). Never rebuilds. | nothing |
 
 ```json
@@ -63,12 +68,12 @@ What `.github/workflows/pages.yml` does today, as two steps:
 }
 ```
 
-`paths` are the workflow's, with this folder in place of the workflow file. No `environments`: the site is published
-from `main` only, as today.
+`paths` were the removed workflow's, with this folder in place of the workflow file. No `environments`: the steps
+run from `main` only.
 
-**Why a branch, not the Pages API.** The workflow's deploy job (`actions/deploy-pages`) hands GitHub an artifact that an
-Actions run uploaded; outside Actions there is no such artifact to hand it. So the deploy step publishes the built site
-to `gh-pages`, and Pages serves that branch. The deploy step:
+**Why a branch.** The removed workflow's deploy job (`actions/deploy-pages`) handed GitHub an artifact that an Actions
+run uploaded; outside Actions there is no such artifact to hand it, so the deploy step was written to push the built
+site to `gh-pages` for Pages to serve. Pages is not used, so nothing serves it. The deploy step:
 
 - refuses without `Y_PAGES_GITHUB_TOKEN` or without the site's artifacts;
 - passes the token to git through a credential helper that reads it from the environment, never on a command line;
@@ -95,10 +100,9 @@ in a dry run (38 files, the site and `.nojekyll`) and pushed nothing, and exited
 was green on a builder slot (3 CPUs) in 509 s: 921 tests in the three tools and twelve examples. `corpora` was
 green in 2744 s: 9 of 9.
 
-## What goes at cutover
+## GitHub Pages
 
-Not removed yet: `.github/workflows/pages.yml`. At cutover, in this order: let the `pages` pipeline publish
-`gh-pages` once, switch the repository's Pages source (Settings, Pages) from "GitHub Actions" to the branch `gh-pages`,
-folder `/`, check the site, then remove `pages.yml` (and keep `.github/pages/`, which the `site` step uses). Until the
-switch, a push to `gh-pages` changes nothing that is served. There is no legacy runner for this repository in
+Not used. `.github/workflows/pages.yml` was removed (3da97e8) and the repository's Pages are not enabled, so the
+documentation site is not served anywhere; the repository does not record a replacement. `.github/pages/` stays,
+because the `site` step uses it. There is no legacy runner for this repository in
 `continuous_integration_and_delivery`.

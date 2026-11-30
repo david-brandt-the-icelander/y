@@ -4,37 +4,44 @@
   "entities": [
     {
       "id": "pages-cutover",
-      "title": "Is the Pages cutover done?",
-      "summary": "The zizd README says pages.yml is not removed yet and the site is still served by GitHub Actions until the Pages source is switched to gh-pages; but pages.yml was removed in commit 3da97e8.",
-      "status": "open",
-      "context": "The README's cutover order is: let the pages pipeline publish gh-pages once, switch the repository's Pages source to the branch gh-pages, check the site, then remove pages.yml. pages.yml is gone, but the repository cannot show whether the Pages source was switched, so it is unknown whether the site is served from gh-pages, or not updated at all.",
+      "title": "GitHub Pages is not used",
+      "summary": "The documentation site is not served by GitHub Pages, or by anything else this repository records. The question was whether the Pages cutover in the zizd README had been done; the answer is that Pages is not used at all.",
+      "status": "accepted",
+      "context": "The zizd README described a cutover from the Actions workflow pages.yml to the branch gh-pages, and said pages.yml was not removed yet, though commit 3da97e8 had removed it. It was unknown whether Pages served gh-pages.",
       "options": [
         {
-          "title": "The switch is done",
-          "consequences": "The README's \"What goes at cutover\" section and the deploy step's comment are out of date and should be updated."
+          "title": "Serve the site with GitHub Pages from gh-pages"
         },
         {
-          "title": "The switch is not done",
-          "consequences": "Nothing updates the served site until the Pages source is switched to gh-pages."
+          "title": "Do not use GitHub Pages",
+          "consequences": "Nothing serves the site the pages pipeline builds; its deploy step pushes to a branch nothing reads."
         }
       ],
-      "waitingOn": "Repository owner",
-      "blocks": [
-        {
-          "ref": ".#deployment",
-          "description": "Whether GitHub Pages serves gh-pages."
-        }
-      ],
+      "decision": "GitHub Pages is not used.",
+      "decidedBy": "Repository owner",
+      "decidedOn": "2026-11-30",
+      "details": "The repository reports no Pages site and has no gh-pages branch. The pages pipeline's steps are still in .zazzle/zizd/pages/; whether the orchestrator still runs them, and what if anything is to serve the site, is not recorded.",
       "evidenceStatus": "documented",
-      "origin": "Found while reviewing the zspace against the repository, 2026-11-30.",
+      "origin": {
+        "kind": "owner answer",
+        "by": "Repository owner",
+        "date": "2026-11-30",
+        "description": "Answer to the open decision recorded in this document, relayed through another Claude Code session."
+      },
       "sources": [
         {
           "path": ".zazzle/zizd/README.md",
-          "symbol": "What goes at cutover"
+          "symbol": "GitHub Pages"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#deployment"
         },
         {
-          "path": ".zazzle/zizd/pages/deploy/run.sh",
-          "symbol": "run.sh"
+          "relation": "affects",
+          "ref": ".zazzle/zizd#pipeline/pages"
         }
       ]
     }

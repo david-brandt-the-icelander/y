@@ -1,4 +1,4 @@
-"""Stage the documentation for GitHub Pages.
+"""Stage the documentation for the site (built with Jekyll; GitHub Pages is not used).
 
 Copies documentation/ and Y-current-language-design.md into the output folder,
 keeping their relative layout so links between them keep working. A link to
