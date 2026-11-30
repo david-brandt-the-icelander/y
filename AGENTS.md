@@ -2,24 +2,23 @@
 
 This is the repository of the Y programming language. It holds the language design (`Y-current-language-design.md`, `documentation/`, `proposal/`), a prototype toolchain in `tools/` and worked programs in `examples/`; each Rust crate builds and tests with `cargo test` from its own folder (see `README.md`). The licence is Mozilla Public License 2.0.
 
-## Architecture diagrams and knowledge files
+## The zspace: this repository's description of itself
 
-Each folder documents itself in a `.dev/` directory next to its code, as JSON following the skills in `Meta/Agents/Skills/` and the knowledge catalogue in `Meta/Agents/Knowledge/` (human-assisted software development). Read a folder's `.dev` files before changing it. `populate-dev` decides what a folder needs.
+This repository describes itself in its zspace, `.zazzcat-com/zspace.json`, in the directory form: one document per file at `.zazzcat-com/parts/<area>/<id>.json` (the root area's files are directly in `parts/`, a state diagram's is its machine's name). The format is [the zspace metadata standard](https://zazzcat.com/pearls/zspace-metadata-standard.md), and its JSON Schema is `Meta/Agents/Zspace/zspace.schema.json`. The standard's section 6 says which kind of document to write for what, and sections 7 and 8 say when to use each and what to use instead. The skills in `Meta/Agents/Skills/` say how to write each kind, and `populate-dev` decides what an area needs.
 
-Today only the repository root is documented: a `folder` record in `.dev/folder.json`, and a component diagram in `.dev/component-diagram.json` whose one part is `Meta/Agents`. No folder holds code to draw yet. As code arrives, the diagrams are:
+Today only the repository root is documented: an `area` document and a `component` document whose parts are the root and `Meta/Agents`. No folder holds code to draw yet. As code arrives, the documents are:
 
-- `describe-component-diagram`: the folder is a cohesive capability, adapter, boundary or subsystem (the repository root, and each such folder of the language's source); the root's component diagram lists its direct children and links to their diagrams.
-- `describe-class-diagram`: the folder itself declares more than one class.
-- `describe-state-diagram`: the folder implements a state machine. One `<Identifier>.state-diagram.json` per machine, named after the class or type it belongs to.
-- `describe-deployment-diagram`: the folder holds something independently deployable or published on its own.
+- `component`: the folder is a cohesive capability, adapter, boundary or subsystem (the repository root, and each such folder of the language's source); the root's component document lists its direct children.
+- `class`: the folder itself declares more than one class.
+- `state`: the folder implements a state machine, one document per machine, named after the class or type it belongs to.
+- `deployment`: the folder holds something independently deployable or published on its own.
 
-What a folder does, offers and exposes goes in its use cases, user journeys, capabilities, features and operations (`describe-use-case`, `describe-user-journey`, `describe-capability`, `describe-feature`, `describe-operation`). What it intends, promises and needs (requirements, backlog items, decisions, blockers, contracts, verification, delivery, configuration, runbooks, limitations and the rest) goes in knowledge files, written with `describe-knowledge`. Wanted work is a `backlog` item in the folder that will own it, and a question only the owner can answer is a `decisions` record with `status: open`.
+What an area does, offers and exposes goes in its views (`use-case`, `user-journey`, `capability`, `feature`, `operation`). What it intends, promises and needs (requirements, backlog items, decisions, blockers, contracts, verification, delivery, configuration, runbooks, limitations and the rest) goes in knowledge documents. Wanted work is a `backlog` record in the area that will own it, and a question only the owner can answer is a `decisions` record with `status: open`.
 
-Every actor a use case, journey or diagram names has a file in `Actors/` at the repository root, written with `describe-actor` and linked from whatever names it; delete an actor nothing links to. No `.dev` file names an actor yet, so there is no `Actors/` folder. Update the `.dev` files and actors in the same commit as the code they describe, and delete one that stops applying. Before finishing, run both validators from the repository root, with the `jsonschema` package installed:
+Actors are records of the root's `actor` document, and other documents refer to them (`.#actor/<name>`); no document names an actor yet, so there is none. References are `<area>#<document>[/<record>]`, as in the standard; a path to the repository's own files is a locator. Your own fields are `x-<id>-<name>`; nothing else outside the standard's names is allowed. Update the documents in the same commit as the code they describe, and delete one that stops applying. Before finishing, run the checker from the repository root, with the `jsonschema` package installed:
 
 ```bash
-python3 Meta/Agents/Skills/validate_diagrams.py
-python3 Meta/Agents/Knowledge/validate_knowledge.py
+python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json
 ```
 
-The skills and the catalogue come from <https://github.com/david-brandt-the-icelander/human-assisted-software-development> (`Agents/Skills` and `Agents/Knowledge`). Change them there and copy them here, so there is one version.
+The skills, the rules, the checker with the schemas and the fictional example in `Meta/Agents/` (`Skills`, `Knowledge`, `Zspace`, `Examples`) come from <https://github.com/david-brandt-the-icelander/human-assisted-software-development> (`Agents/Skills`, `Agents/Knowledge`, `Agents/Zspace`, `Agents/Examples`). Change them there and copy them here, so there is one version. Every file in `Meta/Agents/Examples` is fictional; never document it as part of this repository.
