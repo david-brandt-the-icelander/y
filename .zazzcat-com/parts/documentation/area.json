@@ -1,0 +1,28 @@
+{
+  "kind": "area",
+  "title": "Documentation",
+  "entities": [
+    {
+      "id": "documentation",
+      "title": "The documentation corpus",
+      "summary": "Y written up one capability at a time, each document for one reader, each statement marked by the knowledge-driven-development annotation convention.",
+      "purpose": "Language capabilities (language/), toolchain subsystems and the Core IR contract (toolchain/), and a journey (journeys/). No statement here claims to be implemented and verified; what the prototype does is in the tools' READMEs. Its blocked marks are Y's design agenda, each in the document where the decision bites.",
+      "boundaries": [
+        "Published as the documentation site, with Y-current-language-design.md; see [the deployment](.#deployment).",
+        "Y's goals and design principles stay in Y-current-language-design.md §§ 1, 2, 32, unmarked.",
+        "No build checks its marks: the prototype's tests check the examples, not these documents."
+      ],
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "documentation/README.md",
+          "symbol": "What is built, and what the marks mean"
+        },
+        {
+          "path": "documentation/README.md",
+          "symbol": "The state of this corpus"
+        }
+      ]
+    }
+  ]
+}

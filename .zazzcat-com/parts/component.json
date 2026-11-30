@@ -1,23 +1,31 @@
 {
   "kind": "component",
   "title": "y component diagram",
-  "description": "The repository's parts. The Y programming language has no source code here yet; the one part so far is the tooling that documents the repository in .dev folders.",
+  "description": "The repository's parts: the prototype toolchain, the examples and their runtime crates, and the tooling that documents the repository.",
   "sources": [
     {
       "path": "README.md",
-      "symbol": "y"
+      "symbol": "The toolchain"
     },
     {
-      "path": "AGENTS.md",
-      "symbol": "Architecture diagrams and knowledge files"
+      "path": "tools/y-compile/Cargo.toml",
+      "symbol": "dependencies"
     },
     {
-      "path": "Meta/Agents/Skills/validate_diagrams.py",
-      "symbol": "validate"
+      "path": "tools/bare-rust/Cargo.toml",
+      "symbol": "dev-dependencies"
     },
     {
-      "path": "Meta/Agents/Knowledge/validate_knowledge.py",
-      "symbol": "main"
+      "path": "tools/paths/rebare.sh",
+      "symbol": "rebare.sh"
+    },
+    {
+      "path": "tools/paths/ytree.py",
+      "symbol": "tree"
+    },
+    {
+      "path": "Meta/Agents/Zspace/check.py",
+      "symbol": "check.py"
     }
   ],
   "components": [
@@ -28,18 +36,133 @@
       "area": "."
     },
     {
+      "id": "y-parse",
+      "name": "y-parse",
+      "responsibility": "Parses Y source into a syntax tree, as a Rust library and as a command that prints the tree as JSON.",
+      "area": "tools/y-parse"
+    },
+    {
+      "id": "y-compile",
+      "name": "y-compile",
+      "responsibility": "The prototype Y compiler: lowers an example's Y source to bare Rust bodies, constraint files and y-facts.json.",
+      "area": "tools/y-compile"
+    },
+    {
+      "id": "bare-rust",
+      "name": "bare-rust",
+      "responsibility": "Strips Rust to bare bodies and constraint files, weaves them back into Rust, and checks the constraints.",
+      "area": "tools/bare-rust"
+    },
+    {
+      "id": "paths",
+      "name": "Path tools",
+      "responsibility": "Scripts that enumerate each example's execution paths, remake its bare files and check that its tests take the paths they claim.",
+      "area": "tools/paths"
+    },
+    {
+      "id": "examples",
+      "name": "Examples",
+      "responsibility": "Programs written in Y and taken through the pipeline to Rust, and the runtime crates the lowered Rust calls.",
+      "area": "examples",
+      "diagram": "examples#component"
+    },
+    {
       "id": "agents",
-      "name": "Skills and knowledge catalogue (Meta/Agents)",
-      "responsibility": "How .dev files are written, and the validators that check them; copied from human-assisted-software-development.",
+      "name": "Skills, schemas and checker (Meta/Agents)",
+      "responsibility": "How the zspace is written, its schema and the checker that validates it; copied from human-assisted-software-development.",
       "area": "Meta/Agents"
+    },
+    {
+      "id": "rust-toolchain",
+      "name": "Rust toolchain (cargo, rustc)",
+      "responsibility": "Builds and checks the crates; bare-rust runs cargo check, clippy and cargo test, and reads rustc's MIR for externals.",
+      "external": true
     }
   ],
   "relationships": [
     {
       "from": "y",
+      "to": "y-parse",
+      "kind": "contains",
+      "description": "Part of the repository (tools/y-parse)."
+    },
+    {
+      "from": "y",
+      "to": "y-compile",
+      "kind": "contains",
+      "description": "Part of the repository (tools/y-compile)."
+    },
+    {
+      "from": "y",
+      "to": "bare-rust",
+      "kind": "contains",
+      "description": "Part of the repository (tools/bare-rust)."
+    },
+    {
+      "from": "y",
+      "to": "paths",
+      "kind": "contains",
+      "description": "Part of the repository (tools/paths)."
+    },
+    {
+      "from": "y",
+      "to": "examples",
+      "kind": "contains",
+      "description": "Part of the repository (examples)."
+    },
+    {
+      "from": "y",
       "to": "agents",
       "kind": "contains",
-      "description": "Part of the repository."
+      "description": "Part of the repository (Meta/Agents)."
+    },
+    {
+      "from": "y-compile",
+      "to": "y-parse",
+      "kind": "depends-on",
+      "description": "Parses each Y file with y_parse::parse_file (a path dependency)."
+    },
+    {
+      "from": "y-compile",
+      "to": "bare-rust",
+      "kind": "depends-on",
+      "description": "Strips the typed Rust it lowers with bare-rust's own strip, in memory (a path dependency)."
+    },
+    {
+      "from": "y-compile",
+      "to": "examples",
+      "kind": "depends-on",
+      "description": "Reads the runtime crate examples/y-runtime for the methods the lowering has no rule for (a path dependency)."
+    },
+    {
+      "from": "bare-rust",
+      "to": "y-parse",
+      "kind": "depends-on",
+      "description": "Its example checks (tests/y_examples.rs and the y_paths, y_levels and y_lint modules) read the Y source's tree; a dev-dependency only."
+    },
+    {
+      "from": "bare-rust",
+      "to": "rust-toolchain",
+      "kind": "depends-on",
+      "description": "weave and check run cargo; externals reads rustc's MIR."
+    },
+    {
+      "from": "paths",
+      "to": "y-parse",
+      "kind": "depends-on",
+      "description": "ytree.py builds the y-parse command with cargo and reads its JSON trees."
+    },
+    {
+      "from": "paths",
+      "to": "bare-rust",
+      "kind": "depends-on",
+      "description": "rebare.sh runs bare-rust strip, libfmt and weave, then bare-rust's y_examples tests."
+    },
+    {
+      "from": "paths",
+      "to": "y-compile",
+      "kind": "depends-on",
+      "description": "rebare.sh --from-y takes the bare files from y-compile."
     }
   ]
 }

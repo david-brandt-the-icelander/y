@@ -1,0 +1,24 @@
+{
+  "kind": "configuration",
+  "title": "Settings the path tools read",
+  "entities": [
+    {
+      "id": "ytrace-work",
+      "title": "trace.py's work folder",
+      "summary": "Where trace.py copies the example and keeps its cargo target folder between runs.",
+      "key": "YTRACE_WORK",
+      "type": "path",
+      "sensitive": false,
+      "default": "y-trace in the system's temporary folder",
+      "scope": "One run of trace.py",
+      "takesEffect": "At each run",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "tools/paths/README.md",
+          "symbol": "Path tools"
+        }
+      ]
+    }
+  ]
+}

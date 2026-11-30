@@ -1,0 +1,27 @@
+{
+  "kind": "area",
+  "title": "Examples",
+  "entities": [
+    {
+      "id": "examples",
+      "title": "Examples",
+      "summary": "Programs written in Y and taken through the whole pipeline to Rust, and the runtime crates the lowered Rust calls.",
+      "purpose": "Each program folder is a Cargo crate holding the Y source (y/src), the bare bodies and constraint files it lowers to (bare/), and the Rust bare-rust weave makes of them (src/), with a README on the lowering. The hand-written Rust stays the reference; y-compile now lowers every example by the same rules. The y-* crates are the hand-written runtime and standard-library modules that lowered code calls.",
+      "boundaries": [
+        "Never edit bare/ by hand: tools/paths/rebare.sh remakes it.",
+        "The tests of every example cover every execution path of its module that needs a test."
+      ],
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "examples/README.md",
+          "symbol": "Examples"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Build and run an example"
+        }
+      ]
+    }
+  ]
+}

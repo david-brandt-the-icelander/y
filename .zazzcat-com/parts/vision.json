@@ -1,0 +1,43 @@
+{
+  "kind": "vision",
+  "title": "Why Y exists",
+  "entities": [
+    {
+      "id": "y",
+      "title": "A language whose compiler, not its reader, is the authority",
+      "summary": "Most Y source will be written by an AI agent and read by a human reviewer; the compiler decides what it means and whether it is safe and correct. AI proposes; deterministic tooling verifies.",
+      "problem": "When an agent writes the code, the facts a reviewer would otherwise hold in their head (what a function may mutate, whether it can suspend, whether a retry can charge a customer twice, which errors escape) are not established by anyone the reviewer can trust.",
+      "outcome": "Those facts are cheap for the compiler to compute and expensive to violate, while the source stays short enough that a human reads the diff. Y source is elaborated into a backend-neutral Core IR, lowered to Rust, Zig or C.",
+      "audience": [
+        "AI agents that write Y, and the humans who review it",
+        "Whoever decides what Y is, and whoever implements it (documentation/README.md, \"Written for\")"
+      ],
+      "nonGoals": [
+        "A natural-language programming system: English is not a source language, and no part of compilation consults a model.",
+        "AI in the trusted semantic core.",
+        "A Rust dialect, or Rust as Y's definition: Rust is a reference backend and an ownership oracle.",
+        "Exceptions, inheritance, reflection, ambient authority, undefined behaviour in safe Y, and garbage collection as the default memory strategy."
+      ],
+      "evidenceStatus": "documented",
+      "origin": "The README, the working design §§ 1–2 and the documentation's non-goals.",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Y"
+        },
+        {
+          "path": "Y-current-language-design.md",
+          "symbol": "1. What Y is"
+        },
+        {
+          "path": "Y-current-language-design.md",
+          "symbol": "2. Primary design goals"
+        },
+        {
+          "path": "documentation/language/README.md",
+          "symbol": "What Y deliberately does not do"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "kind": "configuration",
+  "title": "Settings the steps read",
+  "entities": [
+    {
+      "id": "pages-token",
+      "title": "The token that publishes the site",
+      "summary": "A token that may push to this repository's contents; the deploy step refuses without it.",
+      "key": "Y_PAGES_GITHUB_TOKEN",
+      "type": "string (token)",
+      "sensitive": true,
+      "scope": "The pages pipeline's deploy step",
+      "takesEffect": "At each run",
+      "validation": "Must be set unless DEPLOY_DRY_RUN is.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/pages/deploy/run.sh",
+          "symbol": "Y_PAGES_GITHUB_TOKEN"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "Config keys"
+        }
+      ]
+    },
+    {
+      "id": "deploy-dry-run",
+      "title": "Dry run of the deploy step",
+      "summary": "When set, the deploy step needs no token, fetches and pushes nothing, and shows the commit it would push. For trying the step by hand only; no pipeline sets it.",
+      "key": "DEPLOY_DRY_RUN",
+      "type": "flag",
+      "sensitive": false,
+      "default": "unset",
+      "scope": "The pages pipeline's deploy step",
+      "takesEffect": "At each run",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/pages/deploy/run.sh",
+          "symbol": "DEPLOY_DRY_RUN"
+        }
+      ]
+    }
+  ]
+}

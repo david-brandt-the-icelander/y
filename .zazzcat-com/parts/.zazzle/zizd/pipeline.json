@@ -1,0 +1,74 @@
+{
+  "kind": "pipeline",
+  "title": "y's pipelines",
+  "entities": [
+    {
+      "id": "checks",
+      "title": "checks: the validators and the tests",
+      "summary": "Checks the zspace, then tests every crate, then runs bare-rust's slow corpora tests.",
+      "trigger": "A change under tools/, examples/, Meta/, .zazzcat-com/ or .zazzle/zizd/checks/ (a newer run supersedes an older one).",
+      "checks": [
+        "check: python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json",
+        "test: corpora/fetch.sh, then cargo test --release in tools/y-parse, tools/y-compile and tools/bare-rust (without tests/corpora.rs), then cargo test in every crate of examples/, with Rust 1.97.0",
+        "corpora: corpora/fetch.sh, then bare-rust's tests/corpora.rs over the tool's own source, the golden file and six pinned crates"
+      ],
+      "notChecked": [
+        "tools/paths/trace.py, the check for the person changing an example.",
+        "The marks of the documentation corpus."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "checks: the validators and the tests"
+        },
+        {
+          "path": ".zazzle/zizd/checks/check/run.sh",
+          "symbol": "run.sh"
+        },
+        {
+          "path": ".zazzle/zizd/checks/test/run.sh",
+          "symbol": "run.sh"
+        },
+        {
+          "path": ".zazzle/zizd/checks/corpora/run.sh",
+          "symbol": "run.sh"
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "pages: the documentation site",
+      "summary": "Builds the documentation site with Jekyll and publishes it to the branch gh-pages.",
+      "trigger": "A change under documentation/, Y-current-language-design.md, .github/pages/ or .zazzle/zizd/pages/.",
+      "checks": [
+        "site: .github/pages/stage.py, then github-pages build; fails without an index.html",
+        "deploy: one commit of the built site plus .nojekyll pushed to gh-pages, never forced, nothing when unchanged; halts between sub-steps when asked (exit 75)"
+      ],
+      "secrets": [
+        "Y_PAGES_GITHUB_TOKEN"
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "pages: the documentation site"
+        },
+        {
+          "path": ".zazzle/zizd/pages/site/run.sh",
+          "symbol": "run.sh"
+        },
+        {
+          "path": ".zazzle/zizd/pages/deploy/run.sh",
+          "symbol": "run.sh"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "relates-to",
+          "ref": ".#deployment"
+        }
+      ]
+    }
+  ]
+}

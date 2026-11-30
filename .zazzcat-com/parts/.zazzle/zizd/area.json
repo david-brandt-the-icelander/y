@@ -1,0 +1,23 @@
+{
+  "kind": "area",
+  "title": "zizd pipelines",
+  "entities": [
+    {
+      "id": "zizd",
+      "title": "zizd pipelines",
+      "summary": "The steps zazzle's builders and deployers run for this repository: the checks pipeline and the pages pipeline.",
+      "purpose": "Each step is a folder PIPELINE/STEP/ with a Dockerfile and a run.sh. The pipeline definitions themselves live in the orchestrator; the README holds the copies that go there.",
+      "boundaries": [
+        "The pipeline files are kept in the orchestrator (continuous_integration_and_delivery), not here.",
+        "Key values are in the orchestrator's config files, never here; only their names are."
+      ],
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": ".zazzle/zizd/: y's zizd pipelines"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "kind": "component",
+  "title": "Examples component diagram",
+  "description": "The example programs and the runtime crates their lowered Rust depends on.",
+  "sources": [
+    {
+      "path": "examples/README.md",
+      "symbol": "Examples"
+    },
+    {
+      "path": "examples/checkers/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/hangman/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/memory/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/nim/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/snake/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/tic-tac-toe/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/warehouse/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/y-collections/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/y-http/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/y-string/Cargo.toml",
+      "symbol": "dependencies"
+    },
+    {
+      "path": "examples/y-window/Cargo.toml",
+      "symbol": "dependencies"
+    }
+  ],
+  "components": [
+    {
+      "id": "examples",
+      "name": "Examples",
+      "responsibility": "The examples folder.",
+      "area": "examples"
+    },
+    {
+      "id": "checkers",
+      "name": "checkers",
+      "responsibility": "English draughts in a window, against a computer whose searches spend a budget set by the level.",
+      "area": "examples/checkers"
+    },
+    {
+      "id": "hangman",
+      "name": "hangman",
+      "responsibility": "The word game at the terminal.",
+      "area": "examples/hangman"
+    },
+    {
+      "id": "memory",
+      "name": "memory",
+      "responsibility": "Matching pairs in a window, with pictures fetched from OpenMoji over an http capability.",
+      "area": "examples/memory"
+    },
+    {
+      "id": "nim",
+      "name": "nim",
+      "responsibility": "Taking counters from heaps at the terminal, against a computer that plays perfectly.",
+      "area": "examples/nim"
+    },
+    {
+      "id": "snake",
+      "name": "snake",
+      "responsibility": "The arcade game in a window, with a play loop tested with a fake window.",
+      "area": "examples/snake"
+    },
+    {
+      "id": "tic-tac-toe",
+      "name": "tic-tac-toe",
+      "responsibility": "Noughts and crosses at the terminal, against a computer that never loses.",
+      "area": "examples/tic-tac-toe"
+    },
+    {
+      "id": "warehouse",
+      "name": "warehouse",
+      "responsibility": "One day of a warehouse at the terminal: atomic regions over shared stock, supervised tasks, decimals and a schema with a migration.",
+      "area": "examples/warehouse"
+    },
+    {
+      "id": "y-runtime",
+      "name": "y-runtime",
+      "responsibility": "The Y runtime that lowered code calls, and the standard library's native functions the examples use: capabilities, list operations, numbers, deadlines, shared state, tasks, arenas, stores and durable commands.",
+      "area": "examples/y-runtime"
+    },
+    {
+      "id": "y-collections",
+      "name": "y-collections",
+      "responsibility": "The standard library's collections and mappings as Rust types, each offering only what its constraints allow.",
+      "area": "examples/y-collections"
+    },
+    {
+      "id": "y-string",
+      "name": "y-string",
+      "responsibility": "standard.string: strings of runes normalised to NFC, and ASCII strings.",
+      "area": "examples/y-string"
+    },
+    {
+      "id": "y-http",
+      "name": "y-http",
+      "responsibility": "The native functions of standard.http: the http<service=…> capability over ureq, and fakes of it for tests.",
+      "area": "examples/y-http"
+    },
+    {
+      "id": "y-window",
+      "name": "y-window",
+      "responsibility": "The native functions of standard.window: the window capability drawn with Macroquad, and a fake of it for tests.",
+      "area": "examples/y-window"
+    },
+    {
+      "id": "openmoji",
+      "name": "OpenMoji",
+      "responsibility": "The outside site memory fetches its pictures from, declared in its Y source as the service openmoji.",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "examples",
+      "to": "checkers",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/checkers)."
+    },
+    {
+      "from": "examples",
+      "to": "hangman",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/hangman)."
+    },
+    {
+      "from": "examples",
+      "to": "memory",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/memory)."
+    },
+    {
+      "from": "examples",
+      "to": "nim",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/nim)."
+    },
+    {
+      "from": "examples",
+      "to": "snake",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/snake)."
+    },
+    {
+      "from": "examples",
+      "to": "tic-tac-toe",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/tic-tac-toe)."
+    },
+    {
+      "from": "examples",
+      "to": "warehouse",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/warehouse)."
+    },
+    {
+      "from": "examples",
+      "to": "y-runtime",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/y-runtime)."
+    },
+    {
+      "from": "examples",
+      "to": "y-collections",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/y-collections)."
+    },
+    {
+      "from": "examples",
+      "to": "y-string",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/y-string)."
+    },
+    {
+      "from": "examples",
+      "to": "y-http",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/y-http)."
+    },
+    {
+      "from": "examples",
+      "to": "y-window",
+      "kind": "contains",
+      "description": "A crate of the examples folder (examples/y-window)."
+    },
+    {
+      "from": "checkers",
+      "to": "y-collections",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/checkers/Cargo.toml."
+    },
+    {
+      "from": "checkers",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/checkers/Cargo.toml."
+    },
+    {
+      "from": "checkers",
+      "to": "y-string",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/checkers/Cargo.toml."
+    },
+    {
+      "from": "checkers",
+      "to": "y-window",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/checkers/Cargo.toml."
+    },
+    {
+      "from": "hangman",
+      "to": "y-collections",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/hangman/Cargo.toml."
+    },
+    {
+      "from": "hangman",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/hangman/Cargo.toml."
+    },
+    {
+      "from": "hangman",
+      "to": "y-string",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/hangman/Cargo.toml."
+    },
+    {
+      "from": "memory",
+      "to": "y-collections",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/memory/Cargo.toml."
+    },
+    {
+      "from": "memory",
+      "to": "y-http",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/memory/Cargo.toml."
+    },
+    {
+      "from": "memory",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/memory/Cargo.toml."
+    },
+    {
+      "from": "memory",
+      "to": "y-string",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/memory/Cargo.toml."
+    },
+    {
+      "from": "memory",
+      "to": "y-window",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/memory/Cargo.toml."
+    },
+    {
+      "from": "nim",
+      "to": "y-collections",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/nim/Cargo.toml."
+    },
+    {
+      "from": "nim",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/nim/Cargo.toml."
+    },
+    {
+      "from": "nim",
+      "to": "y-string",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/nim/Cargo.toml."
+    },
+    {
+      "from": "snake",
+      "to": "y-collections",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/snake/Cargo.toml."
+    },
+    {
+      "from": "snake",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/snake/Cargo.toml."
+    },
+    {
+      "from": "snake",
+      "to": "y-string",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/snake/Cargo.toml."
+    },
+    {
+      "from": "snake",
+      "to": "y-window",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/snake/Cargo.toml."
+    },
+    {
+      "from": "tic-tac-toe",
+      "to": "y-collections",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/tic-tac-toe/Cargo.toml."
+    },
+    {
+      "from": "tic-tac-toe",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/tic-tac-toe/Cargo.toml."
+    },
+    {
+      "from": "tic-tac-toe",
+      "to": "y-string",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/tic-tac-toe/Cargo.toml."
+    },
+    {
+      "from": "warehouse",
+      "to": "y-collections",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/warehouse/Cargo.toml."
+    },
+    {
+      "from": "warehouse",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/warehouse/Cargo.toml."
+    },
+    {
+      "from": "warehouse",
+      "to": "y-string",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/warehouse/Cargo.toml."
+    },
+    {
+      "from": "y-collections",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/y-collections/Cargo.toml."
+    },
+    {
+      "from": "y-http",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/y-http/Cargo.toml."
+    },
+    {
+      "from": "y-string",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/y-string/Cargo.toml."
+    },
+    {
+      "from": "y-window",
+      "to": "y-runtime",
+      "kind": "depends-on",
+      "description": "A path dependency in examples/y-window/Cargo.toml."
+    },
+    {
+      "from": "memory",
+      "to": "openmoji",
+      "kind": "depends-on",
+      "description": "Fetches its pictures over HTTP through y-http."
+    }
+  ]
+}

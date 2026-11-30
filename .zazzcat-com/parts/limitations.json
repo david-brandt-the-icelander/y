@@ -1,0 +1,64 @@
+{
+  "kind": "limitations",
+  "title": "What the prototype does not do",
+  "entities": [
+    {
+      "id": "rust-only",
+      "title": "Lowers to Rust only, with no Core IR",
+      "summary": "The prototype compiler lowers the examples' Y to Rust. There is no backend-neutral Core IR as a separate artifact, no Zig or C backend, no oracle projection and none of the runtime-generation machinery.",
+      "impact": "Most of the design (documentation/) describes what is not built; no statement there claims to be implemented and verified.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Y"
+        },
+        {
+          "path": "documentation/README.md",
+          "symbol": "What is built, and what the marks mean"
+        }
+      ]
+    },
+    {
+      "id": "illustrative-syntax",
+      "title": "The syntax is illustrative",
+      "summary": "The language is specified in prose and its syntax is still illustrative; the parser accepts the forms the examples and the compiler's test programs write.",
+      "impact": "A Y program that the parser accepts today may not be valid Y when the syntax is fixed.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Y"
+        },
+        {
+          "path": "Y-current-language-design.md",
+          "symbol": "31. Strongly favored but not yet fully frozen"
+        },
+        {
+          "path": "tools/y-parse/README.md",
+          "symbol": "Forms the proposal does not fix"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "relates-to",
+          "ref": "tools/y-parse#limitations"
+        }
+      ]
+    },
+    {
+      "id": "window-examples",
+      "title": "Windowed examples need a desktop",
+      "summary": "checkers, memory and snake open a window with Macroquad and need a desktop with the usual graphics libraries; their tests run without one.",
+      "impact": "cargo run of those examples fails on a machine without a display.",
+      "workaround": "Run their tests (cargo test), which use a fake window.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Build and run an example"
+        }
+      ]
+    }
+  ]
+}

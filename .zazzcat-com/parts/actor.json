@@ -1,0 +1,118 @@
+{
+  "kind": "actor",
+  "title": "Who uses Y and its tools",
+  "description": "The agents and people who write Y, review it, and change the toolchain and the examples.",
+  "sources": [
+    {
+      "path": "README.md",
+      "symbol": "Y"
+    },
+    {
+      "path": "documentation/journeys/agent-writes-a-function.md",
+      "symbol": "Journey: an agent writes a function"
+    },
+    {
+      "path": "examples/README.md",
+      "symbol": "Examples"
+    },
+    {
+      "path": "tools/paths/README.md",
+      "symbol": "Path tools"
+    }
+  ],
+  "entities": [
+    {
+      "id": "coding-agent",
+      "name": "Coding agent",
+      "description": "An AI agent that writes and refactors Y source from a human's request; Y is designed on the assumption that most Y source is written this way.",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Y"
+        },
+        {
+          "path": "documentation/journeys/agent-writes-a-function.md",
+          "symbol": "Journey: an agent writes a function"
+        }
+      ],
+      "actorKind": "agent",
+      "details": "The README and the working design (§ 1) name the agent as Y's primary programmer, whose output is only a proposal the compiler accepts or rejects. The journey in documentation/journeys/agent-writes-a-function.md follows it from a request to a commit. No code in the repository identifies an agent; the prototype's commands treat every caller alike.",
+      "goals": [
+        "To add a capability to a Y program and have the compiler, not a reviewer, establish that it is safe ([an agent writes a function](documentation#user-journey/agent-writes-a-function), a journey the prototype does not support yet)."
+      ],
+      "reach": [
+        "The toolchain's commands, run locally: today the prototype's [y-parse](tools/y-parse#operation) and [y-compile](tools/y-compile#operation)."
+      ],
+      "notToBeConfusedWith": [
+        "The [toolchain developer](.#actor/toolchain-developer), who may also be an agent but changes the compiler, the examples and their lowering rather than writing a Y program."
+      ]
+    },
+    {
+      "id": "reviewer",
+      "name": "Human reviewer",
+      "description": "A person who reads the Y an agent wrote, and its diff, before it is committed.",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Y"
+        },
+        {
+          "path": "documentation/journeys/agent-writes-a-function.md",
+          "symbol": "Journey: an agent writes a function"
+        }
+      ],
+      "actorKind": "person",
+      "details": "The README says Y source is written by an agent and read by a human reviewer; the journey's actor works \"with a human reviewing the result\", and step 13 (updating the documentation's marks) has the reviewer as its only check. Nothing in the code identifies a reviewer.",
+      "goals": [
+        "To review a change without having to hold in their head what a function may mutate, whether it can suspend or which errors escape ([an agent writes a function](documentation#user-journey/agent-writes-a-function))."
+      ],
+      "reach": [
+        "The source and the diff; the journey's diagnostics and reports are not built yet."
+      ],
+      "notToBeConfusedWith": [
+        "The [coding agent](.#actor/coding-agent), who writes the change the reviewer reads."
+      ]
+    },
+    {
+      "id": "toolchain-developer",
+      "name": "Toolchain developer",
+      "description": "A person or agent who changes the prototype toolchain, an example or its lowering, and checks the result with the repository's tools.",
+      "sources": [
+        {
+          "path": "examples/README.md",
+          "symbol": "Examples"
+        },
+        {
+          "path": "tools/paths/rebare.sh",
+          "symbol": "rebare.sh"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "checks: the validators and the tests"
+        }
+      ],
+      "actorKind": "person",
+      "details": "examples/README.md tells whoever changes an example's Y or Rust to remake its bare files with tools/paths/rebare.sh and check its paths with trace.py; .zazzle/zizd/README.md calls trace.py \"a check for the person changing an example\". The tools' READMEs give the commands they run. The commands check no identity: anyone with a checkout and a Rust toolchain can run them.",
+      "goals": [
+        "To change an example and know its lowering and its tests still cover every path ([remake and check an example](tools/paths#use-case/recheck-an-example)).",
+        "To lower an example from Y and compare the result with the hand lowering ([y-compile](tools/y-compile#operation), [lowering Y to bare Rust](tools/y-compile#feature/lower-y))."
+      ],
+      "reach": [
+        "The command line in a checkout: cargo in each crate, [the path scripts](tools/paths#operation), [bare-rust's commands](tools/bare-rust#operation)."
+      ],
+      "notToBeConfusedWith": [
+        "The [coding agent](.#actor/coding-agent) of the design, who writes Y programs; the toolchain developer works on the compiler and its examples."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "documentation#user-journey",
+      "relationship": "The journey of the coding agent and the reviewer."
+    },
+    {
+      "ref": "tools/paths#use-case",
+      "relationship": "The use case of the toolchain developer."
+    }
+  ]
+}

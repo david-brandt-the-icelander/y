@@ -5,25 +5,35 @@
     {
       "id": "folder",
       "title": "y",
-      "summary": "The repository of the Y programming language. It holds no source code yet: only its README, its license and the tooling that documents it.",
-      "purpose": "The repository root holds the README that names the project, the Mozilla Public License 2.0 it is released under, the agent instructions in AGENTS.md, and the skills and knowledge catalogue the .dev files follow in Meta/Agents/.",
+      "summary": "The repository of the Y programming language: its design in prose, a prototype toolchain that lowers Y to Rust, and example programs that build and pass their tests.",
+      "purpose": "Holds the language's working design (Y-current-language-design.md), the documentation corpus (documentation/) and the proposals behind it (proposal/); the prototype toolchain in tools/ (y-parse, y-compile, bare-rust and the path scripts); and the Y programs in examples/ with the runtime crates their lowered Rust calls. Each Rust crate builds and tests with cargo from its own folder.",
       "boundaries": [
         "The repository is released under the Mozilla Public License, version 2.0 (LICENSE).",
-        "Meta/Agents/Skills and Meta/Agents/Knowledge are copies of Agents/Skills and Agents/Knowledge in the human-assisted-software-development repository, changed there and copied here."
+        "The toolchain is a prototype: it lowers Y to Rust only, and the syntax in every example is illustrative; see [the limitations](.#limitations).",
+        "riff.md, the conversation the design came out of, is not part of this repository (documentation/README.md).",
+        "The pipelines that build, test and publish the repository run in zazzle's orchestrator; this repository holds only their steps, in .zazzle/zizd/."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "README.md",
-          "symbol": "y"
+          "symbol": "Y"
+        },
+        {
+          "path": "README.md",
+          "symbol": "The toolchain"
         },
         {
           "path": "LICENSE",
           "symbol": "Mozilla Public License Version 2.0"
         },
         {
-          "path": "AGENTS.md",
-          "symbol": "Architecture diagrams and knowledge files"
+          "path": "documentation/README.md",
+          "symbol": "Where Y is written down"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": ".zazzle/zizd/: y's zizd pipelines"
         }
       ],
       "links": [
@@ -36,12 +46,12 @@
           "label": "Agent instructions"
         },
         {
-          "path": ".#component",
-          "label": "The repository's parts"
+          "path": "Y-current-language-design.md",
+          "label": "The working design"
         },
         {
-          "url": "https://github.com/david-brandt-the-icelander/human-assisted-software-development",
-          "label": "human-assisted-software-development"
+          "path": ".#component",
+          "label": "The repository's parts"
         }
       ]
     }

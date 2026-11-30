@@ -1,0 +1,56 @@
+{
+  "kind": "operation",
+  "title": "y-compile commands",
+  "description": "The y-compile command line: lower an example's Y to bare files, or to the typed Rust it strips.",
+  "evidenceStatus": "source-verified",
+  "sources": [
+    {
+      "path": "tools/y-compile/src/main.rs",
+      "symbol": "main"
+    },
+    {
+      "path": "tools/y-compile/src/lib.rs",
+      "symbol": "compile"
+    }
+  ],
+  "entities": [
+    {
+      "id": "compile",
+      "name": "Compile an example",
+      "description": "Lowers the example in the given folder and writes its bare bodies, constraint files and y-facts.json to --out, and the typed Rust it strips to --rust; either or both.",
+      "sources": [
+        {
+          "path": "tools/y-compile/src/main.rs",
+          "symbol": "main"
+        },
+        {
+          "path": "tools/y-compile/src/lib.rs",
+          "symbol": "compile"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/y-compile/src/main.rs",
+        "symbol": "main"
+      },
+      "action": "command",
+      "transport": "Command line: y-compile <example dir> --out <dir> [--rust <dir>]",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The files written, and a report on standard output.",
+      "failures": [
+        "No folder, or neither --out nor --rust: prints the usage and exits with status 2.",
+        "y/src holds no module, or a Y file does not parse: y-compile: <error> and status 1.",
+        "A lint error, or a form the lowering cannot give: the errors as file:line: message, and status 1."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "tools/y-compile#feature",
+      "relationship": "The lowering this command runs."
+    },
+    {
+      "ref": "tools/paths#use-case",
+      "relationship": "rebare.sh --from-y calls it."
+    }
+  ]
+}

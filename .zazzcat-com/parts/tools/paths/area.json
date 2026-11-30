@@ -1,0 +1,23 @@
+{
+  "kind": "area",
+  "title": "Path tools",
+  "entities": [
+    {
+      "id": "paths",
+      "title": "Path tools",
+      "summary": "Scripts that keep the examples in step with their execution paths (Y § 3.5, § 3.14).",
+      "purpose": "Enumerate the paths of a Y module, regenerate an example's bare/ files and bare/y-facts.json from its hand-written Rust (or take them from y-compile), and run the tests to see which paths they take. Written before the compiler, they stand in for the parts of one the examples need.",
+      "boundaries": [
+        "Python 3 and a Rust toolchain, nothing else; Y is read through y-parse by way of ytree.py.",
+        "yp.py and ylint.py each have a Rust twin in tools/bare-rust/tests (y_paths, y_lint): change both together."
+      ],
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "tools/paths/README.md",
+          "symbol": "Path tools"
+        }
+      ]
+    }
+  ]
+}

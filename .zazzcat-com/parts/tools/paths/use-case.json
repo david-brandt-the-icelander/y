@@ -1,0 +1,213 @@
+{
+  "kind": "use-case",
+  "title": "Changing an example",
+  "description": "How a toolchain developer remakes and checks an example after changing it.",
+  "evidenceStatus": "source-verified",
+  "sources": [
+    {
+      "path": "examples/README.md",
+      "symbol": "Examples"
+    },
+    {
+      "path": "tools/paths/rebare.sh",
+      "symbol": "rebare.sh"
+    }
+  ],
+  "entities": [
+    {
+      "id": "recheck-an-example",
+      "name": "Remake and check an example",
+      "description": "After changing an example's Y or Rust, the developer remakes its bare files and checks that its tests cover and take every path.",
+      "sources": [
+        {
+          "path": "examples/README.md",
+          "symbol": "Examples"
+        },
+        {
+          "path": "tools/paths/rebare.sh",
+          "symbol": "rebare.sh"
+        }
+      ],
+      "actor": "Toolchain developer",
+      "actorRef": ".#actor/toolchain-developer",
+      "goal": "An example whose bare files match its source and whose tests take every path that needs a test.",
+      "preconditions": [
+        "A checkout with Python 3 and a Rust toolchain.",
+        "The example's Y or Rust has been edited (uncommitted edits are fine: the scripts find facts again through git's HEAD)."
+      ],
+      "postconditions": [
+        "examples/<example>/bare/ and bare/y-facts.json are remade.",
+        "The example's y_examples checks have run, and trace.py has reported on every path."
+      ],
+      "flow": [
+        {
+          "id": "edit",
+          "actor": "Toolchain developer",
+          "actorRef": ".#actor/toolchain-developer",
+          "participantKind": "actor",
+          "action": "Edits the example's Y source or its Rust.",
+          "sources": [
+            {
+              "path": "examples/README.md",
+              "symbol": "Examples"
+            }
+          ]
+        },
+        {
+          "id": "run-rebare",
+          "actor": "Toolchain developer",
+          "actorRef": ".#actor/toolchain-developer",
+          "participantKind": "actor",
+          "action": "Runs tools/paths/rebare.sh <example>.",
+          "sources": [
+            {
+              "path": "tools/paths/rebare.sh",
+              "symbol": "rebare.sh"
+            }
+          ]
+        },
+        {
+          "id": "build",
+          "actor": "rebare.sh",
+          "participantKind": "system",
+          "action": "Builds bare-rust and y-parse with cargo.",
+          "sources": [
+            {
+              "path": "tools/paths/rebare.sh",
+              "symbol": "rebare.sh"
+            }
+          ]
+        },
+        {
+          "id": "strip",
+          "actor": "rebare.sh",
+          "participantKind": "system",
+          "action": "Strips the example's Rust with bare-rust strip, rebuilds the bare bodies and constraint files with regen.py, formats them with bare-rust libfmt, and rewrites bare/y-facts.json with pathfacts.py.",
+          "sources": [
+            {
+              "path": "tools/paths/rebare.sh",
+              "symbol": "rebare.sh"
+            },
+            {
+              "path": "tools/paths/regen.py",
+              "symbol": "regen.py"
+            },
+            {
+              "path": "tools/paths/pathfacts.py",
+              "symbol": "pathfacts.py"
+            }
+          ]
+        },
+        {
+          "id": "lint",
+          "actor": "rebare.sh",
+          "participantKind": "system",
+          "action": "Runs ylint.py on the example's Y files.",
+          "sources": [
+            {
+              "path": "tools/paths/rebare.sh",
+              "symbol": "rebare.sh"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "actor": "rebare.sh",
+          "participantKind": "system",
+          "action": "Runs the example's checks in bare-rust's tests/y_examples.rs: weave and strip back, valid constraint files, and facts that match the Y source, including that the paths the tests cover are the module's paths.",
+          "sources": [
+            {
+              "path": "tools/bare-rust/tests/y_examples.rs",
+              "symbol": "facts_match_the_y_source_and_the_bare_bodies"
+            }
+          ]
+        },
+        {
+          "id": "run-trace",
+          "actor": "Toolchain developer",
+          "actorRef": ".#actor/toolchain-developer",
+          "participantKind": "actor",
+          "action": "Runs python3 tools/paths/trace.py examples/<example> <module>.",
+          "sources": [
+            {
+              "path": "examples/README.md",
+              "symbol": "Examples"
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "actor": "trace.py",
+          "participantKind": "system",
+          "action": "Runs the tests with every decision instrumented and compares the paths taken with the paths claimed.",
+          "sources": [
+            {
+              "path": "tools/paths/trace.py",
+              "symbol": "main"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "strip",
+          "condition": "regen.py fails.",
+          "outcome": "rebare.sh prints its output and stops with status 1.",
+          "sources": [
+            {
+              "path": "tools/paths/rebare.sh",
+              "symbol": "rebare.sh"
+            }
+          ]
+        },
+        {
+          "atStep": "check",
+          "condition": "The paths the tests cover and the module's paths differ, or another check fails.",
+          "outcome": "cargo test fails, naming the check.",
+          "sources": [
+            {
+              "path": "tools/bare-rust/tests/y_examples.rs",
+              "symbol": "facts_match_the_y_source_and_the_bare_bodies"
+            }
+          ]
+        },
+        {
+          "atStep": "trace",
+          "condition": "A test does not take the path it claims, or a path is never taken or claimed.",
+          "outcome": "trace.py lists each and exits with status 1.",
+          "sources": [
+            {
+              "path": "tools/paths/trace.py",
+              "symbol": "main"
+            }
+          ]
+        },
+        {
+          "atStep": "run-rebare",
+          "condition": "The developer passes --from-y.",
+          "outcome": "bare/ comes from y-compile and src/ from its weave, so the checks compare the compiler's lowering with the hand-written one; git checkout examples/<example>/src restores the latter.",
+          "sources": [
+            {
+              "path": "tools/paths/rebare.sh",
+              "symbol": "rebare.sh"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "tools/paths#operation",
+      "relationship": "The scripts the steps run."
+    },
+    {
+      "ref": "tools/bare-rust#operation",
+      "relationship": "strip, libfmt and weave, which rebare.sh calls."
+    },
+    {
+      "ref": "examples#verification",
+      "relationship": "The check this use case ends in."
+    }
+  ]
+}
