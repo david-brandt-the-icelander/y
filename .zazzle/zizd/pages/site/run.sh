@@ -1,4 +1,4 @@
-# Builds the documentation site as pages.yml's build job does: .github/pages/stage.py stages documentation/ and the
+# Builds the documentation site as the removed pages.yml's build job did: .github/pages/stage.py stages documentation/ and the
 # language design, then the github-pages gem builds it with Jekyll (as the action's entrypoint.sh calls it). Leaves:
 #   site.tar.gz   the built site (_site), packed: it is many small files, and `deploy` publishes it whole
 #   BUILD         the commit

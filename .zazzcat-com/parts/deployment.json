@@ -1,7 +1,7 @@
 {
   "kind": "deployment",
   "title": "The documentation site",
-  "description": "How documentation/ and the working design are built into a Jekyll site and published to GitHub Pages from the branch gh-pages by the zizd pages pipeline.",
+  "description": "How documentation/ and the working design are built into a Jekyll site and pushed to the branch gh-pages by the zizd pages pipeline; GitHub Pages is not used, so nothing serves the site.",
   "evidenceStatus": "documented",
   "sources": [
     {
@@ -22,7 +22,7 @@
     },
     {
       "path": ".zazzle/zizd/README.md",
-      "symbol": "pages: the documentation site"
+      "symbol": "GitHub Pages"
     }
   ],
   "nodes": [
@@ -42,20 +42,7 @@
       "id": "github-repository",
       "name": "GitHub repository, branch gh-pages",
       "kind": "external-service",
-      "description": "The repository's gh-pages branch, which holds the built site plus .nojekyll."
-    },
-    {
-      "id": "github-pages",
-      "name": "GitHub Pages",
-      "kind": "external-service",
-      "description": "Serves the site, once the repository's Pages source is the branch gh-pages.",
-      "condition": "Only after the cutover the zizd README describes; see the open decision on it."
-    },
-    {
-      "id": "reader",
-      "name": "Reader's browser",
-      "kind": "client",
-      "description": "Whoever reads the documentation site."
+      "description": "The repository's gh-pages branch, which the deploy step writes the built site plus .nojekyll to. Nothing reads it: GitHub Pages is not used, and the branch does not exist until the step first runs."
     }
   ],
   "artifacts": [
@@ -79,18 +66,6 @@
       "to": "github-repository",
       "kind": "connects-to",
       "description": "Pushes one commit to gh-pages over HTTPS with git, never forced, nothing when the site did not change."
-    },
-    {
-      "from": "github-pages",
-      "to": "github-repository",
-      "kind": "connects-to",
-      "description": "Serves the branch gh-pages."
-    },
-    {
-      "from": "reader",
-      "to": "github-pages",
-      "kind": "connects-to",
-      "description": "Reads the site over HTTPS."
     }
   ]
 }

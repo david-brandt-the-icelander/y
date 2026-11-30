@@ -38,8 +38,8 @@
     },
     {
       "id": "pages",
-      "title": "pages: the documentation site",
-      "summary": "Builds the documentation site with Jekyll and publishes it to the branch gh-pages.",
+      "title": "pages: the documentation site (not served)",
+      "summary": "Builds the documentation site with Jekyll and pushes it to the branch gh-pages. GitHub Pages is not used, so nothing serves what it publishes.",
       "trigger": "A change under documentation/, Y-current-language-design.md, .github/pages/ or .zazzle/zizd/pages/.",
       "checks": [
         "site: .github/pages/stage.py, then github-pages build; fails without an index.html",
@@ -67,7 +67,14 @@
         {
           "relation": "relates-to",
           "ref": ".#deployment"
+        },
+        {
+          "relation": "relates-to",
+          "ref": ".zazzle/zizd#decisions/pages-cutover"
         }
+      ],
+      "notChecked": [
+        "That the site is served anywhere: GitHub Pages is not used."
       ]
     }
   ]
