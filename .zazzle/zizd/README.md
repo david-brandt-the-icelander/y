@@ -10,7 +10,7 @@ the copies below are what goes there.
 
 | Step | Phase | Image | What it does | Leaves in `/zazzle/output` |
 |---|---|---|---|---|
-| `check` | build | `python:3.13.9-slim`, jsonschema 4.26.0 | both `.dev` validators, as `AGENTS.md` says | nothing |
+| `check` | build | `python:3.13.9-slim`, jsonschema 4.26.0 | the zspace checker, as `AGENTS.md` says | nothing |
 | `test` | build | `rust:1.97.0-trixie` with rustfmt, rust-src and the cross targets of `corpora/fetch.sh`, Node 26.13.1 (tree-sitter, for bare-rust's generated parser), python3, libasound2-dev | `tools/bare-rust/corpora/fetch.sh`, then `cargo test --release` in `tools/y-parse`, `tools/y-compile` and `tools/bare-rust` (whose tests also check every example's paths against its tests) except bare-rust's `tests/corpora.rs`, then `cargo test` in every crate of `examples/`, as `README.md` says; one shared target folder | nothing |
 | `corpora` | build | the `test` image | `tools/bare-rust/corpora/fetch.sh`, then bare-rust's `tests/corpora.rs` (proposal 9's checks over the tool's own source, the golden file and six pinned crates, each built with cargo) | nothing |
 
@@ -18,7 +18,7 @@ the copies below are what goes there.
 {
   "id": "david-brandt-the-icelander/y:checks",
   "repos": ["https://github.com/david-brandt-the-icelander/y.git"],
-  "paths": ["tools/**", "examples/**", "Meta/**", "**/.dev/**", ".zazzle/zizd/checks/**"],
+  "paths": ["tools/**", "examples/**", "Meta/**", ".zazzcat-com/**", ".zazzle/zizd/checks/**"],
   "steps": [
     { "name": "check", "path": ".zazzle/zizd/checks/check" },
     { "name": "test", "path": ".zazzle/zizd/checks/test" },
