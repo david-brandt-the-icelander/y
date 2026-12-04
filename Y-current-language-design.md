@@ -1088,7 +1088,9 @@ The following are part of the current direction but still have meaningful design
 - direct native backend architecture;
 - garbage collection versus region/ownership strategies for selected types;
 - macro/metaprogramming model;
-- exact ABI and foreign-function interface.
+- exact ABI and foreign-function interface;
+- behaviour declarations (actors, use cases, journeys, features and abilities) with the acceptance tests, approvals,
+  requirements and limitations they oblige: [`proposal/behaviour-in-the-language.md`](proposal/behaviour-in-the-language.md).
 
 ---
 
