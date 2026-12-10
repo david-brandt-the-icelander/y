@@ -7,7 +7,7 @@
       "title": "Whether the zspace's capability is Y's ability",
       "summary": "The zspace standard calls what an area can do for someone a capability; Y already calls its authority values capabilities, so the behaviour draft names the declaration `ability`.",
       "status": "open",
-      "context": "Y's capabilities (`injected` parameters, `http<service=…>`, `store<…>`) are central to its authority model. A behaviour declaration named `capability` would give one word two meanings in one program.",
+      "context": "Y's capabilities (`injected` parameters, `http<service=…>`, `store<…>`) are central to its authority model, and the draft makes actor roles capabilities too (`acting<role=…>`). A behaviour declaration named `capability` would give one word two meanings in one program.",
       "options": [
         {
           "title": "Name the declaration `ability`, projected as a zspace capability (the draft's choice)"
@@ -27,27 +27,27 @@
         }
       ],
       "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 13 Questions for the owner",
+      "origin": "proposal/behaviour-in-the-language.md, § 15 Questions for the owner",
       "sources": [
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "3.5 Ability"
+          "symbol": "4.6 Ability"
         },
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "13. Questions for the owner"
+          "symbol": "15. Questions for the owner"
         }
       ]
     },
     {
       "id": "behaviour-ranking-scale",
-      "title": "How use cases and journeys are ranked",
-      "summary": "The draft gives every use case and journey a mandatory `ranking`: `impact` on three levels (minor, major, critical) and an estimated `frequency` as a rate.",
+      "title": "How domains, journeys and use cases are ranked",
+      "summary": "The draft ranks a domain by importance (core, supporting, generic) and every journey and use case by `impact` on three levels (minor, major, critical) and an estimated `frequency` as a rate, all mandatory.",
       "status": "open",
-      "context": "Ranking orders the review packet, slices and the attribution of log entries; whether it also scopes coverage and approval is the approval question.",
+      "context": "Ranking orders the review packet, slices and the purpose trace, and picks the tier of the definition of done.",
       "options": [
         {
-          "title": "Three levels of impact and a rate of frequency, both mandatory (the draft's choice)"
+          "title": "Domain importance, three levels of impact and a rate of frequency, all mandatory (the draft's choice)"
         },
         {
           "title": "A scale each package declares"
@@ -64,15 +64,15 @@
         }
       ],
       "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 13 Questions for the owner",
+      "origin": "proposal/behaviour-in-the-language.md, § 15 Questions for the owner",
       "sources": [
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "7.1 The vocabulary"
+          "symbol": "9.1 The vocabulary"
         },
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "13. Questions for the owner"
+          "symbol": "15. Questions for the owner"
         }
       ]
     },
@@ -98,22 +98,22 @@
         }
       ],
       "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 13 Questions for the owner",
+      "origin": "proposal/behaviour-in-the-language.md, § 15 Questions for the owner",
       "sources": [
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "7. Requirements, limitations and performance"
+          "symbol": "9. Requirements, limitations and performance"
         },
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "13. Questions for the owner"
+          "symbol": "15. Questions for the owner"
         }
       ]
     },
     {
       "id": "behaviour-approval-scope",
-      "title": "What the product owner must approve, and how approval is recorded",
-      "summary": "The draft makes a release require the product owner's signed approval of every behaviour declaration's meaning hash, and never accepts an agent's key for that role.",
+      "title": "What a domain's owner must approve, and how approval is recorded",
+      "summary": "The draft makes a release require the signed approval of every behaviour declaration's meaning hash by its domain's owner role, and never accepts an agent's key for an owner role.",
       "status": "open",
       "context": "zizd's contributors.json already lists each person's passkey and the roles the repository's owners give them, which is one way to sign approvals.",
       "options": [
@@ -135,33 +135,33 @@
         }
       ],
       "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 13 Questions for the owner",
+      "origin": "proposal/behaviour-in-the-language.md, § 15 Questions for the owner",
       "sources": [
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "6. The product owner, and what they approve"
+          "symbol": "8. The product owner, and what they approve"
         },
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "13. Questions for the owner"
+          "symbol": "15. Questions for the owner"
         }
       ]
     },
     {
-      "id": "behaviour-intent-scope",
-      "title": "Which commits must name an intent, and where that is enforced",
-      "summary": "The draft requires every commit to name at least one construct in an `Intent:` trailer, checks it against what the commit affects, and shows collateral in the review packet.",
+      "id": "behaviour-done-tiers",
+      "title": "What the definition of done requires at each tier, and what an emergency may defer",
+      "summary": "The draft computes an item's definition of done from its anchor's ranking and from what the change did; machine-checkable steps are gates, and only steps that need a person are tasks.",
       "status": "open",
-      "context": "Commits that change no Y declaration (documents, build scripts) are attributed to the area they touch; whether they need a trailer at all is open.",
+      "context": "The draft's table is a starting point: every item needs the gates and a review; changed meanings need the owner; widened reach needs a security review; constructs with `requires` at major or critical impact need observed figures; new alternatives on critical constructs need the operator's journey to see them. An emergency release may defer steps as claims that become tasks with deadlines.",
       "options": [
         {
-          "title": "Every commit, checked as a pipeline gate (the draft's choice)"
+          "title": "The drafted tiers, with deferral allowed in an emergency"
         },
         {
-          "title": "Only commits that change Y declarations"
+          "title": "The drafted tiers, with no deferral"
         },
         {
-          "title": "Only a section of the review packet, never a gate"
+          "title": "Tiers each package declares"
         }
       ],
       "waitingOn": "Language owner",
@@ -172,15 +172,52 @@
         }
       ],
       "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 13 Questions for the owner",
+      "origin": "proposal/behaviour-in-the-language.md, § 15 Questions for the owner",
       "sources": [
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "8. Every commit has an intent"
+          "symbol": "11.3 The definition of done is computed"
         },
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "13. Questions for the owner"
+          "symbol": "15. Questions for the owner"
+        }
+      ]
+    },
+    {
+      "id": "behaviour-approval-window",
+      "title": "How often the approval window comes round, and the limits on work at the human gates",
+      "summary": "The draft replaces sprints with a regular approval window for the domains' owners, and caps the items awaiting review and the meanings awaiting an owner.",
+      "status": "open",
+      "context": "Agents can produce far more than people can take in; without a cap at the human gates, review turns into rubber-stamping. zspace already holds that a time box is not a kind.",
+      "options": [
+        {
+          "title": "A weekly window, with limits set per domain"
+        },
+        {
+          "title": "A window and limits each domain's owner sets"
+        },
+        {
+          "title": "No fixed window: owners approve continuously, with limits only"
+        }
+      ],
+      "waitingOn": "Language owner",
+      "blocks": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "description": "The draft cannot be settled into the language design until this is decided."
+        }
+      ],
+      "evidenceStatus": "documented",
+      "origin": "proposal/behaviour-in-the-language.md, § 15 Questions for the owner",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "11.4 Cadence: no sprints, an approval window"
+        },
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "15. Questions for the owner"
         }
       ]
     },
@@ -206,15 +243,15 @@
         }
       ],
       "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 13 Questions for the owner",
+      "origin": "proposal/behaviour-in-the-language.md, § 15 Questions for the owner",
       "sources": [
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "9. The zspace is an output"
+          "symbol": "12. The zspace is an output"
         },
         {
           "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "13. Questions for the owner"
+          "symbol": "15. Questions for the owner"
         }
       ]
     }
