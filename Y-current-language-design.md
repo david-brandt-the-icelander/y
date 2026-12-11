@@ -1090,7 +1090,7 @@ The following are part of the current direction but still have meaningful design
 - macro/metaprogramming model;
 - exact ABI and foreign-function interface;
 - purpose in the language: domains, actors and roles, journeys, use cases, features, capabilities and toolboxes;
-  requirements, citations, knowledge, terminology and stewards as declarations; and the signed attestations that
+  requirements, citations, knowledge, terminology, stewards and work as declarations; and the signed attestations that
   every change needs: [`proposal/behaviour-in-the-language.md`](proposal/behaviour-in-the-language.md).
 
 ---

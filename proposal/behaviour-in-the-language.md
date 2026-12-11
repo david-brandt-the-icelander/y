@@ -1,22 +1,23 @@
 # Purpose in the language: domains, journeys, use cases, features, capabilities, and what they oblige
 
-**Status:** Draft, third revision. The language owner approved its direction on 2026-12-04, the purpose chain on
-2026-12-10, and on 2026-12-11 the changes in this revision:
+**Status:** Draft, fourth revision. The language owner approved its direction on 2026-12-04, the purpose chain on
+2026-12-10, and on 2026-12-11 the changes of the third revision and this one:
 - one meaning of *capability*;
 - subdomains;
 - requirements, citations and knowledge as declarations;
-- stewards, and signed attestations as the only way through a gate;
+- stewards (the name is settled), and signed attestations as the only way through a gate, kept in git notes and in
+  zizd;
 - agent review for low-risk changes;
-- findings as work records;
+- work records (items, tasks, findings, plans) as Y declarations;
+- signed commits, whose history holds signatures rather than email addresses;
 - `operation` as the one word for a call;
-- a lint for unseparated words;
+- a lint for unseparated words, and layered dictionaries of common words;
 - requirements on imports;
 - epics as tags;
 - approval windows in the tracker;
-- ranking as numbers;
 - derived diagrams.
 
-The questions in § 18 wait on the owner.
+The question in § 18 waits on the owner: the ranking scheme of § 7.4, which this revision recommends.
 **Amends:** [`Y-proposal.md`](Y-proposal.md) § 1.4, § 3.1, § 3.2, § 3.7, § 3.14, § 3.16, § 3.19, § 4.4, § 4.5, § 9 and
 the appendix (§ 17 lists each change).
 **Syntax:** illustrative, as everywhere in Y (working design § 31). The semantics are what this draft proposes.
@@ -38,8 +39,8 @@ knowledge lives in documents and tickets, which drift, and which no tool can che
 This draft brings it into the repository, as Y, and makes it the frame that code hangs from.
 
 1. **Everything written about the system is Y, in the repository** (§ 1, § 2). Each kind of module declares what it is
-   on its first line (`module`, `domain`, `terminology`, `citations`, `stewards`, `document`). Everything has an
-   identity, and the compiler checks whatever can be checked. Whatever lives outside the repository is cited (§ 8).
+   on its first line (`module`, `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`).
+   Everything has an identity, and the compiler checks whatever can be checked. Whatever lives outside the repository is cited (§ 8).
    The zspace is generated from all of it (§ 16).
 2. **Purpose is one chain, with no loose ends and no shortcuts** (§ 3, § 4):
 
@@ -65,8 +66,9 @@ This draft brings it into the repository, as Y, and makes it the frame that code
    enough, by a review agent.
 7. **The runtime knows the purpose** (§ 13). Every log entry and trace carries the domain, actor role, journey, use
    case, feature and capability that were being exercised. No code can read them.
-8. **Every unit of work is a ticket** (§ 14). Every commit names a task, and a pull request is one item and its tasks.
-   A finding is a work record, resolved by deleting it. An epic is a tag over the history it delivered.
+8. **Every unit of work is a ticket, declared in Y** (§ 14). Items, tasks, findings and plans are declarations in
+   work modules. Every commit is signed and names a task, and a pull request is one item and its tasks. A finding is
+   resolved by deleting it. An epic is a tag over the history it delivered.
 9. **The zspace is an output** (§ 16), and an agent asks the compiler instead of searching (§ 15).
 
 Code never learns *why* it is running. It may hold *who* is acting, as a capability. It can never read the journey,
@@ -89,15 +91,17 @@ This draft replaces that decision with one principle:
   - domains and subdomains, actors and their roles, journeys, use cases, features, capabilities and toolboxes;
   - requirements and quality requirements;
   - decisions, risks, runbooks, documents and diagrams;
-  - terminology;
+  - terminology, and the dictionaries of common words;
   - citations, imported packages among them;
-  - stewards.
+  - stewards;
+  - work: items, tasks, findings and plans.
 - **Each kind has at least one edge the compiler checks.** At the least, its references resolve. Most kinds have more:
   coverage, approvals, blockers, layers or acceptance. A kind with no checkable edge would only be prose with an id.
 - **Kept in the tracker, and cited:** vision and roadmap. They are about direction and time, not about the system, and
   they live in zeerah.
-- **Work is not knowledge.** Items, tasks and findings are work records in the repository's zspace, written by the
-  tracker (§ 14). Y refers to them, and they refer to Y's constructs, by stable name.
+- **Work is declared, but kept apart.** Items, tasks, findings and plans are declarations in work modules (§ 14). They
+  name the constructs they change; nothing in code or purpose names them. The tracker (zeerah) reads and writes them,
+  and Y depends on no tracker.
 - **`satisfies:` is retired.** A requirement is a declaration that names what realises it (§ 7), so a link from code to
   a requirement is never needed. Links in documentation to anything outside the repository are citations (§ 8).
 
@@ -116,9 +120,11 @@ file:
 | `module shop.checkout` | Code: functions, types, declared capabilities (§ 5), toolboxes (§ 4.7) |
 | `domain shop.ordering` | A domain: its journeys, use cases, features, requirements, decisions, risks, runbooks and diagrams; and actors (§ 4) |
 | `terminology shop.ordering.terms` | Terms (§ 9.2) |
+| `dictionary shop.words` | Common words, abbreviations and words to avoid (§ 9.3) |
 | `citations shop.references` | Citations, imported packages among them (§ 8) |
 | `stewards shop.stewards` | Stewards, and the review rules they apply (§ 10) |
 | `document shop.ordering.how_checkout_works` | Prose: constrained CommonMark, whose links and citations are checked (§ 9.1) |
+| `work shop.ordering.work.faster_checkout` | One item, with its tasks and findings; or a plan (§ 14) |
 
 - **Domains share the module tree.** `domain shop.ordering.returns` is a subdomain of `domain shop.ordering`, because
   its path is inside it. The domain at the top of a package (`domain shop`) is the system as a whole. Actors are
@@ -659,14 +665,44 @@ quality requirement instant_checkout:
 
 ### 7.4 Ranking
 
-`importance` (of a domain), `impact` and `frequency` (of a journey or use case) are **numbers from 0 to 1**.
+**People rank in words; the toolchain computes in numbers.** This is the draft's recommendation, and § 18 asks the
+owner to settle it.
 
-- **Named values are constants.** `core`, `supporting` and `generic`, and `minor`, `major` and `critical`, are standard
-  constants with numeric values, and a package may declare its own.
-- **A frequency may be written as a rate** (`2_000 per 24h`). The toolchain normalises it to 0..1 against the package's
-  other rates.
-- **A construct's score** combines its domain's importance, its impact and its frequency, and is also between 0 and 1.
-  Scores order the review packet and slices, rank the purpose trace, and are the main input to a change's risk (§ 11.3).
+| Scale | Levels, lowest first | Ranks | Default value of each level |
+| --- | --- | --- | --- |
+| `importance` | `generic`, `supporting`, `core` | A domain | 1, 3, 10 |
+| `impact` | `negligible`, `minor`, `moderate`, `major`, `critical` | A journey, a use case, a risk | 1, 10, 100, 1_000, 10_000 |
+| `frequency` | `rare`, `occasional`, `regular`, `frequent`, `constant`; or a rate | A journey, a use case | 1 per 30d, 1 per 7d, 1 per 24h, 100 per 24h, 10_000 per 24h |
+| `likelihood` | `rare`, `unlikely`, `possible`, `likely`, `almost_certain` | A risk | 0.001, 0.01, 0.1, 0.5, 0.9 per year |
+
+- **Levels are written, never numbers.** A person can tell *major* from *critical*, but not 0.7 from 0.8, and a number
+  invites an argument about its second digit. Levels are names, so they can be searched and checked like any other.
+  Importance has DDD's three levels (core, supporting and generic subdomains); the others have five.
+- **Each impact level is a step of ten.** Harm grows by orders of magnitude: a critical failure is not five times a
+  negligible one. The levels are fixed; their values are defaults that a package may change, in one `ranking`
+  declaration at the top of the package, which is pinned and touches the topic `meaning`.
+- **A frequency is a quantity, so it is written as one when it is known** (`1_500 per 24h`). Once the runtime measures
+  it (§ 13), the observed rate is shown beside the declared one.
+- **A construct's weight is its expected harm per day:** its domain's importance × its impact × its frequency. A
+  product is right, because these are quantities rather than ranks: a rare critical journey and a constant minor one
+  can weigh the same, and should.
+  - A feature or capability weighs the sum of the use cases that use it, so a capability under everything is heavy.
+  - Code weighs the sum of what reaches it. A declared risk adds its domain's importance × its impact × its likelihood
+    (per day) to what it threatens.
+- **Weights are shown as five classes**, one for each two orders of magnitude: `very_low` (below 1), `low` (below 100),
+  `medium` (below 10_000), `high` (below 1_000_000), `very_high`. The review packet, the purpose trace, `y slice` and
+  stewards' limits use classes; the numbers are there for whoever asks.
+- **A change's risk is in the same classes** (§ 11.3): the weight of what it affects, times the chance that a change of
+  its kind breaks it.
+- **Nothing is normalised against anything else.** A construct's weight depends only on its own ranking and on what
+  uses it. Adding a journey in one domain never changes whether a change in another may be attested by an agent alone.
+
+**Why not 0..1, and why not 1–5.** Both were considered:
+- 0..1 gives false precision. Normalising a rate to it against the package's other rates makes every weight move
+  whenever a construct is added, and a product of three numbers below one shrinks towards zero.
+- 1–5 says what five named levels say, but hides which end is worse. It also invites arithmetic that treats the steps
+  as equal: 3 × 4 in a risk matrix, averages. That is the known failure of risk matrices; a step of ten per level
+  avoids it.
 
 ---
 
@@ -747,7 +783,7 @@ dependency calendar_kit:
 | Kind | Declared in | What the compiler checks |
 | --- | --- | --- |
 | `decision` | A domain | What it governs exists. An `open` decision that `blocks` a construct blocks that construct's release, and `y status` lists it with who it waits on |
-| `risk` | A domain | What it threatens exists, and what mitigates it resolves: a constraint, a test, a runbook. Its likelihood and impact (0..1) raise the risk of every change to what it threatens (§ 11.3). A risk above a threshold with no mitigation is a lint |
+| `risk` | A domain | What it threatens exists, and what mitigates it resolves: a constraint, a test, a runbook. Its likelihood and impact (§ 7.4) add to the weight of what it threatens, and so to the risk of every change to it (§ 11.3). A risk above a threshold with no mitigation is a lint |
 | `runbook` | A domain | A runbook is **a use case for the operator**. Its system steps bind features' operations, so it compiles, it has acceptance tests, and it stops compiling when it goes stale |
 | `document` | Its own module | Its links and citations resolve, and its terms are defined (§ 9.2). A document that documents a construct (`documents: card_checkout`) is projected as that construct's zspace `details`, so the documentation and the record are one text |
 | `diagram` | A domain or a document | Every node that names a Y identity resolves (§ 16.2) |
@@ -756,8 +792,8 @@ dependency calendar_kit:
 -------------------------------------------------------------------------------------------------------
 The gateway may start refusing charges from one region.
 
-likelihood: 0.2
-impact: 0.8
+likelihood: unlikely
+impact: major
 -------------------------------------------------------------------------------------------------------
 risk regional_refusals:
     threatens:
@@ -784,10 +820,10 @@ term hold
 - **A term belongs to the domain whose path it is in**, and applies there and in its subdomains. The same word may mean
   different things in two domains, as bounded contexts allow.
 - **The compiler checks the words of every identifier.** Y identifiers are `lower_snake_case` and spelled in full, and
-  the abbreviations allowed are in a glossary (proposal § 3.1). Each word must be one of:
-  - common: in a pinned, versioned dictionary (`horse`);
+  abbreviations are only those a dictionary allows (§ 9.3). Each word must be one of:
+  - common: in a dictionary that applies (`horse`);
   - a term defined where the word is used;
-  - an allowed abbreviation.
+  - an abbreviation a dictionary allows.
 
   Anything else is the lint `undefined_term`.
 - **"Where the word is used" comes from membership.** Code belongs to features and capabilities, which belong to
@@ -798,6 +834,36 @@ term hold
 - **What a word list cannot see is for the review agent:** a defined word used in the wrong sense, in identifiers or in
   prose (documentation, use-case text, tickets). It is a review rule (§ 10.3).
 - `y zspace` projects terminology as `glossary` documents.
+
+### 9.3 Dictionaries
+
+**Which words are common is decided by an ordered list of dictionaries.** Each later one overrides what the earlier
+ones say about the same word:
+
+1. **Global dictionaries,** in the order the package manifest lists them. Each is a dependency (§ 8.2), pinned by
+   version and hash, so the check is deterministic.
+2. **Dictionary modules in the repository,** from the root down to the folder of the file being checked. A dictionary
+   applies to its own folder and those below it, as stewardship cascades.
+3. **The terms of the domains the code belongs to** (§ 9.2), which come last, so a domain's meaning of a word wins.
+
+```y
+dictionary shop.words
+
+-- A preorder is ordering an item before it is in the catalogue.
+word preorder
+
+-- Stock keeping unit: the code for one kind of item.
+abbreviation sku
+
+-- Says nothing a reader can act on.
+avoid misc, use the name of what it holds
+```
+
+- **An entry gives a word one of three values:** a common `word`; an `abbreviation`, which replaces the proposal's
+  glossary of abbreviations (proposal § 3.1); or a word to `avoid`, with what to use instead. A later dictionary can
+  change any of them: it can allow a word an earlier one avoids, or avoid one it allows.
+- **A word to avoid is the lint `avoided_word`**, with the replacement in its fix.
+- **A dictionary module touches the topic `terminology`** (§ 10), so its steward attests changes to it, as for terms.
 
 ---
 
@@ -822,7 +888,7 @@ steward payments_maintainers:
         operations
     attested by:
         person
-        agent, up to risk 0.3, applying payments_review
+        agent, up to risk low, applying payments_review
 
 
 -------------------------------------------------------------------------------------------------------
@@ -907,12 +973,19 @@ another.
 
 - **Every attestation is signed** with the key of whoever made it: a person's passkey, an agent's key, or a runner's
   key. Those keys are listed in `contributors.json`.
-- **An attestation is a reading, not source.** It is kept by the tool that made it, outside the commits it attests,
-  and § 18 asks where.
+- **An attestation is a reading, not source.** It is kept outside the commits it attests, twice:
+  - as a git note on the commit (under `refs/notes/attestations`), so it travels with every clone and can be checked
+    offline;
+  - in zizd's store, which answers queries across repositories and keeps what a lost note would lose.
+
+  Both copies are signed, so either can be checked alone. A note and a stored copy that disagree are reported by the
+  pipeline as an error.
 - **It names the commit exactly**, so a later commit is not covered by an earlier one's attestations, except where the
   toolchain shows that nothing an attestation depends on has changed. A body-only change does not invalidate a
   meaning approval, for example.
 - Existing formats for this (in-toto statements and SLSA provenance) are used, not invented again.
+- **Commits are signed too** (§ 14.1), with the same keys, so the history and the attestations about it name their
+  makers in one way.
 
 ### 11.2 The definition of done is the set of attestations a release needs
 
@@ -928,17 +1001,17 @@ when every one exists, and no finding is open** (§ 14.2).
 
 ### 11.3 Risk decides who may attest
 
-**Every change has a risk, from 0 to 1, computed by CI/CD.** It combines:
-- the scores of the constructs the change affects (§ 7.4);
+**Every change has a risk, in the classes of § 7.4, computed by CI/CD.** It combines:
+- the weights of the constructs the change affects (§ 7.4);
 - the declared risks that threaten them (§ 9.1);
 - the topics it touches;
 - what kind of change it is: a body-only change under an unchanged, fully covered signature is the least risky.
 
-The formula is CI/CD's configuration, not the language's.
+The weights are the language's; the chance that each kind of change breaks something is CI/CD's configuration.
 
-**A steward says who may attest for it, and up to what risk.** `attested by: agent, up to risk 0.3, applying
-payments_review` lets a review agent's attestation stand alone for that steward's topics when the change's risk is 0.3
-or below. Above that, a person holding the role must attest.
+**A steward says who may attest for it, and up to what risk.** `attested by: agent, up to risk low, applying
+payments_review` lets a review agent's attestation stand alone for that steward's topics when the change's risk is
+`low` or below. Above that, a person holding the role must attest.
 
 - **A review agent's attestation records how it was made:**
   - which agent made it;
@@ -1035,7 +1108,7 @@ test a_refused_card_releases_the_hold
 ```text
 error  shop.payments.take_payment.charge#declined_unexpectedly
   purpose   shop.ordering › shopper.customer › order_and_collect › buy_an_item › card_checkout › take_payment
-  score     0.86
+  weight    very_high
 ```
 
 | Level | Comes from | Trust |
@@ -1058,41 +1131,97 @@ error  shop.payments.take_payment.charge#declined_unexpectedly
 
 ## 14. Work
 
-This section is how work on a Y program is recorded and gated, using what the language makes computable. Work records
-(items, tasks, findings) are zspace work documents in the repository (zspace draft 7 § 8.5), written by the tracker
-(zeerah, for zazz). Y depends on no tracker. § 18 asks whether work records should be Y declarations instead.
+This section is how work on a Y program is recorded and gated, using what the language makes computable. **Work
+records are Y declarations**, in work modules, like everything else written about the system. They follow zspace's work
+kinds (zspace draft 7 § 8.5), into which `y zspace` projects them (§ 16). The tracker (zeerah, for zazz) reads and
+writes them; Y depends on no tracker.
 
 ### 14.1 Items, tasks, commits and pull requests
 
 ```text
-plan                    in the tracker; anchored to a domain or a journey
-  └─ item               a backlog record, created or accepted by a person, anchored to a construct
+plan                    a work module; anchored to a domain or a journey
+  └─ item               a work module of its own; accepted by a person; anchored to a construct
        └─ task          created by an agent or a person; part of the item, or of another task
-            └─ commits  each names its task; squashed to one commit per task when merged
+            └─ commits  each signed, each names its task; squashed to one commit per task when merged
 pull request = one item and its tasks
 epic or sprint = a subset of the history: a signed tag over the commits it delivered
 ```
 
-- **An item names the construct it changes**, by stable name. This is zspace's anchor rule, extended to every
-  construct in this draft.
-- **People create items; agents create tasks.** An agent may propose an item, and it counts once a person accepts it.
-  People decide what is worth doing; agents decide how.
-- **Every commit carries a `Task:` trailer** naming a task by its zspace reference. The pipeline rejects a commit with
-  none, or with a task that does not exist, or with a task that is not in progress.
+```y
+work shop.ordering.work.faster_checkout
+
+-------------------------------------------------------------------------------------------------------
+Checkout takes three seconds at busy times, and should take one.
+
+expected: Checkout finishes within a second at 200 orders a minute.
+observed: Measured at 2.8s at the 95th percentile on Saturday mornings.
+-------------------------------------------------------------------------------------------------------
+item faster_checkout is defect:
+    changes:
+        instant_checkout
+    tasks:
+        -- Find where the time goes.
+        task find_the_slow_step:
+            state: doing
+            assignee: agent coding_agent
+
+        -- Keep prices for a minute instead of asking for each order.
+        task cache_prices:
+            state: ready
+            depends on: find_the_slow_step
+    comments:
+        by 7f3c… at 2026-12-11T09:14Z: "Saturday mornings only, or every busy hour?"
+```
+
+- **One item per work module**, named after the item, in a `work` folder under the domain that owns its anchor. Two
+  people working on two items never edit the same file.
+- **An item names the construct it changes** (`changes:`), by stable name: zspace's anchor rule, extended to every
+  construct in this draft. The anchor must resolve, so renaming a construct renames it in the work that changes it.
+  Nothing in code or purpose names an item, so work never makes the program depend on it.
+- **People accept items; agents create tasks.** An agent may write an item, and it counts once a person accepts it.
+  Acceptance is an attestation (§ 11), signed by a holder of the steward for the anchor's `meaning`. People decide what
+  is worth doing; agents decide how.
+- **Assignees, and comment authors, are roles or user ids,** never names (§ 10.1).
+- **Work changes go straight to the main branch.** A commit that changes only work modules is a *work commit*: it needs
+  its signature and the build's attestation that its references resolve, and nothing else. It names the item it
+  changes (`Item:`) instead of a task. A task that moves to
+  `doing` is then visible to everyone at once, not only on the branch where the work happens.
+- **Done work is deleted, in the commit that finishes it.** A task's last commit deletes the task; the commit that
+  finishes an item's last task deletes the item. Ids are never reused, and done records then resolve only through git's
+  history.
+- **The ticket is the agent's memory.** Agent sessions are ephemeral. An item's text, comments, tasks and findings are
+  where the *why* survives from one session to the next, and now it is in the repository, beside the code.
+
+**Commits:**
+- **Every commit is signed**, with a key listed in zizd's `contributors.json`: a person's passkey-backed key, an agent's
+  Ed25519 key. The pipeline rejects an unsigned commit, and one signed by a key that is not listed.
+- **The history holds signatures, not email addresses.** A commit's author and committer fields carry the contributor's
+  user id, never a name or an email address. The signature is the identity; zeedentity says who is behind a user id,
+  to those allowed to know. Personal details never enter a history that cannot later be rewritten to remove them.
+- **Every commit carries a `Task:` trailer** naming its task by its Y reference
+  (`Task: shop.ordering.work.faster_checkout > cache_prices`). The pipeline rejects a commit with none, with a task
+  that does not exist, or with a task that is not `doing` or `review`.
 - **The toolchain helps the reviewer check that the commit serves its task.** A commit that affects nothing under its
   item's anchor is `work_not_affected`. What it affects outside the anchor is **collateral**, always shown.
-- **A pull request is one item and its tasks.** It merges as one commit per task, so on the main branch a commit is a
-  unit of work.
-- **The ticket is the agent's memory.** Agent sessions are ephemeral. An item's comments, tasks, findings and commits
-  are where the *why* survives from one session to the next.
-- **Ids are never reused.** Done records are deleted, and their ids then resolve only through git's history.
+- **A pull request is one item and its tasks.** Each task's commits are squashed into one, signed by whoever did the
+  work, before the merge. The main branch only fast-forwards, so every commit on it is a unit of work, signed by its
+  maker.
 
 ### 14.2 Findings
 
 A **finding** is what a review turns up that must be dealt with before the change can go on.
 
-- **A finding is a work record in the repository**: a `blockers` record, whose `blocked` is the task it stops. It says
-  what was found (`cause`), what would resolve it (`unblockWhen`), and which steward can accept it (`canUnblock`).
+```y
+    findings:
+        -- Cached prices are kept after a price change.
+        finding stale_price_after_change:
+            blocks: cache_prices
+            resolved when: a price change empties the cache, and a test covers it
+            accepted by: payments_maintainers
+```
+
+- **A finding is declared in its item's work module.** It names the task it stops (`blocks`), what would resolve it,
+  and which steward may accept the resolution. `y zspace` projects it as a `blockers` record.
 - **A finding is resolved by deleting it,** in a commit that names its task, as any work is. If the resolution is to
   do the work later, the finding becomes an item (a `defect` or `debt`) anchored to the construct, and the finding is
   deleted.
@@ -1112,7 +1241,8 @@ An emergency release may defer the attestations it does not yet have.
 ### 14.4 Epics, sprints and approval windows
 
 - **An epic or a sprint is a subset of the history.** It is the commits whose tasks belong to a plan, marked by a
-  signed git tag when it is delivered. The plan is intent, and lives in the tracker. The tag says what was delivered.
+  signed git tag when it is delivered. The plan is intent: a `plan` declaration in a work module, with its goal, the
+  items it groups, and its anchor. The tag says what was delivered, and the plan is deleted.
 - **The unit of time is the approval window:** a regular time when stewards approve meanings, accept items and answer
   decisions.
 - **Windows are the tracker's, not the language's** (zeerah and zeehub). The tracker sets how often they come round,
@@ -1129,7 +1259,9 @@ An emergency release may defer the attestations it does not yet have.
 | Builds, test runs and measurements | The pipeline's runners, as attestations |
 | Reviews and approvals | People and review agents, as attestations, within each steward's limits |
 | The purpose trace (§ 13) | The Y runtime, write-only |
-| Items, tasks and findings; approval windows | The tracker, writing zspace work documents |
+| Items, tasks, findings and plans: that their references resolve | The Y compiler |
+| Signed commits, `Task:` trailers, work commits to the main branch | The pipeline (zizd) |
+| Approval windows | The tracker |
 
 ---
 
@@ -1139,7 +1271,7 @@ An emergency release may defer the attestations it does not yet have.
 | --- | --- |
 | `y slice <construct>` | Its members, then the rest of its reach by module, with tools folded; its tests, requirements, risks, decisions, documents and terms; its gaps, blockers and open items. As JSON for agents, and as text |
 | `y reach <construct>` | The capabilities, stores, commands, services and actors it can touch, each with the route that reaches it |
-| `y affected-by <declaration>` | Every construct it belongs to or is reached by, up to the domains, with their stewards, ordered by score |
+| `y affected-by <declaration>` | Every construct it belongs to or is reached by, up to the domains, with their stewards, ordered by weight |
 | `y explain <construct>` | Required, estimated and observed figures; coverage; meaning approval; stewards |
 | `y needs <commit>` | The attestations the commit needs to reach production, which exist, and who may make the rest |
 | `y status` | Gaps, blocked constructs, unmet criteria, open decisions, deferred steps |
@@ -1172,11 +1304,12 @@ compiler, like the oracle projections (working design § 26), so the language do
 | Terminology | `glossary` |
 | Citations and dependencies | `references` |
 | Stewards | `teams` (their roles; members stay in `contributors.json`) and `contacts` (their cited channels) |
+| Items, tasks, findings, plans | `backlog`, `tasks`, `blockers`, `plan` |
 | Every function's decisions, and every scenario's route | Flow data (§ 16.2) |
 
 - **Every view is `source-verified`,** and it cannot drift from code that compiles.
-- **Work documents** (items, tasks, findings) are the tracker's, and sit beside the generated ones. `y zspace` rewrites
-  only files it generated, which carry a field that says so.
+- **Work documents are generated too.** The tracker reads them from the zspace, and writes work back as work modules,
+  through signed work commits (§ 14.1).
 - **A construct's reference is derived from its name.** `buy_an_item`, in the domain `shop.ordering`, is the record
   `buy_an_item` of `domains/shop/ordering#use-case`.
 
@@ -1216,8 +1349,8 @@ diagram charge_flow:
 | Section | Change |
 | --- | --- |
 | § 1.4 Names are identities | Constructs, roles, steps, alternatives, stages, criteria, terms, citations and stewards have stable identities |
-| § 3.1 Source form | Every file is `.y`, and its first line declares its kind (§ 2). The lints `undefined_term`, `ambiguous_term` and `unseparated_words` (§ 9.2). A link in prose outside the repository is `uncited_link` |
-| § 3.2 Declarations and documentation | New declarations: `domain`, `actor`, `journey`, `use case`, `feature`, `capability`, `operation`, `toolbox`, `property`, `requirement`, `quality requirement`, `citation`, `dependency`, `decision`, `risk`, `runbook`, `diagram`, `term`, `steward`, `review rule`. New roles: `cites:`, `stewards:`, and those of each declaration. "Traceability is one role, not an ontology" is replaced by § 1, and `satisfies:` is retired |
+| § 3.1 Source form | Every file is `.y`, and its first line declares its kind (§ 2). The lints `undefined_term`, `ambiguous_term`, `unseparated_words` (§ 9.2) and `avoided_word` (§ 9.3). Dictionaries replace the glossary of abbreviations (§ 9.3). A link in prose outside the repository is `uncited_link` |
+| § 3.2 Declarations and documentation | New declarations: `domain`, `actor`, `journey`, `use case`, `feature`, `capability`, `operation`, `toolbox`, `property`, `requirement`, `quality requirement`, `citation`, `dependency`, `decision`, `risk`, `runbook`, `diagram`, `term`, `steward`, `review rule`, `ranking`, `item`, `task`, `finding`, `plan`, and a dictionary's entries. New roles: `cites:`, `stewards:`, and those of each declaration. "Traceability is one role, not an ontology" is replaced by § 1, and `satisfies:` is retired |
 | § 3.7 Authority and effects | A declared capability is a capability value (§ 5). Roles are capabilities (§ 6). Dependencies are citations with requirements (§ 8.2). Log, metric and span entries carry the purpose trace (§ 13) |
 | § 3.14 Tests | The second coverage tier (§ 12); test runs produce signed attestations |
 | § 3.16 Gaps | Requirements realised by nothing, and steps or operations `not_implemented`, are gaps. `y status` also lists blocked constructs, unmet criteria, open decisions and deferrals |
@@ -1231,38 +1364,39 @@ diagram charge_flow:
 
 | # | Adds |
 | --- | --- |
-| M1 | Module kinds; every declaration of § 4 and § 7 to § 10, with names, references and citations; the purpose rules `P1`–`P9`; roles in journeys; terminology lints; `y zspace` and derived diagram data |
+| M1 | Module kinds; every declaration of § 4, § 7 to § 10 and § 14, with names, references and citations; ranking and weights; the purpose rules `P1`–`P9`; roles in journeys; terminology lints; `y zspace` and derived diagram data |
 | M3 | Reach; declared capabilities and the layers `L1`–`L4`; `acting<role=…>`; acceptance tests and route checking; `y slice`, `y reach`, `y affected-by` |
 | M4 | `within` along routes; floors, ceilings and blocked constructs |
 | M5 | Reach through commands and workflows; journey tests across restarts |
-| M6 | Meaning hashes; attestations and their signatures; risk; stewards' limits; findings; `y needs`; the review packet's new sections |
+| M6 | Meaning hashes; attestations and their signatures, in git notes and zizd; signed commits and work commits; risk; stewards' limits; findings; `y needs`; the review packet's new sections |
 | Later | The purpose trace at run time; measurements of throughput, availability and cost |
 
 ### 17.2 Reserved words
 
-- **Module kinds:** `domain`, `terminology`, `citations`, `stewards`, `document`.
+- **Module kinds:** `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`.
 - **Declarations:** `actor`, `journey`, `use` (in `use case`), `feature`, `capability`, `operation`, `toolbox`,
   `property`, `requirement`, `quality` (in `quality requirement`), `citation`, `dependency`, `decision`, `risk`,
-  `runbook`, `diagram`, `term`, `steward`, `review` (in `review rule`).
+  `runbook`, `diagram`, `term`, `steward`, `review` (in `review rule`), `ranking`, `item`, `task`, `finding`, `plan`.
+- **Inside a dictionary only:** `word`, `abbreviation`, `avoid`.
 - **Contextual, inside those declarations only:** `by`, `uses`, `turns`, `into`, `for service`, `roles`, `ranking`,
   `importance`, `impact`, `frequency`, `steps`, `alternatives`, `stages`, `journeys`, `operations`, `capabilities`,
   `includes`, `area`, `declaration`, `except`, `criteria`, `realised by`, `enforced by`, `applies to`, `bounds`,
   `provides`, `needs`, `cannot`, `at least`, `at most`, `per`, `one of`, `every`, `threatens`, `mitigated by`,
-  `topics`, `attested by`, `up to risk`, `applying`, `person`, `external_system`, `agent`.
+  `topics`, `attested by`, `up to risk`, `applying`, `person`, `external_system`, `agent`, `changes`, `tasks`,
+  `findings`, `comments`, `state`, `assignee`, `depends on`, `blocks`, `resolved when`, `accepted by`, `likelihood`.
 
 ---
 
 ## 18. Questions for the owner
 
-Each is a `decisions` record with `status: open` in the root area of this repository's zspace
+The open question is a `decisions` record with `status: open` in the root area of this repository's zspace
 ([`decisions`](../.zazzcat-com/parts/decisions.json)), which the zspace app lists under *Waiting*.
 
-1. **The name `steward`.** You asked for a better name than *responsible party*. Alternatives: `custodian`, `guardian`,
-   `owner`.
-2. **Where work records live.** Items, tasks and findings as zspace work documents written by the tracker, as drafted,
-   or as Y declarations, like everything else written about the system?
-3. **Where attestations are kept.** In git notes on the commits they attest, in a store the pipeline keeps (zizd), or
-   both?
-4. **The dictionary of common words.** Which word list counts as common, and who changes it?
-5. **The ranking formula.** How a rate is normalised to 0..1, and how importance, impact and frequency combine into a
-   score: a product, or a weighted mean?
+1. **The ranking scheme** (§ 7.4). The draft recommends named levels in source, a step of ten per impact level,
+   frequency as a rate where it is known, weight as the product of importance, impact and frequency, and five classes
+   by order of magnitude for display and for stewards' limits. The alternatives were numbers from 0 to 1, and levels
+   numbered 1 to 5.
+
+Settled on 2026-12-11: the name `steward`; work records as Y declarations; attestations kept both in git notes and in
+zizd; signed commits whose history holds signatures rather than email addresses; dictionaries as an ordered list of
+global dictionaries followed by the repository's own.

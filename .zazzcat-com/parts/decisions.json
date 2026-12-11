@@ -3,165 +3,20 @@
   "title": "Decisions the language design waits on",
   "entities": [
     {
-      "id": "purpose-steward-name",
-      "title": "What to call a responsible party",
-      "summary": "The draft calls a role that answers for topics (meaning, code, security, licence, privacy, operations, terminology) of what it is attached to a `steward`; the owner asked for a better name than responsible party.",
-      "status": "open",
-      "context": "A steward's attestation is a gate: a change cannot reach production until each steward it touches has attested it. Product owners, code owners, teams, contacts and stakeholders are all stewards for different topics.",
-      "options": [
-        {
-          "title": "`steward` (the draft's choice)"
-        },
-        {
-          "title": "`custodian`"
-        },
-        {
-          "title": "`guardian`"
-        },
-        {
-          "title": "`owner`"
-        }
-      ],
-      "waitingOn": "Language owner",
-      "blocks": [
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "description": "The draft cannot be settled into the language design until this is decided."
-        }
-      ],
-      "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 18 Questions for the owner",
-      "sources": [
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "10. Stewards: who answers for what"
-        },
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "18. Questions for the owner"
-        }
-      ]
-    },
-    {
-      "id": "purpose-work-records",
-      "title": "Whether items, tasks and findings are zspace documents or Y declarations",
-      "summary": "The draft keeps work records as zspace work documents in the repository, written by the tracker, while everything written about the system is Y and the zspace is generated from it.",
-      "status": "open",
-      "context": "Work changes many times a day and is edited by people in a tracker; knowledge changes with the code. Keeping work out of Y keeps the compiler independent of the tracker, at the cost of two forms in one repository.",
-      "options": [
-        {
-          "title": "zspace work documents written by the tracker (the draft's choice)"
-        },
-        {
-          "title": "Y declarations, written by the tracker as `.y` files"
-        }
-      ],
-      "waitingOn": "Language owner",
-      "blocks": [
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "description": "The draft cannot be settled into the language design until this is decided."
-        }
-      ],
-      "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 18 Questions for the owner",
-      "sources": [
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "14. Work"
-        },
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "18. Questions for the owner"
-        }
-      ]
-    },
-    {
-      "id": "purpose-attestation-store",
-      "title": "Where attestations are kept",
-      "summary": "Every gate is passed by a signed attestation about a commit (builds, test runs, measurements, reviews, approvals, deferrals); attestations are readings, kept outside the commits they attest.",
-      "status": "open",
-      "context": "Existing formats (in-toto statements, SLSA provenance) are to be used. Git notes travel with the repository; a pipeline store can be queried and access-controlled.",
-      "options": [
-        {
-          "title": "Git notes on the commits they attest"
-        },
-        {
-          "title": "A store the pipeline keeps (zizd)"
-        },
-        {
-          "title": "Both"
-        }
-      ],
-      "waitingOn": "Language owner",
-      "blocks": [
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "description": "The draft cannot be settled into the language design until this is decided."
-        }
-      ],
-      "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 18 Questions for the owner",
-      "sources": [
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "11.1 Every gate is a signed attestation about a commit"
-        },
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "18. Questions for the owner"
-        }
-      ]
-    },
-    {
-      "id": "purpose-common-words",
-      "title": "Which dictionary counts as common words",
-      "summary": "The lint `undefined_term` accepts a word in an identifier if it is common, a defined term, or an allowed abbreviation; common means listed in a pinned, versioned dictionary.",
-      "status": "open",
-      "context": "The dictionary must be pinned for the check to be deterministic, and changing it is a change like any other.",
-      "options": [
-        {
-          "title": "A published English word list, pinned by version"
-        },
-        {
-          "title": "A list the package keeps, seeded from such a list"
-        }
-      ],
-      "waitingOn": "Language owner",
-      "blocks": [
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "description": "The draft cannot be settled into the language design until this is decided."
-        }
-      ],
-      "evidenceStatus": "documented",
-      "origin": "proposal/behaviour-in-the-language.md, § 18 Questions for the owner",
-      "sources": [
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "9.2 Terminology"
-        },
-        {
-          "path": "proposal/behaviour-in-the-language.md",
-          "symbol": "18. Questions for the owner"
-        }
-      ]
-    },
-    {
       "id": "purpose-ranking-formula",
-      "title": "How ranking numbers are normalised and combined",
-      "summary": "Importance, impact and frequency are numbers from 0 to 1, combined into a construct's score, the main input to a change's risk.",
+      "title": "The ranking scheme for domains, journeys, use cases and risks",
+      "summary": "The draft recommends named levels in source (importance: three; impact, frequency and likelihood: five), a step of ten per impact level, frequency as a rate where it is known, a construct's weight as importance × impact × frequency (expected harm per day), and five classes by order of magnitude for display and for stewards' limits.",
       "status": "open",
-      "context": "A frequency may be written as a rate, which must be normalised against the package's other rates; the score could be their product, which a single low factor dominates, or a weighted mean.",
+      "context": "Weights order the review packet and slices, rank the purpose trace, and are the main input to a change's risk, which decides whether an agent's review may stand alone. Normalising against other constructs would make every weight move when one is added.",
       "options": [
         {
-          "title": "Rates normalised on a log scale; score as the product"
+          "title": "Named levels with a step of ten, weights as a product, five classes (the draft's recommendation)"
         },
         {
-          "title": "Rates normalised on a log scale; score as a weighted mean"
+          "title": "Numbers from 0 to 1, as in the third revision"
         },
         {
-          "title": "Normalisation and combination left to CI/CD's configuration"
+          "title": "Levels numbered 1 to 5"
         }
       ],
       "waitingOn": "Language owner",
