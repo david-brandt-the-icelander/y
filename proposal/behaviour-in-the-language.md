@@ -1,6 +1,6 @@
 # Purpose in the language: domains, journeys, use cases, features, capabilities, and what they oblige
 
-**Status:** Draft, fifth revision. The language owner approved its direction on 2026-12-04, the purpose chain on
+**Status:** Draft, sixth revision. The language owner approved its direction on 2026-12-04, the purpose chain on
 2026-12-10, and on 2026-12-11 the changes of the third revision and this one:
 - one meaning of *capability*;
 - subdomains;
@@ -16,7 +16,8 @@
 - planned versions of constructs, in place of plans; no epics or sprints in the language;
 - approval windows in the tracker;
 - derived diagrams;
-- the ranking scheme of § 7.4.
+- the ranking scheme of § 7.4;
+- journey groups above journeys, and identities that are pinned rather than derived from names.
 
 No question waits on the owner (§ 18).
 **Amends:** [`Y-proposal.md`](Y-proposal.md) § 1.4, § 3.1, § 3.2, § 3.7, § 3.14, § 3.16, § 3.19, § 4.4, § 4.5, § 9 and
@@ -41,18 +42,21 @@ This draft brings it into the repository, as Y, and makes it the frame that code
 
 1. **Everything written about the system is Y, in the repository** (§ 1, § 2). Each kind of module declares what it is
    on its first line (`module`, `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`).
-   Everything has an identity, and the compiler checks whatever can be checked. Whatever lives outside the repository is cited (§ 8).
+   Everything has an identity, pinned so that renaming or moving it never changes it (§ 2.2), and the compiler checks whatever can be checked. Whatever lives outside the repository is cited (§ 8).
    The zspace is generated from all of it (§ 16).
 2. **Purpose is one chain, with no loose ends and no shortcuts** (§ 3, § 4):
 
    ```text
    domain ─▶ journey ─▶ use case ─▶ feature ─▶ capability ─▶ code ─▶ toolboxes of tools
        └─ subdomains    actors take part, in roles that features establish
+
+   journey groups gather journeys and groups, with any number of parents, and give no order
    ```
 
    Every journey is in a domain. Every use case has an actor and is used by a journey. Every feature is used by a use
    case. Every capability is used by a feature. Every tool is reached from a feature or a capability. Every declaration
-   belongs somewhere.
+   belongs somewhere. Above journeys, domains say who answers for them, and journey groups say how they are organised
+   (§ 4.4).
 3. **A capability is one thing** (§ 5). It is an unforgeable value that grants authority. The system's capabilities
    (`clock`, `http<…>`, `store<…>`) and the capabilities a program declares (`take_payment`) are the same kind of
    value, so the layers of the chain are enforced by authority.
@@ -92,7 +96,8 @@ This draft replaces that decision with one principle:
 > can be checked, a review agent looks for what cannot, and whatever lives outside the repository is cited.**
 
 - **Declared in Y** (§ 4 to § 10):
-  - domains and subdomains, actors and their roles, journeys, use cases, features, capabilities and toolboxes;
+  - domains and subdomains, actors and their roles, journeys and journey groups, use cases, features, capabilities and
+    toolboxes;
   - requirements and quality requirements;
   - decisions, risks, runbooks, documents and diagrams;
   - terminology, and the dictionaries of common words;
@@ -117,12 +122,14 @@ in prose, and points from code to a document, is one the compiler cannot check, 
 
 ## 2. Every file is `.y`, and declares its kind
 
+### 2.1 Module kinds
+
 **Every Y file ends in `.y`.** Its first line declares the kind of module it is, and its path, which must match the
 file:
 
 | First line | Holds |
 | --- | --- |
-| `module shop.checkout` | Code: functions, types, declared capabilities (§ 5), toolboxes (§ 4.7) |
+| `module shop.checkout` | Code: functions, types, declared capabilities (§ 5), toolboxes (§ 4.8) |
 | `domain shop.ordering` | A domain: its journeys, use cases, features, requirements, decisions, risks, runbooks and diagrams; and actors (§ 4) |
 | `terminology shop.ordering.terms` | Terms (§ 9.2) |
 | `dictionary shop.words` | Common words, abbreviations and words to avoid (§ 9.3) |
@@ -148,6 +155,33 @@ file:
 - A package that declares no domain is unaffected by this draft. The obligations are opt-in per package, and the small
   examples in `examples/` need none.
 
+### 2.2 Identity is pinned, not derived
+
+**Every named declaration has an identity that the toolchain assigns once and pins.** It is independent of the
+declaration's name, its module, its domain and its parents.
+
+- **The toolchain assigns it.** The first build that sees a declaration gives it an opaque identity, and `y fix`
+  records it in the module's identities: a generated, pinned file beside the module (`ordering.identities`), one line
+  per declaration, with the identity and the current name. The commit carries the file. Nobody writes identities;
+  source names things, as before.
+- **Renaming or moving keeps the identity.** `y rename` and `y move` change the name an identity maps to, and every
+  reference in source. A journey moved into another group, or another domain, is the same journey.
+- **An edit the toolchain cannot read is `identity_unclear`.** A commit that removes one name and adds another of the
+  same kind could be a rename or a replacement. The fix asks which, and offers *rename* when the two meaning hashes are
+  equal.
+- **Identities are never reused.** A deleted declaration's identity stays in the file, marked retired, so the history
+  of coverage, traces and attestations still resolves.
+- **Everything outside source refers by identity:** coverage, the purpose trace, attestations, meaning approvals, the
+  tracker's records and the zspace's record ids. People, source and diagnostics refer by name
+  (`shop.checkout.holds.hold_and_charge#sold_out`), and the toolchain translates.
+- **The file is pinned like any pinned fact** (proposal § 1.2). It changes only through the toolchain, a change to it
+  is shown in the review packet, and an identity that comes to name a declaration of another kind is an error.
+- **Branches merge cleanly.** Each declaration is one line, sorted by name, so two branches that add different
+  declarations add different lines. Two branches that add the same name conflict, as their source does.
+
+This amends proposal § 1.4, *Names are identities*: names are how people refer to things, and identities are pinned.
+Containment by several parents (§ 4.4) needs it, since an identity derived from a path would have to choose one parent.
+
 ---
 
 ## 3. The purpose rules
@@ -165,6 +199,7 @@ file:
 | `P7` | Every **declaration in code** belongs to a feature, a capability or a toolbox; tests aside |
 | `P8` | Every **declaration** has a steward for each topic, directly or by cascade (§ 10) |
 | `P9` | Every **requirement** is realised, or is a gap (§ 7) |
+| `P10` | A **journey group** contains at least one journey or group, and is declared in one domain. Containment, and journeys run by stages, form no cycle (§ 4.4) |
 
 Together, the rules leave no code without a purpose and no purpose without someone who answers for it. Purpose flows
 down the chain: each link takes its purpose from the link above it, and a tool takes its purpose from whatever reaches
@@ -338,12 +373,70 @@ journey order_and_collect by shopper.visitor:
 ```
 
 - `by shopper.visitor` is the role the journey starts in.
-- A stage either uses a use case (`order uses buy_an_item`), or is taken by an actor away from the system (`travel by
-  shopper.customer`).
-- Sections: `ranking` (mandatory), `stages` (mandatory, at least two). Roles: `goal:` (mandatory). A stage's summary is
+- A stage uses a use case (`order uses buy_an_item`), runs a whole journey (`verify uses journey verify_identity`), or
+  is taken by an actor away from the system (`travel by shopper.customer`). A journey that a stage runs starts in a
+  role established before that stage, and the stage's outcome is that journey's.
+- A journey may also **contain** journeys and journey groups, which gives no order (§ 4.4).
+- Sections: `ranking` (mandatory), `stages` (mandatory, at least two), `contains`. Roles: `goal:` (mandatory). A stage's summary is
   what the person does there. Its roles are `context:`, `touchpoint:` and `outcome:`, all mandatory.
 
-### 4.4 Use case
+### 4.4 Journey group
+
+**A journey is a progression towards an objective. A journey group gathers journeys and journey groups that belong
+together, and implies no progression and no order.** These are the only two kinds above the use case: a portfolio, a
+family, a macro journey or a sub-journey is a group or a journey, and the way they contain each other.
+
+```y
+-------------------------------------------------------------------------------------------------------
+Everything a shopper does to get an item into their hands.
+-------------------------------------------------------------------------------------------------------
+journey group getting_the_item:
+    contains:
+        order_and_collect
+        order_for_delivery
+        shop.ordering.returns.return_an_item
+
+
+-------------------------------------------------------------------------------------------------------
+What a shopper can do from the phone app.
+-------------------------------------------------------------------------------------------------------
+journey group on_the_phone:
+    contains:
+        order_and_collect
+        track_an_order
+```
+
+- **Both kinds contain any number of journeys and groups,** to any depth. A journey's `contains` is structure; its
+  `stages` are its progression. Order comes only from stages, and a stage that runs a journey (§ 4.3) is the way to
+  put one journey inside the progression of another.
+- **A journey or group may have any number of parents.** `order_and_collect` is in both groups above, and is the same
+  journey in each, unchanged. Several parents are for reuse; a context that needs the journey to go differently needs
+  a different journey.
+- **Containment forms no cycle,** directly or through any number of steps, and neither do journeys that stages run.
+  Either is the error `containment_cycle`, which names the cycle. The whole structure is a directed acyclic graph.
+- **Containment is written by the parent, and never by the member.** Moving a journey edits the groups it leaves and
+  joins, and never the journey: its identity (§ 2.2) and its meaning hash stay as they were. Adding or removing a
+  member changes the parent's meaning, and its steward for meaning attests that.
+- **Groups organise; domains answer.** The two structures do different jobs:
+
+  | | Domain | Journey group |
+  | --- | --- | --- |
+  | Shape | A tree: one parent | A directed acyclic graph: any number of parents |
+  | Says | Who answers for it, what its words mean, how important it is | How people find, report on and talk about journeys |
+  | Cascades | Stewards, terms, importance | Nothing |
+  | A journey has | Exactly one | Any number, or none |
+
+  Nothing flows down a group, so several parents never conflict over who answers or what a word means. A group is
+  declared in one domain, which answers for the group, and may contain journeys of any domain.
+- **A group adds up what it contains.** Its weight is the sum of the journeys under it, each counted once however many
+  paths reach it (§ 7.4). Gaps of planned changes, acceptance, findings and attestations add up the same way, and
+  `y slice` takes a group like any construct.
+- **A journey in no group is allowed.** A package that wants every journey grouped turns on the lint
+  `ungrouped_journey`.
+- Sections: `contains` (mandatory, at least one member). The summary of its documentation is mandatory; `goal:` is
+  optional.
+
+### 4.5 Use case
 
 ```y
 -------------------------------------------------------------------------------------------------------
@@ -394,7 +487,7 @@ use case buy_an_item by shopper.customer:
 - Sections: `ranking` (mandatory), `steps` (mandatory), `alternatives`. Roles: `goal:`, `before:`, `after:` (all
   mandatory).
 
-### 4.5 Feature
+### 4.6 Feature
 
 ```y
 -------------------------------------------------------------------------------------------------------
@@ -437,11 +530,11 @@ feature passkey_sign_in turns shopper.visitor into shopper.customer:
 - Sections: `operations` and `capabilities` (mandatory), `includes` (§ 12). Roles: `behaviour:` and `outcome:`
   (mandatory), `constraints:`.
 
-### 4.6 Capability
+### 4.7 Capability
 
 A declared capability is code: a capability value, declared in a `module` (§ 5).
 
-### 4.7 Toolbox
+### 4.8 Toolbox
 
 ```y
 module shop.text
@@ -463,7 +556,7 @@ toolbox shop_text:
   for example) is reached through a capability, and is not a tool.
 - In an AI-oriented language, *tool* also means an agent's tools. The specification defines the word once, here.
 
-### 4.8 Property
+### 4.9 Property
 
 ```y
 -- Several charges sent to the gateway as one request.
@@ -695,6 +788,7 @@ quality requirement instant_checkout:
   product is right, because these are quantities rather than ranks: a rare critical journey and a constant minor one
   can weigh the same, and should.
   - A feature or capability weighs the sum of the use cases that use it, so a capability under everything is heavy.
+  - A journey group weighs the sum of the journeys under it, each counted once (§ 4.4).
   - Code weighs the sum of what reaches it. A declared risk adds its domain's importance × its impact × its likelihood
     (per day) to what it threatens.
 - **Weights are shown as five classes**, one for each two orders of magnitude: `very_low` (below 1), `low` (below 100),
@@ -779,7 +873,7 @@ dependency calendar_kit:
 
 - **`security_reviewed` is met by an attestation, not a claim.** The security steward attests that exact version and
   hash (§ 10, § 11). Changing the version or the hash changes the citation, and the attestation no longer covers it.
-- **A dependency is a toolbox from outside, or reached through a capability** (§ 4.7). The package manifest's root
+- **A dependency is a toolbox from outside, or reached through a capability** (§ 4.8). The package manifest's root
   capabilities (proposal § 3.7) still say what authority it may ask for, and an upgrade that widens it is shown in the
   review packet, as it is today.
 
@@ -939,7 +1033,8 @@ steward ordering_product:
   - from a feature or a capability to its members;
   - from whatever reaches a tool to the tool.
 
-  For each topic, the nearest attachment wins, so a stewardship can be narrowed deeper down.
+  For each topic, the nearest attachment wins, so a stewardship can be narrowed deeper down. Nothing cascades through
+  journey groups (§ 4.4): a journey's stewards come from its domain, whatever groups contain it.
 - **Every declaration has a steward for every topic** (`P8`), usually through a domain at the top of the package. A
   declaration with no steward for a topic it can touch is an error.
 
@@ -1271,7 +1366,7 @@ planned journey order_and_collect by shopper.visitor:
 ```
 
 - **Any construct of the purpose chain can be planned,** and so can requirements, quality requirements and actors'
-  roles: `planned domain`, `planned journey`, `planned use case`, `planned feature`, `planned capability`,
+  roles: `planned domain`, `planned journey`, `planned journey group`, `planned use case`, `planned feature`, `planned capability`,
   `planned requirement`. Code is never planned; it is written.
   - A planned version with the name of an existing construct changes it.
   - One with a new name adds a construct.
@@ -1370,7 +1465,7 @@ compiler, like the oracle projections (working design § 26), so the language do
 | Feature and capability operations | `operation` |
 | Programs, the manifest's root capabilities, services | `deployment` |
 | A domain | An area of its own, `domains/<path>`, nested as subdomains nest, with its `area` document |
-| Actors, journeys, use cases, features | `actor`, `user-journey`, `use-case`, `feature`, in their domain's area |
+| Actors, journeys, journey groups, use cases, features | `actor`, `user-journey`, `use-case`, `feature`, in their domain's area |
 | A declared capability | `capability`, with `access` computed from its holders |
 | Requirements, quality requirements | `requirements`, `quality-requirements` |
 | Limitations (`provides`, `cannot`) | `limitations` |
@@ -1387,8 +1482,12 @@ compiler, like the oracle projections (working design § 26), so the language do
 - **Every view is `source-verified`,** and it cannot drift from code that compiles.
 - **Work documents are generated too.** The tracker reads them from the zspace, and writes work back as work modules,
   through signed work commits (§ 14.1).
-- **A construct's reference is derived from its name.** `buy_an_item`, in the domain `shop.ordering`, is the record
-  `buy_an_item` of `domains/shop/ordering#use-case`.
+- **A record's id is the construct's identity** (§ 2.2), so it survives renaming; its title is the name. A construct
+  moved to another domain moves to that domain's area, under the same id.
+- **Journey groups need an extension of the standard.** Until it has a kind for them, a group is a record in its
+  domain's `user-journey` document with no stages, and containment is the field `x-y-contains` on groups and
+  journeys. This draft proposes a `journey-group` kind with a `contains` relation upstream, since the explorer will
+  want to draw it.
 
 ### 16.2 Diagrams are derived, and more can be declared
 
@@ -1425,9 +1524,9 @@ diagram charge_flow:
 
 | Section | Change |
 | --- | --- |
-| § 1.4 Names are identities | Constructs, roles, steps, alternatives, stages, criteria, terms, citations and stewards have stable identities |
+| § 1.4 Names are identities | Identities are assigned by the toolchain and pinned, independent of name and position; names are how people refer (§ 2.2). Constructs, roles, steps, alternatives, stages, criteria, terms, citations and stewards have them |
 | § 3.1 Source form | Every file is `.y`, and its first line declares its kind (§ 2). The lints `undefined_term`, `ambiguous_term`, `unseparated_words` (§ 9.2) and `avoided_word` (§ 9.3). Dictionaries replace the glossary of abbreviations (§ 9.3). A link in prose outside the repository is `uncited_link` |
-| § 3.2 Declarations and documentation | New declarations: `domain`, `actor`, `journey`, `use case`, `feature`, `capability`, `operation`, `toolbox`, `property`, `requirement`, `quality requirement`, `citation`, `dependency`, `decision`, `risk`, `runbook`, `diagram`, `term`, `steward`, `review rule`, `ranking`, `item`, `task`, `finding`, and a dictionary's entries. The modifier `planned` on any construct of the purpose chain, requirements included (§ 14.4). New roles: `cites:`, `stewards:`, and those of each declaration. "Traceability is one role, not an ontology" is replaced by § 1, and `satisfies:` is retired |
+| § 3.2 Declarations and documentation | New declarations: `domain`, `actor`, `journey`, `journey group`, `use case`, `feature`, `capability`, `operation`, `toolbox`, `property`, `requirement`, `quality requirement`, `citation`, `dependency`, `decision`, `risk`, `runbook`, `diagram`, `term`, `steward`, `review rule`, `ranking`, `item`, `task`, `finding`, and a dictionary's entries. The modifier `planned` on any construct of the purpose chain, requirements included (§ 14.4). New roles: `cites:`, `stewards:`, and those of each declaration. "Traceability is one role, not an ontology" is replaced by § 1, and `satisfies:` is retired |
 | § 3.7 Authority and effects | A declared capability is a capability value (§ 5). Roles are capabilities (§ 6). Dependencies are citations with requirements (§ 8.2). Log, metric and span entries carry the purpose trace (§ 13) |
 | § 3.14 Tests | The second coverage tier (§ 12); test runs produce signed attestations |
 | § 3.16 Gaps | Requirements realised by nothing, and steps or operations `not_implemented`, are gaps. `y status` also lists blocked constructs, unmet criteria, open decisions and deferrals |
@@ -1441,7 +1540,7 @@ diagram charge_flow:
 
 | # | Adds |
 | --- | --- |
-| M1 | Module kinds; every declaration of § 4, § 7 to § 10 and § 14, with names, references and citations; ranking and weights; the purpose rules `P1`–`P9`; roles in journeys; terminology lints; `y zspace` and derived diagram data |
+| M1 | Module kinds; pinned identities and `identity_unclear`; journey groups and `containment_cycle`; every declaration of § 4, § 7 to § 10 and § 14, with names, references and citations; ranking and weights; the purpose rules `P1`–`P10`; roles in journeys; terminology lints; `y zspace` and derived diagram data |
 | M3 | Reach; declared capabilities and the layers `L1`–`L4`; `acting<role=…>`; acceptance tests and route checking; `y slice`, `y reach`, `y affected-by` |
 | M4 | `within` along routes; floors, ceilings and blocked constructs |
 | M5 | Reach through commands and workflows; journey tests across restarts |
@@ -1453,8 +1552,8 @@ diagram charge_flow:
 - **Module kinds:** `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`.
 - **Declarations:** `actor`, `journey`, `use` (in `use case`), `feature`, `capability`, `operation`, `toolbox`,
   `property`, `requirement`, `quality` (in `quality requirement`), `citation`, `dependency`, `decision`, `risk`,
-  `runbook`, `diagram`, `term`, `steward`, `review` (in `review rule`), `ranking`, `item`, `task`, `finding`; the
-  modifier `planned`.
+  `runbook`, `diagram`, `term`, `steward`, `review` (in `review rule`), `ranking`, `item`, `task`, `finding`, `group` (in
+  `journey group`); the modifier `planned`.
 - **Inside a dictionary only:** `word`, `abbreviation`, `avoid`.
 - **Contextual, inside those declarations only:** `by`, `uses`, `turns`, `into`, `for service`, `roles`, `ranking`,
   `importance`, `impact`, `frequency`, `steps`, `alternatives`, `stages`, `journeys`, `operations`, `capabilities`,
@@ -1462,7 +1561,7 @@ diagram charge_flow:
   `provides`, `needs`, `cannot`, `at least`, `at most`, `per`, `one of`, `every`, `threatens`, `mitigated by`,
   `topics`, `attested by`, `up to risk`, `applying`, `person`, `external_system`, `agent`, `changes`, `tasks`,
   `findings`, `comments`, `state`, `assignee`, `depends on`, `blocks`, `resolved when`, `accepted by`, `likelihood`,
-  `removal of`.
+  `removal of`, `contains`.
 
 ---
 
@@ -1472,7 +1571,7 @@ None is open. Settled on 2026-12-11: the name `steward`; work records as Y decla
 notes and in zizd; signed commits whose history holds signatures rather than email addresses; dictionaries as an
 ordered list of global dictionaries followed by the repository's own; and the ranking scheme of § 7.4, chosen over
 numbers from 0 to 1 and levels numbered 1 to 5; planned versions in place of plans, with epics and
-sprints left out of the language.
+sprints left out of the language; journeys and journey groups above use cases, beside domains; pinned identities.
 
 A new question is recorded as a `decisions` record with `status: open` in the root area of this repository's zspace,
 which the zspace app lists under *Waiting*.
