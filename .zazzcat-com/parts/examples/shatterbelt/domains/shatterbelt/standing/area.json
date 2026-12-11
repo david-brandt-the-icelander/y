@@ -1,0 +1,28 @@
+{
+  "kind": "area",
+  "title": "Domain shatterbelt.standing",
+  "description": "A domain of the Shatterbelt example, as `y zspace` projects it.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+      "symbol": "domain standing"
+    }
+  ],
+  "entities": [
+    {
+      "id": "mnb27enp",
+      "title": "domain shatterbelt.standing",
+      "summary": "How a pilot's scores are kept and compared: the best ten on this computer, and the public table.",
+      "purpose": "How a pilot's scores are kept and compared: the best ten on this computer, and the public table.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "domain standing"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "x-y-importance": "supporting",
+      "details": "Journeys: [beat my best](examples/shatterbelt/domains/shatterbelt/standing#user-journey/ppya57qd)."
+    }
+  ]
+}

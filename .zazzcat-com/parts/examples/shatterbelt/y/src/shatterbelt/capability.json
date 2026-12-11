@@ -1,0 +1,89 @@
+{
+  "kind": "capability",
+  "title": "Declared capabilities of module shatterbelt.game",
+  "description": "The capabilities the module declares (proposal § 5): capability values that narrow the system's own.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+      "symbol": "facet devices"
+    }
+  ],
+  "entities": [
+    {
+      "id": "8sjd4p8r",
+      "name": "Cockpit",
+      "description": "The game's window, narrowed to what a game needs: drawing a frame, reading the keys held, and waiting for the next frame.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "capability cockpit"
+        }
+      ],
+      "responsibility": "The game's window, narrowed to what a game needs: drawing a frame, reading the keys held, and waiting for the next frame.",
+      "operations": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.keys_held"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.now"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.show"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.closed"
+        }
+      ],
+      "access": [
+        "Held by the feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut), and made once, in `main`, from the system's capabilities."
+      ],
+      "evidenceStatus": "proposed",
+      "details": "Holds `window is window`, `clock is clock`, `forever is forever`, which its holders cannot reach. Its operations end in `fail not_implemented` until step 3."
+    },
+    {
+      "id": "h6t67c8b",
+      "name": "Best ten store",
+      "description": "The best ten as this computer keeps them, and nothing else that is stored.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "capability best_ten_store"
+        }
+      ],
+      "responsibility": "The best ten as this computer keeps them, and nothing else that is stored.",
+      "operations": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.best_ten_store.read"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.best_ten_store.write"
+        }
+      ],
+      "access": [
+        "Held by the feature [best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h), and made once, in `main`, from the system's capabilities."
+      ],
+      "evidenceStatus": "proposed",
+      "details": "Holds `kept is store<schema_type=kept_score>`, which its holders cannot reach. Its operations end in `fail not_implemented` until step 3."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/y/src/shatterbelt#operation",
+      "relationship": "The operations through which each capability is reached."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature",
+      "relationship": "The features that hold them."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#feature",
+      "relationship": "The features that hold them."
+    }
+  ]
+}

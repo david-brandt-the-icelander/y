@@ -1,0 +1,228 @@
+{
+  "kind": "decisions",
+  "title": "What the Shatterbelt example found that needs an answer",
+  "description": "Questions for the language owner that declaring Shatterbelt's purpose raised: in the proposal, in the zspace standard, and in this repository's rules.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/README.md",
+      "symbol": "What step 1 found"
+    }
+  ],
+  "entities": [
+    {
+      "id": "journey-groups-in-the-standard",
+      "title": "Where journey groups go in the zspace",
+      "summary": "The proposal projects a journey group as a user-journey record without stages, which the standard's schema refuses.",
+      "status": "open",
+      "context": "§ 16.1 says that until the standard has a kind for them, a group is a record in its domain's user-journey document with no stages. Draft 6 requires every user-journey record to have at least two stages, and domain shatterbelt, which declares the groups, has no journey of its own, so it has no user-journey document at all. The example projects groups as the field x-y-journey-groups on the domain's area record.",
+      "options": [
+        {
+          "title": "A journey-group kind in the standard, as § 16.1 proposes upstream"
+        },
+        {
+          "title": "Let a user-journey record have no stages when it is a group"
+        },
+        {
+          "title": "Keep the extension field on the domain's area record"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "16.1 The zspace"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "journey group playing"
+        }
+      ],
+      "details": "The projection is in [domain shatterbelt's area](examples/shatterbelt/domains/shatterbelt#area)."
+    },
+    {
+      "id": "where-actors-live",
+      "title": "Whether actors are recorded in their domain's area or at the root",
+      "summary": "The proposal puts actors in their domain's area; this repository's AGENTS.md keeps every actor in the root's actor document.",
+      "status": "open",
+      "context": "§ 16.1 projects actors, journeys, use cases and features into their domain's area. AGENTS.md says actors are records of the root's actor document and are referred to as .#actor/<name>. The example follows AGENTS.md, and marks each of its actors with x-y-domain.",
+      "options": [
+        {
+          "title": "AGENTS.md lets a domain's area hold its own actor document"
+        },
+        {
+          "title": "The proposal projects every actor to the root"
+        },
+        {
+          "title": "Keep both: actors at the root, marked with their domain"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "16.1 The zspace"
+        },
+        {
+          "path": "AGENTS.md",
+          "symbol": "The zspace: this repository's description of itself"
+        }
+      ]
+    },
+    {
+      "id": "planned-capabilities",
+      "title": "How a planned feature names a capability that does not exist yet",
+      "summary": "The proposal lets a capability be planned, but a declared capability is code, and code is never planned.",
+      "status": "open",
+      "context": "§ 14.4 lists `planned capability` among the constructs that can be planned, § 4.7 says a declared capability is code, and § 14.4 says code is never planned. The planned features public_table and match_flight hold capabilities (scores_connection, match_connection) that can be neither planned nor written yet: written now, with `fail not_implemented`, they would be loose ends (P5), since only planned features use them. The example lists them as steps of the planned features' gaps.",
+      "options": [
+        {
+          "title": "A planned capability is a declaration without bodies, in a domain rather than a module"
+        },
+        {
+          "title": "A planned feature may name capabilities that do not exist yet, each counted in its gap"
+        },
+        {
+          "title": "P5 counts a planned feature as a user, so the capability is written with `fail not_implemented`"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "14.4 Planned change"
+        },
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "4.7 Capability"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "planned feature public_table"
+        }
+      ]
+    },
+    {
+      "id": "returning-to-a-role",
+      "title": "How a pilot becomes an onlooker again",
+      "summary": "A role can be entered through a feature, but the proposal has no way back: a pilot whose game is over is at the title screen again.",
+      "status": "open",
+      "context": "solo_flight turns player.onlooker into player.pilot. When the game ends, the player is back at the title screen, yet nothing turns a pilot into an onlooker, so a journey that flies twice, or looks up the best ten after a game, needs a role it cannot get back. § 6 gives a feature one transition, in one direction.",
+      "options": [
+        {
+          "title": "A feature may declare several transitions, such as a game's end turning player.pilot into player.onlooker"
+        },
+        {
+          "title": "A role lasts as long as the operation that holds its capability, and the earlier role holds again when it returns"
+        },
+        {
+          "title": "Roles that a program on the person's own computer holds work differently from roles a server establishes"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "6. Actors act in roles"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "feature solo_flight"
+        }
+      ]
+    },
+    {
+      "id": "starting-role",
+      "title": "Who establishes the role a journey starts in",
+      "summary": "Only a feature that turns into a role may create its capability; nothing creates the role a journey starts in.",
+      "status": "open",
+      "context": "§ 6 says an acting<role=…> is made only by the operations of a feature that turns into that role, and `acting.as` exists only in tests. Every Shatterbelt journey starts as player.onlooker, which no feature turns into: on a server the role comes from the server's sign-in, but a desktop program has no sign-in, so the example's launch and show_best take an onlooker that nothing can make.",
+      "options": [
+        {
+          "title": "main makes the starting roles of the program's journeys from system"
+        },
+        {
+          "title": "A feature that starts the program turns nothing into player.onlooker"
+        },
+        {
+          "title": "A role that no feature establishes needs no capability"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "6. Actors act in roles"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "flight.launch"
+        }
+      ]
+    },
+    {
+      "id": "use-case-for-anyone",
+      "title": "How a use case open to everyone names who takes it",
+      "summary": "A use case anyone can take has to list every role of every actor that may reach it.",
+      "status": "open",
+      "context": "look_up_the_public_table is taken by a visitor, and by a player at the end of climb_the_table, who is then a pilot. It lists visitor, player.onlooker and player.pilot, and grows with every role added to any actor.",
+      "options": [
+        {
+          "title": "A use case `by anyone`"
+        },
+        {
+          "title": "An actor named without a role stands for all its roles"
+        },
+        {
+          "title": "Keep the list"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "4.5 Use case"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "planned use case look_up_the_public_table"
+        }
+      ]
+    },
+    {
+      "id": "stewards-in-the-zspace",
+      "title": "Where stewards go in the zspace",
+      "summary": "The proposal projects stewards into a teams kind that the standard does not have.",
+      "status": "open",
+      "context": "§ 16.1 projects stewards into `teams` (their roles) and `contacts`. Draft 6 has `contacts` and `stakeholders`, and no `teams`. The example projects its stewards as the field x-y-stewards on domain shatterbelt's area record.",
+      "options": [
+        {
+          "title": "A teams kind in the standard"
+        },
+        {
+          "title": "Stewards as stakeholders records"
+        },
+        {
+          "title": "Keep the extension field"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "16.1 The zspace"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/stewards.y",
+          "symbol": "stewards shatterbelt.stewards"
+        }
+      ]
+    }
+  ]
+}

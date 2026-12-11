@@ -1,0 +1,89 @@
+{
+  "kind": "area",
+  "title": "Domain shatterbelt",
+  "description": "A domain of the Shatterbelt example, as `y zspace` projects it.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt.y",
+      "symbol": "domain shatterbelt"
+    }
+  ],
+  "entities": [
+    {
+      "id": "nes7dpxt",
+      "title": "domain shatterbelt",
+      "summary": "Shatterbelt: a ship in a drifting belt of rock, shooting the rocks apart before they hit it, for as long as its ships last. A desktop game, after the browser game of the same name.",
+      "purpose": "Shatterbelt: a ship in a drifting belt of rock, shooting the rocks apart before they hit it, for as long as its ships last. A desktop game, after the browser game of the same name.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "domain shatterbelt"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "x-y-importance": "supporting",
+      "x-y-journey-groups": [
+        {
+          "id": "r78mztq4",
+          "name": "playing",
+          "summary": "Everything a player does in Shatterbelt.",
+          "contains": [
+            "examples/shatterbelt/domains/shatterbelt/flying#user-journey/jgphpxgz",
+            "examples/shatterbelt/domains/shatterbelt/standing#user-journey/ppya57qd"
+          ],
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt.y",
+              "symbol": "journey group playing"
+            }
+          ]
+        }
+      ],
+      "x-y-stewards": [
+        {
+          "id": "ushvqz7c",
+          "name": "shatterbelt_owner",
+          "summary": "Whoever decides what Shatterbelt is for: its journeys, its rules and its words. In this repository, the owner of the language.",
+          "topics": [
+            "meaning",
+            "terminology",
+            "licence",
+            "privacy"
+          ],
+          "attestedBy": [
+            "person"
+          ],
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/stewards.y",
+              "symbol": "steward shatterbelt_owner"
+            }
+          ]
+        },
+        {
+          "id": "9bbybfjw",
+          "name": "example_maintainers",
+          "summary": "Whoever maintains the example's code and its lowering: the toolchain developers, people or agents.",
+          "topics": [
+            "code",
+            "security",
+            "operations"
+          ],
+          "attestedBy": [
+            "person",
+            "agent, up to risk low, applying rules_follow_the_reference"
+          ],
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/stewards.y",
+              "symbol": "steward example_maintainers"
+            }
+          ]
+        }
+      ],
+      "boundaries": [
+        "Journeys belong to the subdomains flying, standing and together; this domain holds the actors, the journey groups, the terms, the citations and the stewards."
+      ]
+    }
+  ]
+}

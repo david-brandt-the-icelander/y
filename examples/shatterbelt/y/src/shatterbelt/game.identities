@@ -1,0 +1,22 @@
+# Identities of module shatterbelt.game: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+tmhdctz3 facet shatterbelt.game.devices
+h6t67c8b capability shatterbelt.game.devices.best_ten_store
+xymn4mr4 operation shatterbelt.game.devices.best_ten_store.read
+dbpahqt9 operation shatterbelt.game.devices.best_ten_store.write
+8sjd4p8r capability shatterbelt.game.devices.cockpit
+9gjt2e56 operation shatterbelt.game.devices.cockpit.closed
+pxj8q5n8 operation shatterbelt.game.devices.cockpit.keys_held
+xhsm9k4c operation shatterbelt.game.devices.cockpit.now
+bnrm66vc operation shatterbelt.game.devices.cockpit.show
+qgzt34h2 facet shatterbelt.game.flight
+838zf5wy type shatterbelt.game.flight.flight_end
+9s8m5dgr function shatterbelt.game.flight.fly
+d4qrvupx structure shatterbelt.game.flight.game
+vythszt6 function shatterbelt.game.flight.launch
+pq56yr2t structure shatterbelt.game.flight.summary
+52z3vqaz facet shatterbelt.game.scores
+wkpkpm2w type shatterbelt.game.scores.best_ten_error
+54jbj86q function shatterbelt.game.scores.keep_score
+dzv5a2jm schema shatterbelt.game.scores.kept_score
+a39raudq function shatterbelt.game.scores.show_best

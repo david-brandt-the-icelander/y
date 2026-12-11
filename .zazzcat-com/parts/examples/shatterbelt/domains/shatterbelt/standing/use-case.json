@@ -1,0 +1,172 @@
+{
+  "kind": "use-case",
+  "title": "Use cases of shatterbelt.standing",
+  "description": "The use cases declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+      "symbol": "domain shatterbelt.standing"
+    }
+  ],
+  "entities": [
+    {
+      "id": "wwbbtwru",
+      "name": "Look up the best ten",
+      "description": "A player sees the best ten scores kept on this computer.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "use case look_up_the_best_ten"
+        }
+      ],
+      "actor": "Player, as an onlooker",
+      "actorRef": ".#actor/h9qxyb73",
+      "goal": "Know the score to beat.",
+      "preconditions": [
+        "The title screen is shown."
+      ],
+      "postconditions": [
+        "The best ten, each with its wave, are shown on the title screen, best first."
+      ],
+      "flow": [
+        {
+          "id": "hyu4ph9w",
+          "actor": "The system",
+          "participantKind": "system",
+          "action": "Reads the kept scores and shows them on the title screen. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h): `shatterbelt.game.scores.show_best`)",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "use case look_up_the_best_ten > show"
+            }
+          ]
+        },
+        {
+          "id": "za6hhyxz",
+          "actor": "Player, as an onlooker",
+          "participantKind": "actor",
+          "actorRef": ".#actor/h9qxyb73",
+          "action": "Reads the best ten.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "use case look_up_the_best_ten > read"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "hyu4ph9w",
+          "condition": "`best_ten_error.unreadable`: The kept scores could not be read.",
+          "outcome": "The kept scores could not be read: the title screen shows no best ten, and games play as usual.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "use case look_up_the_best_ten > show.unreadable"
+            }
+          ]
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-ranking": {
+        "impact": "minor",
+        "frequency": "regular",
+        "domainImportance": "supporting",
+        "weightPerDay": 30,
+        "class": "low"
+      },
+      "details": "Declared; its operations end in `fail not_implemented` until step 3. Every failure case of each bound operation has exactly one alternative."
+    },
+    {
+      "id": "qwn5k4rr",
+      "name": "Keep a best score",
+      "description": "A pilot whose game has ended finds out whether it made the best ten.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "use case keep_a_best_score"
+        }
+      ],
+      "actor": "Player, as a pilot",
+      "actorRef": ".#actor/h9qxyb73",
+      "goal": "See how the game compares with the best before it.",
+      "preconditions": [
+        "A game is over, with a score and the wave reached."
+      ],
+      "postconditions": [
+        "If the score beats the tenth best (or fewer than ten are kept) and is above zero, it is kept with its wave, and the best ten are shown with it marked."
+      ],
+      "flow": [
+        {
+          "id": "q8c7smdn",
+          "actor": "The system",
+          "participantKind": "system",
+          "action": "Keeps the score among the best ten, if it is good enough, and shows them. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h): `shatterbelt.game.scores.keep_score`)",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "use case keep_a_best_score > keep"
+            }
+          ]
+        },
+        {
+          "id": "6xcdztxr",
+          "actor": "Player, as a pilot",
+          "participantKind": "actor",
+          "actorRef": ".#actor/h9qxyb73",
+          "action": "Sees where the score stands, and presses Space or Enter to go back to the title screen.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "use case keep_a_best_score > look"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "q8c7smdn",
+          "condition": "`best_ten_error.unreadable`: The kept scores could not be read.",
+          "outcome": "The kept scores could not be read: the score is shown alone, and kept as the only one.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "use case keep_a_best_score > keep.unreadable"
+            }
+          ]
+        },
+        {
+          "atStep": "q8c7smdn",
+          "condition": "`best_ten_error.unwritable`: The best ten could not be written.",
+          "outcome": "The best ten could not be written: they are shown with the score among them, and the pilot is told they will not be there next time.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "use case keep_a_best_score > keep.unwritable"
+            }
+          ]
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-ranking": {
+        "impact": "moderate",
+        "frequency": "regular",
+        "domainImportance": "supporting",
+        "weightPerDay": 300,
+        "class": "medium"
+      },
+      "details": "Declared; its operations end in `fail not_implemented` until step 3. Every failure case of each bound operation has exactly one alternative."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#user-journey",
+      "relationship": "The journeys whose stages use these use cases."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#feature",
+      "relationship": "The features whose operations the steps bind."
+    }
+  ]
+}

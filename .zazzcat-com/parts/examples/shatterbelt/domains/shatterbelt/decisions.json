@@ -1,0 +1,29 @@
+{
+  "kind": "decisions",
+  "title": "Decisions of shatterbelt",
+  "description": "The decisions declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt.y",
+      "symbol": "domain shatterbelt"
+    }
+  ],
+  "entities": [
+    {
+      "id": "5ahfgu64",
+      "title": "Rankings",
+      "summary": "Whether the rankings of Shatterbelt's journeys and use cases are right.",
+      "status": "open",
+      "context": "Every journey and use case must be ranked (impact and frequency). There is no usage data for a desktop example, so the levels written are the example maintainers' guesses.",
+      "waitingOn": "shatterbelt_owner",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "decision rankings"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "details": "Governs [shatterbelt.flying](examples/shatterbelt/domains/shatterbelt/flying#area), [shatterbelt.standing](examples/shatterbelt/domains/shatterbelt/standing#area)."
+    }
+  ]
+}

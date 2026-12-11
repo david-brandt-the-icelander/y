@@ -1,0 +1,38 @@
+{
+  "kind": "area",
+  "title": "The Shatterbelt example",
+  "description": "A tracer bullet for purpose in the language: a game written in Y with its domains, journeys, use cases, features and capabilities declared.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/README.md",
+      "symbol": "Shatterbelt, in Y with its purpose"
+    }
+  ],
+  "entities": [
+    {
+      "id": "shatterbelt",
+      "title": "Shatterbelt",
+      "status": "step 1 of 6",
+      "summary": "Shatterbelt, the browser game's rock shooter, written in Y as a desktop game with its purpose declared: the first program that tries the purpose chain of proposal/behaviour-in-the-language.md.",
+      "purpose": "To find out how the purpose chain (domain, journey, use case, feature, capability, code, tools), roles, requirements, planned versions and blocked constructs turn out on a real program, and what the proposal, the standard and the toolchain need because of it.",
+      "boundaries": [
+        "The browser game in the retro-games repository is the reference for the rules, cited by version; it is not changed.",
+        "Step 1 declares the purpose and a code skeleton whose operations end in `fail not_implemented`; nothing builds yet, and there is no Cargo crate.",
+        "The zspace documents under domains/ and y/src/shatterbelt are written by stopgap/project.py, as `y zspace` would write them; edit the .y files, not the JSON.",
+        "Flying with friends and the public table are planned, and blocked by open decisions; this example does not reach the network."
+      ],
+      "details": "The domains are [shatterbelt](examples/shatterbelt/domains/shatterbelt#area), [flying](examples/shatterbelt/domains/shatterbelt/flying#area), [standing](examples/shatterbelt/domains/shatterbelt/standing#area) and the planned [together](examples/shatterbelt/domains/shatterbelt/together#area). What step 1 found that needs an answer is in [decisions](examples/shatterbelt#decisions).",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/README.md",
+          "symbol": "Shatterbelt, in Y with its purpose"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "domain shatterbelt"
+        }
+      ]
+    }
+  ]
+}

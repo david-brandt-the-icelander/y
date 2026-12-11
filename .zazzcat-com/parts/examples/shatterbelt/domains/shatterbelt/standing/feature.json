@@ -1,0 +1,57 @@
+{
+  "kind": "feature",
+  "title": "Features of shatterbelt.standing",
+  "description": "The features declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+      "symbol": "domain shatterbelt.standing"
+    }
+  ],
+  "entities": [
+    {
+      "id": "tcdqak5h",
+      "name": "Best ten",
+      "description": "The best ten scores on this computer, kept between games and between runs.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "feature best_ten"
+        }
+      ],
+      "behavior": "Every game's score, if it is above zero and beats the tenth best, is kept with its wave; the ten best are shown on the title screen and after each game.",
+      "outcome": "A pilot can see the score to beat, and whether they beat it.",
+      "constraints": [
+        "At most ten are kept.",
+        "A tie places the new score below the older one.",
+        "Kept on this computer only."
+      ],
+      "implementation": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.scores.show_best"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.scores.keep_score"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "details": "Capabilities it holds: [best_ten_store](examples/shatterbelt/y/src/shatterbelt#capability/h6t67c8b). Its operations end in `fail not_implemented` until step 3."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case",
+      "relationship": "The use cases whose steps bind these features' operations."
+    },
+    {
+      "ref": "examples/shatterbelt/y/src/shatterbelt#capability",
+      "relationship": "The declared capabilities these features hold."
+    },
+    {
+      "ref": "examples/shatterbelt/y/src/shatterbelt#operation",
+      "relationship": "The operations these features offer."
+    }
+  ]
+}

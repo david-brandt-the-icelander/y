@@ -1,0 +1,277 @@
+{
+  "kind": "plan",
+  "title": "Planned changes in shatterbelt.flying",
+  "description": "The planned versions declared in this domain, each with its gap.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+      "symbol": "domain shatterbelt.flying"
+    }
+  ],
+  "entities": [
+    {
+      "id": "n97qqd7b",
+      "title": "planned requirement crystal_rocks",
+      "summary": "Crystal rock: worth more, and sometimes leaves a pod.",
+      "goal": "The browser game's second kind of rock.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "n97qqd7b-1",
+          "title": "An acceptance test covers `crystal_rocks > how_often`.",
+          "status": "open"
+        },
+        {
+          "id": "n97qqd7b-2",
+          "title": "An acceptance test covers `crystal_rocks > splits_in_three`.",
+          "status": "open"
+        },
+        {
+          "id": "n97qqd7b-3",
+          "title": "An acceptance test covers `crystal_rocks > worth_double`.",
+          "status": "open"
+        },
+        {
+          "id": "n97qqd7b-4",
+          "title": "`solo_flight`'s operations realise it, which the acceptance tests show.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "planned requirement crystal_rocks"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 4,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "description": "Adds the requirement shatterbelt.flying.crystal_rocks."
+        }
+      ]
+    },
+    {
+      "id": "sh77yx7f",
+      "title": "planned requirement iron_rocks",
+      "summary": "Iron rock: takes two hits, and is worth triple.",
+      "goal": "The browser game's third kind of rock, from wave 3.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "sh77yx7f-1",
+          "title": "An acceptance test covers `iron_rocks > from_wave_three`.",
+          "status": "open"
+        },
+        {
+          "id": "sh77yx7f-2",
+          "title": "An acceptance test covers `iron_rocks > two_hits`.",
+          "status": "open"
+        },
+        {
+          "id": "sh77yx7f-3",
+          "title": "An acceptance test covers `iron_rocks > worth_triple`.",
+          "status": "open"
+        },
+        {
+          "id": "sh77yx7f-4",
+          "title": "`solo_flight`'s operations realise it, which the acceptance tests show.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "planned requirement iron_rocks"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 4,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "description": "Adds the requirement shatterbelt.flying.iron_rocks."
+        }
+      ]
+    },
+    {
+      "id": "breeune9",
+      "title": "planned requirement pods",
+      "summary": "Pods: rapid fire, spread shot, or a shield.",
+      "goal": "What a broken crystal rock may leave behind.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "breeune9-1",
+          "title": "An acceptance test covers `pods > dropped_by_crystal`.",
+          "status": "open"
+        },
+        {
+          "id": "breeune9-2",
+          "title": "An acceptance test covers `pods > collected_by_touch`.",
+          "status": "open"
+        },
+        {
+          "id": "breeune9-3",
+          "title": "An acceptance test covers `pods > rapid_fire`.",
+          "status": "open"
+        },
+        {
+          "id": "breeune9-4",
+          "title": "An acceptance test covers `pods > spread_shot`.",
+          "status": "open"
+        },
+        {
+          "id": "breeune9-5",
+          "title": "An acceptance test covers `pods > shield`.",
+          "status": "open"
+        },
+        {
+          "id": "breeune9-6",
+          "title": "`solo_flight`'s operations realise it, which the acceptance tests show.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "planned requirement pods"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 6,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "description": "Adds the requirement shatterbelt.flying.pods."
+        }
+      ]
+    },
+    {
+      "id": "vm8ywbjg",
+      "title": "planned requirement drones",
+      "summary": "Drones cross the field and shoot.",
+      "goal": "The browser game's enemies that shoot back.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "vm8ywbjg-1",
+          "title": "An acceptance test covers `drones > large_drone`.",
+          "status": "open"
+        },
+        {
+          "id": "vm8ywbjg-2",
+          "title": "An acceptance test covers `drones > hunter`.",
+          "status": "open"
+        },
+        {
+          "id": "vm8ywbjg-3",
+          "title": "`solo_flight`'s operations realise it, which the acceptance tests show.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "planned requirement drones"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 3,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "description": "Adds the requirement shatterbelt.flying.drones."
+        }
+      ]
+    },
+    {
+      "id": "sd45rb7h",
+      "title": "planned requirement blink",
+      "summary": "Blink: a jump ahead that nothing can hurt.",
+      "goal": "The browser game's way out of a tight spot.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "sd45rb7h-1",
+          "title": "An acceptance test covers `blink > jumps_ahead`.",
+          "status": "open"
+        },
+        {
+          "id": "sd45rb7h-2",
+          "title": "An acceptance test covers `blink > guarded`.",
+          "status": "open"
+        },
+        {
+          "id": "sd45rb7h-3",
+          "title": "An acceptance test covers `blink > recharges`.",
+          "status": "open"
+        },
+        {
+          "id": "sd45rb7h-4",
+          "title": "`solo_flight`'s operations realise it, which the acceptance tests show.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "planned requirement blink"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 4,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "description": "Adds the requirement shatterbelt.flying.blink."
+        }
+      ]
+    },
+    {
+      "id": "3ghct4a9",
+      "title": "planned requirement streaks",
+      "summary": "Streaks: hits in quick succession multiply what they are worth.",
+      "goal": "The browser game's reward for keeping up the pace.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "3ghct4a9-1",
+          "title": "An acceptance test covers `streaks > keeps_going`.",
+          "status": "open"
+        },
+        {
+          "id": "3ghct4a9-2",
+          "title": "An acceptance test covers `streaks > multiplier`.",
+          "status": "open"
+        },
+        {
+          "id": "3ghct4a9-3",
+          "title": "`solo_flight`'s operations realise it, which the acceptance tests show.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "planned requirement streaks"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 3,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "description": "Adds the requirement shatterbelt.flying.streaks."
+        }
+      ]
+    }
+  ]
+}

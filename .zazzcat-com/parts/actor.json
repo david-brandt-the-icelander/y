@@ -1,7 +1,7 @@
 {
   "kind": "actor",
   "title": "Who uses Y and its tools",
-  "description": "The agents and people who write Y, review it, and change the toolchain and the examples.",
+  "description": "The agents and people who write Y, review it, and change the toolchain and the examples, and the actors of the Shatterbelt example's domains.",
   "sources": [
     {
       "path": "README.md",
@@ -103,6 +103,99 @@
       "notToBeConfusedWith": [
         "The [coding agent](.#actor/coding-agent) of the design, who writes Y programs; the toolchain developer works on the compiler and its examples."
       ]
+    },
+    {
+      "id": "h9qxyb73",
+      "name": "Player",
+      "description": "A person playing Shatterbelt on their own computer.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "actor player"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "actorKind": "person",
+      "x-y-domain": "examples/shatterbelt/domains/shatterbelt",
+      "x-y-name": "shatterbelt.player",
+      "x-y-roles": [
+        {
+          "id": "jmyry9qt",
+          "name": "onlooker",
+          "summary": "At the title screen, between games: not flying."
+        },
+        {
+          "id": "jfc4ej93",
+          "name": "pilot",
+          "summary": "Flying a game: has ships, or is waiting for the next one."
+        }
+      ],
+      "details": "A Shatterbelt actor, declared in `domain shatterbelt`. Its roles: **onlooker**, at the title screen, between games: not flying; **pilot**, flying a game: has ships, or is waiting for the next one. The feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut) turns an onlooker into a pilot.",
+      "goals": [
+        "Break as much rock as they can before the last ship goes. ([fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/jgphpxgz))",
+        "A game starts. ([launch a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/y76msw9x))",
+        "Break as much rock as possible before the last ship is lost. ([fly a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/3pbunr2d))",
+        "Do better than they did before. ([beat my best](examples/shatterbelt/domains/shatterbelt/standing#user-journey/ppya57qd))",
+        "Know the score to beat. ([look up the best ten](examples/shatterbelt/domains/shatterbelt/standing#use-case/wwbbtwru))",
+        "See how the game compares with the best before it. ([keep a best score](examples/shatterbelt/domains/shatterbelt/standing#use-case/qwn5k4rr))"
+      ],
+      "reach": [
+        "The game's window and the keyboard, on their own computer."
+      ]
+    },
+    {
+      "id": "envk6rc5",
+      "name": "Visitor",
+      "description": "Someone reading the public high-score table, who may never have played.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "actor visitor"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "actorKind": "person",
+      "x-y-domain": "examples/shatterbelt/domains/shatterbelt",
+      "x-y-name": "shatterbelt.visitor",
+      "details": "A Shatterbelt actor, declared in `domain shatterbelt`.",
+      "goals": [
+        "See who flies best. No current journey serves this yet; the planned ones are in the plans of [standing](examples/shatterbelt/domains/shatterbelt/standing#plan)."
+      ],
+      "reach": [
+        "The public scores page (planned)."
+      ]
+    },
+    {
+      "id": "yav2nsbk",
+      "name": "Scores service",
+      "description": "The browser game's server, which issues each game's seed, replays every submitted game, and keeps the public table. It answers only players signed in to icelander.net with the role games:play.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "actor scores_service"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "actorKind": "external-system",
+      "x-y-domain": "examples/shatterbelt/domains/shatterbelt",
+      "x-y-name": "shatterbelt.scores_service",
+      "details": "A Shatterbelt actor, declared in `domain shatterbelt`. It cannot accept `signed_out_submissions` ([limitations](examples/shatterbelt/domains/shatterbelt#limitations))."
+    },
+    {
+      "id": "ehw28dgv",
+      "name": "Games hub",
+      "description": "The games hub's lobby and relay, where friends meet and their controls are passed between them in lockstep.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "actor games_hub"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "actorKind": "external-system",
+      "x-y-domain": "examples/shatterbelt/domains/shatterbelt",
+      "x-y-name": "shatterbelt.games_hub",
+      "details": "A Shatterbelt actor, declared in `domain shatterbelt`. It cannot accept `signed_out_matches` ([limitations](examples/shatterbelt/domains/shatterbelt#limitations))."
     }
   ],
   "relatedViews": [

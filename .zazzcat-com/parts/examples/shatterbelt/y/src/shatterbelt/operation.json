@@ -1,0 +1,248 @@
+{
+  "kind": "operation",
+  "title": "Operations of module shatterbelt.game",
+  "description": "The features' operations, which use-case steps bind, and the declared capabilities' operations.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+      "symbol": "module shatterbelt.game"
+    }
+  ],
+  "entities": [
+    {
+      "id": "pxj8q5n8",
+      "name": "cockpit.keys_held",
+      "description": "Gives the keys held down now, of those a game reads: the arrows, W, A, S and D, Space and Enter.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.keys_held"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.devices.cockpit.keys_held"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`held`: The keys held, as list<element_type=key>.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "xhsm9k4c",
+      "name": "cockpit.now",
+      "description": "Gives the time now, to pace the steps by.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.now"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.devices.cockpit.now"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`now`: The time now, as instant.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "bnrm66vc",
+      "name": "cockpit.show",
+      "description": "Draws one frame of a game, and waits for the window to show it.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.show"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.devices.cockpit.show"
+      },
+      "action": "command",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`game`: The game to draw, as game.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "9gjt2e56",
+      "name": "cockpit.closed",
+      "description": "Tells whether the player has closed the window.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.closed"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.devices.cockpit.closed"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`closed`: Whether the window was closed, as boolean.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "xymn4mr4",
+      "name": "best_ten_store.read",
+      "description": "Reads the kept scores, best first.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.best_ten_store.read"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.devices.best_ten_store.read"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `best_ten_store`, which only the features that declare it hold.",
+      "result": "`scores`: The kept scores, as list<element_type=kept_score>.",
+      "failures": [
+        "`store_error`: The scores could not be read."
+      ],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "dbpahqt9",
+      "name": "best_ten_store.write",
+      "description": "Replaces the kept scores with these.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.best_ten_store.write"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.devices.best_ten_store.write"
+      },
+      "action": "command",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `best_ten_store`, which only the features that declare it hold.",
+      "result": "`scores`: The scores to keep, best first, as list<element_type=kept_score>.",
+      "failures": [
+        "`store_error`: The scores could not be written."
+      ],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "vythszt6",
+      "name": "flight.launch",
+      "description": "Starts a game alone, from a new seed: wave 1 comes 1.5 s later, with three ships and no score.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.flight.launch"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.flight.launch"
+      },
+      "action": "command",
+      "transport": "An operation of the feature solo_flight, bound by use-case steps.",
+      "authorization": "The caller holds `acting<role=player.onlooker>`, and the capabilities `random`, as injected parameters.",
+      "result": "`started`: The new game, as game; `pilot`: The player, now its pilot, as acting<role=player.pilot>.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "9s8m5dgr",
+      "name": "flight.fly",
+      "description": "Flies a game, a step of 1/60 s at a time, each step drawn, until every ship is lost.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.flight.fly"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.flight.fly"
+      },
+      "action": "command",
+      "transport": "An operation of the feature solo_flight, bound by use-case steps.",
+      "authorization": "The caller holds `acting<role=player.pilot>`, and the capabilities `cockpit`, as injected parameters.",
+      "result": "`ended`: What the game ended with, as summary.",
+      "failures": [
+        "`flight_end.window_closed`: The window was closed during the game."
+      ],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "a39raudq",
+      "name": "scores.show_best",
+      "description": "Reads the best ten, best first, to show on the title screen.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.scores.show_best"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.scores.show_best"
+      },
+      "action": "query",
+      "transport": "An operation of the feature best_ten, bound by use-case steps.",
+      "authorization": "The caller holds `acting<role=player.onlooker>`, and the capabilities `store`, as injected parameters.",
+      "result": "`best`: The best ten, best first, as list<element_type=kept_score>.",
+      "failures": [
+        "`best_ten_error.unreadable`: The kept scores could not be read."
+      ],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "54jbj86q",
+      "name": "scores.keep_score",
+      "description": "Keeps a game's score among the best ten, if it is above zero and beats the tenth best, and gives the best ten with its place among them.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.scores.keep_score"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.scores.keep_score"
+      },
+      "action": "command",
+      "transport": "An operation of the feature best_ten, bound by use-case steps.",
+      "authorization": "The caller holds `acting<role=player.pilot>`, and the capabilities `store`, as injected parameters.",
+      "result": "`best`: The best ten after the game, best first, as list<element_type=kept_score>; `place`: Where the game's score is among them, if it was kept, as optional<value_type=uint32>.",
+      "failures": [
+        "`best_ten_error.unreadable`: The kept scores could not be read.",
+        "`best_ten_error.unwritable`: The best ten could not be written."
+      ],
+      "evidenceStatus": "proposed"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/y/src/shatterbelt#capability",
+      "relationship": "The capabilities whose operations these are, in part."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#use-case",
+      "relationship": "Use cases whose steps bind these operations."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case",
+      "relationship": "Use cases whose steps bind these operations."
+    }
+  ]
+}
