@@ -1,6 +1,6 @@
 # Purpose in the language: domains, journeys, use cases, features, capabilities, and what they oblige
 
-**Status:** Draft, fourth revision. The language owner approved its direction on 2026-12-04, the purpose chain on
+**Status:** Draft, fifth revision. The language owner approved its direction on 2026-12-04, the purpose chain on
 2026-12-10, and on 2026-12-11 the changes of the third revision and this one:
 - one meaning of *capability*;
 - subdomains;
@@ -8,12 +8,12 @@
 - stewards (the name is settled), and signed attestations as the only way through a gate, kept in git notes and in
   zizd;
 - agent review for low-risk changes;
-- work records (items, tasks, findings, plans) as Y declarations;
+- work records (items, tasks, findings) as Y declarations;
 - signed commits, whose history holds signatures rather than email addresses;
 - `operation` as the one word for a call;
 - a lint for unseparated words, and layered dictionaries of common words;
 - requirements on imports;
-- epics as tags;
+- planned versions of constructs, in place of plans; no epics or sprints in the language;
 - approval windows in the tracker;
 - derived diagrams;
 - the ranking scheme of § 7.4.
@@ -67,10 +67,13 @@ This draft brings it into the repository, as Y, and makes it the frame that code
    enough, by a review agent.
 7. **The runtime knows the purpose** (§ 13). Every log entry and trace carries the domain, actor role, journey, use
    case, feature and capability that were being exercised. No code can read them.
-8. **Every unit of work is a ticket, declared in Y** (§ 14). Items, tasks, findings and plans are declarations in
-   work modules. Every commit is signed and names a task, and a pull request is one item and its tasks. A finding is
-   resolved by deleting it. An epic is a tag over the history it delivered.
-9. **The zspace is an output** (§ 16), and an agent asks the compiler instead of searching (§ 15).
+8. **Every unit of work is a ticket, declared in Y** (§ 14). Items, tasks and findings are declarations in work
+   modules. Every commit is signed and names a task, and a pull request is one item and its tasks. A finding is
+   resolved by deleting it.
+9. **A planned change is a second version of a construct** (§ 14.4): the journey, use case or feature as it should
+   be, declared beside the one that is. The compiler counts the gap between them, so progress is measured, not
+   estimated. Epics and sprints are not part of the language; time is read from the history afterwards.
+10. **The zspace is an output** (§ 16), and an agent asks the compiler instead of searching (§ 15).
 
 Code never learns *why* it is running. It may hold *who* is acting, as a capability. It can never read the journey,
 use case or feature that the purpose trace records, and nothing can branch on them.
@@ -95,12 +98,13 @@ This draft replaces that decision with one principle:
   - terminology, and the dictionaries of common words;
   - citations, imported packages among them;
   - stewards;
-  - work: items, tasks, findings and plans.
+  - planned versions of any of these (§ 14.4);
+  - work: items, tasks and findings.
 - **Each kind has at least one edge the compiler checks.** At the least, its references resolve. Most kinds have more:
   coverage, approvals, blockers, layers or acceptance. A kind with no checkable edge would only be prose with an id.
 - **Kept in the tracker, and cited:** vision and roadmap. They are about direction and time, not about the system, and
   they live in zeerah.
-- **Work is declared, but kept apart.** Items, tasks, findings and plans are declarations in work modules (§ 14). They
+- **Work is declared, but kept apart.** Items, tasks and findings are declarations in work modules (§ 14). They
   name the constructs they change; nothing in code or purpose names them. The tracker (zeerah) reads and writes them,
   and Y depends on no tracker.
 - **`satisfies:` is retired.** A requirement is a declaration that names what realises it (§ 7), so a link from code to
@@ -125,7 +129,7 @@ file:
 | `citations shop.references` | Citations, imported packages among them (§ 8) |
 | `stewards shop.stewards` | Stewards, and the review rules they apply (§ 10) |
 | `document shop.ordering.how_checkout_works` | Prose: constrained CommonMark, whose links and citations are checked (§ 9.1) |
-| `work shop.ordering.work.faster_checkout` | One item, with its tasks and findings; or a plan (§ 14) |
+| `work shop.ordering.work.faster_checkout` | One item, with its tasks and findings (§ 14) |
 
 - **Domains share the module tree.** `domain shop.ordering.returns` is a subdomain of `domain shop.ordering`, because
   its path is inside it. The domain at the top of a package (`domain shop`) is the system as a whole. Actors are
@@ -187,6 +191,10 @@ feature or a capability.
 The purpose rules are **errors in every build of the main branch**, and so in every merge. On any other branch they are
 warnings, so that work can go bottom-up while it is explored. A spike may build a capability before any feature uses
 it. It cannot merge until the chain above it exists.
+
+A planned construct (§ 14.4) counts as a user for these rules: a feature that only a planned use case uses is not a
+loose end, and a planned feature may be used only by planned use cases. Retiring the planned use case brings the rules
+back.
 
 A construct that is declared but not built is not a loose end. A step, an operation or a requirement that is
 `not_implemented` is a gap (proposal § 3.16): `y status` lists it, and the rules hold around it.
@@ -734,7 +742,8 @@ citation gateway_terms:
   an id, a reason and a version, and the review packet shows new and changed citations.
 - **Whether a target is still reachable, and unchanged, is a reading** made by a tool on a schedule, never by the
   build. A build stays deterministic.
-- **Vision and roadmap are citations** of where they live, in the tracker.
+- **Vision and roadmap are citations** of where they live, in the tracker. A roadmap there is the order in which
+  planned changes (§ 14.4) are meant to land, with dates only where they are deadlines.
 - `y zspace` projects citations as the `references` kind, whose fields (relevance, url, citation) are these.
 
 ### 8.2 Imports are citations with requirements
@@ -1139,12 +1148,11 @@ writes them; Y depends on no tracker.
 ### 14.1 Items, tasks, commits and pull requests
 
 ```text
-plan                    a work module; anchored to a domain or a journey
+planned version         of a construct, beside its current one; accepted by its steward for meaning (§ 14.4)
   └─ item               a work module of its own; accepted by a person; anchored to a construct
        └─ task          created by an agent or a person; part of the item, or of another task
             └─ commits  each signed, each names its task; squashed to one commit per task when merged
 pull request = one item and its tasks
-epic or sprint = a subset of the history: a signed tag over the commits it delivered
 ```
 
 ```y
@@ -1179,7 +1187,9 @@ item faster_checkout is defect:
   construct in this draft. The anchor must resolve, so renaming a construct renames it in the work that changes it.
   Nothing in code or purpose names an item, so work never makes the program depend on it.
 - **People accept items; agents create tasks.** An agent may write an item, and it counts once a person accepts it.
-  Acceptance is an attestation (§ 11), signed by a holder of the steward for the anchor's `meaning`. People decide what
+  Acceptance is an attestation (§ 11), signed by a holder of the steward for the anchor's `meaning`. An item anchored
+  to a planned version that was accepted is accepted with it: the person accepted the *what*, and the items are the
+  agents' *how*. People decide what
   is worth doing; agents decide how.
 - **Assignees, and comment authors, are roles or user ids,** never names (§ 10.1).
 - **Work changes go straight to the main branch.** A commit that changes only work modules is a *work commit*: it needs
@@ -1238,19 +1248,84 @@ An emergency release may defer the attestations it does not yet have.
 - **Every deferral stays visible.** `y status` lists each deferred step with how many releases it has been deferred
   over, and since when.
 
-### 14.4 Epics, sprints and approval windows
+### 14.4 Planned change
 
-- **An epic or a sprint is a subset of the history.** It is the commits whose tasks belong to a plan, marked by a
-  signed git tag when it is delivered. The plan is intent: a `plan` declaration in a work module, with its goal, the
-  items it groups, and its anchor. The tag says what was delivered, and the plan is deleted.
-- **The unit of time is the approval window:** a regular time when stewards approve meanings, accept items and answer
-  decisions.
+**A planned change is a second version of a construct: the construct as it should be, declared beside the construct
+as it is.**
+
+```y
+journey order_and_collect by shopper.visitor:
+    ...
+
+-------------------------------------------------------------------------------------------------------
+A shopper orders on one day and collects from a locker, at any hour.
+
+why: Most collections are missed because the counter has closed.
+deadline: Before the locker contract starts (cites locker_contract.start_date).
+-------------------------------------------------------------------------------------------------------
+planned journey order_and_collect by shopper.visitor:
+    stages:
+        sign_in uses sign_in_with_a_passkey
+        order uses buy_an_item
+        collect uses collect_from_a_locker
+```
+
+- **Any construct of the purpose chain can be planned,** and so can requirements, quality requirements and actors'
+  roles: `planned domain`, `planned journey`, `planned use case`, `planned feature`, `planned capability`,
+  `planned requirement`. Code is never planned; it is written.
+  - A planned version with the name of an existing construct changes it.
+  - One with a new name adds a construct.
+  - `planned removal of journey order_by_phone` retires one.
+- **A construct has at most one planned version at a time.** A second change to it waits until the first lands, or
+  builds on it by changing the planned version.
+- **The planned version is checked, but obliges nothing.** Its references resolve, to current or planned constructs;
+  its roles are established before they are needed; its layers hold. It needs no acceptance test and no code yet.
+- **The gap is computed.** The compiler compares the two versions: stages, steps, alternatives, criteria, bounds and
+  roles that are added, changed or removed. For each difference it lists what is missing before the planned version
+  can be true: an operation that does not exist, a feature no capability serves, a scenario no acceptance test covers,
+  a bound a limitation blocks (§ 7.3). Each is a gap, and `y gap order_and_collect` counts them.
+- **Progress is measured, not estimated.** "7 of 12 gaps closed" is a count the compiler makes on every commit. It
+  cannot be argued with, and it cannot be gamed by closing things early.
+- **People decide what; agents decide how.** Declaring a planned version changes meaning, so it needs the attestation
+  of the steward for meaning (§ 11.4). Agents then derive items and tasks from the gap, anchored to the planned
+  version, and those are accepted with it (§ 14.1).
+- **Code for a planned version is written and merged as it goes.** It compiles and its own tests run on the main
+  branch, but no current journey reaches it, so no actor can use it: the planned version works as a feature flag at
+  the level of the specification. Its acceptance tests cover the planned scenarios (`covers planned order_and_collect
+  > collect`).
+- **Landing it is one commit.** When the gap is zero, the planned version replaces the current one: the old
+  declaration is deleted and `planned` is removed from the new. That commit is a change of meaning, which the steward
+  attests, and the release that contains it needs every acceptance attestation of the new version (§ 11.2).
+- **Abandoning it is deleting it.** The history still shows what was intended, and the purpose rules report whatever
+  only it used.
+- **A planned change that stops moving is the lint `planned_change_stalled`:** its gap has not shrunk for as many
+  approval windows as the package allows. The steward renews it, splits it, or deletes it.
+- **Large changes are split into a series.** A planned version cannot land in part, so a change too large to review
+  in one landing is several planned changes, each landing before the next is declared.
+- **A deadline is a fact, never a prediction.** A planned change may carry one, cited from where it comes from: a
+  contract, a regulation, an event. Whether it will be met is a reading the tracker makes from the gap and the measured
+  pace of earlier changes, labelled as an estimate, and never kept in source.
+
+There is a well-known precedent: enterprise architecture's baseline, target and gap analysis. It mostly failed because
+the target was a document, which drifted from the system. Here the target compiles, and so cannot drift.
+
+### 14.5 Time: approval windows, and no epics or sprints
+
+- **Epics and sprints are not part of the language.** A planned change says *what* will be true. *When* is read from
+  the history after the fact: a planned change took from the commit that declared it to the commit that landed it.
+  A team may tag those commits, but the tags are not Y, and nothing checks them.
+- **Forecasts are readings, never source.** The tracker can project the gap of a planned change against the measured
+  pace of earlier ones of similar weight, and give a range ("85% within 3 to 6 weeks"), always labelled as an
+  estimate.
+- **The unit of time is the approval window:** a regular time when stewards approve meanings and planned changes,
+  accept items and answer decisions. With agents writing the code, people's decisions are the scarce resource, so the
+  window paces the work, and it is where stakeholders see which planned changes moved and which landed.
 - **Windows are the tracker's, not the language's** (zeerah and zeehub). The tracker sets how often they come round,
   and limits the work waiting at each person's gates.
   - When a person is over their limit, agents start no new work that would need that person.
   - A project manager can see the queues.
 
-### 14.5 Where each rule is held
+### 14.6 Where each rule is held
 
 | Rule | Held by |
 | --- | --- |
@@ -1259,7 +1334,7 @@ An emergency release may defer the attestations it does not yet have.
 | Builds, test runs and measurements | The pipeline's runners, as attestations |
 | Reviews and approvals | People and review agents, as attestations, within each steward's limits |
 | The purpose trace (§ 13) | The Y runtime, write-only |
-| Items, tasks, findings and plans: that their references resolve | The Y compiler |
+| Items, tasks and findings: that their references resolve; planned versions and their gaps | The Y compiler |
 | Signed commits, `Task:` trailers, work commits to the main branch | The pipeline (zizd) |
 | Approval windows | The tracker |
 
@@ -1274,7 +1349,8 @@ An emergency release may defer the attestations it does not yet have.
 | `y affected-by <declaration>` | Every construct it belongs to or is reached by, up to the domains, with their stewards, ordered by weight |
 | `y explain <construct>` | Required, estimated and observed figures; coverage; meaning approval; stewards |
 | `y needs <commit>` | The attestations the commit needs to reach production, which exist, and who may make the rest |
-| `y status` | Gaps, blocked constructs, unmet criteria, open decisions, deferred steps |
+| `y gap <construct>` | What its planned version still needs, item by item, and how many gaps are closed |
+| `y status` | Gaps, blocked constructs, unmet criteria, open decisions, deferred steps, planned changes and their gaps |
 
 An agent given a task starts from its item's anchor, and runs `y slice`. It does not search the repository.
 
@@ -1304,7 +1380,8 @@ compiler, like the oracle projections (working design § 26), so the language do
 | Terminology | `glossary` |
 | Citations and dependencies | `references` |
 | Stewards | `teams` (their roles; members stay in `contributors.json`) and `contacts` (their cited channels) |
-| Items, tasks, findings, plans | `backlog`, `tasks`, `blockers`, `plan` |
+| Items, tasks, findings | `backlog`, `tasks`, `blockers` |
+| A planned version | A `plan`: its goal from the documentation, its scope the construct, its steps the gap. The views keep describing the current version |
 | Every function's decisions, and every scenario's route | Flow data (§ 16.2) |
 
 - **Every view is `source-verified`,** and it cannot drift from code that compiles.
@@ -1350,7 +1427,7 @@ diagram charge_flow:
 | --- | --- |
 | § 1.4 Names are identities | Constructs, roles, steps, alternatives, stages, criteria, terms, citations and stewards have stable identities |
 | § 3.1 Source form | Every file is `.y`, and its first line declares its kind (§ 2). The lints `undefined_term`, `ambiguous_term`, `unseparated_words` (§ 9.2) and `avoided_word` (§ 9.3). Dictionaries replace the glossary of abbreviations (§ 9.3). A link in prose outside the repository is `uncited_link` |
-| § 3.2 Declarations and documentation | New declarations: `domain`, `actor`, `journey`, `use case`, `feature`, `capability`, `operation`, `toolbox`, `property`, `requirement`, `quality requirement`, `citation`, `dependency`, `decision`, `risk`, `runbook`, `diagram`, `term`, `steward`, `review rule`, `ranking`, `item`, `task`, `finding`, `plan`, and a dictionary's entries. New roles: `cites:`, `stewards:`, and those of each declaration. "Traceability is one role, not an ontology" is replaced by § 1, and `satisfies:` is retired |
+| § 3.2 Declarations and documentation | New declarations: `domain`, `actor`, `journey`, `use case`, `feature`, `capability`, `operation`, `toolbox`, `property`, `requirement`, `quality requirement`, `citation`, `dependency`, `decision`, `risk`, `runbook`, `diagram`, `term`, `steward`, `review rule`, `ranking`, `item`, `task`, `finding`, and a dictionary's entries. The modifier `planned` on any construct of the purpose chain, requirements included (§ 14.4). New roles: `cites:`, `stewards:`, and those of each declaration. "Traceability is one role, not an ontology" is replaced by § 1, and `satisfies:` is retired |
 | § 3.7 Authority and effects | A declared capability is a capability value (§ 5). Roles are capabilities (§ 6). Dependencies are citations with requirements (§ 8.2). Log, metric and span entries carry the purpose trace (§ 13) |
 | § 3.14 Tests | The second coverage tier (§ 12); test runs produce signed attestations |
 | § 3.16 Gaps | Requirements realised by nothing, and steps or operations `not_implemented`, are gaps. `y status` also lists blocked constructs, unmet criteria, open decisions and deferrals |
@@ -1368,7 +1445,7 @@ diagram charge_flow:
 | M3 | Reach; declared capabilities and the layers `L1`–`L4`; `acting<role=…>`; acceptance tests and route checking; `y slice`, `y reach`, `y affected-by` |
 | M4 | `within` along routes; floors, ceilings and blocked constructs |
 | M5 | Reach through commands and workflows; journey tests across restarts |
-| M6 | Meaning hashes; attestations and their signatures, in git notes and zizd; signed commits and work commits; risk; stewards' limits; findings; `y needs`; the review packet's new sections |
+| M6 | Planned versions, their gaps, `y gap` and `planned_change_stalled`; meaning hashes; attestations and their signatures, in git notes and zizd; signed commits and work commits; risk; stewards' limits; findings; `y needs`; the review packet's new sections |
 | Later | The purpose trace at run time; measurements of throughput, availability and cost |
 
 ### 17.2 Reserved words
@@ -1376,14 +1453,16 @@ diagram charge_flow:
 - **Module kinds:** `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`.
 - **Declarations:** `actor`, `journey`, `use` (in `use case`), `feature`, `capability`, `operation`, `toolbox`,
   `property`, `requirement`, `quality` (in `quality requirement`), `citation`, `dependency`, `decision`, `risk`,
-  `runbook`, `diagram`, `term`, `steward`, `review` (in `review rule`), `ranking`, `item`, `task`, `finding`, `plan`.
+  `runbook`, `diagram`, `term`, `steward`, `review` (in `review rule`), `ranking`, `item`, `task`, `finding`; the
+  modifier `planned`.
 - **Inside a dictionary only:** `word`, `abbreviation`, `avoid`.
 - **Contextual, inside those declarations only:** `by`, `uses`, `turns`, `into`, `for service`, `roles`, `ranking`,
   `importance`, `impact`, `frequency`, `steps`, `alternatives`, `stages`, `journeys`, `operations`, `capabilities`,
   `includes`, `area`, `declaration`, `except`, `criteria`, `realised by`, `enforced by`, `applies to`, `bounds`,
   `provides`, `needs`, `cannot`, `at least`, `at most`, `per`, `one of`, `every`, `threatens`, `mitigated by`,
   `topics`, `attested by`, `up to risk`, `applying`, `person`, `external_system`, `agent`, `changes`, `tasks`,
-  `findings`, `comments`, `state`, `assignee`, `depends on`, `blocks`, `resolved when`, `accepted by`, `likelihood`.
+  `findings`, `comments`, `state`, `assignee`, `depends on`, `blocks`, `resolved when`, `accepted by`, `likelihood`,
+  `removal of`.
 
 ---
 
@@ -1392,7 +1471,8 @@ diagram charge_flow:
 None is open. Settled on 2026-12-11: the name `steward`; work records as Y declarations; attestations kept both in git
 notes and in zizd; signed commits whose history holds signatures rather than email addresses; dictionaries as an
 ordered list of global dictionaries followed by the repository's own; and the ranking scheme of § 7.4, chosen over
-numbers from 0 to 1 and levels numbered 1 to 5.
+numbers from 0 to 1 and levels numbered 1 to 5; planned versions in place of plans, with epics and
+sprints left out of the language.
 
 A new question is recorded as a `decisions` record with `status: open` in the root area of this repository's zspace,
 which the zspace app lists under *Waiting*.
