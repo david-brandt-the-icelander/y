@@ -73,10 +73,10 @@
         "impact": "minor",
         "frequency": "regular",
         "domainImportance": "supporting",
-        "weightPerDay": 30,
+        "weightPerDay": 30.0,
         "class": "low"
       },
-      "details": "Declared; its operations end in `fail not_implemented` until step 3. Every failure case of each bound operation has exactly one alternative."
+      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
     },
     {
       "id": "qwn5k4rr",
@@ -153,10 +153,10 @@
         "impact": "moderate",
         "frequency": "regular",
         "domainImportance": "supporting",
-        "weightPerDay": 300,
+        "weightPerDay": 300.0,
         "class": "medium"
       },
-      "details": "Declared; its operations end in `fail not_implemented` until step 3. Every failure case of each bound operation has exactly one alternative."
+      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
     }
   ],
   "relatedViews": [

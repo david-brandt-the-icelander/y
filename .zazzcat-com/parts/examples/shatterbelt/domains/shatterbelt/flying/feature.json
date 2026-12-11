@@ -36,7 +36,7 @@
         }
       ],
       "evidenceStatus": "proposed",
-      "details": "Capabilities it holds: [cockpit](examples/shatterbelt/y/src/shatterbelt#capability/8sjd4p8r), `random` (the system's). It turns `player.onlooker` into `player.pilot`: only its operations can make an `acting<role=player.pilot>`. Its operations end in `fail not_implemented` until step 3."
+      "details": "Capabilities it holds: [cockpit](examples/shatterbelt/y/src/shatterbelt#capability/8sjd4p8r), `random` (the system's). It turns `player.onlooker` into `player.pilot`: only its operations can make an `acting<role=player.pilot>`. Its operations still end in `fail not_implemented`."
     }
   ],
   "relatedViews": [

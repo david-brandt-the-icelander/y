@@ -37,7 +37,7 @@
         }
       ],
       "evidenceStatus": "proposed",
-      "details": "Capabilities it holds: [best_ten_store](examples/shatterbelt/y/src/shatterbelt#capability/h6t67c8b). Its operations end in `fail not_implemented` until step 3."
+      "details": "Capabilities it holds: [best_ten_store](examples/shatterbelt/y/src/shatterbelt#capability/h6t67c8b). Its operations still end in `fail not_implemented`."
     }
   ],
   "relatedViews": [

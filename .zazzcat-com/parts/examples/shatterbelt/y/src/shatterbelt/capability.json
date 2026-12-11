@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
-      "symbol": "facet devices"
+      "symbol": "module shatterbelt.game"
     }
   ],
   "entities": [
@@ -42,7 +42,7 @@
         "Held by the feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut), and made once, in `main`, from the system's capabilities."
       ],
       "evidenceStatus": "proposed",
-      "details": "Holds `window is window`, `clock is clock`, `forever is forever`, which its holders cannot reach. Its operations end in `fail not_implemented` until step 3."
+      "details": "Holds `window is window`, `clock is clock`, `forever is forever`, which its holders cannot reach. Its operations still end in `fail not_implemented`."
     },
     {
       "id": "h6t67c8b",
@@ -69,7 +69,7 @@
         "Held by the feature [best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h), and made once, in `main`, from the system's capabilities."
       ],
       "evidenceStatus": "proposed",
-      "details": "Holds `kept is store<schema_type=kept_score>`, which its holders cannot reach. Its operations end in `fail not_implemented` until step 3."
+      "details": "Holds `kept is store<schema_type=kept_score>`, which its holders cannot reach. Its operations still end in `fail not_implemented`."
     }
   ],
   "relatedViews": [

@@ -15,7 +15,6 @@
       "summary": "Whether the rankings of Shatterbelt's journeys and use cases are right.",
       "status": "open",
       "context": "Every journey and use case must be ranked (impact and frequency). There is no usage data for a desktop example, so the levels written are the example maintainers' guesses.",
-      "waitingOn": "shatterbelt_owner",
       "sources": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt.y",
@@ -23,6 +22,7 @@
         }
       ],
       "evidenceStatus": "documented",
+      "waitingOn": "shatterbelt_owner",
       "details": "Governs [shatterbelt.flying](examples/shatterbelt/domains/shatterbelt/flying#area), [shatterbelt.standing](examples/shatterbelt/domains/shatterbelt/standing#area)."
     }
   ]

@@ -1,7 +1,7 @@
 {
   "kind": "glossary",
   "title": "Terms of Shatterbelt",
-  "description": "The terms of `terminology shatterbelt.terms`, which apply in domain shatterbelt and its subdomains.",
+  "description": "The terms of `terminology shatterbelt.terms`, which apply in its domain and the domains under it.",
   "sources": [
     {
       "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",

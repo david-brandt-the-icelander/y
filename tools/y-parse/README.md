@@ -2,8 +2,10 @@
 
 A parser for Y ([`proposal/Y-proposal.md`](../../proposal/Y-proposal.md)), as far as the repository's examples and the
 compiler's test programs use it. It parses every `.y` file of the seven examples under [`../../examples`](../../examples/)
-and of [`../y-compile/tests/programs`](../y-compile/tests/programs/) (each module, its tests and its `main`) into a tree whose every node carries the line it starts on. It checks the form of the source, not its
-meaning: it resolves no names and infers no types.
+and of [`../y-compile/tests/programs`](../y-compile/tests/programs/) (each module, its tests and its `main`) into a tree whose every node carries the line it starts on. It also parses the purpose declarations of
+[`proposal/behaviour-in-the-language.md`](../../proposal/behaviour-in-the-language.md) (domains, journeys, use cases,
+features, capabilities and the rest), which the Shatterbelt example writes; [`../y-purpose`](../y-purpose/) checks
+them. It checks the form of the source, not its meaning: it resolves no names and infers no types.
 
 ```text
 cargo run --release -- ../../examples/nim/y/src/nim.y          # the tree, as JSON
@@ -36,7 +38,7 @@ Python a node is a dict, and `ytree.walk` and `ytree.nodes` read it.
 | Kind | Fields |
 |---|---|
 | `file` | `decls`; `comments`, every comment of the file as `comment` nodes with their `text`; `alone`, whether no code is before it on its line; `indent`; `blank`, the blank lines right above it; and `after`, what the nearest line above that is not blank is: `comment`, `head` (code that ends in `:`), `doc` (the rule that closes a documentation block), `code`, or null for none |
-| `module`, `import` | `name`; `from` and `names` |
+| `module`, `import` | `name`, and `construct` and `planned` for a purpose module (below); `from` and `names` |
 | `facet` | `name`, `decls` |
 | `constants`, `service` | `name`, `items`: `constant` or `setting` nodes with `name`, `type` (or null) and `value` |
 | `type_decl` | `name`, `type` (what it refines, or null), `where` (clauses), `cases` (`case` nodes with `name` and `fields`); `native`, the reason of `type t native because "…"`; `collection`, the `collection_clause` nodes of `type t is collection:` or `is mapping:`, each with its `word` (`ordered`, `unique`, `unordered`, `offers`, `count`, `costs` or `values`), its `text`, and for some words more: `ordered` has `by` and `using` (or none), `offers` the words offered, `count` `fixed` or `at_most` |
@@ -51,7 +53,9 @@ Python a node is a dict, and `ytree.walk` and `ytree.nodes` read it.
 | `function`, `transition`, `handler`, `workflow`, `lambda` | `name`, `params` (`param` nodes: `name`, `injected`, `mutable`, `type`), `returns`, `fails` (a list of names), `where` and `ensures` (clauses: `name`, `condition`), `body`; `captures` (`capture` nodes: `name`, `mutable`) when it lists any; `native`, the reason, in place of a body; `mutable`, a trait's or an implementation's `mutable function` |
 | `rule` | `name`, `params`, `value` |
 | `test` | `name`, `covers` (a `path` node with its `text` and its `steps`, or null), `sections` (`section` nodes: `name` is `given`, `inject`, `faults`, `when` or `then`, and `body`); a `faults` section's body is `fault` nodes with `fault` (`conflict`, `expire`, `crash` or `cancel`), `at` (`function#name`) and `times` (or null) |
-| `doc` | `text`, its lines without the rules' indentation; `entries`: a line that starts with a name and `: ` (`game: The game, as game.`, `fails guess_error.empty: …`), with the indented lines that continue it, as `doc_entry` nodes with `name`, `text`, `end`, and `type`, the type after its last word `as`, or null when it does not end in `as type.` |
+| `capability` | `name`, `fields` (`field` nodes), `operations` (`operation` nodes, with a `function`'s fields; the first parameter is `me`): a capability in a facet (proposal `behaviour-in-the-language.md` § 5) |
+| `purpose`, `section`, `item` | See [Purpose declarations](#purpose-declarations) |
+| `doc` | `text`, its lines without the rules' indentation; `entries`: a line that starts with a name and `: ` (`game: The game, as game.`, `fails guess_error.empty: …`, `waiting on: …`), with the indented lines that continue it, as `doc_entry` nodes with `name`, `text`, `end`, and `type`, the type after its last word `as`, or null when it does not end in `as type.` |
 | `let` | `name`, `mutable`, `value`: `a = …`, `mutable a = …`, and a test's `then:` condition; a lambda is a `let` whose `value` is the `lambda` |
 | `nested` | `function`: a `nested function` in a body |
 | `assert`, `assume` | `name`, `condition`; an `assume` has its `because` |
@@ -77,6 +81,38 @@ Python a node is a dict, and `ytree.walk` and `ytree.nodes` read it.
 | `mutable`, `fake`, `compile`, `submit`, `old` | `value`: an argument `mutable g`, a test's `fake store(…)` or `fake enqueue<command_type=c>` (a `type`), `main`'s `compile f(…)`, a workflow's `submit c(…)`, an `ensures`'s `old(x)` |
 | `reveal` | `value`, `because`: `reveal(x) because "…"` |
 | `type` | `name`, `args` (`type_arg` nodes: `name`, `value`, a type or a literal, and `text`, the value as written), `text` as written |
+
+## Purpose declarations
+
+A file whose first line is `domain a.b`, `planned domain a.b`, `terminology a.terms`, `citations a.refs` or `stewards
+a.stewards` is a purpose module: its `module` node has that word as its `construct`, and `planned` when it is. In any
+file, a line that starts with a purpose construct, after `planned` if any, is a `purpose` node: `domain`, `actor`,
+`property`, `journey group`, `journey`, `use case`, `feature`, `requirement`, `quality requirement`, `decision`,
+`term`, `citation`, `steward` or `review rule`. Its fields:
+
+| Field | What it holds |
+|---|---|
+| `construct`, `name`, `planned` | The construct's words, its name, and whether it is a planned version |
+| `is`, `service` | An actor's kind (`actor scores_service is external_system for service a.b.scores`) |
+| `by` | The roles of a journey or a use case, `by player.onlooker` or `by visitor, player.pilot`; a list |
+| `turns`, `into` | A feature's change of role, `feature solo turns player.onlooker into player.pilot` |
+| `sections` | `section` nodes: `name` (one or more words: `realised by`), and either `items` (the lines below `name:`) or `value` (the rest of `name: value`; a lone string without its quotes or its prefix) |
+
+Each line of a section is an `item` node with its `text`, its `doc` and `comment`, and its `form`:
+
+| Form | Written | Fields |
+|---|---|---|
+| `uses` | `launch uses launch_a_game`, `play uses solo_flight.fly`, `fly uses journey a.fly_alone` | `name`, `ref`, `journey` |
+| `by` | `steer by player.pilot` | `name`, `by` |
+| `alternative` | `play.closed = flight_end.window_closed` | `name` (`play.closed`), `step`, `case`, `failure` |
+| `pair` | `impact: major`, `within: 4ms`, `rules: "How to play"` | `name`, `value` |
+| `ref` | `onlooker`, `shatterbelt.game.flight.fly`, `planned climb_the_table` | `ref`, `planned` |
+| `words` | `every requirement`, `agent, up to risk low, applying r` | only `text` |
+
+Which sections a construct has, which forms they hold and what their names refer to is not the parser's to say:
+`tools/y-purpose` checks them. An item opens no block. A documentation entry's name may be up to three lowercase words
+(`waiting on: …`); in a purpose declaration the first paragraph is its summary, and `tools/y-purpose` reads no entry
+from it.
 
 ## How lines become a tree
 
@@ -108,8 +144,9 @@ The examples and the compiler's test programs write these, and the parser accept
 - A region's constraints are kept as written, besides the parts listed above: `regen.py` makes the region subject's
   clauses from that text.
 - A `rule` is one expression after `=`.
-- A documentation entry is any line of a documentation block that starts with one name and `: `, or with `fails` and
-  one name and `: `; other lines are prose. A prose line that starts that way is taken for an entry.
+- A documentation entry is any line of a documentation block that starts with one name and `: `, with `fails` and
+  one name and `: `, or with up to three lowercase words and `: `; other lines are prose. A prose line that starts that
+  way is taken for an entry.
 
 ## What it does not handle yet
 
@@ -125,6 +162,9 @@ reads expressions, and a test file also sees its module's units. A literal such 
 neither a duration nor a declared unit is an error.
 
 ## Who uses it
+
+- `tools/y-purpose` reads every file of an example with purpose modules (today `examples/shatterbelt`): the purpose
+  declarations, the facets, capabilities, functions, structures and types, and the documentation entries.
 
 - `tools/bare-rust/tests/y_levels/mod.rs`, which infers each facet's level from the Y source to check the pinned
   levels, reads the tree.

@@ -15,7 +15,6 @@
       "summary": "How a desktop program reaches the games hub's relay.",
       "status": "open",
       "context": "The relay is a WebSocket per match, which lets in only players signed in to icelander.net whom the lobby put in the match (games_hub cannot signed_out_matches). Y's standard library has http but no socket capability, and a desktop program cannot sign in (shatterbelt.standing.desktop_sign_in).",
-      "waitingOn": "shatterbelt_owner",
       "sources": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/together.y",
@@ -23,6 +22,7 @@
         }
       ],
       "evidenceStatus": "documented",
+      "waitingOn": "shatterbelt_owner",
       "options": [
         {
           "title": "A socket capability in Y's standard library"

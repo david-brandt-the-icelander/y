@@ -6,7 +6,7 @@
       "id": "y-parse",
       "title": "y-parse",
       "summary": "A parser for Y, as far as the repository's examples and the compiler's test programs use it.",
-      "purpose": "Parses every .y file of the examples and of tools/y-compile/tests/programs into a tree whose every node carries the line it starts on, for the compiler, bare-rust's example checks and the path scripts. It checks the form of the source, not its meaning: it resolves no names and infers no types.",
+      "purpose": "Parses every .y file of the examples and of tools/y-compile/tests/programs into a tree whose every node carries the line it starts on, for the compiler, bare-rust's example checks, the path scripts and y-purpose. It parses the purpose declarations of proposal/behaviour-in-the-language.md as well. It checks the form of the source, not its meaning: it resolves no names and infers no types.",
       "boundaries": [
         "A Rust crate with no dependencies, built and tested with cargo from its own folder.",
         "Its tree is a promise to the tools that read it; see [its contracts](tools/y-parse#contracts)."

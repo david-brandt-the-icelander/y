@@ -1,7 +1,7 @@
 {
   "kind": "limitations",
-  "title": "Limitations of the outside systems Shatterbelt would reach",
-  "description": "What the outside systems declared in domain shatterbelt cannot have (`cannot:`).",
+  "title": "Limitations of the outside systems of domain shatterbelt",
+  "description": "What the outside systems declared in this domain cannot have (`cannot:`).",
   "sources": [
     {
       "path": "examples/shatterbelt/y/src/shatterbelt.y",
@@ -23,7 +23,7 @@
           "symbol": "property signed_out_submissions"
         }
       ],
-      "impact": "Nothing in Shatterbelt can reach `scores_service` without a signed-in session, so the planned constructs that need it are blocked (desktop sign-in).",
+      "impact": "Nothing in domain shatterbelt can reach `scores_service` this way, so the planned constructs that need it wait on [desktop sign in](examples/shatterbelt/domains/shatterbelt/standing#decisions/b99h4pr6).",
       "evidenceStatus": "documented"
     },
     {
@@ -40,7 +40,7 @@
           "symbol": "property signed_out_matches"
         }
       ],
-      "impact": "Nothing in Shatterbelt can reach `games_hub` without a signed-in session, so the planned constructs that need it are blocked (match transport).",
+      "impact": "Nothing in domain shatterbelt can reach `games_hub` this way, so the planned constructs that need it wait on [match transport](examples/shatterbelt/domains/shatterbelt/together#decisions/js8z5uyk).",
       "evidenceStatus": "documented"
     }
   ]

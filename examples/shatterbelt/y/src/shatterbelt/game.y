@@ -112,16 +112,24 @@ public facet flight:
         seed is uint64
 
 
+    -- A game just started, and the player who now flies it.
+    structure launched:
+        -- The new game.
+        game is game
+
+        -- The player, now its pilot.
+        pilot is acting<role=player.pilot>
+
+
     ------------------------------------------------------------------------------------------------------------------------
     Starts a game alone, from a new seed: wave 1 comes 1.5 s later, with three ships and no score.
 
     onlooker: The player, at the title screen, as acting<role=player.onlooker>.
     random: Where the seed comes from, as random.
 
-    started: The new game, as game.
-    pilot: The player, now its pilot, as acting<role=player.pilot>.
+    started: The new game and its pilot, as launched.
     ------------------------------------------------------------------------------------------------------------------------
-    function launch(injected onlooker, injected random) returns started, pilot:
+    function launch(injected onlooker, injected random) returns started:
         fail not_implemented
 
 
@@ -155,6 +163,15 @@ public facet scores:
         case unwritable(error is store_error)
 
 
+    -- The best ten after a game, and where the game's score is among them.
+    structure standing:
+        -- The best ten, best first.
+        best is list<element_type=kept_score>
+
+        -- Where the game's score is among them, if it was kept.
+        place is optional<value_type=uint32>
+
+
     ------------------------------------------------------------------------------------------------------------------------
     Reads the best ten, best first, to show on the title screen.
 
@@ -177,11 +194,11 @@ public facet scores:
     pilot: The player whose game it was, as acting<role=player.pilot>.
     store: The kept scores, as best_ten_store.
 
-    best: The best ten after the game, best first, as list<element_type=kept_score>.
-    place: Where the game's score is among them, if it was kept, as optional<value_type=uint32>.
+    after: The best ten after the game, and the score's place among them, as standing.
+    changes: The kept scores, when the game's score is good enough.
 
     fails best_ten_error.unreadable: The kept scores could not be read.
     fails best_ten_error.unwritable: The best ten could not be written.
     ------------------------------------------------------------------------------------------------------------------------
-    function keep_score(ended, injected pilot, injected store) returns best, place fails best_ten_error:
+    function keep_score(ended, injected pilot, injected store) returns after fails best_ten_error:
         fail not_implemented

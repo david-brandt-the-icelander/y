@@ -4,6 +4,8 @@ use crate::lex::{self, Doc, Kind, Line, Token};
 use crate::tree::{Node, Value};
 use crate::Error;
 
+mod purpose;
+
 /// A line and the lines of the block it opens.
 struct Entry<'a> {
     line: &'a Line,
@@ -699,7 +701,7 @@ fn faults(entries: &[Entry], src: &str) -> Result<Vec<Node>, Error> {
 }
 
 /// A documentation block: its text, and its entries. An entry is a line that starts with a name and `: ` (`game: The
-/// game, as game.`, `fails guess_error.empty: …`), with the indented lines that continue it. An entry that ends in `as
+/// game, as game.`, `fails guess_error.empty: …`, `waiting on: …`), with the indented lines that continue it. An entry that ends in `as
 /// type.` has that `type`, with the lines it is on; any other has none.
 fn doc_node(d: &Doc) -> Node {
     let text = d.lines.iter().map(|(_, l)| l.as_str()).collect::<Vec<_>>().join("\n");
@@ -722,7 +724,9 @@ fn doc_node(d: &Doc) -> Node {
         if let Some((name, rest)) = l.split_once(": ") {
             let words: Vec<&str> = name.split(' ').collect();
             let is_name = |w: &str| !w.is_empty() && w.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.');
-            if (words.len() == 1 && is_name(words[0])) || (words.len() == 2 && words[0] == "fails" && is_name(words[1])) {
+            // a name of up to three lowercase words is a purpose declaration's entry: `waiting on: …`
+            let lower = |w: &str| !w.is_empty() && w.chars().all(|c| c.is_ascii_lowercase() || c == '_');
+            if (words.len() == 1 && is_name(words[0])) || (words.len() == 2 && words[0] == "fails" && is_name(words[1])) || (words.len() <= 3 && words.iter().all(|w| lower(w))) {
                 entries.push((Node::new("doc_entry", *n).with("name", name).with("text", rest.trim()), vec![(*n, rest.trim().to_string())]));
                 open = true;
             }
@@ -775,7 +779,19 @@ fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error>
         let line = p.here();
         let vis = if p.is("public") || p.is("private") { Some(p.next().text.clone()) } else { None };
         let Some(word) = p.peek().filter(|t| t.kind == Kind::Ident).map(|t| t.text.as_str()) else { return p.err("a declaration") };
+        // a purpose module's first line, and the purpose declarations (proposal `behaviour-in-the-language.md`)
+        if ctx == Context::File && vis.is_none() {
+            if out.is_empty() && purpose::is_module_line(&p, e) {
+                out.push(declared(purpose::module_line(&mut p, line)?, e, None));
+                continue;
+            }
+            if purpose::construct_at(&p).is_some() {
+                out.push(declared(purpose::declaration(&mut p, e, src, line)?, e, None));
+                continue;
+            }
+        }
         let n = match word {
+            "capability" if ctx == Context::Facet && p.ident_at(1) => purpose::capability(&mut p, e, src, line)?,
             "module" | "from" if vis.is_none() && ctx == Context::File => {
                 p.i += 1;
                 if word == "module" {

@@ -68,7 +68,7 @@
       "action": "command",
       "transport": "A call on the capability's value.",
       "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
-      "result": "`game`: The game to draw, as game.",
+      "result": "Nothing.",
       "failures": [],
       "evidenceStatus": "proposed"
     },
@@ -133,7 +133,7 @@
       "action": "command",
       "transport": "A call on the capability's value.",
       "authorization": "Holding a `best_ten_store`, which only the features that declare it hold.",
-      "result": "`scores`: The scores to keep, best first, as list<element_type=kept_score>.",
+      "result": "Nothing.",
       "failures": [
         "`store_error`: The scores could not be written."
       ],
@@ -156,7 +156,7 @@
       "action": "command",
       "transport": "An operation of the feature solo_flight, bound by use-case steps.",
       "authorization": "The caller holds `acting<role=player.onlooker>`, and the capabilities `random`, as injected parameters.",
-      "result": "`started`: The new game, as game; `pilot`: The player, now its pilot, as acting<role=player.pilot>.",
+      "result": "`started`: The new game and its pilot, as launched.",
       "failures": [],
       "evidenceStatus": "proposed"
     },
@@ -223,7 +223,7 @@
       "action": "command",
       "transport": "An operation of the feature best_ten, bound by use-case steps.",
       "authorization": "The caller holds `acting<role=player.pilot>`, and the capabilities `store`, as injected parameters.",
-      "result": "`best`: The best ten after the game, best first, as list<element_type=kept_score>; `place`: Where the game's score is among them, if it was kept, as optional<value_type=uint32>.",
+      "result": "`after`: The best ten after the game, and the score's place among them, as standing.",
       "failures": [
         "`best_ten_error.unreadable`: The kept scores could not be read.",
         "`best_ten_error.unwritable`: The best ten could not be written."

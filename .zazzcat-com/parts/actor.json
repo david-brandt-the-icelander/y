@@ -130,7 +130,7 @@
           "summary": "Flying a game: has ships, or is waiting for the next one."
         }
       ],
-      "details": "A Shatterbelt actor, declared in `domain shatterbelt`. Its roles: **onlooker**, at the title screen, between games: not flying; **pilot**, flying a game: has ships, or is waiting for the next one. The feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut) turns an onlooker into a pilot.",
+      "details": "An actor of domain `shatterbelt`, declared in `domain shatterbelt`. Its roles: **onlooker**, at the title screen, between games: not flying; **pilot**, flying a game: has ships, or is waiting for the next one. The feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut) turns `player.onlooker` into `player.pilot`.",
       "goals": [
         "Break as much rock as they can before the last ship goes. ([fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/jgphpxgz))",
         "A game starts. ([launch a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/y76msw9x))",
@@ -157,7 +157,7 @@
       "actorKind": "person",
       "x-y-domain": "examples/shatterbelt/domains/shatterbelt",
       "x-y-name": "shatterbelt.visitor",
-      "details": "A Shatterbelt actor, declared in `domain shatterbelt`.",
+      "details": "An actor of domain `shatterbelt`, declared in `domain shatterbelt`.",
       "goals": [
         "See who flies best. No current journey serves this yet; the planned ones are in the plans of [standing](examples/shatterbelt/domains/shatterbelt/standing#plan)."
       ],
@@ -179,7 +179,7 @@
       "actorKind": "external-system",
       "x-y-domain": "examples/shatterbelt/domains/shatterbelt",
       "x-y-name": "shatterbelt.scores_service",
-      "details": "A Shatterbelt actor, declared in `domain shatterbelt`. It cannot accept `signed_out_submissions` ([limitations](examples/shatterbelt/domains/shatterbelt#limitations))."
+      "details": "An actor of domain `shatterbelt`, declared in `domain shatterbelt`. It cannot accept `signed_out_submissions` ([limitations](examples/shatterbelt/domains/shatterbelt#limitations))."
     },
     {
       "id": "ehw28dgv",
@@ -195,7 +195,7 @@
       "actorKind": "external-system",
       "x-y-domain": "examples/shatterbelt/domains/shatterbelt",
       "x-y-name": "shatterbelt.games_hub",
-      "details": "A Shatterbelt actor, declared in `domain shatterbelt`. It cannot accept `signed_out_matches` ([limitations](examples/shatterbelt/domains/shatterbelt#limitations))."
+      "details": "An actor of domain `shatterbelt`, declared in `domain shatterbelt`. It cannot accept `signed_out_matches` ([limitations](examples/shatterbelt/domains/shatterbelt#limitations))."
     }
   ],
   "relatedViews": [

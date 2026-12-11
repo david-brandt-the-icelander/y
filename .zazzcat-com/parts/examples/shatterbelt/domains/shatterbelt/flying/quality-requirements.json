@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-      "symbol": "quality requirement steady_steps"
+      "symbol": "domain shatterbelt.flying"
     }
   ],
   "entities": [
@@ -14,8 +14,8 @@
       "title": "Steady steps",
       "summary": "Each step of a game is computed well within the frame it is drawn in.",
       "quality": "latency",
-      "requirement": "Each call's step of the game is computed within 4 ms (`within: 4ms`), applied to `shatterbelt.game.flight.fly`.",
-      "measuredBy": "A measurement attestation of the step time, once the runtime can measure `within` (proposal § 7.3); none yet.",
+      "requirement": "Each step of a game is computed well within the frame it is drawn in. Bound: `within: 4ms`, applied to `shatterbelt.game.flight.fly`.",
+      "measuredBy": "A measurement attestation, once the runtime can measure `within` (proposal § 7.3); none yet.",
       "status": "proposed",
       "evidenceStatus": "proposed",
       "sources": [

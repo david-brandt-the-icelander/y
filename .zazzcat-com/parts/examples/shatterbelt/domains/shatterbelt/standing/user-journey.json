@@ -68,17 +68,13 @@
         "impact": "moderate",
         "frequency": "regular",
         "domainImportance": "supporting",
-        "weightPerDay": 300,
+        "weightPerDay": 300.0,
         "class": "medium"
       },
-      "details": "Declared; not built yet. Its acceptance test runs its stages in order (proposal § 12)."
+      "details": "Declared; operations its stages bind still end in `fail not_implemented`."
     }
   ],
   "relatedViews": [
-    {
-      "ref": "examples/shatterbelt/domains/shatterbelt/flying#use-case",
-      "relationship": "The use cases the stages use."
-    },
     {
       "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case",
       "relationship": "The use cases the stages use."

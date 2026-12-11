@@ -223,6 +223,40 @@
           "symbol": "stewards shatterbelt.stewards"
         }
       ]
+    },
+    {
+      "id": "entries-the-projection-reads",
+      "title": "Which documentation entries the projection reads",
+      "summary": "The zspace needs facts that no purpose declaration holds: where a person reaches the system, a domain's boundaries, what an operation changes, what else a planned version needs.",
+      "status": "open",
+      "context": "§ 16.1 lists what each construct projects to, but the standard's records also want a person's reach, an area's boundaries, whether an operation is a command or a query, and steps of a plan the toolchain cannot compute. Step 2 reads them from documentation entries the proposal does not name: `reach:`, `boundaries:`, `changes:` and `needs:`. Whether an operation changes anything is otherwise only visible from a `mutable` parameter or a role it turns; `keep_score` writes through a capability, which its signature does not show.",
+      "options": [
+        {
+          "title": "Name these entries in the proposal, beside goal, before and after"
+        },
+        {
+          "title": "Give them a syntax of their own (an operation's effects, an actor's reach)"
+        },
+        {
+          "title": "Leave the fields out of the projection"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "16.1 The zspace"
+        },
+        {
+          "path": "tools/y-purpose/README.md",
+          "symbol": "What it reads"
+        },
+        {
+          "path": "examples/shatterbelt/README.md",
+          "symbol": "What step 2 found"
+        }
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "kind": "area",
   "title": "Domain shatterbelt.standing",
-  "description": "A domain of the Shatterbelt example, as `y zspace` projects it.",
+  "description": "A domain of the Shatterbelt example, as `y-purpose zspace` projects it.",
   "sources": [
     {
       "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",

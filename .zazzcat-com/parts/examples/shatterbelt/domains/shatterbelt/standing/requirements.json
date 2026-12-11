@@ -49,7 +49,7 @@
           "name": "lasts_between_runs"
         }
       ],
-      "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references)). No acceptance test covers a criterion yet."
+      "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references))."
     }
   ]
 }

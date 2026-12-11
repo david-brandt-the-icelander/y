@@ -1,0 +1,136 @@
+{
+  "kind": "operation",
+  "title": "y-purpose commands",
+  "description": "The y-purpose command line: pin identities, check the purpose rules, show the planned versions' gaps, write the zspace.",
+  "evidenceStatus": "source-verified",
+  "sources": [
+    {
+      "path": "tools/y-purpose/src/main.rs",
+      "symbol": "main"
+    }
+  ],
+  "entities": [
+    {
+      "id": "fix",
+      "name": "Pin identities",
+      "description": "Writes <module>.identities beside each module of the example: keeps every pinned identity, gives each new name one, carries one over a declared rename and retires removed names'.",
+      "sources": [
+        {
+          "path": "tools/y-purpose/src/main.rs",
+          "symbol": "main"
+        },
+        {
+          "path": "tools/y-purpose/src/identity.rs",
+          "symbol": "fix"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/y-purpose/src/main.rs",
+        "symbol": "main"
+      },
+      "action": "command",
+      "transport": "Command line: y-purpose fix <example> [--renamed old=new]… [--retire name]…",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The identities files, and the count of identities and of new ones on standard output.",
+      "failures": [
+        "Too few arguments, or an unknown command: prints the usage and exits with status 2.",
+        "A Y file does not parse: prints the file, the line and the message, and exits with status 1.",
+        "A name removed and another of its kind added, with neither --renamed nor --retire: prints error[identity_unclear] for each, writes nothing and exits with status 1."
+      ]
+    },
+    {
+      "id": "check",
+      "name": "Check the purpose rules",
+      "description": "Checks the example against the purpose rules and prints each error.",
+      "sources": [
+        {
+          "path": "tools/y-purpose/src/main.rs",
+          "symbol": "main"
+        },
+        {
+          "path": "tools/y-purpose/src/check.rs",
+          "symbol": "check"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/y-purpose/src/main.rs",
+        "symbol": "main"
+      },
+      "action": "query",
+      "transport": "Command line: y-purpose check <example>",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "`no errors` with the count of names and planned versions, and the rules not checked, on standard output.",
+      "failures": [
+        "Too few arguments, or an unknown command: prints the usage and exits with status 2.",
+        "A Y file does not parse: prints the file, the line and the message, and exits with status 1.",
+        "A rule is broken: prints error[code]: file:line: message for each on standard error, and exits with status 1."
+      ]
+    },
+    {
+      "id": "status",
+      "name": "Show the planned versions' gaps",
+      "description": "Prints each planned version with its gap: what is missing before it can land, and the open decisions that block it.",
+      "sources": [
+        {
+          "path": "tools/y-purpose/src/main.rs",
+          "symbol": "main"
+        },
+        {
+          "path": "tools/y-purpose/src/lib.rs",
+          "symbol": "gap"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/y-purpose/src/main.rs",
+        "symbol": "main"
+      },
+      "action": "query",
+      "transport": "Command line: y-purpose status <example>",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "Each planned version and its steps, and the total, on standard output.",
+      "failures": [
+        "Too few arguments, or an unknown command: prints the usage and exits with status 2.",
+        "A Y file does not parse: prints the file, the line and the message, and exits with status 1."
+      ]
+    },
+    {
+      "id": "zspace",
+      "name": "Write the zspace",
+      "description": "Checks the rules, then writes the example's zspace documents and its actors, and removes the documents of its projected areas that it did not write.",
+      "sources": [
+        {
+          "path": "tools/y-purpose/src/main.rs",
+          "symbol": "main"
+        },
+        {
+          "path": "tools/y-purpose/src/zspace.rs",
+          "symbol": "Z::run"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/y-purpose/src/main.rs",
+        "symbol": "main"
+      },
+      "action": "command",
+      "transport": "Command line: y-purpose zspace <example> --repo <root>",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "The documents under <root>/.zazzcat-com/parts, and their count on standard output.",
+      "failures": [
+        "Too few arguments, or an unknown command: prints the usage and exits with status 2.",
+        "A Y file does not parse: prints the file, the line and the message, and exits with status 1.",
+        "A rule is broken: prints the errors, writes nothing and exits with status 1.",
+        "No --repo, or the example is not inside it: prints the usage or the error and exits."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt#area",
+      "relationship": "The example it checks and projects."
+    },
+    {
+      "ref": "tools/y-parse#operation",
+      "relationship": "It parses every file through y-parse's library."
+    }
+  ]
+}

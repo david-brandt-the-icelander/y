@@ -142,6 +142,8 @@ A player gets their name onto the public table, which anyone can look up.
 
 goal: Be seen to fly better than other pilots.
 why: The browser game's public table, checked by replaying every game, is its reason to come back.
+needs: The stage `fly` needs a game from a seed the scores service issued, with every change of keys recorded;
+  `launch_a_game` starts from a seed of this computer's own, so it needs a planned version too.
 cites: browser_game.high_score_table
 -------------------------------------------------------------------------------------------------------
 planned journey climb_the_table by player.onlooker:

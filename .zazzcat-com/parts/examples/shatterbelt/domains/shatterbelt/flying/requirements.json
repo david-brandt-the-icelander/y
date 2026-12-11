@@ -52,7 +52,7 @@
         }
       ],
       "rationale": "Turn, thrust, shoot and wrap are the genre's controls, and the browser game's.",
-      "details": "Cites browser_game.how_to_play, browser_game.controls ([references](examples/shatterbelt/domains/shatterbelt#references)). No acceptance test covers a criterion yet."
+      "details": "Cites browser_game.how_to_play, browser_game.controls ([references](examples/shatterbelt/domains/shatterbelt#references))."
     },
     {
       "id": "utuqj7ys",
@@ -96,7 +96,7 @@
           "name": "shot_is_spent"
         }
       ],
-      "details": "Cites browser_game.how_to_play ([references](examples/shatterbelt/domains/shatterbelt#references)). No acceptance test covers a criterion yet."
+      "details": "Cites browser_game.how_to_play ([references](examples/shatterbelt/domains/shatterbelt#references))."
     },
     {
       "id": "6qra8hng",
@@ -140,7 +140,7 @@
           "name": "cleared_wave_brings_the_next"
         }
       ],
-      "details": "Cites browser_game.how_to_play, browser_engine.waves ([references](examples/shatterbelt/domains/shatterbelt#references)). No acceptance test covers a criterion yet."
+      "details": "Cites browser_game.how_to_play, browser_engine.waves ([references](examples/shatterbelt/domains/shatterbelt#references))."
     },
     {
       "id": "h3dbpfyv",
@@ -194,7 +194,7 @@
           "name": "over_when_out_of_ships"
         }
       ],
-      "details": "Cites browser_game.how_to_play ([references](examples/shatterbelt/domains/shatterbelt#references)). No acceptance test covers a criterion yet."
+      "details": "Cites browser_game.how_to_play ([references](examples/shatterbelt/domains/shatterbelt#references))."
     },
     {
       "id": "xj38xhgv",
@@ -223,7 +223,7 @@
           "name": "stone"
         }
       ],
-      "details": "Cites browser_game.points ([references](examples/shatterbelt/domains/shatterbelt#references)). No acceptance test covers a criterion yet."
+      "details": "Cites browser_game.points ([references](examples/shatterbelt/domains/shatterbelt#references))."
     },
     {
       "id": "v9r6jstu",
@@ -258,7 +258,7 @@
         }
       ],
       "rationale": "A game that can be replayed exactly can be checked by a server, as the browser game's table checks every submitted game.",
-      "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references)). No acceptance test covers a criterion yet."
+      "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references))."
     }
   ]
 }

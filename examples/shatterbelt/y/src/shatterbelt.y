@@ -6,18 +6,20 @@ last. A desktop game, after the browser game of the same name.
 
 stewards: shatterbelt_owner for meaning, terminology, licence and privacy, example_maintainers for code, security and
   operations.
+boundaries: Journeys belong to the subdomains flying, standing and together; this domain holds the actors, the journey
+  groups, the terms, the citations and the stewards.
 cites: browser_game
 -------------------------------------------------------------------------------------------------------
 domain shatterbelt:
     ranking:
         importance: supporting
-    journeys:
 
 
 -------------------------------------------------------------------------------------------------------
 A person playing Shatterbelt on their own computer.
 
 goals: Break as much rock as they can, and do better than they did before.
+reach: The game's window and the keyboard, on their own computer.
 cites: browser_game.how_to_play
 -------------------------------------------------------------------------------------------------------
 actor player is person:
@@ -33,6 +35,7 @@ actor player is person:
 Someone reading the public high-score table, who may never have played.
 
 goals: See who flies best.
+reach: The public scores page (planned).
 cites: browser_game.high_score_table
 -------------------------------------------------------------------------------------------------------
 actor visitor is person
