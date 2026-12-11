@@ -1,0 +1,29 @@
+{
+  "kind": "area",
+  "title": "Domain shatterbelt.together",
+  "description": "A domain of the Shatterbelt example, as `y-purpose zspace` projects it.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/together.y",
+      "symbol": "planned domain together"
+    }
+  ],
+  "entities": [
+    {
+      "id": "xbbmvw8n",
+      "title": "domain shatterbelt.together (planned)",
+      "summary": "Flying with friends, each on their own computer, together or against each other.",
+      "purpose": "Flying with friends, each on their own computer, together or against each other.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/together.y",
+          "symbol": "planned domain together"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-importance": "supporting",
+      "status": "planned",
+      "details": "A planned domain: it exists only as a planned version, whose gap is in its [plan](examples/shatterbelt/domains/shatterbelt/together#plan)."
+    }
+  ]
+}

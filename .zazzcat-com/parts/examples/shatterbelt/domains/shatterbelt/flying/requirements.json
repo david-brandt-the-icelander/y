@@ -1,0 +1,264 @@
+{
+  "kind": "requirements",
+  "title": "Requirements of shatterbelt.flying",
+  "description": "The functional requirements declared in this domain, each with named criteria.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+      "symbol": "domain shatterbelt.flying"
+    }
+  ],
+  "entities": [
+    {
+      "id": "gfq9ehau",
+      "title": "Ship handling",
+      "summary": "The ship goes where the pilot sends it, and so does everything else, across edges that wrap.",
+      "statement": "The ship goes where the pilot sends it, and so does everything else, across edges that wrap.",
+      "acceptanceCriteria": [
+        "turns: Left and Right (or A and D) turn the ship, at 4.4 radians a second.",
+        "thrusts: Up (or W) thrusts the ship forward, at 340 pixels a second squared, to at most 430 pixels a second; without thrust it slows, its speed multiplied by e^(-0.6), about 0.55, each second.",
+        "fires: Space fires a shot forward at 640 pixels a second, which lasts 0.95 s; a fresh press fires at most every 0.1 s, holding fires every 0.24 s, and one ship has at most five shots in flight.",
+        "wraps_at_every_edge: The field is 1280 × 800 pixels; a ship, a shot or a rock that leaves it at one edge comes back at the opposite one."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement ship_handling"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "89fwgdyc",
+          "name": "turns"
+        },
+        {
+          "id": "afs22rzu",
+          "name": "thrusts"
+        },
+        {
+          "id": "y395dewt",
+          "name": "fires"
+        },
+        {
+          "id": "d6dzs6sq",
+          "name": "wraps_at_every_edge"
+        }
+      ],
+      "rationale": "Turn, thrust, shoot and wrap are the genre's controls, and the browser game's.",
+      "details": "Cites browser_game.how_to_play, browser_game.controls ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "utuqj7ys",
+      "title": "Breaking rock",
+      "summary": "Rock breaks into smaller rock, and the smallest breaks into nothing.",
+      "statement": "Rock breaks into smaller rock, and the smallest breaks into nothing.",
+      "acceptanceCriteria": [
+        "large_into_two_medium: A shot that hits a large rock breaks it into two medium ones.",
+        "medium_into_two_small: A shot that hits a medium rock breaks it into two small ones.",
+        "small_is_destroyed: A shot that hits a small rock destroys it.",
+        "shot_is_spent: A shot that hits a rock is used up."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement breaking_rock"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "vfs8pezm",
+          "name": "large_into_two_medium"
+        },
+        {
+          "id": "53t2bg7h",
+          "name": "medium_into_two_small"
+        },
+        {
+          "id": "fvjtf9qw",
+          "name": "small_is_destroyed"
+        },
+        {
+          "id": "jbenqv7k",
+          "name": "shot_is_spent"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "6qra8hng",
+      "title": "Waves",
+      "summary": "The belt comes in waves, each with more rock than the last.",
+      "statement": "The belt comes in waves, each with more rock than the last.",
+      "acceptanceCriteria": [
+        "first_wave: Wave 1 starts 1.5 s after launch, with four large rocks.",
+        "one_more_each_wave: Each wave has one more large rock than the last, up to fourteen.",
+        "clear_of_the_ship: Rocks appear at the edges of the field, never within 240 pixels of the ship.",
+        "cleared_wave_brings_the_next: When no rock is left, the next wave starts 2.5 s later."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement waves"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "m5xyravy",
+          "name": "first_wave"
+        },
+        {
+          "id": "enfx9xct",
+          "name": "one_more_each_wave"
+        },
+        {
+          "id": "a2wfzppz",
+          "name": "clear_of_the_ship"
+        },
+        {
+          "id": "qtfb2m57",
+          "name": "cleared_wave_brings_the_next"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.waves ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "h3dbpfyv",
+      "title": "Ships and lives",
+      "summary": "A pilot has three ships, earns more, and loses one to every rock it touches.",
+      "statement": "A pilot has three ships, earns more, and loses one to every rock it touches.",
+      "acceptanceCriteria": [
+        "three_ships: A game starts with three ships.",
+        "rock_destroys_the_ship: A rock that touches the ship destroys it, and breaks as if shot.",
+        "comes_back: A destroyed ship comes back 2 s later, at the centre, if a ship is left.",
+        "new_ship_is_guarded: A new ship blinks, and for 3 s nothing can hurt it.",
+        "another_ship_every_ten_thousand: Every 10,000 points earn another ship.",
+        "over_when_out_of_ships: The game is over when the last ship is lost."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement ships_and_lives"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "tscpy5wx",
+          "name": "three_ships"
+        },
+        {
+          "id": "rz4uqbas",
+          "name": "rock_destroys_the_ship"
+        },
+        {
+          "id": "ht5qac9z",
+          "name": "comes_back"
+        },
+        {
+          "id": "9u5vxf2w",
+          "name": "new_ship_is_guarded"
+        },
+        {
+          "id": "z9ewrwra",
+          "name": "another_ship_every_ten_thousand"
+        },
+        {
+          "id": "7t7dgh4w",
+          "name": "over_when_out_of_ships"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "xj38xhgv",
+      "title": "Points",
+      "summary": "What stone rock is worth.",
+      "statement": "What stone rock is worth.",
+      "acceptanceCriteria": [
+        "stone: A large stone rock is worth 25 points, a medium one 60 and a small one 120."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement points"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "tsby4v6k",
+          "name": "stone"
+        }
+      ],
+      "details": "Cites browser_game.points ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "v9r6jstu",
+      "title": "Replayable",
+      "summary": "A game is decided by its seed and the keys held at each step, and nothing else.",
+      "statement": "A game is decided by its seed and the keys held at each step, and nothing else.",
+      "acceptanceCriteria": [
+        "same_seed_same_game: Two games from the same seed, given the same keys at every step, are the same at every step.",
+        "portable_arithmetic: The rules use only addition, subtraction, multiplication, division and square roots of float64, and draw random numbers only from the game's own seeded generator."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement replayable"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "u4k8mh4j",
+          "name": "same_seed_same_game"
+        },
+        {
+          "id": "4buubr5t",
+          "name": "portable_arithmetic"
+        }
+      ],
+      "rationale": "A game that can be replayed exactly can be checked by a server, as the browser game's table checks every submitted game.",
+      "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    }
+  ]
+}

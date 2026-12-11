@@ -1,0 +1,5 @@
+# Identities of stewards shatterbelt.stewards: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+9bbybfjw steward shatterbelt.stewards.example_maintainers
+4h549w43 review-rule shatterbelt.stewards.rules_follow_the_reference
+ushvqz7c steward shatterbelt.stewards.shatterbelt_owner

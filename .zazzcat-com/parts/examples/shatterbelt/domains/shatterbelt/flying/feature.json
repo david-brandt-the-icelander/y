@@ -1,0 +1,56 @@
+{
+  "kind": "feature",
+  "title": "Features of shatterbelt.flying",
+  "description": "The features declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+      "symbol": "domain shatterbelt.flying"
+    }
+  ],
+  "entities": [
+    {
+      "id": "6javneut",
+      "name": "Solo flight",
+      "description": "Flying alone: one ship, the keyboard, and a belt of rock that comes back harder each wave.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "feature solo_flight"
+        }
+      ],
+      "behavior": "A game starts from a seed and moves on in fixed steps of 1/60 s, each step taking the keys held; the field wraps at every edge.",
+      "outcome": "The pilot sees every shot, every broken rock and every lost ship as it happens, and ends with a score and the wave reached.",
+      "constraints": [
+        "One pilot.",
+        "The same seed and the same keys, step by step, give the same game."
+      ],
+      "implementation": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.flight.launch"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.flight.fly"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "details": "Capabilities it holds: [cockpit](examples/shatterbelt/y/src/shatterbelt#capability/8sjd4p8r), `random` (the system's). It turns `player.onlooker` into `player.pilot`: only its operations can make an `acting<role=player.pilot>`. Its operations still end in `fail not_implemented`."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#use-case",
+      "relationship": "The use cases whose steps bind these features' operations."
+    },
+    {
+      "ref": "examples/shatterbelt/y/src/shatterbelt#capability",
+      "relationship": "The declared capabilities these features hold."
+    },
+    {
+      "ref": "examples/shatterbelt/y/src/shatterbelt#operation",
+      "relationship": "The operations these features offer."
+    }
+  ]
+}

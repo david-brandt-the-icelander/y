@@ -1,0 +1,146 @@
+{
+  "kind": "glossary",
+  "title": "Terms of Shatterbelt",
+  "description": "The terms of `terminology shatterbelt.terms`, which apply in its domain and the domains under it.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+      "symbol": "terminology shatterbelt.terms"
+    }
+  ],
+  "entities": [
+    {
+      "id": "jbn7jg53",
+      "title": "belt",
+      "summary": "The field of drifting rock the ships fly in, which wraps at every edge.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term belt"
+        }
+      ]
+    },
+    {
+      "id": "uduxmzpb",
+      "title": "rock",
+      "summary": "A drifting body in the belt, large, medium or small, which a shot breaks into smaller ones.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term rock"
+        }
+      ],
+      "notToBeConfusedWith": [
+        "A drone, which flies and shoots back."
+      ]
+    },
+    {
+      "id": "vp3anfwn",
+      "title": "stone",
+      "summary": "The kind of rock a rock is made of: stone, crystal or iron, which decides what it is worth and how it breaks.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term stone"
+        }
+      ]
+    },
+    {
+      "id": "72eukdtx",
+      "title": "wave",
+      "summary": "One round of the belt: it starts with large rock at the edges and is cleared when no rock is left.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term wave"
+        }
+      ]
+    },
+    {
+      "id": "cm25wuhd",
+      "title": "ship",
+      "summary": "The player's craft in the belt. A pilot has several over a game, one at a time.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term ship"
+        }
+      ],
+      "notToBeConfusedWith": [
+        "The pilot, who flies it; a ship is lost, the pilot is not."
+      ]
+    },
+    {
+      "id": "pakh2jab",
+      "title": "pilot",
+      "summary": "A player who is flying a game.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term pilot"
+        }
+      ],
+      "notToBeConfusedWith": [
+        "A ship, which the pilot flies."
+      ]
+    },
+    {
+      "id": "6q4cu7bb",
+      "title": "onlooker",
+      "summary": "A player at the title screen, between games, who is not flying.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term onlooker"
+        }
+      ]
+    },
+    {
+      "id": "9h72tbpt",
+      "title": "shot",
+      "summary": "What a ship fires: it flies straight, wraps, and is spent on the first rock it hits.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term shot"
+        }
+      ]
+    },
+    {
+      "id": "n4rftwcw",
+      "title": "wrap",
+      "summary": "To leave the field at one edge and come back at the opposite one.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term wrap"
+        }
+      ]
+    },
+    {
+      "id": "6j2f6byc",
+      "title": "best ten",
+      "summary": "The ten best scores kept on this computer, each with the wave it reached.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term best_ten"
+        }
+      ],
+      "notToBeConfusedWith": [
+        "The public table, kept by the scores service for every pilot."
+      ]
+    },
+    {
+      "id": "swuq7dh9",
+      "title": "seed",
+      "summary": "The number a game starts from, which decides every random choice in it.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/terms.y",
+          "symbol": "term seed"
+        }
+      ]
+    }
+  ]
+}

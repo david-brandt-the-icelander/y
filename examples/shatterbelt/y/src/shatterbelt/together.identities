@@ -1,0 +1,20 @@
+# Identities of domain shatterbelt.together: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+xbbmvw8n domain shatterbelt.together
+pj2qgtd4 use-case shatterbelt.together.fly_a_match
+yba2ffmv step shatterbelt.together.fly_a_match.play
+xyssubfm alternative shatterbelt.together.fly_a_match.play.left
+j8z3pk4y alternative shatterbelt.together.fly_a_match.play.out_of_step
+ykst8s29 step shatterbelt.together.fly_a_match.steer
+dqu2d4n2 journey shatterbelt.together.fly_with_friends
+5cjhpqx2 stage shatterbelt.together.fly_with_friends.fly
+6sz6vap4 stage shatterbelt.together.fly_with_friends.join
+araqk5hy stage shatterbelt.together.fly_with_friends.meet
+scbssvzd use-case shatterbelt.together.join_a_match
+e6qwx4ey step shatterbelt.together.join_a_match.connect
+c3sazbyb alternative shatterbelt.together.join_a_match.connect.alone
+b4edg2aq alternative shatterbelt.together.join_a_match.connect.refused
+xm748dt4 step shatterbelt.together.join_a_match.start
+w9ftb98e alternative shatterbelt.together.join_a_match.start.never_came
+9sezsv94 feature shatterbelt.together.match_flight
+js8z5uyk decision shatterbelt.together.match_transport

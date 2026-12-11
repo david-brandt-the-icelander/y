@@ -1,0 +1,29 @@
+{
+  "kind": "quality-requirements",
+  "title": "Quality requirements of shatterbelt.flying",
+  "description": "The qualities this domain's constructs are bounded by.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+      "symbol": "domain shatterbelt.flying"
+    }
+  ],
+  "entities": [
+    {
+      "id": "gcx3dj2n",
+      "title": "Steady steps",
+      "summary": "Each step of a game is computed well within the frame it is drawn in.",
+      "quality": "latency",
+      "requirement": "Each step of a game is computed well within the frame it is drawn in. Bound: `within: 4ms`, applied to `shatterbelt.game.flight.fly`.",
+      "measuredBy": "A measurement attestation, once the runtime can measure `within` (proposal § 7.3); none yet.",
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "quality requirement steady_steps"
+        }
+      ]
+    }
+  ]
+}

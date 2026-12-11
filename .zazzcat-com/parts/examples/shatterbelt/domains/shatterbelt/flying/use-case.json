@@ -1,0 +1,149 @@
+{
+  "kind": "use-case",
+  "title": "Use cases of shatterbelt.flying",
+  "description": "The use cases declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+      "symbol": "domain shatterbelt.flying"
+    }
+  ],
+  "entities": [
+    {
+      "id": "y76msw9x",
+      "name": "Launch a game",
+      "description": "A player starts a game alone, from the title screen.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "use case launch_a_game"
+        }
+      ],
+      "actor": "Player, as an onlooker",
+      "actorRef": ".#actor/h9qxyb73",
+      "goal": "A game starts.",
+      "preconditions": [
+        "The title screen is shown."
+      ],
+      "postconditions": [
+        "A new game is in wave 1, with three ships and no score, and the player is its pilot."
+      ],
+      "flow": [
+        {
+          "id": "53226p3b",
+          "actor": "Player, as an onlooker",
+          "participantKind": "actor",
+          "actorRef": ".#actor/h9qxyb73",
+          "action": "Presses Space or Enter.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+              "symbol": "use case launch_a_game > ask"
+            }
+          ]
+        },
+        {
+          "id": "pgk6cnmv",
+          "actor": "The system",
+          "participantKind": "system",
+          "action": "Starts a game from a new seed. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut): `shatterbelt.game.flight.launch`)",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+              "symbol": "use case launch_a_game > start"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "evidenceStatus": "proposed",
+      "x-y-ranking": {
+        "impact": "major",
+        "frequency": "regular",
+        "domainImportance": "core",
+        "weightPerDay": 10000.0,
+        "class": "high"
+      },
+      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
+    },
+    {
+      "id": "3pbunr2d",
+      "name": "Fly a game",
+      "description": "A pilot flies a game until every ship is lost.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "use case fly_a_game"
+        }
+      ],
+      "actor": "Player, as a pilot",
+      "actorRef": ".#actor/h9qxyb73",
+      "goal": "Break as much rock as possible before the last ship is lost.",
+      "preconditions": [
+        "A game is in progress, and the player is its pilot."
+      ],
+      "postconditions": [
+        "The game is over, and its score and the wave reached are shown."
+      ],
+      "flow": [
+        {
+          "id": "ca47tn8b",
+          "actor": "Player, as a pilot",
+          "participantKind": "actor",
+          "actorRef": ".#actor/h9qxyb73",
+          "action": "Turns, thrusts and fires with the keyboard, for as long as the game lasts.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+              "symbol": "use case fly_a_game > steer"
+            }
+          ]
+        },
+        {
+          "id": "kfz4ujxr",
+          "actor": "The system",
+          "participantKind": "system",
+          "action": "Moves the game on in steps of 1/60 s, drawing each, until every ship is lost. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut): `shatterbelt.game.flight.fly`)",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+              "symbol": "use case fly_a_game > play"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "kfz4ujxr",
+          "condition": "`flight_end.window_closed`: The window was closed during the game.",
+          "outcome": "The window was closed during the game: play ends, and no score is kept.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+              "symbol": "use case fly_a_game > play.closed"
+            }
+          ]
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-ranking": {
+        "impact": "major",
+        "frequency": "regular",
+        "domainImportance": "core",
+        "weightPerDay": 10000.0,
+        "class": "high"
+      },
+      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#user-journey",
+      "relationship": "The journeys whose stages use these use cases."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature",
+      "relationship": "The features whose operations the steps bind."
+    }
+  ]
+}
