@@ -696,9 +696,9 @@ Prose is constrained CommonMark:
   and *which requirements have no code*.
 - The organisational layers (visions, personas, owners, on-call) belong in documents the links point to, not in the
   language.
-- *Amended by [`behaviour-in-the-language.md`](behaviour-in-the-language.md) (draft):* domains, actors, journeys,
-  use cases, features, abilities and toolboxes become declarations the compiler checks, with rules that leave no code
-  without a purpose; the organisational layers stay out, and `satisfies:` keeps its links to requirement documents.
+- *Amended by [`behaviour-in-the-language.md`](behaviour-in-the-language.md) (draft):* everything written about the
+  system becomes Y in the repository (domains, journeys, use cases, features, capabilities, requirements, citations,
+  knowledge, terminology and stewards), with rules that leave no code without a purpose; `satisfies:` is retired.
 
 ### 3.3 Types
 

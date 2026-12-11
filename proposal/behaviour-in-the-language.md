@@ -1,10 +1,24 @@
-# Behaviour in the language: domains, actors, journeys, use cases, features, abilities and tools
+# Purpose in the language: domains, journeys, use cases, features, capabilities, and what they oblige
 
-**Status:** Draft, second revision. The language owner approved its direction on 2026-12-04 and its revisions on
-2026-12-10: the purpose rules and strict layering, tools and toolboxes, domains, actor roles, the purpose trace, and work
-bound to tickets with a computed definition of done. The questions in § 15 wait on them.
-**Amends:** [`Y-proposal.md`](Y-proposal.md) § 1.4, § 3.2, § 3.7, § 3.14, § 3.16, § 3.19, § 4.4, § 4.5, § 9 and the
-appendix (§ 14 lists each change).
+**Status:** Draft, third revision. The language owner approved its direction on 2026-12-04, the purpose chain on
+2026-12-10, and on 2026-12-11 the changes in this revision:
+- one meaning of *capability*;
+- subdomains;
+- requirements, citations and knowledge as declarations;
+- stewards, and signed attestations as the only way through a gate;
+- agent review for low-risk changes;
+- findings as work records;
+- `operation` as the one word for a call;
+- a lint for unseparated words;
+- requirements on imports;
+- epics as tags;
+- approval windows in the tracker;
+- ranking as numbers;
+- derived diagrams.
+
+The questions in § 18 wait on the owner.
+**Amends:** [`Y-proposal.md`](Y-proposal.md) § 1.4, § 3.1, § 3.2, § 3.7, § 3.14, § 3.16, § 3.19, § 4.4, § 4.5, § 9 and
+the appendix (§ 17 lists each change).
 **Syntax:** illustrative, as everywhere in Y (working design § 31). The semantics are what this draft proposes.
 **References:** a bare section number (§ 7) is this draft's; *proposal § 3.7* is a section of `Y-proposal.md`.
 
@@ -12,177 +26,197 @@ appendix (§ 14 lists each change).
 
 ## 0. The proposal on one page
 
-Y already knows a great deal about a program. Every declaration and every decision has a stable name (proposal § 1.4). Every
-outside effect passes through a capability in the signature (proposal § 3.7). Commands are typed, so the edge from a submitter
-to its handler is known. Every path of every function is enumerated, and must be tested (proposal § 3.14).
+Y already knows a great deal about a program:
+- Every declaration and every decision has a stable name (proposal § 1.4).
+- Every outside effect passes through a capability that the code holds (proposal § 3.7).
+- Commands are typed, so the edge from a submitter to its handler is known.
+- Every path of every function is enumerated, and must be tested (proposal § 3.14).
 
-What Y does not know is **what the program is for**: who uses it, what they are trying to do, and which code serves
-which purpose. That knowledge lives in documents (the repository's zspace, `.zazzcat-com/`), and in tickets. Both
-drift, and no tool can check them against the code.
+What Y does not know is **what the program is for**, **what is required of it**, and **who answers for it**. That
+knowledge lives in documents and tickets, which drift, and which no tool can check against the code.
 
-This draft makes purpose the frame that code hangs from, and every piece of work answer to it.
+This draft brings it into the repository, as Y, and makes it the frame that code hangs from.
 
-1. **Purpose is declared in Y**, in behaviour modules that production code never imports (§ 2). There are seven
-   declarations, in one chain:
+1. **Everything written about the system is Y, in the repository** (§ 1, § 2). Each kind of module declares what it is
+   on its first line (`module`, `domain`, `terminology`, `citations`, `stewards`, `document`). Everything has an
+   identity, and the compiler checks whatever can be checked. Whatever lives outside the repository is cited (§ 8).
+   The zspace is generated from all of it (§ 16).
+2. **Purpose is one chain, with no loose ends and no shortcuts** (§ 3, § 4):
 
    ```text
-   domain ─▶ journey ─▶ use case ─▶ feature ─▶ ability ─▶ code ─▶ toolboxes of tools
-                 actors take part, in roles that features establish
+   domain ─▶ journey ─▶ use case ─▶ feature ─▶ capability ─▶ code ─▶ toolboxes of tools
+       └─ subdomains    actors take part, in roles that features establish
    ```
 
-2. **The chain has no loose ends** (§ 3). Every journey is in a domain. Every use case has an actor and is used by a
-   journey. Every feature is used by a use case. Every ability is used by a feature. Every tool is reached from a
-   feature or an ability. Every declaration belongs somewhere.
-3. **The chain has no shortcuts** (§ 3). A use case reaches an ability only through a feature. The compiler checks
-   every call against the layers.
-4. **Actors act in roles.** A role is a state of an actor, and it is held at run time as authority: a capability value.
-   A feature such as signing in turns one role into another, and a journey that needs a role before it is established
-   does not compile (§ 5).
-5. **Every use case and journey is an acceptance test that must exist** (§ 7). The product owner of each domain approves
-   what its journeys and use cases mean, and an agent cannot change a meaning unseen (§ 8).
-6. **Requirements meet limitations** (§ 9). Constructs `require` time, throughput, availability, cost and named
-   properties. Abilities and outside systems `provide` floors and ceilings, and declare what they `cannot` do. When the
-   two cannot both hold, the construct is blocked, and the compiler names the limitation in the way.
-7. **The runtime knows the purpose** (§ 10). Every log entry and trace carries the domain, actor role, journey, use
-   case, feature and ability that were being exercised. No code can read them.
-8. **Every unit of work is a ticket** (§ 11). A ticket names a construct. Every commit names a task, and a pull request
-   is one ticket and its tasks. Nothing reaches production until its definition of done is met, and that definition is
-   computed: machines check what machines can, and only the steps that need a person are tickets.
-9. **The zspace becomes an output** (§ 12), and an agent asks the compiler instead of searching (§ 13).
+   Every journey is in a domain. Every use case has an actor and is used by a journey. Every feature is used by a use
+   case. Every capability is used by a feature. Every tool is reached from a feature or a capability. Every declaration
+   belongs somewhere.
+3. **A capability is one thing** (§ 5). It is an unforgeable value that grants authority. The system's capabilities
+   (`clock`, `http<…>`, `store<…>`) and the capabilities a program declares (`take_payment`) are the same kind of
+   value, so the layers of the chain are enforced by authority.
+4. **Requirements are declarations** (§ 7). Functional and quality requirements have named acceptance criteria. They
+   are realised by use cases and features, and enforced by constraints. They meet the limitations of capabilities,
+   outside systems and imported code.
+5. **Every gate is passed by a signed attestation about a commit** (§ 11). A test run, a build, a measurement, a review
+   and an approval each produce one. CI/CD computes which attestations a change needs, from its risk.
+6. **Stewards answer for things** (§ 10). A steward is a responsible party for a set of topics: meaning, code,
+   security, licences, privacy, operations. Stewardship attaches to anything with an identity, and cascades. A change
+   cannot reach production until each steward it touches has attested it, either by a person or, where the risk is low
+   enough, by a review agent.
+7. **The runtime knows the purpose** (§ 13). Every log entry and trace carries the domain, actor role, journey, use
+   case, feature and capability that were being exercised. No code can read them.
+8. **Every unit of work is a ticket** (§ 14). Every commit names a task, and a pull request is one item and its tasks.
+   A finding is a work record, resolved by deleting it. An epic is a tag over the history it delivered.
+9. **The zspace is an output** (§ 16), and an agent asks the compiler instead of searching (§ 15).
 
-Code never learns *why* it is running. It may hold *who* is acting, as authority, but it can never read the journey,
+Code never learns *why* it is running. It may hold *who* is acting, as a capability. It can never read the journey,
 use case or feature that the purpose trace records, and nothing can branch on them.
 
 ---
 
-## 1. What this reverses, and what it keeps
+## 1. What changes, and the principle behind it
 
-`Y-proposal.md` § 3.2 decided that **"traceability is one role, not an ontology"**. `satisfies:` was all that survived
-of ai.lang's five-layer graph, and "the organisational layers (visions, personas, owners, on-call) belong in documents
-the links point to, not in the language".
+`Y-proposal.md` § 3.2 decided that **"traceability is one role, not an ontology"**. Under that decision, `satisfies:`
+was all that survived of ai.lang's five-layer graph, and "the organisational layers (visions, personas, owners,
+on-call) belong in documents the links point to, not in the language".
 
-This draft reverses the first half and keeps the second.
+This draft replaces that decision with one principle:
 
-- **Moved in:** domains, actors and their roles, journeys, use cases, features, abilities, toolboxes, and the
-  requirements and limitations attached to them. Each has edges to code that the compiler can check, and each produces
-  an obligation that the build enforces: a test, an approval, a blocker, a layer.
-- **Kept out:** vision, stakeholders, risks, roadmap, decisions, teams, runbooks, contacts and every other kind of
-  knowledge. They have no edge to code that a compiler could check. They stay zspace documents, and they refer to Y's
-  constructs by the references that `y zspace` gives them (§ 12).
-- **Work is neither.** Tickets, tasks and pull requests are kept where they are kept today: as zspace work documents in
-  git, edited by a work tracker. They refer to constructs by stable name. The compiler supplies what a change affects,
-  and the pipeline holds the gates (§ 11). Y does not depend on any tracker.
-- **`satisfies:` stays** for links to requirement documents outside the program. A `satisfies:` link to a construct is
-  an error whose fix moves the link into the construct. The construct names the code, and the code never names the
-  construct.
+> **Everything written about the system lives in its repository, as Y, with an identity. The compiler checks whatever
+> can be checked, a review agent looks for what cannot, and whatever lives outside the repository is cited.**
 
-Tie-break 1 (proposal § 1.5, "gives the compiler more semantic information") is why. A link that lives in prose,
-and points from code to a document, is one the compiler cannot check, and one that rots.
+- **Declared in Y** (§ 4 to § 10):
+  - domains and subdomains, actors and their roles, journeys, use cases, features, capabilities and toolboxes;
+  - requirements and quality requirements;
+  - decisions, risks, runbooks, documents and diagrams;
+  - terminology;
+  - citations, imported packages among them;
+  - stewards.
+- **Each kind has at least one edge the compiler checks.** At the least, its references resolve. Most kinds have more:
+  coverage, approvals, blockers, layers or acceptance. A kind with no checkable edge would only be prose with an id.
+- **Kept in the tracker, and cited:** vision and roadmap. They are about direction and time, not about the system, and
+  they live in zeerah.
+- **Work is not knowledge.** Items, tasks and findings are work records in the repository's zspace, written by the
+  tracker (§ 14). Y refers to them, and they refer to Y's constructs, by stable name.
+- **`satisfies:` is retired.** A requirement is a declaration that names what realises it (§ 7), so a link from code to
+  a requirement is never needed. Links in documentation to anything outside the repository are citations (§ 8).
+
+Tie-break 1 of the proposal (proposal § 1.5) is why: "gives the compiler more semantic information". A link that lives
+in prose, and points from code to a document, is one the compiler cannot check, and one that rots.
 
 ---
 
-## 2. Behaviour modules
+## 2. Every file is `.y`, and declares its kind
 
-**A behaviour module is a file ending `.behaviour.y`.** `src/shop/ordering.behaviour.y` is the module
-`shop.ordering`, whose first line is `behaviour module shop.ordering`.
+**Every Y file ends in `.y`.** Its first line declares the kind of module it is, and its path, which must match the
+file:
 
-- It holds only behaviour declarations: `domain`, `actor`, `journey`, `use case`, `feature`, `ability`, `toolbox` and
-  `property` (§ 4), and the constants they use.
-- It imports code (operations, failure types, services) and other behaviour modules.
-- **Production code never imports a behaviour module.** An import of one from a code module is an error. The
-  dependency points one way, from purpose to code, so a change to a journey never rebuilds the program, and code stays
-  free of the purposes that use it.
-- Its level (proposal § 3.19) is `data`. It declares, and computes nothing.
-- Its acceptance tests live at the path computed from it, `src/shop/ordering.behaviour.test.y`, never searched for.
-- A package with no behaviour module is unaffected by this draft. Behaviour modules and their obligations are opt-in per
-  package, and the small examples in `examples/` need none.
+| First line | Holds |
+| --- | --- |
+| `module shop.checkout` | Code: functions, types, declared capabilities (§ 5), toolboxes (§ 4.7) |
+| `domain shop.ordering` | A domain: its journeys, use cases, features, requirements, decisions, risks, runbooks and diagrams; and actors (§ 4) |
+| `terminology shop.ordering.terms` | Terms (§ 9.2) |
+| `citations shop.references` | Citations, imported packages among them (§ 8) |
+| `stewards shop.stewards` | Stewards, and the review rules they apply (§ 10) |
+| `document shop.ordering.how_checkout_works` | Prose: constrained CommonMark, whose links and citations are checked (§ 9.1) |
+
+- **Domains share the module tree.** `domain shop.ordering.returns` is a subdomain of `domain shop.ordering`, because
+  its path is inside it. The domain at the top of a package (`domain shop`) is the system as a whole. Actors are
+  usually declared there.
+- **Code imports only code.** A `module` that imports a module of any other kind is an error. The dependency points one
+  way, from purpose to code, so a change to a journey never rebuilds the program, and code stays free of the purposes
+  that use it.
+- **Code may cite and use terms without importing them.** A `cites:` role names a citation (§ 8), and identifiers use
+  terms (§ 9.2). The compiler resolves both by name, and neither makes the code depend on what it names.
+- **Modules other than code are at level `data`** (proposal § 3.19). They declare, and compute nothing.
+- **Tests stay where they are computed to be.** `src/shop/ordering.test.y` holds the acceptance tests of
+  `domain shop.ordering`.
+- **A file may be generated.** A requirement edited in another tool, for example, is still a `.y` file in the
+  repository, compiled and approved like any other. The generator must be deterministic. Its output carries a
+  `generated by "…"` mark, so a hand edit to a generated file is reported.
+- A package that declares no domain is unaffected by this draft. The obligations are opt-in per package, and the small
+  examples in `examples/` need none.
 
 ---
 
 ## 3. The purpose rules
 
-### 3.1 The chain has no loose ends
+### 3.1 No loose ends
 
 | Rule | The construct must… |
 | --- | --- |
-| `P1` | A **domain** holds at least one journey. Every **journey** belongs to exactly one domain |
-| `P2` | A **journey** has an actor in a role, and at least two stages. Each stage's role is established before it (§ 5) |
+| `P1` | A **domain** holds at least one journey or subdomain. Every **journey** belongs to exactly one domain |
+| `P2` | A **journey** has an actor in a role, and at least two stages. Each stage's role is established before it (§ 6) |
 | `P3` | A **use case** is taken by at least one actor role, and is used by at least one journey |
-| `P4` | A **feature** is used by at least one use case: a step binds one of its entries |
-| `P5` | An **ability** is used by at least one feature |
-| `P6` | A **tool** is reached from a feature or an ability, through any chain of tools |
-| `P7` | Every **declaration** of the package belongs to a feature, an ability or a toolbox, except tests and behaviour modules |
+| `P4` | A **feature** is used by at least one use case: a step binds one of its operations |
+| `P5` | A **declared capability** is used by at least one feature |
+| `P6` | A **tool** is reached from a feature or a capability, through any chain of tools |
+| `P7` | Every **declaration in code** belongs to a feature, a capability or a toolbox; tests aside |
+| `P8` | Every **declaration** has a steward for each topic, directly or by cascade (§ 10) |
+| `P9` | Every **requirement** is realised, or is a gap (§ 7) |
 
-Together, these leave no code without a purpose. Purpose is traced down the chain:
-- A tool takes its purpose from the abilities and features that reach it.
-- An ability takes its purpose from the features that use it.
-- A feature takes its purpose from its use cases.
-- A use case takes its purpose from its journeys.
-- A journey takes its purpose from its domain.
+Together, the rules leave no code without a purpose and no purpose without someone who answers for it. Purpose flows
+down the chain: each link takes its purpose from the link above it, and a tool takes its purpose from whatever reaches
+it.
 
-Removing a purpose leaves something unused, and the rules then say what else can go. Retire a journey, and every use
-case, feature, ability and tool that only it reached is reported in the same build.
+Removing a purpose leaves something unused, and the rules then say what else can go. Retire a journey, and the build
+reports every use case, feature, capability and tool that only it reached.
 
-### 3.2 The chain has no shortcuts
+### 3.2 No shortcuts
 
 | Rule | Meaning | Error |
 | --- | --- | --- |
-| `L1` | A use case's step binds a **feature's entry**, never an ability's operation | `layer_bypassed` |
-| `L2` | An **ability's operation** is called only by code of a feature or an ability that declares the ability it uses | `layer_bypassed` |
-| `L3` | Code of an ability never calls a **feature's entry**, and a tool never calls either | `layer_inverted` |
-| `L4` | A **tool holds no authority**: no `injected` parameter, so its level is `data`, `calculations` or `structured` | `tool_holds_authority` |
+| `L1` | A use case's step binds a **feature's operation**, never a capability's | `layer_bypassed` |
+| `L2` | A **declared capability's operations** are called only through its value, which only the features and capabilities that declare it hold (§ 5) | Authority: the call does not compile without the value |
+| `L3` | Code of a capability never calls a **feature's operation**, and a tool never calls either | `layer_inverted` |
+| `L4` | A **tool holds no capability** of any kind, so its level is `data`, `calculations` or `structured` | `tool_holds_capability` |
 
-`L4` makes the tool boundary a compiler check rather than a judgement. Code that holds a capability has effects someone
-could observe, so it serves an actor, and must belong to a feature or an ability. Logging, for example, is not a tool:
-it serves the operator (§ 4.2).
+`L2` needs no rule of its own: Y's authority model already enforces it (§ 5). `L4` makes the tool boundary a compiler
+check. Code that holds a capability has effects someone could observe, so it serves an actor, and must belong to a
+feature or a capability.
 
 ### 3.3 When the rules are enforced
 
 The purpose rules are **errors in every build of the main branch**, and so in every merge. On any other branch they are
-warnings, so that work can go bottom-up while it is being explored. A spike on a branch may build an ability before
-there is a feature to use it. It cannot merge until the chain above it exists.
+warnings, so that work can go bottom-up while it is explored. A spike may build a capability before any feature uses
+it. It cannot merge until the chain above it exists.
 
-A construct that is declared but not built is not a loose end. A step, an entry or an operation that names
+A construct that is declared but not built is not a loose end. A step, an operation or a requirement that is
 `not_implemented` is a gap (proposal § 3.16): `y status` lists it, and the rules hold around it.
 
 ---
 
-## 4. The declarations
+## 4. The declarations of the purpose chain
 
-Every behaviour declaration has documentation in the closed grammar of proposal § 3.2. Its summary says what it is, and it has
-roles of its own, listed with each declaration. It has fixed sections in a fixed order, as a test does, and a missing
-mandatory section does not compile.
+Every declaration has documentation in the closed grammar of proposal § 3.2. Its summary says what it is, and it has
+roles of its own. Its sections come in a fixed order, as a test's do, and a missing mandatory section does not compile.
 
 ### 4.1 Domain
 
 ```y
+domain shop.ordering
+
 -------------------------------------------------------------------------------------------------------
 Buying from the shop and getting what was bought.
 
-owner: The product owner of ordering.
+stewards: ordering_product for meaning.
 -------------------------------------------------------------------------------------------------------
 domain ordering:
-    importance: core
+    ranking:
+        importance: core
     journeys:
         order_and_collect
-        return_an_item
-    terms:
-        -- An item set aside for one customer until it is paid for or released.
-        hold
-
-        -- The place in the shop where customers pick up what they ordered.
-        counter
 ```
 
-- **A domain is permanent.** It is part of what the system is, as its journeys are. Work on a domain (an epic) is a
-  plan anchored to it, and ends by being deleted (§ 11).
-- **It scopes approval.** Its owner role approves the meaning of everything in it (§ 8).
-- **It scopes the vocabulary.** `terms` are the domain's glossary. `y zspace` projects them as a `glossary` document.
-- **Its importance** is `core`, `supporting` or `generic`, as in domain-driven design. It orders domains, as `impact`
-  and `frequency` order the journeys inside one (§ 9.1).
-- Journeys belong to exactly one domain. Use cases, features and abilities may serve several. Each is declared in the
-  behaviour module of one domain, which owns it, and approves its meaning.
-- Sections: `importance` and `journeys` (mandatory), `terms`. Roles: `owner:` (mandatory; a role, never a person).
+- **The module is the domain.** Its one `domain` declaration, named after the module's last segment, carries the
+  domain's documentation and sections. Everything else in the module belongs to that domain.
+- **A domain is permanent.** It is part of what the system is, as its journeys are.
+- **Subdomains** are the domains whose paths lie inside it (`shop.ordering.returns`). They form a tree, so a subdomain
+  has exactly one parent, and stewardship and terms cascade down it unless a subdomain names its own (§ 10, § 9.2).
+- **Its importance ranks it** (§ 7.4).
+- Journeys belong to exactly one domain. Use cases, features and capabilities may serve several. Each is declared in
+  one domain, which owns it.
+- Sections: `ranking` and `journeys` (`journeys` may be empty when the domain has subdomains).
 
 ### 4.2 Actor and roles
 
@@ -191,7 +225,6 @@ domain ordering:
 Someone who buys from the shop, on the site or at the counter.
 
 goals: Get what they wanted, and collect it when they said they would.
-reach: The shop's web site; the counter.
 -------------------------------------------------------------------------------------------------------
 actor shopper is person:
     roles:
@@ -204,11 +237,12 @@ actor shopper is person:
 
 -------------------------------------------------------------------------------------------------------
 The card processor that the shop charges through.
+
+cites: gateway_terms.service_levels
 -------------------------------------------------------------------------------------------------------
 actor payment_gateway is external_system for service shop.payments.gateway:
     provides:
         latency: at least 2s
-        throughput: at most 50 per 1s
         availability: 99.5%
     cannot:
         batched_charges
@@ -222,16 +256,18 @@ actor operator is person:
         on_call
 ```
 
-- An actor's kind is `person`, `external_system` or `agent`, as in the zspace standard. An actor is a role-holder and
+- An actor's kind is `person`, `external_system` or `agent`, as in the zspace standard. An actor is a role-holder, and
   never a named person.
-- **Everything with effects that someone could observe serves an actor**, including the operator, a scheduler (an
-  `agent`) and outside systems. Observability is the operator's: a journey such as *diagnose a failure*, with a use case
-  *find what failed, by journey*, a feature *structured log entries* and an ability *emit log entries*. Observability
-  then has acceptance tests like everything else.
-- **An outside system is the actor of a service.** `for service shop.payments.gateway` names the service that code
-  reaches through `http<service=…>`. Its limits are declared on it, in `provides` and `cannot` (§ 9).
-- **A role is written `actor.role`** (`shopper.customer`). An actor with no `roles` section has one role, its own name.
-- Roles: `goals:`, `reach:` and `not_to_be_confused_with:`, all optional.
+- **Everything with effects that someone could observe serves an actor:** the operator, a scheduler (an `agent`) and
+  outside systems included.
+  - Observability is the operator's, and so has journeys, use cases, features, capabilities and acceptance tests like
+    anything else. Example: the journey *diagnose a failure*, with the use case *find what failed, by journey*, the
+    feature *structured log entries* and the capability *emit log entries*.
+- **An outside system is the actor of a service** that code reaches through `http<service=…>`. Its limits are declared
+  on it, and cite where they come from.
+- **A role is written `actor.role`** (`shopper.customer`). An actor with no `roles` has one role, its own name.
+- People who answer for the system without using it (teams, contacts, stakeholders) are not actors. They are stewards
+  (§ 10).
 
 ### 4.3 Journey
 
@@ -245,8 +281,6 @@ journey order_and_collect by shopper.visitor:
     ranking:
         impact: critical
         frequency: 1_500 per 24h
-    requires:
-        within: 5s
     stages:
         ------------------------------------------------------------------
         Signs in.
@@ -271,7 +305,7 @@ journey order_and_collect by shopper.visitor:
         ------------------------------------------------------------------
         Comes to the shop, on a later day.
 
-        context: On the way to the shop, phone in hand.
+        context: On the way to the shop.
         touchpoint: None; the customer is away from the system.
         outcome: The customer is at the counter.
         ------------------------------------------------------------------
@@ -288,12 +322,11 @@ journey order_and_collect by shopper.visitor:
         collect uses collect_at_counter
 ```
 
-- `by shopper.visitor` is the role the journey starts in. A stage either uses a use case (`order uses buy_an_item`), or
-  is taken by an actor away from the system (`travel by shopper.customer`).
-- **A journey's `within` bounds the system's time, not the person's.** It covers the system's steps in its stages, and
-  not the day between ordering and collecting.
-- Sections: `ranking` (mandatory), `requires`, `stages` (mandatory, at least two). Roles: `goal:` (mandatory). A stage's
-  summary is what the person does there. Its roles are `context:`, `touchpoint:` and `outcome:`, all mandatory.
+- `by shopper.visitor` is the role the journey starts in.
+- A stage either uses a use case (`order uses buy_an_item`), or is taken by an actor away from the system (`travel by
+  shopper.customer`).
+- Sections: `ranking` (mandatory), `stages` (mandatory, at least two). Roles: `goal:` (mandatory). A stage's summary is
+  what the person does there. Its roles are `context:`, `touchpoint:` and `outcome:`, all mandatory.
 
 ### 4.4 Use case
 
@@ -309,8 +342,6 @@ use case buy_an_item by shopper.customer:
     ranking:
         impact: critical
         frequency: 2_000 per 24h
-    requires:
-        within: 3s
     steps:
         -- Picks an item and asks to buy it.
         choose by shopper.customer
@@ -335,20 +366,18 @@ use case buy_an_item by shopper.customer:
 ```
 
 - **Steps run in the order written.** A step is taken by an actor in a role (`choose by shopper.customer`), or by the
-  system through **a feature's entry** (`hold uses card_checkout.hold_and_charge`), never an ability's operation
-  (`L1`).
-- **Every way a system step can end is named.** Each case of the entry's failure set is covered by exactly one
-  alternative, or the use case does not compile, as a `conditional` must cover every member. One alternative may take
-  several cases: `hold.unavailable = (hold_error.unknown_item or hold_error.timed_out)`. An alternative is named under
-  its step, and its comment is its outcome.
-- **Alternatives bind to the entry's surface, never to its body.** They name failure cases, not decisions inside the
-  function, so a refactoring that keeps the signature keeps the use case.
-- A command's handler fails with its own failure set, and also with `undelivered.abandoned` once the command's policy is
-  exhausted (proposal § 3.10). So the use case has to say what the customer experiences when the gateway is unreachable for a
-  day.
+  system through **a feature's operation** (`hold uses card_checkout.hold_and_charge`). It is never a capability's
+  operation (`L1`).
+- **Every way a system step can end is named.** Each case of the operation's failure set is covered by exactly one
+  alternative, or the use case does not compile, as a `conditional` must cover every member.
+  - One alternative may take several cases: `hold.unavailable = (hold_error.unknown_item or hold_error.timed_out)`.
+  - Alternatives name failure cases, never decisions inside a function, so a refactoring that keeps the signature keeps
+    the use case.
+- A command's handler also fails with `undelivered.abandoned` once its policy is exhausted (proposal § 3.10). So the
+  use case has to say what the customer experiences when the gateway is unreachable for a day.
 - An alternative ends the use case. A use case whose alternative rejoins the main flow is written as two use cases.
-- Sections: `ranking` (mandatory), `requires`, `steps` (mandatory), `alternatives`. Roles: `goal:`, `before:`, `after:`
-  (all mandatory).
+- Sections: `ranking` (mandatory), `steps` (mandatory), `alternatives`. Roles: `goal:`, `before:`, `after:` (all
+  mandatory).
 
 ### 4.5 Feature
 
@@ -358,17 +387,14 @@ Buying with a card the shop already holds, in one round trip.
 
 behaviour: An item is held and its charge queued in one transaction; the charge is made outside it.
 outcome: The customer sees the item paid for, or is told why not.
-constraints: Only cards the gateway already holds.
 -------------------------------------------------------------------------------------------------------
 feature card_checkout:
-    entries:
-        hold_and_charge
-        charge_card
-    abilities:
+    operations:
+        shop.checkout.holds.hold_and_charge
+        shop.checkout.charges.charge_card
+    capabilities:
         hold_stock
         take_payment
-    includes:
-        area shop.checkout
 
 
 -------------------------------------------------------------------------------------------------------
@@ -378,71 +404,48 @@ behaviour: The shopper proves who they are with a passkey; the shop gives them a
 outcome: The shopper acts as a customer until the session ends.
 -------------------------------------------------------------------------------------------------------
 feature passkey_sign_in turns shopper.visitor into shopper.customer:
-    entries:
-        sign_in
-    abilities:
-        verify_passkeys
-    includes:
-        module shop.accounts.sessions
-```
-
-- **A feature is a behaviour a user would name.** Its **entries** are the operations (functions, handlers, workflows)
-  that use-case steps bind. Its code is its entries and everything it `includes` (§ 6).
-- **It declares the abilities it uses**, and only those. A call from its code into an ability it does not declare is
-  `layer_bypassed` (`L2`). A declared ability that it never reaches is `stale_membership`.
-- **A feature says something.** `behaviour:` and `outcome:` are mandatory, and they are part of the meaning that the
-  product owner approves (§ 8). A feature whose entries only pass a call through to one ability, and that adds no
-  constraint, requirement or step of its own, is the lint `pass_through_feature`: the layer exists only on paper.
-- **`turns … into …`** makes the feature a transition between roles (§ 5).
-- Sections: `entries` and `abilities` (mandatory), `requires`, `includes`. Roles: `behaviour:`, `outcome:` (mandatory),
-  `constraints:`.
-
-### 4.6 Ability
-
-```y
--------------------------------------------------------------------------------------------------------
-Takes payment for held items.
-
-access: A customer, for their own holds; the shop's staff, for refunds.
--------------------------------------------------------------------------------------------------------
-ability take_payment:
     operations:
-        shop.payments.cards.charge
-        shop.payments.cards.refund
-    cannot:
-        batched_charges
-    includes:
-        area shop.payments
+        shop.accounts.sessions.sign_in
+    capabilities:
+        verify_passkeys
 ```
 
-- An ability is what the zspace standard calls a **capability**: what an area can do for someone, and who may ask. Y
-  already uses *capability* for authority values (proposal § 3.7), and § 5 uses them for roles too, so the declaration is called
-  `ability`, and `y zspace` projects it as a `capability` view. The name waits on § 15.
-- **Its operations are its surface.** Features call them, and nothing else does (`L2`). Every operation belongs to
-  exactly one ability.
-- An ability may use other abilities (`uses:`), on the same terms as a feature. It never calls up into a feature (`L3`).
-- Its `provides` and `cannot` (§ 9) describe the ability as a whole. Those of the outside systems it reaches are included
-  in it automatically, through its operations' reach.
-- Sections: `operations` (mandatory), `uses`, `provides`, `cannot`, `includes`. Roles: `access:` (mandatory).
+- **A feature is a behaviour that a user would name.** Its **operations** are the functions, handlers and workflows
+  that use-case steps bind. *Operation* is the one word this draft uses for something called: a feature's, a
+  capability's, or a step's.
+- **It declares the capabilities it uses**, inferred, then pinned (proposal § 1.2). Its operations hold those values as
+  `injected` parameters, and the compiler checks the declared list against the authority they hold.
+- **A feature says something.** `behaviour:` and `outcome:` are mandatory, and part of its meaning (§ 11.4). A feature
+  that only passes a call through to one capability, and adds no constraint, requirement or step of its own, is the
+  lint `pass_through_feature`.
+- **`turns … into …`** makes the feature a transition between roles (§ 6).
+- Sections: `operations` and `capabilities` (mandatory), `includes` (§ 12). Roles: `behaviour:` and `outcome:`
+  (mandatory), `constraints:`.
+
+### 4.6 Capability
+
+A declared capability is code: a capability value, declared in a `module` (§ 5).
 
 ### 4.7 Toolbox
 
 ```y
+module shop.text
+
 -- Text the shop formats for people: prices, dates, quantities.
 toolbox shop_text:
     includes:
         area shop.text
 ```
 
-- **A tool is code with no purpose of its own**: lists, maps, sorting, text and date arithmetic. It holds no authority
-  (`L4`), so it has no effect that anyone outside could observe, and it has no actor. It takes its purpose from whatever
-  reaches it (`P6`).
-- **A toolbox is a declared shelf of tools**, usually a folder. Everything it includes must hold no authority. Its level
-  is pinned at `structured` or below (proposal § 3.19), so the compiler checks the promise.
+- **A tool is code with no purpose of its own.** Lists, maps, sorting, and text and date arithmetic are tools.
+  - It holds no capability (`L4`), so nothing it does can be observed from outside, and it has no actor.
+  - It takes its purpose from whatever reaches it (`P6`).
+- **A toolbox is a declared shelf of tools**, usually a folder. Its level is pinned at `structured` or below, so the
+  compiler checks that nothing in it holds a capability.
 - *Component* keeps its meaning from component diagrams: a toolbox is drawn there as a component like any other. *Tool*
   says what code is for, and *component* says how it is built.
-- The standard library and third-party packages are toolboxes from outside. One that holds effects (an HTTP client, for
-  example) is an outside system, reached through a capability, not a tool.
+- Imported packages are toolboxes from outside, cited as dependencies (§ 8.2). One that holds effects (an HTTP client,
+  for example) is reached through a capability, and is not a tool.
 - In an AI-oriented language, *tool* also means an agent's tools. The specification defines the word once, here.
 
 ### 4.8 Property
@@ -452,24 +455,83 @@ toolbox shop_text:
 property batched_charges
 ```
 
-A property is a named quality that is either there or not, and cannot be measured. `needs` and `cannot` refer to it
-(§ 9).
+A property is a named quality that is either there or not, and cannot be measured. Requirements may `need` it, and
+capabilities and outside systems may declare that they `cannot` have it (§ 7.3).
 
 ---
 
-## 5. Actors act in roles
+## 5. One meaning of *capability*
+
+**In Y, a capability is an unforgeable value that names something outside a function and grants the authority to use
+it** (proposal § 3.7). A function can affect nothing outside itself except through the capabilities it holds as
+`injected` parameters. Every capability descends from the program's root, `system`. A capability can be narrowed, and
+never widened.
+
+The zspace standard's *capability* ("what an area can do for someone, and who may ask") becomes the same thing. **A
+declared capability is a capability value** that holds other capabilities, and offers its holders a narrower set of
+operations. It is the object-capability pattern of wrapping authority in a narrower interface:
+
+```y
+module shop.payments
+
+------------------------------------------------------------------------------------------------
+Takes payment for held items, and nothing else, through the card processor.
+
+gateway: The card processor, as http<service=shop.payments.gateway>.
+------------------------------------------------------------------------------------------------
+capability take_payment:
+    gateway is http<service=shop.payments.gateway>
+    cannot:
+        batched_charges
+
+
+-------------------------------------------------------------------------
+Charges a card for a hold.
+
+hold: The hold being paid for, as hold_id.
+amount: What to charge, as money<currency=isk>.
+
+receipt: The processor's receipt, as charge_receipt.
+
+fails charge_error.declined: The processor refused the charge.
+-------------------------------------------------------------------------
+operation charge(me, hold, amount) returns receipt fails charge_error:
+    ...
+```
+
+- **The system's capabilities** (`clock`, `random`, `http<…>`, `file_system`, `store<…>`, `shared<…>`, `enqueue`,
+  `submit`, …) and **declared capabilities** are the same kind of value. Roles are capabilities too
+  (`acting<role=…>`, § 6). *Everything that grants authority is a capability*, and nothing else is.
+- **A declared capability's operations are its surface.** Its fields are the capabilities it holds, which its holders
+  cannot reach. It may hold other declared capabilities, and use them as a feature would.
+- **It is made once, where the program is put together**, from the system's capabilities it holds:
+  `take_payment.new(gateway: system.http(service: shop.payments.gateway))`. The compiler checks that this wiring is the
+  only place it is made, as it checks every capability's derivation.
+- **The layers become authority** (`L2`). A feature can call `take_payment.charge` only if it holds a `take_payment`.
+  It holds one only if it declares the capability. The authority checks Y already has enforce the layering, and
+  *authority widened* in the review packet covers declared capabilities with no extra work.
+- **"Who may ask" is checkable.** It is the set of holders, which the compiler knows, together with the roles that
+  their operations require (§ 6). `y zspace` projects a declared capability as the zspace `capability` view, with
+  `access` computed from them.
+- A declared capability may state what it `provides` and what it `cannot` have (§ 7.3), and its documentation may cite
+  where those limits come from.
+
+The word *ability*, from the earlier revisions, is gone.
+
+---
+
+## 6. Actors act in roles
 
 **A role is a state of an actor, and a feature can change it.** `passkey_sign_in` turns `shopper.visitor` into
 `shopper.customer`. This is typestate (working design § 17) applied to the actor.
 
 - **A journey's roles are checked in order.** A journey starts in the role after `by`. Each stage's use case requires
-  its role (`buy_an_item by shopper.customer`), and that role must hold when the stage begins. A role holds if it is the
-  journey's starting role, or if an earlier stage used a feature that turns into it. A journey that pays before it signs
-  in does not compile:
+  its role, and that role must hold when the stage begins. A role holds if it is the journey's starting role, or if an
+  earlier stage used a feature that turns into it. A journey that pays before it signs in does not compile:
 
   ```text
   error[Y0910]: the actor is not yet in the role this stage needs
-    --> src/shop/ordering.behaviour.y:24:9
+    --> src/shop/ordering.y:24:9
      |
   24 |         order uses buy_an_item
      |         ^^^^^^^^^^^^^^^^^^^^^^ `buy_an_item` is taken by `shopper.customer`
@@ -478,77 +540,454 @@ A property is a named quality that is either there or not, and cannot be measure
      = fix: add a stage that uses a use case with `passkey_sign_in` before `order`
   ```
 
-- **A role is held at run time as authority.** It is a capability value, `acting<role=shopper.customer>`, and like
-  every capability it cannot be made from nothing (proposal § 3.7).
-  - Only the entries of a feature that `turns … into shopper.customer` may return one. The compiler checks that only
-    they create it, from the authority of the abilities they use (`verify_passkeys`).
-  - A feature entry bound to a step of a `by shopper.customer` use case takes it as an `injected` parameter. Where an
-    entry does not, the lint `role_not_required` asks whether anyone may really call it. A `because` answers it, for
-    public reading such as browsing the catalogue.
-  - So "this use case is for customers" is no longer a convention: the authority to call its steps is the role.
-- **Who is acting is authority; why is observability.** Code may hold the actor's role, because the server establishes
-  it and it can be trusted. Code may never read the journey, use case or feature it is running for (§ 10).
+- **A role is held at run time as a capability**, `acting<role=shopper.customer>`. Like every capability, it cannot be
+  made from nothing.
+  - Only the operations of a feature that `turns … into shopper.customer` may create one, from the authority of the
+    capabilities they hold (`verify_passkeys`).
+  - A feature's operation bound to a step of a `by shopper.customer` use case takes it as an `injected` parameter.
+  - Where an operation does not take it, the lint `role_not_required` asks whether anyone may really call it, and a
+    `because` answers.
+- **Who is acting is authority; why is observability.** Code may hold the actor's role, because the server
+  establishes it, and it can be trusted. Code may never read the journey, use case or feature it is running for
+  (§ 13).
 
 ---
 
-## 6. Grouping: what code exists for, and what it runs for
+## 7. Requirements
 
-Two relations connect a construct to code.
+### 7.1 Functional requirements
 
-| Relation | Written | Means |
+```y
+-------------------------------------------------------------------------------------------------------
+Stock is never sold twice.
+
+rationale: A customer who paid for an item must be able to collect it.
+cites: shop_policy.stock_promise
+-------------------------------------------------------------------------------------------------------
+requirement no_oversell:
+    criteria:
+        -- No item's available count is ever below zero.
+        never_negative
+
+        -- Every paid hold has a unit set aside for it.
+        paid_means_held
+    realised by:
+        buy_an_item
+        card_checkout
+    enforced by:
+        shop.inventory.stock.available_never_negative
+```
+
+- **A requirement says what the system must do, and how anyone can tell.** Each acceptance criterion is named, in Y's
+  style, and must be met before the requirement's code reaches production.
+- **`realised by`** names the use cases and features that deliver it. A requirement realised by nothing is a gap
+  (`P9`): `y status` lists it, and `y zspace` projects it as a requirement that is not yet true.
+- **`enforced by`** names the constraints that hold it: an `invariant` on a schema, a `where` or `ensures` clause, a
+  region's `within` (proposal § 3.11, and the constraint language).
+- **A criterion is met by proof or by test.**
+  - If the compiler proves a constraint that enforces the criterion, the criterion is met, and the build's attestation
+    says so (§ 11).
+  - Otherwise an acceptance test must cover it: `covers requirement no_oversell > never_negative`.
+  - A constraint demoted to a run-time check (proposal § 3.11) still needs the test.
+- Sections: `criteria` (mandatory), `realised by`, `enforced by`. Roles: `rationale:`, `cites:`.
+
+### 7.2 Quality requirements
+
+```y
+-------------------------------------------------------------------------------------------------------
+Checkout finishes before the customer looks away.
+-------------------------------------------------------------------------------------------------------
+quality requirement instant_checkout:
+    applies to:
+        buy_an_item
+    bounds:
+        within: 1s
+```
+
+- **A quality requirement bounds a quality** of the constructs it applies to: a journey, use case, feature, capability
+  or operation. It replaces the inline `requires:` sections of the earlier revisions.
+- **It is checked twice:**
+  - Against limitations, by the compiler. It can be **blocked** (§ 7.3).
+  - Against observed readings, for acceptance. A performance test's recorded figure is the quality requirement's
+    acceptance test, and its attestation is a measurement (§ 11.1).
+- **Both kinds of requirement are part of the definition of done.** No code reaches production while a requirement it
+  realises or touches has an unmet criterion.
+
+### 7.3 Qualities, limitations and blocked constructs
+
+| Quality | A quality requirement bounds it | A capability or outside system `provides` | How it combines along a route |
+| --- | --- | --- | --- |
+| `within` / `latency` | `within: 3s` | `latency: at least 2s` (a floor), `at most 5s` (a ceiling) | Adds along steps; the largest among the tasks of one scope |
+| `throughput` | `throughput: at least 200 per 1s` | `throughput: at most 50 per 1s` | The smallest along the route |
+| `availability` | `availability: 99.9%` | `availability: 99.5%` | Multiplies along serial dependencies |
+| `cost` | `cost: at most 5isk` | `cost: at least 3isk` | Adds |
+| A property | `needs: batched_charges` | `cannot: batched_charges` | Any `cannot` on the route rules it out |
+
+- **All five are in v1's vocabulary, and the compiler checks them against limitations from the start.** Acceptance by
+  observed readings comes for each quality as the runtime becomes able to measure it: `within` first, and throughput,
+  availability and cost after it.
+- Every quantity has a unit (proposal § 3.3). Qualities that do not combine along a route, such as "secure", are not in
+  the vocabulary. They are requirements, met by review (§ 10) or by test.
+- **When a bound and a limitation cannot both hold, the construct is blocked.** The diagnostic names the limitation,
+  and the route that reaches it:
+
+  ```text
+  error[Y0901]: requirement cannot be met
+    --> src/shop/ordering.y:88:9
+     |
+  88 |         within: 1s
+     |         ^^^^^^^^^^ `instant_checkout` bounds `buy_an_item` to 1s
+     |
+     = blocked by: `payment_gateway` takes at least 2s (src/shop.y:31; cites gateway_terms.service_levels)
+     = along: buy_an_item > charge uses card_checkout.charge_card > take_payment.charge
+     = to unblock: the steward for meaning relaxes the requirement, or an `enabler` removes the limitation
+  ```
+
+  A blocked construct is an error in a release build, and a warning otherwise. `y status` lists it, with what blocks
+  it.
+- **Only floors and ceilings prove anything.** A floor that already exceeds a bound proves that it cannot be met.
+  Proving that a bound *will* be met needs a ceiling on everything along the route, computation included, which source
+  rarely has.
+- **Three numbers are kept apart:**
+  - the *required* number is in source;
+  - the *estimated* number is computed from floors and wait ceilings (every wait in Y is bounded, proposal § 3.8);
+  - the *observed* number is a reading, in a measurement attestation, and never in source.
+
+  Percentiles are observed, never added up.
+- **`deadline_exceeds_requirement`** is a lint. It reports an operation whose own wait bound (`within 30s`) is longer
+  than a bound that applies to it (`1s`).
+
+### 7.4 Ranking
+
+`importance` (of a domain), `impact` and `frequency` (of a journey or use case) are **numbers from 0 to 1**.
+
+- **Named values are constants.** `core`, `supporting` and `generic`, and `minor`, `major` and `critical`, are standard
+  constants with numeric values, and a package may declare its own.
+- **A frequency may be written as a rate** (`2_000 per 24h`). The toolchain normalises it to 0..1 against the package's
+  other rates.
+- **A construct's score** combines its domain's importance, its impact and its frequency, and is also between 0 and 1.
+  Scores order the review packet and slices, rank the purpose trace, and are the main input to a change's risk (§ 11.3).
+
+---
+
+## 8. Citations
+
+### 8.1 Citing outside documents
+
+```y
+citations shop.references
+
+-------------------------------------------------------------------------------------------------------
+The card processor's terms, including its service levels.
+
+relevance: Where the gateway's latency floor and availability come from.
+-------------------------------------------------------------------------------------------------------
+citation gateway_terms:
+    title: "Merchant service terms"
+    url: url"https://gateway.example/terms"
+    version: "2026-03"
+    retrieved: 2026-12-11
+    parts:
+        service_levels: "Section 7, Service levels"
+```
+
+- **A citation has an identity like anything else.** Its parts can be cited one by one: `gateway_terms.service_levels`.
+- **Documentation cites by role**, in the style of every semantic comment: `cites: gateway_terms.service_levels,
+  pci_dss`. The compiler checks that every id resolves.
+- **A link in prose to anything outside the repository is the lint `uncited_link`.** Every outside dependency then has
+  an id, a reason and a version, and the review packet shows new and changed citations.
+- **Whether a target is still reachable, and unchanged, is a reading** made by a tool on a schedule, never by the
+  build. A build stays deterministic.
+- **Vision and roadmap are citations** of where they live, in the tracker.
+- `y zspace` projects citations as the `references` kind, whose fields (relevance, url, citation) are these.
+
+### 8.2 Imports are citations with requirements
+
+**Every imported package is a citation** of where it comes from, with the version and content hash the build uses, and
+its licence:
+
+```y
+-------------------------------------------------------------------------------------------------------
+Parsing and formatting of dates in the shop's time zones.
+
+relevance: Collection days are shown in the customer's time zone.
+-------------------------------------------------------------------------------------------------------
+dependency calendar_kit:
+    source: url"https://packages.example/calendar_kit"
+    version: "3.2.1"
+    hash: "sha256:…"
+    licence: mit
+```
+
+- **Requirements apply to dependencies as to anything else.** A quality requirement may bound what every dependency
+  must have:
+
+  ```y
+  -- Code we ship is under a licence we can ship.
+  quality requirement shippable_dependencies:
+      applies to:
+          every dependency
+      bounds:
+          licence: one of (mit, apache_2_0, mpl_2_0)
+          needs: security_reviewed
+  ```
+
+- **`security_reviewed` is met by an attestation, not a claim.** The security steward attests that exact version and
+  hash (§ 10, § 11). Changing the version or the hash changes the citation, and the attestation no longer covers it.
+- **A dependency is a toolbox from outside, or reached through a capability** (§ 4.7). The package manifest's root
+  capabilities (proposal § 3.7) still say what authority it may ask for, and an upgrade that widens it is shown in the
+  review packet, as it is today.
+
+---
+
+## 9. Knowledge as declarations
+
+### 9.1 Decisions, risks, runbooks, documents and diagrams
+
+| Kind | Declared in | What the compiler checks |
 | --- | --- | --- |
-| **Reach** | Never; computed | Every declaration a construct can execute: from each step's entry, through calls, trait implementations, lambdas passed, commands to their handlers, and workflows to what they submit |
-| **Membership** | `entries`, `operations`, `includes` | The code that belongs to the construct: what it exists for, whoever else also reaches it |
+| `decision` | A domain | What it governs exists. An `open` decision that `blocks` a construct blocks that construct's release, and `y status` lists it with who it waits on |
+| `risk` | A domain | What it threatens exists, and what mitigates it resolves: a constraint, a test, a runbook. Its likelihood and impact (0..1) raise the risk of every change to what it threatens (§ 11.3). A risk above a threshold with no mitigation is a lint |
+| `runbook` | A domain | A runbook is **a use case for the operator**. Its system steps bind features' operations, so it compiles, it has acceptance tests, and it stops compiling when it goes stale |
+| `document` | Its own module | Its links and citations resolve, and its terms are defined (§ 9.2). A document that documents a construct (`documents: card_checkout`) is projected as that construct's zspace `details`, so the documentation and the record are one text |
+| `diagram` | A domain or a document | Every node that names a Y identity resolves (§ 16.2) |
 
-Reach answers "what can this use case touch?". It is exact in the direction that matters, because Y has no reflection,
-no ambient state and no untyped queues. It is also an over-estimate, because every tool is in the reach of everything.
-Membership answers "what is this feature's code?", and a person can declare it in a single line.
+```y
+-------------------------------------------------------------------------------------------------------
+The gateway may start refusing charges from one region.
 
-**`includes` names code by its stable path, with the scope written out:**
+likelihood: 0.2
+impact: 0.8
+-------------------------------------------------------------------------------------------------------
+risk regional_refusals:
+    threatens:
+        take_payment
+    mitigated by:
+        runbook switch_payment_region
+        test a_refused_card_releases_the_hold
+```
 
-| Line | Takes in |
-| --- | --- |
-| `area shop.checkout` | The module `shop.checkout` (`src/shop/checkout.y`), and every module below it (`src/shop/checkout/…`): a folder, a namespace |
-| `module shop.payments` | That module alone |
-| `facet shop.checkout.holds` | The members of one facet |
-| `declaration shop.checkout.holds.hold_and_charge` | One declaration |
-| `except module shop.checkout.admin` | Takes back what a line above took in |
+### 9.2 Terminology
 
-- **Code belongs to features, abilities and toolboxes.** Journeys and use cases own no code. They own their features,
-  and through them the code (`P7`). "Everything under `shop/checkout` is part of `order_and_collect`" is written as
-  `includes: area shop.checkout` on a feature that the journey's use cases use.
-- **Membership is declared from the construct's side, never from the code's.** Writing it in the code would make the
-  code import its purpose. It would also scatter one construct's membership across every folder it touches, where no
-  reviewer sees it whole.
-- **Membership is engineering's, not the product owner's.** `includes`, `entries` and `operations` are outside the
-  meaning that the product owner approves (§ 8). Regrouping code needs no product decision.
-- **Membership is checked against reach.** An `includes` line none of whose declarations its construct reaches is an
-  error, `stale_membership`: the grouping no longer describes the code. A line that is only partly reached is fine, and
-  `y reach --members` reports how much of it is.
-- **What membership is for:**
-  - ordering slices: members first, then the rest of the reach by module, with tools folded (§ 13);
-  - attributing changes, log entries and coverage to constructs (§ 10, § 11);
-  - grouping the review packet (§ 8);
-  - placing code in a construct's area when it is drawn (§ 12).
+```y
+terminology shop.ordering.terms
+
+---------------------------------------------------------------------------------------------
+An item set aside for one customer until it is paid for or released.
+
+not_to_be_confused_with: A reservation, which holds a time slot, not stock.
+cites: retail_glossary.holds
+---------------------------------------------------------------------------------------------
+term hold
+```
+
+- **A term belongs to the domain whose path it is in**, and applies there and in its subdomains. The same word may mean
+  different things in two domains, as bounded contexts allow.
+- **The compiler checks the words of every identifier.** Y identifiers are `lower_snake_case` and spelled in full, and
+  the abbreviations allowed are in a glossary (proposal § 3.1). Each word must be one of:
+  - common: in a pinned, versioned dictionary (`horse`);
+  - a term defined where the word is used;
+  - an allowed abbreviation.
+
+  Anything else is the lint `undefined_term`.
+- **"Where the word is used" comes from membership.** Code belongs to features and capabilities, which belong to
+  domains, so the compiler knows which domains' terms apply to a line of code. Code that belongs to two domains that
+  define a word differently is `ambiguous_term`, and says which meaning it intends.
+- **`unseparated_words`** is a warning: an identifier that is not a word or a term, but splits into several
+  (`holdandcharge`), separates them with underscores (`hold_and_charge`).
+- **What a word list cannot see is for the review agent:** a defined word used in the wrong sense, in identifiers or in
+  prose (documentation, use-case text, tickets). It is a review rule (§ 10.3).
+- `y zspace` projects terminology as `glossary` documents.
 
 ---
 
-## 7. Acceptance tests: the second coverage tier
+## 10. Stewards: who answers for what
 
-Y's release gate today is that every path of every function is covered by a test that declares it (proposal § 3.14). This draft
-adds a second tier above it.
+### 10.1 Stewards and topics
+
+A **steward** is a responsible party: a role that answers for some **topics** of the things it is attached to, and
+whose attestation a change needs before it reaches production.
+
+```y
+stewards shop.stewards
+
+-------------------------------------------------------------------------------------------------------
+Those who maintain how the shop takes payment.
+
+cites: paging.payments_on_call
+-------------------------------------------------------------------------------------------------------
+steward payments_maintainers:
+    topics:
+        code
+        operations
+    attested by:
+        person
+        agent, up to risk 0.3, applying payments_review
+
+
+-------------------------------------------------------------------------------------------------------
+Those who decide what ordering is for.
+-------------------------------------------------------------------------------------------------------
+steward ordering_product:
+    topics:
+        meaning
+    attested by:
+        person
+```
+
+- **A steward is a role, never a person.** Who holds it, and the keys they sign with, are the repository's: zizd's
+  `contributors.json` lists each person and each agent by user id, with their keys and the roles they hold. A citation
+  to the outside system that names the people behind a role (a paging schedule, a directory) keeps personal details
+  out of the repository.
+- **Teams, contacts, stakeholders, product owners and code owners are stewards** for different topics:
+
+| Topic | A change touches it when… |
+| --- | --- |
+| `meaning` | The meaning hash of a domain, journey, use case, feature, requirement or decision changes (§ 11.4) |
+| `code` | Any declaration in code changes |
+| `security` | Authority or reach widens, a dependency is added or changed, or a `sensitive` value's reach widens |
+| `licence` | A dependency is added or changed |
+| `privacy` | A schema with personal data changes, or its reach widens |
+| `operations` | A runbook, an observability capability or the deployment changes |
+| `terminology` | A terminology module changes |
+
+  The topics are a closed set, and the toolchain computes which ones each change touches. A package may add topics,
+  each with the condition that triggers it.
+
+### 10.2 Attaching stewards, and cascading
+
+- **A steward is attached to anything with an identity**, by the `stewards:` role in its documentation:
+  `stewards: payments_maintainers for code and operations, security_team for security.`
+- **Stewardship cascades:**
+  - from a domain to its subdomains and everything declared in them;
+  - from a module to its declarations;
+  - from a feature or a capability to its members;
+  - from whatever reaches a tool to the tool.
+
+  For each topic, the nearest attachment wins, so a stewardship can be narrowed deeper down.
+- **Every declaration has a steward for every topic** (`P8`), usually through a domain at the top of the package. A
+  declaration with no steward for a topic it can touch is an error.
+
+### 10.3 Review rules
+
+What the compiler cannot check is written down as **review rules**, owned by stewards. Examples:
+- a feature that only passes a call through;
+- a term used in the wrong sense;
+- prose that contradicts behaviour;
+- a commit that does not serve its task;
+- a dependency's licence text that differs from what its citation says.
+
+```y
+-- A step's alternative tells the customer what happened, in words a customer would use.
+review rule alternatives_speak_to_customers:
+    applies to:
+        every use case
+```
+
+A review agent applies the rules of every steward a change touches. What it finds, and what it attests, are § 11.
+
+---
+
+## 11. Attestations: how anything gets through a gate
+
+### 11.1 Every gate is a signed attestation about a commit
+
+An **attestation** is a signed statement that something was done to an exact commit. *Runner R ran test T on commit C,
+and T passed along its declared route* is one. *Steward S's holder H reviewed commit C for topic `security`* is
+another.
+
+| Attestation | Made by | Says |
+| --- | --- | --- |
+| **Build** | The compiler, on the pipeline | Commit C compiles on the main branch: the purpose rules, layers, roles and terms hold; which criteria are met by proof |
+| **Test run** | The test runner | Test T passed on commit C, and took its declared route (§ 12) |
+| **Measurement** | A benchmark runner | The readings of quality Q on commit C, and whether they meet its bounds |
+| **Review** | A person, or a review agent | Commit C was reviewed for a steward's topics, and what was found |
+| **Approval** | A person holding the role | The meaning hashes in commit C are approved (§ 11.4) |
+| **Deferral** | Whoever releases | Step D is deferred in the release of commit C, and why (§ 14.3) |
+
+- **Every attestation is signed** with the key of whoever made it: a person's passkey, an agent's key, or a runner's
+  key. Those keys are listed in `contributors.json`.
+- **An attestation is a reading, not source.** It is kept by the tool that made it, outside the commits it attests,
+  and § 18 asks where.
+- **It names the commit exactly**, so a later commit is not covered by an earlier one's attestations, except where the
+  toolchain shows that nothing an attestation depends on has changed. A body-only change does not invalidate a
+  meaning approval, for example.
+- Existing formats for this (in-toto statements and SLSA provenance) are used, not invented again.
+
+### 11.2 The definition of done is the set of attestations a release needs
+
+**CI/CD computes, for every change, which attestations it needs.** The inputs are the topics the change touches, the
+stewards of what it touches, its risk, and the requirements and scenarios involved. **The change reaches production
+when every one exists, and no finding is open** (§ 14.2).
+
+- Steps that a machine can do are made by machines: builds, test runs, measurements.
+- Steps that need judgement are reviews and approvals. They are tasks only when no one has made them yet, and the
+  toolchain creates those tasks itself, assigned to the steward's role.
+- Every acceptance scenario (§ 12), every requirement's criteria (§ 7.1), and every quality requirement that applies
+  (§ 7.2) is met by an attestation on the commit being released.
+
+### 11.3 Risk decides who may attest
+
+**Every change has a risk, from 0 to 1, computed by CI/CD.** It combines:
+- the scores of the constructs the change affects (§ 7.4);
+- the declared risks that threaten them (§ 9.1);
+- the topics it touches;
+- what kind of change it is: a body-only change under an unchanged, fully covered signature is the least risky.
+
+The formula is CI/CD's configuration, not the language's.
+
+**A steward says who may attest for it, and up to what risk.** `attested by: agent, up to risk 0.3, applying
+payments_review` lets a review agent's attestation stand alone for that steward's topics when the change's risk is 0.3
+or below. Above that, a person holding the role must attest.
+
+- **A review agent's attestation records how it was made:**
+  - which agent made it;
+  - its model and effort, by the tier the steward requires;
+  - the review rules it applied, by their hashes;
+  - the commit it reviewed;
+  - what it found.
+
+  An agent run below the required tier, or without the steward's rules, does not count.
+- **Low-risk changes go through on agent review alone.** Relying on people to read agent-written code does not scale,
+  even by sampling. People's attention goes where the risk is: high-risk changes, meanings and decisions.
+- **This does not let an agent waive anything deterministic.** A compiler error, a failed test or a missing proof is
+  not a judgement, and no attestation passes it. The working design's rule *AI may not waive failed compiler checks*
+  stands. What an agent may now attest is review: the judgement a person would otherwise have made.
+
+### 11.4 Meaning, and who approves it
+
+- **Every domain, journey, use case, feature, requirement, quality requirement and decision has a meaning hash.** It is
+  taken over:
+  - its documentation, after formatting;
+  - its actors and roles;
+  - its ranking and bounds;
+  - its steps, alternatives, stages and criteria;
+  - its status.
+
+  It is not taken over the `operations`, `capabilities`, `includes`, `realised by` or `enforced by` that deliver the
+  meaning.
+- **A change in meaning touches the topic `meaning`**, so it needs the attestation of the steward for meaning. Usually
+  that is a person.
+- **Code can force a product decision.** A change that adds a failure case to an operation that a step binds leaves
+  the use case uncompiled until it has an alternative for it. The new alternative changes the meaning, so the steward
+  for meaning decides what the customer experiences.
+
+---
+
+## 12. Acceptance tests
+
+Y's release gate today is that every path of every function is covered by a test that declares it (proposal § 3.14).
+This draft adds a second tier above it.
 
 **What must be covered:**
-- each use case's **main flow** (`buy_an_item`) and **each alternative** (`buy_an_item > charge.declined`), one scenario
-  each, never their combinations, just as a function's paths are its own;
-- each **journey**, along its stages (`order_and_collect`).
+- each use case's **main flow** (`buy_an_item`) and **each alternative** (`buy_an_item > charge.declined`), one
+  scenario each, never their combinations;
+- each **journey**, along its stages;
+- each **requirement criterion** not met by proof (`no_oversell > never_negative`);
+- each **runbook**, as the operator's use case it is.
 
-**A release build requires every scenario to be covered by an acceptance test that declares it, and that the runner
-verified**, or to be a gap (a step whose entry is `not_implemented`). As with paths, the toolchain reports what nothing
-covers, and what is taken only by tests that do not declare it.
-
-**An acceptance test** is a `test` in the behaviour module's test file. It declares the one scenario it covers, and its
-`when` may hold several statements, one for each step an actor takes:
+**A release needs a test-run attestation for every scenario, on the commit being released.** The test runner takes
+commit C, runs test T, and signs an attestation that T passed on C along its declared route.
 
 ```y
 -- When the customer's card is refused, the hold is released and the unit goes back on the shelf.
@@ -569,420 +1008,261 @@ test a_refused_card_releases_the_hold
 ```
 
 **What makes it end to end:**
-- **Only the outside may be faked.** An acceptance test may fake a capability only if its service is an actor of kind
-  `external_system`, or if it is `clock` or `random`. Every store, every piece of shared state and every command inside
-  the system is real.
-- **Roles are given, not forged.** `acting.as` exists only in tests, and gives the test the role the scenario's use case
-  is taken by. A journey test starts in its journey's starting role, and earns the others through its stages.
+- **Only the outside may be faked.** A test may fake a system capability only if its service is an `external_system`
+  actor, or if it is `clock` or `random`. Every store, piece of shared state, declared capability and command inside the
+  system is real.
+- **Roles are given, not forged.** `acting.as` exists only in tests. A journey test starts in its journey's starting
+  role, and earns the others through its stages.
 - **Commands are delivered.** The runner delivers every enqueued and submitted command to its handler, and runs every
-  workflow to an end or a durable wait, before `then`. Its scheduler is the controllable one of proposal § 3.14, so the test is
-  deterministic, and `faults` still apply.
-- **The runner checks the route, not just the result.** It records each entry into a feature entry that a step binds,
-  with how that entry ended. A scenario is covered only if:
-  - the bound entries were entered in step order (other calls in between are allowed);
-  - every one before the scenario's last step succeeded;
-  - the last one ended as the scenario says: in success for the main flow, or in one of the alternative's failure cases
-    for an alternative.
+  workflow to an end or a durable wait, before `then`. Its scheduler is the controllable one, so the test is
+  deterministic.
+- **The runner checks the route, not just the result.** It records each call into a feature's operation that a step
+  binds, with how it ended. A scenario is covered only if:
+  - the bound operations were called in step order;
+  - every one before the last step succeeded;
+  - the last ended as the scenario says.
 
-  A test that declares a scenario and goes another way fails, and names the step where it left the route. Without this,
-  an acceptance test could claim a scenario while testing nothing.
-- **A journey test** runs its stages in order, as one test. Time passes between them through the fake clock
-  (`clock.advance(24h)`), and `crash after commit` between stages checks that a day's wait survives a restart.
-
-**What it does not cover.** An acceptance test runs in Y's deterministic harness, in one process. Smoke tests against a
-deployed system are useful, and stay outside the gate. Performance is not measured here either, because time does not
-pass on a fake clock while the program computes (§ 9.3).
+  Otherwise the test fails, and names the step where it left the route.
+- **A journey test** runs its stages in order. Time passes between them through the fake clock, and `crash after
+  commit` between stages checks that a day's wait survives a restart.
 
 ---
 
-## 8. The product owner, and what they approve
-
-**A behaviour declaration's meaning belongs to the product owner of its domain.**
-
-- **Each behaviour declaration has a meaning hash**, like a function's semantic hash (proposal § 4.4). It is taken over:
-  - its documentation, after formatting;
-  - its actor and roles, and the role transitions of a feature;
-  - its `ranking` and `requires`;
-  - its steps, their order and their actors;
-  - its alternatives and their outcomes;
-  - its stages;
-  - a domain's importance, journeys and terms.
-
-  It is **not** taken over `entries`, `operations`, `abilities` or `includes`. Those are how the system delivers the
-  meaning, not the meaning itself.
-- **A release build requires every behaviour declaration's current meaning hash to be approved** in the approvals ledger
-  (proposal § 4.5), by a holder of its domain's owner role. A domain's own meaning is approved by the holder of the package's
-  `product_owner` role. An unapproved declaration builds and tests for development, and blocks a release.
-- **An agent cannot approve a meaning, and cannot change one unseen.** Approvals are signed. Who holds a role, and the
-  keys they sign with, are the repository's: zizd's `contributors.json` lists each person's passkey and the roles the
-  repository's owners gave them. An agent's key is never accepted for an owner role.
-  - A change in meaning that an agent makes is a proposal, shown to the domain's owner first.
-  - The test the change was made to satisfy keeps failing the release until the owner approves it.
-  - This is the rule *AI may not waive failed compiler checks*, one level up.
-- **Code can force a product decision, and that is the point.** A change that adds a failure case to a feature entry
-  that a step binds leaves the use case uncompiled until it has an alternative for it. The new alternative changes the
-  meaning, so the domain's owner decides what the customer experiences when that failure happens.
-
-**The review packet** gets new sections, shown before all others:
-
-```text
-$ y review main..pay-by-card
-
-Work                                            item src/shop#backlog/pay-by-card   tasks 3 of 3
-Behaviour                                       awaits the owner of ordering
-  ~ shop.ordering.buy_an_item                     alternative added: charge.unreachable = undelivered.abandoned
-Reach
-  + shop.ordering.card_checkout                   now reaches http<service=shop.payments.gateway>
-Blocked
-  ! shop.ordering.instant_checkout                within 1s; payment_gateway takes at least 2s
-Collateral                                      shop.ordering.collect_at_counter   (shares shop.checkout.holds)
-Acceptance                                      buy_an_item 5 of 5 scenarios; order_and_collect 1 of 1
-Done                                            4 of 5 gates passed; waiting: security review (reach widened)
-Signatures
-  …
-```
-
-- **Reach widened** works as *authority widened* does. A construct that now reaches a capability, a store, a command or
-  a service that it did not reach before is always shown. Each construct's reach signature is pinned in its constraint
-  file (inferred, then pinned; proposal § 1.2), so the change shows in the diff as well.
-- The rest of the packet is grouped by construct, ordered by domain importance, then impact, then frequency. The
-  sampler's chance of showing a body rises with the impact of the constructs it belongs to.
-
----
-
-## 9. Requirements, limitations and performance
-
-### 9.1 The vocabulary
-
-| Quality | `requires` (journey, use case, feature) | `provides` (ability, outside system) | How it combines along a route |
-| --- | --- | --- | --- |
-| `within` / `latency` | `within: 3s`: the system's part finishes in 3s | `latency: at least 2s` (a floor), `at most 5s` (a ceiling) | Adds along steps; the largest among the tasks of one scope |
-| `throughput` | `throughput: at least 200 per 1s` | `throughput: at most 50 per 1s` | The smallest along the route |
-| `availability` | `availability: 99.9%` | `availability: 99.5%` | Multiplies along serial dependencies |
-| `cost` | `cost: at most 5isk` | `cost: at least 3isk` | Adds |
-| A property | `needs: batched_charges` | `cannot: batched_charges` | Any `cannot` on the route rules it out |
-
-- Every quantity has a unit (proposal § 3.3): `within: 3` does not compile.
-- **The vocabulary is closed.** Qualities that do not combine along a route, such as "secure" or "consistent", are not
-  in it. They stay prose: the `constraints:` role of a feature, or a zspace document.
-- **`ranking` is not a quality.** It is the domain owner's judgement:
-  - `impact` (`minor`, `major`, `critical`) says how much a failure hurts;
-  - `frequency` estimates how often the construct happens.
-
-  With the domain's importance, ranking orders the review packet, slices, attribution, and the tiers of the definition
-  of done (§ 11.3).
-
-### 9.2 Blocked constructs
-
-The compiler combines the `provides` of everything in a construct's reach along its route, and compares the result with
-the construct's `requires`.
-
-- **When they cannot both hold, the construct is blocked.** Its diagnostic names the limitation, and the route that
-  reaches it:
-
-  ```text
-  error[Y0901]: requirement cannot be met
-    --> src/shop/ordering.behaviour.y:88:9
-     |
-  88 |         within: 1s
-     |         ^^^^^^^^^^ `instant_checkout` must finish within 1s
-     |
-     = blocked by: `payment_gateway` takes at least 2s (src/shop/payments.behaviour.y:12)
-     = along: buy_an_item > charge uses card_checkout.charge_card > take_payment: shop.payments.cards.charge
-     = to unblock: the owner of ordering relaxes the requirement, or an `enabler` removes the limitation from `take_payment`
-  ```
-
-- A blocked construct is an error in a release build, and a warning otherwise. `y status` lists it, with what blocks it.
-  `y zspace` projects it as a `blockers` record whose `unblockWhen` names the limitation (§ 12). So a feature that needs
-  an ability to have something it cannot have is known to wait on that ability before anyone starts building it.
-- **Only floors and ceilings prove anything.** A floor that already exceeds a requirement proves the requirement cannot
-  be met. That is the robust direction, and the one an owner most needs to hear. Proving that a requirement *will* be
-  met needs a ceiling on everything along the route, computation included, which source rarely has.
-
-### 9.3 Three numbers, kept apart
-
-| Number | Where it lives | Written by |
-| --- | --- | --- |
-| **Required** | `requires`, in source | The domain's owner |
-| **Estimated** | Computed by the compiler: the floors, and the ceiling of the waits along the route (every wait in Y is bounded, proposal § 3.8) | Nobody |
-| **Observed** | A facts file the build is given, never source: readings from a benchmark run or from production | The tool that measured them |
-
-- **`deadline_exceeds_requirement`** is a lint. It reports a feature entry bound to a step whose own wait bound
-  (`within 30s`) is longer than its construct's `within` (`3s`). The code is allowed to make the customer wait longer
-  than the product allows. An agent should tighten the bound, or explain why with a `because`.
-- **Percentiles are observed, never added up.** The p95 of a route is not the sum of its steps' p95s. Statistical
-  requirements (`latency p95: 800ms`) are checked against observed readings. Static reasoning uses only floors and
-  ceilings.
-- `y explain use case buy_an_item` prints all three side by side, with the route behind each estimate.
-
----
-
-## 10. The purpose trace
+## 13. The purpose trace
 
 **Every log entry, metric and trace span names the purpose it was produced for:**
 
 ```text
-error  shop.payments.cards.charge#declined_unexpectedly
-  purpose   ordering › shopper.customer › order_and_collect › buy_an_item › card_checkout › take_payment
-  ranking   core · critical · ~1 500 per 24h
+error  shop.payments.take_payment.charge#declined_unexpectedly
+  purpose   shop.ordering › shopper.customer › order_and_collect › buy_an_item › card_checkout › take_payment
+  score     0.86
 ```
-
-Each level of the trace comes from the place that can know it, and the trace says how far each level can be trusted:
 
 | Level | Comes from | Trust |
 | --- | --- | --- |
-| Ability, operation | The code that is running: every operation belongs to one ability (§ 4.6) | Exact |
-| Feature | The feature entry at the bottom of the stack, by membership (§ 6) | Exact |
-| Actor and role | The `acting<role=…>` capability the entry holds (§ 5) | Exact, because the server established it |
-| Use case, journey | Stated by the touchpoint where the actor acts, and carried across processes | Claimed. Checked against the feature: a use case whose steps do not bind the entered feature is recorded as *unattributed* |
-| Domain | The journey's domain | As the journey's |
+| Capability, operation | The code that is running: every operation belongs to one feature or capability | Exact |
+| Feature | The feature's operation at the bottom of the stack, by membership | Exact |
+| Actor and role | The `acting<role=…>` capability the operation holds (§ 6) | Exact, because the server established it |
+| Use case, journey | Stated by the touchpoint where the actor acts, and carried across processes | Claimed. Checked against the feature: a use case whose steps do not bind the called feature is recorded as *unattributed* |
+| Domain | The journey's domain, with its subdomain path | As the journey's |
 
-- **No program needs code for it.** Every process boundary in Y is a capability (`http`, commands, workflows), so the
-  runtime carries the trace across every one, as W3C Trace Context and Baggage. Services not written in Y take part.
-  Where the touchpoint states nothing, the toolchain names the use cases whose steps bind the entered feature: one is
-  exact, and several are listed as candidates.
-- **It is write-only.** No program can read the purpose trace, so nothing can branch on it. That is also why a claimed
-  journey from a client is harmless: a client that lies about its journey only mislabels telemetry.
-- **It names roles, never people.** A person's identity, if a log needs one, is a separate field with its own rules.
-  The trace is not sent to outside systems that are not ours.
+- **No program needs code for it.** Every process boundary in Y is a capability, so the runtime carries the trace
+  across every one, as W3C Trace Context and Baggage. Services not written in Y take part.
+- **It is write-only.** No program can read it, so nothing can branch on it. That is also why a claimed journey from a
+  client is harmless: a client that lies about its journey only mislabels telemetry.
+- **It names roles, never people,** and it is not sent to outside systems.
 - **It closes the loop.** An error in production arrives already ranked, and already anchored to the use case it
-  broke. It can open an item anchored there (§ 11), which an agent takes with `y slice` (§ 13).
+  broke. It can open an item anchored there (§ 14), which an agent takes with `y slice` (§ 15).
 
 ---
 
-## 11. Work: tickets, commits and pull requests
+## 14. Work
 
-This section is not the language. It is how work on a Y program is recorded and gated, using what the language makes
-computable. Work lives in the repository's zspace work documents (zspace draft 7 § 8.5: `plan`, `backlog`, `tasks`),
-in git, and a work tracker (zeerah, for zazz) edits them. Y depends on no tracker.
+This section is how work on a Y program is recorded and gated, using what the language makes computable. Work records
+(items, tasks, findings) are zspace work documents in the repository (zspace draft 7 § 8.5), written by the tracker
+(zeerah, for zazz). Y depends on no tracker. § 18 asks whether work records should be Y declarations instead.
 
-### 11.1 Every unit of work is a ticket
+### 14.1 Items, tasks, commits and pull requests
 
 ```text
-roadmap milestone                (a date, for stakeholders)
-  └─ plan, the epic              anchored to a domain or a journey
-       └─ item                   a backlog record; created or accepted by a person; anchored to a construct
-            └─ task              created by an agent or a person; part of the item, or of another task
-                 └─ commits      each names its task; squashed to one commit per task when merged
+plan                    in the tracker; anchored to a domain or a journey
+  └─ item               a backlog record, created or accepted by a person, anchored to a construct
+       └─ task          created by an agent or a person; part of the item, or of another task
+            └─ commits  each names its task; squashed to one commit per task when merged
 pull request = one item and its tasks
+epic or sprint = a subset of the history: a signed tag over the commits it delivered
 ```
 
-- **An item names the construct it changes.** This is zspace's anchor rule (every backlog item `affects` a capability,
-  feature, journey, use case, operation, component or requirement), extended to domains and toolboxes, and resolved by
-  stable name. An item about something that has no construct yet anchors to a requirement, or to the domain it will
-  belong to.
+- **An item names the construct it changes**, by stable name. This is zspace's anchor rule, extended to every
+  construct in this draft.
 - **People create items; agents create tasks.** An agent may propose an item, and it counts once a person accepts it.
-  This keeps the rule honest: an agent able to create items would create one per commit, and the rule would hold
-  without meaning anything. People decide what is worth doing. Agents decide how to do it.
-- **An epic is a plan anchored to a domain or a journey.** Domains are permanent; epics end.
-- **The ticket is the agent's memory.** Agent sessions are ephemeral. An item's comments, and its tasks with their
-  branches and commits, are where the *why* survives from one session to the next. They are the context a new agent
-  reads first.
-- **Ids are never reused.** Done items and tasks are deleted from the zspace (work ends by being deleted), so a commit's
-  trailer resolves through git's history. That works only if an id is never given to anything else.
+  People decide what is worth doing; agents decide how.
+- **Every commit carries a `Task:` trailer** naming a task by its zspace reference. The pipeline rejects a commit with
+  none, or with a task that does not exist, or with a task that is not in progress.
+- **The toolchain helps the reviewer check that the commit serves its task.** A commit that affects nothing under its
+  item's anchor is `work_not_affected`. What it affects outside the anchor is **collateral**, always shown.
+- **A pull request is one item and its tasks.** It merges as one commit per task, so on the main branch a commit is a
+  unit of work.
+- **The ticket is the agent's memory.** Agent sessions are ephemeral. An item's comments, tasks, findings and commits
+  are where the *why* survives from one session to the next.
+- **Ids are never reused.** Done records are deleted, and their ids then resolve only through git's history.
 
-### 11.2 Every commit names a task
+### 14.2 Findings
 
-- **A commit carries at least one `Task:` trailer**, naming a task by its zspace reference:
-  `Task: src/shop#tasks/release-hold-on-decline`. The task's item, through its anchor, leads to the construct, and so to
-  its domain's owner.
-- **The pipeline rejects a commit that names no task**, or a task that does not exist, or one that is not in `doing` or
-  `review`. That check belongs to a machine. A reviewer's attention goes to what a machine cannot judge: whether this
-  commit really serves this task.
-- **The toolchain helps the reviewer with that.** Semantic diff (proposal § 4.4) gives the declarations whose meaning changed.
-  Membership and reach give the constructs they belong to, or are reached by.
-  - A commit that affects nothing under its item's anchor is the error `work_not_affected`: the trailer is wrong, or the
-    commit is.
-  - Constructs that it affects outside the anchor are **collateral**, always shown in the review packet.
-  - A file that is not Y (a document, a build script) affects the area it is in.
-- **A pull request is one item and its tasks.** It merges as one commit per task, each with its trailer, so on the main
-  branch a commit is a unit of work. Fix-up and review commits disappear into their task's squash.
+A **finding** is what a review turns up that must be dealt with before the change can go on.
 
-### 11.3 The definition of done is computed
+- **A finding is a work record in the repository**: a `blockers` record, whose `blocked` is the task it stops. It says
+  what was found (`cause`), what would resolve it (`unblockWhen`), and which steward can accept it (`canUnblock`).
+- **A finding is resolved by deleting it,** in a commit that names its task, as any work is. If the resolution is to
+  do the work later, the finding becomes an item (a `defect` or `debt`) anchored to the construct, and the finding is
+  deleted.
+- **A merge needs no open finding on its tasks.** A review attestation records the findings it raised, so a change
+  that was reviewed, and found wanting, cannot go through on that review.
 
-Nothing reaches production until its item is done. **Steps that a machine can verify are gates. Only steps that need a
-person are tasks.** A machine-checkable step written as a task would be ticked off mechanically, and would hide which
-steps carry real judgement.
+### 14.3 Emergencies
 
-| Step | Kind | Required for |
-| --- | --- | --- |
-| Builds on the main branch: the purpose rules (§ 3), layers, roles | Gate | Every item |
-| Paths covered (proposal § 3.14); acceptance scenarios covered (§ 7) | Gate | Every item |
-| `work_not_affected` clear; the zspace output up to date (§ 12) | Gate | Every item |
-| Review of the work against its anchor | Task, for a person | Every item |
-| The owner approves each changed meaning (§ 8) | Task, for the domain's owner | Every item that changes a meaning |
-| Security review | Task, for a person | An item that widens reach or authority |
-| Observed figures within `requires` (§ 9.3) | Gate, on a benchmark's readings | An item on a construct that has `requires` and impact `major` or `critical` |
-| The operator's journey sees the new failure cases | Gate, on acceptance tests | An item that adds an alternative to a `critical` construct |
+An emergency release may defer the attestations it does not yet have.
+- **Each deferral is an attestation** (§ 11.1): who deferred what, and why, in the style of a claim (`because "…"`,
+  proposal § 3.15). The toolchain turns each deferral into a task on the item.
+- **A deferral lasts until the next non-emergency release.** That release needs the deferred attestations, or defers
+  them again, which is recorded again.
+- **Every deferral stays visible.** `y status` lists each deferred step with how many releases it has been deferred
+  over, and since when.
 
-- **The toolchain creates the person-tasks.** When a change widens reach, it adds the security-review task to the item.
-  When a meaning changes, it adds the approval task, assigned to the domain's owner role. A person-task can only be
-  closed by a person holding the role it names.
-- **An item is done when every step its tier requires is met.** Its anchored scenarios pass, its meanings are approved,
-  and its person-tasks are closed. Then it is deleted, as zspace knowledge rules say: "work ends by being deleted".
-- **The emergency path.** An incident can release with steps deferred. Each deferral is a claim (`because "…"`, proposal § 3.15),
-  shown in the release record, and becomes a task on the item with a deadline (`claimedUntil`). The item is not done,
-  and is listed as overdue once the deadline passes.
+### 14.4 Epics, sprints and approval windows
 
-### 11.4 Cadence: no sprints, an approval window
+- **An epic or a sprint is a subset of the history.** It is the commits whose tasks belong to a plan, marked by a
+  signed git tag when it is delivered. The plan is intent, and lives in the tracker. The tag says what was delivered.
+- **The unit of time is the approval window:** a regular time when stewards approve meanings, accept items and answer
+  decisions.
+- **Windows are the tracker's, not the language's** (zeerah and zeehub). The tracker sets how often they come round,
+  and limits the work waiting at each person's gates.
+  - When a person is over their limit, agents start no new work that would need that person.
+  - A project manager can see the queues.
 
-A sprint exists to plan against limited capacity, to protect a team's focus, to give stakeholders a rhythm, and to
-batch reviews and decisions.
-- **The first two do not apply to agents.** Their capacity scales on demand, and is measured in cost and time, not
-  points. They do not lose focus when priorities change.
-- **The last two are about people, and matter more than before.** People's attention is now the bottleneck.
-
-zspace already decided that a time box is not a kind: work is grouped by `plan`, placed in time by `roadmap`, and moves
-by its state. This draft keeps that, and adds:
-
-- **An approval window**, a regular time when the domains' owners:
-  - approve the changed meanings;
-  - accept done items;
-  - answer open decisions;
-  - review what the roadmap's next milestone needs.
-- **Limits on work in progress at the human gates**, not on agents' work. Items awaiting review, and meanings awaiting an
-  owner, are capped. Agents can produce far more than people can take in, and an unlimited queue turns review into
-  rubber-stamping.
-- **Planning chooses purposes.** It chooses which journeys, use cases and features change next. Agents pull tasks
-  continuously.
-- **Estimates are ranges of cost and duration** (zspace's `estimation`), not points.
-- **Stand-ups are generated** from task states, and blockers from the zspace app's *Waiting* list.
-- **Retrospectives end in changes to the process:** lints, gates, skills and tiers. Improvements are written where a
-  machine applies them, not resolved and remembered.
-
-Agents are never given sprint goals. An agent aiming to be done by a date would close items early, or split them to
-fit. The computed definition of done prevents the first, and having no date prevents the second.
-
-### 11.5 Where each rule is held
+### 14.5 Where each rule is held
 
 | Rule | Held by |
 | --- | --- |
-| The purpose rules, the layers, roles (§ 3, § 5) | The Y compiler |
-| Acceptance coverage, approved meanings, no blocked constructs (§ 7, § 8, § 9) | The Y release build |
-| The purpose trace (§ 10) | The Y runtime, write-only |
-| Items anchored to constructs; people create items, agents create tasks | The zspace work documents, and the tracker that edits them |
-| Every commit names a task; one commit per task on the main branch; the definition of done | The pipeline (zizd), with what `y review` and `y status` compute |
-| The work really does what its task says | The reviewer, shown the collateral |
+| The purpose rules, layers, roles, terms and stewards (§ 3 to § 10) | The Y compiler |
+| What a change needs, and its risk (§ 11) | CI/CD, from what the compiler computes |
+| Builds, test runs and measurements | The pipeline's runners, as attestations |
+| Reviews and approvals | People and review agents, as attestations, within each steward's limits |
+| The purpose trace (§ 13) | The Y runtime, write-only |
+| Items, tasks and findings; approval windows | The tracker, writing zspace work documents |
 
 ---
 
-## 12. The zspace is an output
-
-`y zspace` writes the program's zspace in the directory form (zspace § 4.3), from the elaborated program. It is an
-output of the compiler, like the oracle projections (working design § 26), so the language does not follow the
-standard's drafts. When the standard changes, the projection changes, and Y's syntax does not.
-
-| Y | zspace | How |
-| --- | --- | --- |
-| A folder of modules | An area; a component per module and per sub-folder | Derived |
-| A toolbox | Its components, marked as a toolbox | Declared |
-| Structures, types, traits, implementations | `class` | Derived |
-| `state` and `transition` | `state`, one per machine | Derived |
-| Feature entries, ability operations | `operation` (command or query, from authority) | Derived |
-| Programs, the manifest's root capabilities, services | `deployment` | Derived, where the manifest says |
-| Every function | A flowchart: its named decisions as branches, calls as links to the callee's flowchart, coverage per path | Derived; § 15 asks how it enters the standard |
-| `domain` | An area of its own, `domains/<name>`, holding its behaviour views; its `area` and `glossary` documents | Declared |
-| `actor` and its roles | `actor` | Declared |
-| `journey`, `use case` | `user-journey`, `use-case`, in their domain's area | Declared |
-| `feature`, `ability` | `feature`, `capability`, in their owning domain's area, linked to each other and to the use cases by `relatedViews` | Declared |
-| `requires` | `quality-requirements` | Declared |
-| `provides` floors and ceilings, `cannot` | `limitations` | Declared |
-| A blocked construct | `blockers` | Computed |
-| A use case with a `not_implemented` step | `requirements`, with `evidenceStatus: proposed` | Computed |
-| `gap:`, `defect:`, `blocked:` | `backlog`, anchored to the constructs whose reach includes the gap | Computed |
-
-- **A domain is an area, though not a folder.** The standard allows that: "an area is a named part of the described
-  system … the standard does not say which". Behaviour views then sit in the domain that owns them, and code views in
-  the folders that hold the code.
-- **Every view is `source-verified`,** with its sources the exact declarations it was read from. The standard's warning,
-  that a well-formed zspace is not thereby true (§ 10 of the standard), no longer applies to the views: they cannot
-  drift from code that compiles.
-- **A construct's reference is derived from its name.** `shop.ordering.buy_an_item` in the domain `ordering` is the
-  record `buy_an_item` of the document `domains/ordering#use-case`.
-  - Hand-written knowledge documents (vision, decisions, risks, runbooks and the rest) and work documents sit beside the
-    generated ones, and refer to them by these references.
-  - A generated file carries an extension field that marks it as generated. `y zspace` rewrites only files that carry
-    that field, and a hand-written file never carries it.
-- **Cyberspace can walk a construct's route.** The explorer guesses today which parts a use case touches (*inferred …
-  and marked as such*). With reach and membership in the projection, a journey lights exactly its code:
-  - its features' and abilities' members first;
-  - the rest of the reach dimmer, and tools dimmest;
-  - the route of each step, from its entry down.
-
-  Every function is a flowchart one click away, and every node in it is a link.
-
----
-
-## 13. What an agent asks instead of searching
+## 15. What an agent asks instead of searching
 
 | Command | Answers |
 | --- | --- |
-| `y slice <construct>` | The construct's members, then the rest of its reach by module, with tools folded; the tests that cover it; its gaps; its requirements, blockers and approvals; the open items anchored to it. As JSON for agents, and as text |
+| `y slice <construct>` | Its members, then the rest of its reach by module, with tools folded; its tests, requirements, risks, decisions, documents and terms; its gaps, blockers and open items. As JSON for agents, and as text |
 | `y reach <construct>` | The capabilities, stores, commands, services and actors it can touch, each with the route that reaches it |
-| `y affected-by <declaration>` | Every construct the declaration belongs to or is reached by, up the chain to the domains, ordered by importance, impact and frequency |
-| `y explain <construct>` | Required, estimated and observed figures; coverage of its scenarios; whether its meaning is approved |
-| `y status` | Gaps, blocked constructs, unapproved meanings, items not done, deferred steps past their deadline |
+| `y affected-by <declaration>` | Every construct it belongs to or is reached by, up to the domains, with their stewards, ordered by score |
+| `y explain <construct>` | Required, estimated and observed figures; coverage; meaning approval; stewards |
+| `y needs <commit>` | The attestations the commit needs to reach production, which exist, and who may make the rest |
+| `y status` | Gaps, blocked constructs, unmet criteria, open decisions, deferred steps |
 
-An agent given a task starts from its item's anchor, and runs `y slice`. It does not search the repository: what the
-construct depends on, and what depends on it, is known.
+An agent given a task starts from its item's anchor, and runs `y slice`. It does not search the repository.
 
 ---
 
-## 14. Changes to `Y-proposal.md`
+## 16. The zspace, and diagrams, are output
+
+### 16.1 The zspace
+
+`y zspace` writes the program's zspace in the directory form, from the elaborated program. It is an output of the
+compiler, like the oracle projections (working design § 26), so the language does not follow the standard's drafts.
+
+| Y | zspace |
+| --- | --- |
+| A folder of modules | An area; a component per module and per sub-folder |
+| Types, `state` and `transition` | `class`, `state` |
+| Feature and capability operations | `operation` |
+| Programs, the manifest's root capabilities, services | `deployment` |
+| A domain | An area of its own, `domains/<path>`, nested as subdomains nest, with its `area` document |
+| Actors, journeys, use cases, features | `actor`, `user-journey`, `use-case`, `feature`, in their domain's area |
+| A declared capability | `capability`, with `access` computed from its holders |
+| Requirements, quality requirements | `requirements`, `quality-requirements` |
+| Limitations (`provides`, `cannot`) | `limitations` |
+| A blocked construct | `blockers` |
+| Decisions, risks, runbooks | `decisions`, `risks`, `runbooks` |
+| A document that documents a construct | That construct's `details` |
+| Terminology | `glossary` |
+| Citations and dependencies | `references` |
+| Stewards | `teams` (their roles; members stay in `contributors.json`) and `contacts` (their cited channels) |
+| Every function's decisions, and every scenario's route | Flow data (§ 16.2) |
+
+- **Every view is `source-verified`,** and it cannot drift from code that compiles.
+- **Work documents** (items, tasks, findings) are the tracker's, and sit beside the generated ones. `y zspace` rewrites
+  only files it generated, which carry a field that says so.
+- **A construct's reference is derived from its name.** `buy_an_item`, in the domain `shop.ordering`, is the record
+  `buy_an_item` of `domains/shop/ordering#use-case`.
+
+### 16.2 Diagrams are derived, and more can be declared
+
+**Flowcharts, sequence diagrams and component diagrams are drawn from the zspace's metadata**, never stored as
+drawings:
+- a function's flowchart from its named decisions;
+- a scenario's sequence diagram from its route;
+- a component diagram from areas and membership.
+
+The zspace carries the data, as extension kinds until the standard has kinds for it, and viewers draw it.
+
+**More diagrams can be declared**, where a person needs one that cannot be derived:
+
+```y
+-- How a charge travels, for the operator.
+diagram charge_flow:
+    """
+    sequence
+        shopper.customer -> card_checkout.hold_and_charge: buy
+        card_checkout.charge_card -> take_payment.charge: charge
+        take_payment.charge -> payment_gateway: request
+    """
+```
+
+- A declared diagram uses a text notation, as Mermaid does, so the same text shows in the zspace app and in any
+  Markdown viewer that draws it.
+- **Every node that names a Y identity must resolve**, so a declared diagram breaks the build when what it shows is
+  renamed or removed.
+- Most diagrams should be derived. A declared diagram that duplicates a derived one is a review rule's to find.
+
+---
+
+## 17. Changes to `Y-proposal.md`
 
 | Section | Change |
 | --- | --- |
-| § 1.4 Names are identities | Behaviour constructs, roles, steps, alternatives and stages have stable identities too: `shop.ordering.buy_an_item > charge.declined` |
-| § 3.2 Declarations and documentation | New declaration kinds: `domain`, `actor`, `journey`, `use case`, `feature`, `ability`, `toolbox`, `property`, in behaviour modules only, with their roles (§ 4). "Traceability is one role, not an ontology" is replaced by § 1 of this draft; `satisfies:` keeps its links to requirement documents |
-| § 3.7 Authority and effects | Roles are capabilities, `acting<role=…>`, created only by features that turn into them (§ 5). A service may be an actor's (`for service …`). Log, metric and span entries carry the purpose trace (§ 10) |
-| § 3.14 Tests | The second coverage tier (§ 7): `covers use case …` and `covers journey …`. Acceptance tests may hold several statements in `when`, may fake only the outside, get roles only from `acting.as`, and are checked against their route |
-| § 3.16 Gaps | A step, entry or operation that is `not_implemented` makes its construct a gap. `y status` also lists blocked constructs, unapproved meanings and deferred steps |
-| § 3.19 Levels | Behaviour modules are at level `data`; a toolbox is pinned at `structured` or below |
-| § 4.4 Compatibility signatures | Each construct has a reach signature, pinned in its constraint file, and a meaning hash |
-| § 4.5 The review packet | Sections *Work*, *Behaviour*, *Reach*, *Blocked*, *Collateral*, *Acceptance* and *Done*, always shown and shown first; the rest grouped and sampled by importance, impact and frequency. The ledger records approvals by role and domain |
+| § 1.4 Names are identities | Constructs, roles, steps, alternatives, stages, criteria, terms, citations and stewards have stable identities |
+| § 3.1 Source form | Every file is `.y`, and its first line declares its kind (§ 2). The lints `undefined_term`, `ambiguous_term` and `unseparated_words` (§ 9.2). A link in prose outside the repository is `uncited_link` |
+| § 3.2 Declarations and documentation | New declarations: `domain`, `actor`, `journey`, `use case`, `feature`, `capability`, `operation`, `toolbox`, `property`, `requirement`, `quality requirement`, `citation`, `dependency`, `decision`, `risk`, `runbook`, `diagram`, `term`, `steward`, `review rule`. New roles: `cites:`, `stewards:`, and those of each declaration. "Traceability is one role, not an ontology" is replaced by § 1, and `satisfies:` is retired |
+| § 3.7 Authority and effects | A declared capability is a capability value (§ 5). Roles are capabilities (§ 6). Dependencies are citations with requirements (§ 8.2). Log, metric and span entries carry the purpose trace (§ 13) |
+| § 3.14 Tests | The second coverage tier (§ 12); test runs produce signed attestations |
+| § 3.16 Gaps | Requirements realised by nothing, and steps or operations `not_implemented`, are gaps. `y status` also lists blocked constructs, unmet criteria, open decisions and deferrals |
+| § 3.19 Levels | Modules other than code are at level `data`; a toolbox is pinned at `structured` or below |
+| § 4.4 Compatibility signatures | Constructs have reach signatures and meaning hashes |
+| § 4.5 The review packet | Approvals become attestations, signed by people or review agents within each steward's limits (§ 11). New sections: *Work*, *Meaning*, *Reach*, *Blocked*, *Collateral*, *Acceptance*, *Attestations* |
 | § 9 Milestones | See below |
-| Appendix | New words (below) |
+| Appendix | New words (§ 17.2) |
 
-**Milestones.** None of this needs a new milestone. It rides on the existing ones:
+### 17.1 Milestones
 
 | # | Adds |
 | --- | --- |
-| M1 | Behaviour modules and their declarations: names, bindings, exhaustiveness of alternatives, `includes`, the purpose rules `P1`–`P7`, roles in journeys; `y zspace` for the derived structure views and flowcharts (named decisions are M1 already) |
-| M3 | Reach through calls and capabilities; the layers `L1`–`L4`; `acting<role=…>`; acceptance tests, route checking and the second coverage gate; `y slice`, `y reach`, `y affected-by` |
-| M4 | `within` along routes: floors, wait ceilings, blocked constructs, `deadline_exceeds_requirement` |
-| M5 | Reach through commands, handlers and workflows; `undelivered.abandoned` as an alternative; journey tests across restarts |
-| M6 | Meaning hashes, owner roles and signed approvals; `work_not_affected` and collateral; the computed definition of done; the review packet's new sections |
-| Later | The purpose trace at run time |
+| M1 | Module kinds; every declaration of § 4 and § 7 to § 10, with names, references and citations; the purpose rules `P1`–`P9`; roles in journeys; terminology lints; `y zspace` and derived diagram data |
+| M3 | Reach; declared capabilities and the layers `L1`–`L4`; `acting<role=…>`; acceptance tests and route checking; `y slice`, `y reach`, `y affected-by` |
+| M4 | `within` along routes; floors, ceilings and blocked constructs |
+| M5 | Reach through commands and workflows; journey tests across restarts |
+| M6 | Meaning hashes; attestations and their signatures; risk; stewards' limits; findings; `y needs`; the review packet's new sections |
+| Later | The purpose trace at run time; measurements of throughput, availability and cost |
 
-**Reserved words.**
-- Declarations: `domain`, `actor`, `journey`, `use` (in `use case`), `feature`, `ability`, `toolbox`, `property`,
-  `behaviour` (in `behaviour module`).
-- Contextual, inside behaviour declarations only: `by`, `uses`, `turns`, `into`, `for service`, `importance`, `core`,
-  `supporting`, `generic`, `terms`, `roles`, `ranking`, `impact`, `frequency`, `minor`, `major`, `critical`,
-  `requires`, `provides`, `needs`, `cannot`, `steps`, `alternatives`, `stages`, `journeys`, `entries`, `abilities`,
-  `operations`, `includes`, `area`, `declaration`, `except`, `at least`, `at most`, `per`, `person`,
-  `external_system`, `agent`.
+### 17.2 Reserved words
+
+- **Module kinds:** `domain`, `terminology`, `citations`, `stewards`, `document`.
+- **Declarations:** `actor`, `journey`, `use` (in `use case`), `feature`, `capability`, `operation`, `toolbox`,
+  `property`, `requirement`, `quality` (in `quality requirement`), `citation`, `dependency`, `decision`, `risk`,
+  `runbook`, `diagram`, `term`, `steward`, `review` (in `review rule`).
+- **Contextual, inside those declarations only:** `by`, `uses`, `turns`, `into`, `for service`, `roles`, `ranking`,
+  `importance`, `impact`, `frequency`, `steps`, `alternatives`, `stages`, `journeys`, `operations`, `capabilities`,
+  `includes`, `area`, `declaration`, `except`, `criteria`, `realised by`, `enforced by`, `applies to`, `bounds`,
+  `provides`, `needs`, `cannot`, `at least`, `at most`, `per`, `one of`, `every`, `threatens`, `mitigated by`,
+  `topics`, `attested by`, `up to risk`, `applying`, `person`, `external_system`, `agent`.
 
 ---
 
-## 15. Questions for the owner
+## 18. Questions for the owner
 
 Each is a `decisions` record with `status: open` in the root area of this repository's zspace
 ([`decisions`](../.zazzcat-com/parts/decisions.json)), which the zspace app lists under *Waiting*.
 
-1. **`ability` or `capability`.** The zspace standard's *capability* is Y's `ability` here, because Y's authority values
-   are capabilities, and roles now are too. Alternatives: rename Y's authority values (`authority<…>`) and give
-   *capability* to the behaviour; or accept the clash.
-2. **The ranking scale.** Is the scale the drafted one or another? The draft has the domain's importance as `core`,
-   `supporting` or `generic`, a construct's `impact` on three levels, and `frequency` as a rate, all mandatory.
-   Alternatives: a scale each package declares, or ranking on journeys only.
-3. **The qualities of v1.** All four quantities and properties (§ 9.1), or `within` and properties first, with
-   throughput, availability and cost after the runtime exists to measure them?
-4. **The scope of approval.** Must every behaviour declaration be approved by its domain's owner before a release, as
-   drafted, or only those at or above an impact? Is an approval signed with the zizd passkey, or recorded another way?
-5. **The tiers of the definition of done.** Which steps does each tier require (§ 11.3)? May an emergency release defer
-   steps, and for how long?
-6. **The approval window.** How often does the window come round, and what are the limits on work in progress at the
-   human gates?
-7. **Flowcharts in the zspace.** An extension kind (`x-<id>-flowchart`, which today's explorer skips), or a `flowchart`
-   kind proposed to the zspace standard?
+1. **The name `steward`.** You asked for a better name than *responsible party*. Alternatives: `custodian`, `guardian`,
+   `owner`.
+2. **Where work records live.** Items, tasks and findings as zspace work documents written by the tracker, as drafted,
+   or as Y declarations, like everything else written about the system?
+3. **Where attestations are kept.** In git notes on the commits they attest, in a store the pipeline keeps (zizd), or
+   both?
+4. **The dictionary of common words.** Which word list counts as common, and who changes it?
+5. **The ranking formula.** How a rate is normalised to 0..1, and how importance, impact and frequency combine into a
+   score: a product, or a weighted mean?

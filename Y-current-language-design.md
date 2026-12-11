@@ -1089,9 +1089,9 @@ The following are part of the current direction but still have meaningful design
 - garbage collection versus region/ownership strategies for selected types;
 - macro/metaprogramming model;
 - exact ABI and foreign-function interface;
-- behaviour declarations (domains, actors and their roles, journeys, use cases, features, abilities and toolboxes),
-  the purpose rules and layers between them, and the acceptance tests, approvals, requirements and limitations they
-  oblige: [`proposal/behaviour-in-the-language.md`](proposal/behaviour-in-the-language.md).
+- purpose in the language: domains, actors and roles, journeys, use cases, features, capabilities and toolboxes;
+  requirements, citations, knowledge, terminology and stewards as declarations; and the signed attestations that
+  every change needs: [`proposal/behaviour-in-the-language.md`](proposal/behaviour-in-the-language.md).
 
 ---
 

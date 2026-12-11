@@ -8,7 +8,7 @@ Y is an AI-oriented systems and application programming language built on one as
 
 - [`Y-current-language-design.md`](Y-current-language-design.md): the canonical statement of what Y is.
 - [`documentation/`](documentation/): the language and toolchain written up one capability at a time, with a reading order in [`documentation/README.md`](documentation/README.md).
-- [`proposal/`](proposal/): the proposals behind the design, including the constraint language, `bare-rust`, the idea harvest, and behaviour (domains, actors, journeys, use cases, features and abilities) in the language.
+- [`proposal/`](proposal/): the proposals behind the design, including the constraint language, `bare-rust`, the idea harvest, and purpose in the language (domains, journeys, use cases, features, capabilities and stewards).
 
 ## Build and run an example
 
