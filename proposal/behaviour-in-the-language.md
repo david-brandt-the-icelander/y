@@ -15,9 +15,10 @@
 - requirements on imports;
 - epics as tags;
 - approval windows in the tracker;
-- derived diagrams.
+- derived diagrams;
+- the ranking scheme of § 7.4.
 
-The question in § 18 waits on the owner: the ranking scheme of § 7.4, which this revision recommends.
+No question waits on the owner (§ 18).
 **Amends:** [`Y-proposal.md`](Y-proposal.md) § 1.4, § 3.1, § 3.2, § 3.7, § 3.14, § 3.16, § 3.19, § 4.4, § 4.5, § 9 and
 the appendix (§ 17 lists each change).
 **Syntax:** illustrative, as everywhere in Y (working design § 31). The semantics are what this draft proposes.
@@ -665,8 +666,7 @@ quality requirement instant_checkout:
 
 ### 7.4 Ranking
 
-**People rank in words; the toolchain computes in numbers.** This is the draft's recommendation, and § 18 asks the
-owner to settle it.
+**People rank in words; the toolchain computes in numbers.** The owner chose this scheme on 2026-12-11.
 
 | Scale | Levels, lowest first | Ranks | Default value of each level |
 | --- | --- | --- | --- |
@@ -1389,14 +1389,10 @@ diagram charge_flow:
 
 ## 18. Questions for the owner
 
-The open question is a `decisions` record with `status: open` in the root area of this repository's zspace
-([`decisions`](../.zazzcat-com/parts/decisions.json)), which the zspace app lists under *Waiting*.
+None is open. Settled on 2026-12-11: the name `steward`; work records as Y declarations; attestations kept both in git
+notes and in zizd; signed commits whose history holds signatures rather than email addresses; dictionaries as an
+ordered list of global dictionaries followed by the repository's own; and the ranking scheme of § 7.4, chosen over
+numbers from 0 to 1 and levels numbered 1 to 5.
 
-1. **The ranking scheme** (§ 7.4). The draft recommends named levels in source, a step of ten per impact level,
-   frequency as a rate where it is known, weight as the product of importance, impact and frequency, and five classes
-   by order of magnitude for display and for stewards' limits. The alternatives were numbers from 0 to 1, and levels
-   numbered 1 to 5.
-
-Settled on 2026-12-11: the name `steward`; work records as Y declarations; attestations kept both in git notes and in
-zizd; signed commits whose history holds signatures rather than email addresses; dictionaries as an ordered list of
-global dictionaries followed by the repository's own.
+A new question is recorded as a `decisions` record with `status: open` in the root area of this repository's zspace,
+which the zspace app lists under *Waiting*.
