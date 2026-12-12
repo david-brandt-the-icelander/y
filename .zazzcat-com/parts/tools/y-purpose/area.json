@@ -1,0 +1,32 @@
+{
+  "kind": "area",
+  "title": "y-purpose",
+  "entities": [
+    {
+      "id": "y-purpose",
+      "title": "y-purpose",
+      "summary": "The purpose half of Y's prototype toolchain: pins identities, checks the purpose rules and writes an example's purpose into the zspace.",
+      "purpose": "Milestone M1 of proposal/behaviour-in-the-language.md, as far as examples/shatterbelt needs it: reads the example's purpose modules and code with y-parse, keeps a pinned identity for every declaration, checks the purpose rules (P1–P5, P7–P10, Y0910, L1, alternatives, rankings, citations) and projects the purpose into the zspace.",
+      "boundaries": [
+        "A Rust crate that depends on y-parse and serde_json, built and tested with cargo from its own folder.",
+        "It checks one example at a time; P6, L3 and L4 wait for tools and code bodies, and it does not type-check code.",
+        "It writes only the example's projected areas (domains/ and the code modules' folders), its .identities files, and the example's actors in the root actor document."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "tools/y-purpose/README.md",
+          "symbol": "y-purpose"
+        },
+        {
+          "path": "tools/y-purpose/Cargo.toml",
+          "symbol": "package"
+        },
+        {
+          "path": "tools/y-purpose/src/lib.rs",
+          "symbol": "gap"
+        }
+      ]
+    }
+  ]
+}

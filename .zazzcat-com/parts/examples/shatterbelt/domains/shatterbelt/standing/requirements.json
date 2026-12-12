@@ -1,0 +1,55 @@
+{
+  "kind": "requirements",
+  "title": "Requirements of shatterbelt.standing",
+  "description": "The functional requirements declared in this domain, each with named criteria.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+      "symbol": "domain shatterbelt.standing"
+    }
+  ],
+  "entities": [
+    {
+      "id": "55tjscbh",
+      "title": "Best ten kept",
+      "summary": "The best ten are the ten best games, and they last.",
+      "statement": "The best ten are the ten best games, and they last.",
+      "acceptanceCriteria": [
+        "good_enough_is_kept: A score above zero is kept when fewer than ten are kept or it beats the tenth best; a score of zero never is.",
+        "ten_best_first: At most ten scores are kept, best first, each with the wave it reached.",
+        "lasts_between_runs: Scores kept in one run are there in the next."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case/qwn5k4rr"
+        },
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "requirement best_ten_kept"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "xyek6mcw",
+          "name": "good_enough_is_kept"
+        },
+        {
+          "id": "ecfd7u2q",
+          "name": "ten_best_first"
+        },
+        {
+          "id": "nwpnyhd6",
+          "name": "lasts_between_runs"
+        }
+      ],
+      "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    }
+  ]
+}

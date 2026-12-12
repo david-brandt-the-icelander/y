@@ -1,0 +1,38 @@
+{
+  "kind": "verification",
+  "title": "How y-purpose is checked",
+  "entities": [
+    {
+      "id": "rules",
+      "title": "Each rule broken once",
+      "summary": "tests/rules.rs copies examples/shatterbelt, breaks one rule in the copy and expects that rule's error; it also checks that the example passes, that its identities need no fix, that fix refuses an unclear rename and carries a declared one over, and that the committed zspace is what zspace writes now.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "tools/y-purpose/tests/rules.rs",
+          "symbol": "refused"
+        }
+      ],
+      "criteria": [
+        "Every rule y-purpose checks fails on a copy of the example broken to break it, with that rule's error code.",
+        "The example passes, and fix would change none of its identities.",
+        "fix refuses an unclear rename, carries a declared rename's identities over, and keeps a retired identity.",
+        "The committed zspace of the example is what zspace writes now."
+      ],
+      "checks": [
+        {
+          "type": "cargo test",
+          "path": "tools/y-purpose/tests/rules.rs",
+          "command": "cd tools/y-purpose && cargo test --release",
+          "description": "The rule tests, and the example's checks."
+        },
+        {
+          "type": "cargo test",
+          "path": "tools/y-parse/tests/purpose.rs",
+          "command": "cd tools/y-parse && cargo test --release",
+          "description": "The purpose declarations' parsing, and every file of the example."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[package]
+name = "y-purpose"
+version = "0.0.0"
+edition = "2021"
+description = "The purpose half of the Y toolchain: pins identities, checks the purpose rules and writes the zspace"
+
+[[bin]]
+name = "y-purpose"
+path = "src/main.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+y-parse = { path = "../y-parse" }
+serde_json = { version = "1", features = ["preserve_order"] }

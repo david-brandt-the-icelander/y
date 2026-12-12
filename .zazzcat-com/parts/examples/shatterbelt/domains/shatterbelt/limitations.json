@@ -1,0 +1,47 @@
+{
+  "kind": "limitations",
+  "title": "Limitations of the outside systems of domain shatterbelt",
+  "description": "What the outside systems declared in this domain cannot have (`cannot:`).",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt.y",
+      "symbol": "domain shatterbelt"
+    }
+  ],
+  "entities": [
+    {
+      "id": "hv7thhpu",
+      "title": "scores service cannot: signed out submissions",
+      "summary": "A game sent to the scores service by someone who has not signed in to icelander.net.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "actor scores_service"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "property signed_out_submissions"
+        }
+      ],
+      "impact": "Nothing in domain shatterbelt can reach `scores_service` this way, so the planned constructs that need it wait on [desktop sign in](examples/shatterbelt/domains/shatterbelt/standing#decisions/b99h4pr6).",
+      "evidenceStatus": "documented"
+    },
+    {
+      "id": "g2j62nfs",
+      "title": "games hub cannot: signed out matches",
+      "summary": "A match joined by someone who has not signed in to icelander.net.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "actor games_hub"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "property signed_out_matches"
+        }
+      ],
+      "impact": "Nothing in domain shatterbelt can reach `games_hub` this way, so the planned constructs that need it wait on [match transport](examples/shatterbelt/domains/shatterbelt/together#decisions/js8z5uyk).",
+      "evidenceStatus": "documented"
+    }
+  ]
+}

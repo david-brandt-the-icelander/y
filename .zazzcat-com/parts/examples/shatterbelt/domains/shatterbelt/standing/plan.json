@@ -1,0 +1,189 @@
+{
+  "kind": "plan",
+  "title": "Planned changes in shatterbelt.standing",
+  "description": "The planned versions declared in this domain, each with its gap.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+      "symbol": "domain shatterbelt.standing"
+    }
+  ],
+  "entities": [
+    {
+      "id": "spyy6wrj",
+      "title": "planned journey climb_the_table",
+      "summary": "A player gets their name onto the public table, which anyone can look up.",
+      "goal": "The browser game's public table, checked by replaying every game, is its reason to come back.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "spyy6wrj-1",
+          "title": "The planned use case `enter_the_public_table` lands (stage `enter`).",
+          "status": "open"
+        },
+        {
+          "id": "spyy6wrj-2",
+          "title": "The planned use case `look_up_the_public_table` lands (stage `show`).",
+          "status": "open"
+        },
+        {
+          "id": "spyy6wrj-3",
+          "title": "An acceptance test runs `climb_the_table` along its stages.",
+          "status": "open"
+        },
+        {
+          "id": "spyy6wrj-4",
+          "title": "The stage `fly` needs a game from a seed the scores service issued, with every change of keys recorded; `launch_a_game` starts from a seed of this computer's own, so it needs a planned version too.",
+          "status": "open"
+        },
+        {
+          "id": "spyy6wrj-5",
+          "title": "The open decision `desktop_sign_in` is answered (it blocks this; waiting on shatterbelt_owner).",
+          "status": "open"
+        }
+      ],
+      "status": "blocked",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "planned journey climb_the_table"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 5,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "description": "Adds the journey shatterbelt.standing.climb_the_table."
+        }
+      ]
+    },
+    {
+      "id": "u3eez2yb",
+      "title": "planned use case enter_the_public_table",
+      "summary": "A pilot names themselves, and the scores service replays the game and places it on the public table.",
+      "goal": "The score is on the public table.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "u3eez2yb-1",
+          "title": "The operation `public_table.submit_game` exists (step `submit`).",
+          "status": "open"
+        },
+        {
+          "id": "u3eez2yb-2",
+          "title": "An acceptance test covers the main flow of `enter_the_public_table`.",
+          "status": "open"
+        },
+        {
+          "id": "u3eez2yb-3",
+          "title": "An acceptance test covers `enter_the_public_table > submit.unreachable`.",
+          "status": "open"
+        },
+        {
+          "id": "u3eez2yb-4",
+          "title": "An acceptance test covers `enter_the_public_table > submit.refused`.",
+          "status": "open"
+        },
+        {
+          "id": "u3eez2yb-5",
+          "title": "The open decision `desktop_sign_in` is answered (it blocks this; waiting on shatterbelt_owner).",
+          "status": "open"
+        }
+      ],
+      "status": "blocked",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "planned use case enter_the_public_table"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 5,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "description": "Adds the use case shatterbelt.standing.enter_the_public_table."
+        }
+      ]
+    },
+    {
+      "id": "nfyr7bz9",
+      "title": "planned use case look_up_the_public_table",
+      "summary": "Anyone reads the public table.",
+      "goal": "See who flies best.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "nfyr7bz9-1",
+          "title": "The operation `public_table.show_table` exists (step `show`).",
+          "status": "open"
+        },
+        {
+          "id": "nfyr7bz9-2",
+          "title": "An acceptance test covers the main flow of `look_up_the_public_table`.",
+          "status": "open"
+        },
+        {
+          "id": "nfyr7bz9-3",
+          "title": "An acceptance test covers `look_up_the_public_table > show.unreachable`.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "planned use case look_up_the_public_table"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 3,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "description": "Adds the use case shatterbelt.standing.look_up_the_public_table."
+        }
+      ]
+    },
+    {
+      "id": "a6y92mma",
+      "title": "planned feature public_table",
+      "summary": "The public table: every game on it was replayed by the scores service from its seed and its keys.",
+      "goal": "The public table: every game on it was replayed by the scores service from its seed and its keys.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "a6y92mma-1",
+          "title": "The operation `shatterbelt.game.public_scores.submit_game` is written.",
+          "status": "open"
+        },
+        {
+          "id": "a6y92mma-2",
+          "title": "The operation `shatterbelt.game.public_scores.show_table` is written.",
+          "status": "open"
+        },
+        {
+          "id": "a6y92mma-3",
+          "title": "The capability `shatterbelt.game.devices.scores_connection` is declared and written.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "planned feature public_table"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 3,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "description": "Adds the feature shatterbelt.standing.public_table."
+        }
+      ]
+    }
+  ]
+}

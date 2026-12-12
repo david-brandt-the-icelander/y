@@ -48,6 +48,12 @@
       "area": "tools/y-compile"
     },
     {
+      "id": "y-purpose",
+      "name": "y-purpose",
+      "responsibility": "The purpose half of the toolchain: pins identities, checks the purpose rules and writes an example's purpose into the zspace.",
+      "area": "tools/y-purpose"
+    },
+    {
       "id": "bare-rust",
       "name": "bare-rust",
       "responsibility": "Strips Rust to bare bodies and constraint files, weaves them back into Rust, and checks the constraints.",
@@ -94,6 +100,12 @@
     },
     {
       "from": "y",
+      "to": "y-purpose",
+      "kind": "contains",
+      "description": "Part of the repository (tools/y-purpose)."
+    },
+    {
+      "from": "y",
       "to": "bare-rust",
       "kind": "contains",
       "description": "Part of the repository (tools/bare-rust)."
@@ -133,6 +145,18 @@
       "to": "examples",
       "kind": "depends-on",
       "description": "Reads the runtime crate examples/y-runtime for the methods the lowering has no rule for (a path dependency)."
+    },
+    {
+      "from": "y-purpose",
+      "to": "y-parse",
+      "kind": "depends-on",
+      "description": "Parses each Y file of an example, purpose modules and code, with y_parse::parse_file (a path dependency)."
+    },
+    {
+      "from": "y-purpose",
+      "to": "examples",
+      "kind": "depends-on",
+      "description": "Reads examples/shatterbelt, writes its identities files, and writes its zspace documents and actors."
     },
     {
       "from": "bare-rust",

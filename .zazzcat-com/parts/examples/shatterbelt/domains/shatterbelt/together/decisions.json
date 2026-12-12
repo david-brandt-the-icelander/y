@@ -1,0 +1,47 @@
+{
+  "kind": "decisions",
+  "title": "Decisions of shatterbelt.together",
+  "description": "The decisions declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/together.y",
+      "symbol": "domain shatterbelt.together"
+    }
+  ],
+  "entities": [
+    {
+      "id": "js8z5uyk",
+      "title": "Match transport",
+      "summary": "How a desktop program reaches the games hub's relay.",
+      "status": "open",
+      "context": "The relay is a WebSocket per match, which lets in only players signed in to icelander.net whom the lobby put in the match (games_hub cannot signed_out_matches). Y's standard library has http but no socket capability, and a desktop program cannot sign in (shatterbelt.standing.desktop_sign_in).",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/together.y",
+          "symbol": "decision match_transport"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "waitingOn": "shatterbelt_owner",
+      "options": [
+        {
+          "title": "A socket capability in Y's standard library"
+        },
+        {
+          "title": "a relay reached over http"
+        },
+        {
+          "title": "flying with friends left to the browser game"
+        }
+      ],
+      "blocks": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/together#plan/dqu2d4n2"
+        },
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/together#plan/scbssvzd"
+        }
+      ]
+    }
+  ]
+}

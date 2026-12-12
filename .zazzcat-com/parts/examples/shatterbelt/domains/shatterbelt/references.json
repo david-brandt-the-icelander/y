@@ -1,0 +1,100 @@
+{
+  "kind": "references",
+  "title": "Citations of Shatterbelt",
+  "description": "The citations of `citations shatterbelt.references`.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/references.y",
+      "symbol": "citations shatterbelt.references"
+    }
+  ],
+  "entities": [
+    {
+      "id": "r9u83rr7",
+      "title": "Shatterbelt (README)",
+      "summary": "The browser game this example is made after: its rules, its controls, its tables and its online play, as its README tells players.",
+      "url": "https://github.com/david-brandt-the-icelander/retro-games/blob/8f41d0fe454b9528fbb65e96de97a7bf1fa412db/games/shatterbelt/README.md",
+      "citation": "Shatterbelt (README), version 8f41d0fe454b9528fbb65e96de97a7bf1fa412db, retrieved 2026-12-11.",
+      "relevance": "Where every rule, number and journey of this example comes from. The browser game is an original game by the same owner, so its rules and words may be used as they are.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/references.y",
+          "symbol": "citation browser_game"
+        }
+      ],
+      "x-y-parts": [
+        {
+          "id": "5rkz9tzs",
+          "name": "how_to_play",
+          "locator": "How to play"
+        },
+        {
+          "id": "mtef99kg",
+          "name": "points",
+          "locator": "How to play, the table of points"
+        },
+        {
+          "id": "p4raakxy",
+          "name": "controls",
+          "locator": "Controls"
+        },
+        {
+          "id": "t6qmsqg4",
+          "name": "playing_online",
+          "locator": "Playing online: each pilot on their own computer"
+        },
+        {
+          "id": "cdgwrd8n",
+          "name": "high_score_table",
+          "locator": "The high-score table"
+        }
+      ]
+    },
+    {
+      "id": "ndkvssqh",
+      "title": "Shatterbelt engine configuration (src/engine/config.ts)",
+      "summary": "The browser game's tuning numbers, every one in one file.",
+      "url": "https://github.com/david-brandt-the-icelander/retro-games/blob/8f41d0fe454b9528fbb65e96de97a7bf1fa412db/games/shatterbelt/src/engine/config.ts",
+      "citation": "Shatterbelt engine configuration (src/engine/config.ts), version 8f41d0fe454b9528fbb65e96de97a7bf1fa412db, retrieved 2026-12-11.",
+      "relevance": "The exact numbers behind the rules: speeds, sizes, chances and times.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/references.y",
+          "symbol": "citation browser_engine"
+        }
+      ],
+      "x-y-parts": [
+        {
+          "id": "xf9qp9ma",
+          "name": "waves",
+          "locator": "WAVE"
+        },
+        {
+          "id": "fwcw7c86",
+          "name": "rocks",
+          "locator": "ROCK"
+        },
+        {
+          "id": "ke8b8ju4",
+          "name": "pods",
+          "locator": "POD"
+        },
+        {
+          "id": "wvkx4eh2",
+          "name": "drones",
+          "locator": "DRONE"
+        },
+        {
+          "id": "bq3u63zv",
+          "name": "blink",
+          "locator": "BLINK"
+        },
+        {
+          "id": "3r6kenft",
+          "name": "streaks",
+          "locator": "COMBO"
+        }
+      ]
+    }
+  ]
+}

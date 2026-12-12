@@ -1,0 +1,36 @@
+# Identities of domain shatterbelt.standing: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+mnb27enp domain shatterbelt.standing
+ppya57qd journey shatterbelt.standing.beat_my_best
+ugk8zqgm stage shatterbelt.standing.beat_my_best.fly
+eawpkdxt stage shatterbelt.standing.beat_my_best.keep
+4sgzdb92 stage shatterbelt.standing.beat_my_best.look
+tcdqak5h feature shatterbelt.standing.best_ten
+55tjscbh requirement shatterbelt.standing.best_ten_kept
+xyek6mcw criterion shatterbelt.standing.best_ten_kept.good_enough_is_kept
+nwpnyhd6 criterion shatterbelt.standing.best_ten_kept.lasts_between_runs
+ecfd7u2q criterion shatterbelt.standing.best_ten_kept.ten_best_first
+spyy6wrj journey shatterbelt.standing.climb_the_table
+2y926djg stage shatterbelt.standing.climb_the_table.enter
+y7wd27q3 stage shatterbelt.standing.climb_the_table.fly
+zpxy3ttz stage shatterbelt.standing.climb_the_table.show
+b99h4pr6 decision shatterbelt.standing.desktop_sign_in
+u3eez2yb use-case shatterbelt.standing.enter_the_public_table
+t85uy5gd step shatterbelt.standing.enter_the_public_table.name
+n2kkem64 step shatterbelt.standing.enter_the_public_table.submit
+bd4472ux alternative shatterbelt.standing.enter_the_public_table.submit.refused
+2hkvh2wd alternative shatterbelt.standing.enter_the_public_table.submit.unreachable
+qwn5k4rr use-case shatterbelt.standing.keep_a_best_score
+q8c7smdn step shatterbelt.standing.keep_a_best_score.keep
+rk5jjxfa alternative shatterbelt.standing.keep_a_best_score.keep.unreadable
+k683gqs5 alternative shatterbelt.standing.keep_a_best_score.keep.unwritable
+6xcdztxr step shatterbelt.standing.keep_a_best_score.look
+wwbbtwru use-case shatterbelt.standing.look_up_the_best_ten
+za6hhyxz step shatterbelt.standing.look_up_the_best_ten.read
+hyu4ph9w step shatterbelt.standing.look_up_the_best_ten.show
+w6a4m7qx alternative shatterbelt.standing.look_up_the_best_ten.show.unreadable
+nfyr7bz9 use-case shatterbelt.standing.look_up_the_public_table
+wkqntnwx step shatterbelt.standing.look_up_the_public_table.open
+pcyxwgh5 step shatterbelt.standing.look_up_the_public_table.show
+5yjm4x6u alternative shatterbelt.standing.look_up_the_public_table.show.unreachable
+a6y92mma feature shatterbelt.standing.public_table

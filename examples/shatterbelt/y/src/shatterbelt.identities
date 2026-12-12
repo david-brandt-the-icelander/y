@@ -1,0 +1,14 @@
+# Identities of domain shatterbelt: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+nes7dpxt domain shatterbelt
+rzgq8h5u journey-group shatterbelt.competing
+ehw28dgv actor shatterbelt.games_hub
+h9qxyb73 actor shatterbelt.player
+jmyry9qt role shatterbelt.player.onlooker
+jfc4ej93 role shatterbelt.player.pilot
+r78mztq4 journey-group shatterbelt.playing
+5ahfgu64 decision shatterbelt.rankings
+yav2nsbk actor shatterbelt.scores_service
+g2j62nfs property shatterbelt.signed_out_matches
+hv7thhpu property shatterbelt.signed_out_submissions
+envk6rc5 actor shatterbelt.visitor

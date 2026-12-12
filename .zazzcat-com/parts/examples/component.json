@@ -84,6 +84,12 @@
       "area": "examples/nim"
     },
     {
+      "id": "shatterbelt",
+      "name": "shatterbelt",
+      "responsibility": "The rock shooter, as the tracer bullet for purpose in the language: domains, journeys, use cases, features and capabilities declared in Y; not yet a crate.",
+      "area": "examples/shatterbelt"
+    },
+    {
       "id": "snake",
       "name": "snake",
       "responsibility": "The arcade game in a window, with a play loop tested with a fake window.",
@@ -162,6 +168,12 @@
       "to": "nim",
       "kind": "contains",
       "description": "A crate of the examples folder (examples/nim)."
+    },
+    {
+      "from": "examples",
+      "to": "shatterbelt",
+      "kind": "contains",
+      "description": "An example of the examples folder (examples/shatterbelt), not yet a crate."
     },
     {
       "from": "examples",

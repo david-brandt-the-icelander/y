@@ -31,6 +31,7 @@ cargo test
 |---|---|
 | [`tools/y-parse`](tools/y-parse/) | Parses Y source into a syntax tree. |
 | [`tools/y-compile`](tools/y-compile/) | The prototype Y compiler: lowers an example's Y to bare Rust plus constraint files. |
+| [`tools/y-purpose`](tools/y-purpose/) | Pins identities, checks the purpose rules and writes an example's purpose into the zspace. |
 | [`tools/bare-rust`](tools/bare-rust/) | Strips Rust to its bare bodies and constraint files and weaves them back into Rust, checking the constraints. |
 | [`tools/paths`](tools/paths/) | Scripts that enumerate each example's execution paths and check that its tests cover them. |
 

@@ -1,0 +1,15 @@
+# Identities of citations shatterbelt.references: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+ndkvssqh citation shatterbelt.references.browser_engine
+bq3u63zv part shatterbelt.references.browser_engine.blink
+wvkx4eh2 part shatterbelt.references.browser_engine.drones
+ke8b8ju4 part shatterbelt.references.browser_engine.pods
+fwcw7c86 part shatterbelt.references.browser_engine.rocks
+3r6kenft part shatterbelt.references.browser_engine.streaks
+xf9qp9ma part shatterbelt.references.browser_engine.waves
+r9u83rr7 citation shatterbelt.references.browser_game
+p4raakxy part shatterbelt.references.browser_game.controls
+cdgwrd8n part shatterbelt.references.browser_game.high_score_table
+5rkz9tzs part shatterbelt.references.browser_game.how_to_play
+t6qmsqg4 part shatterbelt.references.browser_game.playing_online
+mtef99kg part shatterbelt.references.browser_game.points

@@ -1,0 +1,83 @@
+{
+  "kind": "user-journey",
+  "title": "Journeys of shatterbelt.standing",
+  "description": "The journeys declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+      "symbol": "domain shatterbelt.standing"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ppya57qd",
+      "name": "Beat my best",
+      "description": "A player sees the best scores on this computer, flies a game, and finds out whether it made them.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "journey beat_my_best"
+        }
+      ],
+      "persona": "Player, as an onlooker",
+      "goal": "Do better than they did before.",
+      "stages": [
+        {
+          "id": "4sgzdb92",
+          "context": "At the title screen, before a game.",
+          "touchpoint": "The game's window.",
+          "action": "Sees the best ten on the title screen. ([look up the best ten](examples/shatterbelt/domains/shatterbelt/standing#use-case/wwbbtwru))",
+          "outcome": "The player knows the score to beat.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "journey beat_my_best > look"
+            }
+          ]
+        },
+        {
+          "id": "ugk8zqgm",
+          "context": "At the title screen, knowing the score to beat.",
+          "touchpoint": "The game's window and the keyboard.",
+          "action": "Flies a game alone. It runs the journey [fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/jgphpxgz).",
+          "outcome": "The game is over, with a score and the wave reached.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "journey beat_my_best > fly"
+            }
+          ]
+        },
+        {
+          "id": "eawpkdxt",
+          "context": "The game has just ended.",
+          "touchpoint": "The game's window.",
+          "action": "Finds out whether the game made the best ten, and where. ([keep a best score](examples/shatterbelt/domains/shatterbelt/standing#use-case/qwn5k4rr))",
+          "outcome": "The score is among the best ten, if it was good enough, and the player sees where.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+              "symbol": "journey beat_my_best > keep"
+            }
+          ]
+        }
+      ],
+      "actorRef": ".#actor/h9qxyb73",
+      "evidenceStatus": "proposed",
+      "x-y-ranking": {
+        "impact": "moderate",
+        "frequency": "regular",
+        "domainImportance": "supporting",
+        "weightPerDay": 300.0,
+        "class": "medium"
+      },
+      "details": "Declared; operations its stages bind still end in `fail not_implemented`."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case",
+      "relationship": "The use cases the stages use."
+    }
+  ]
+}

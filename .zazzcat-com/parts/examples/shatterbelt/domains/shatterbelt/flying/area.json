@@ -1,0 +1,28 @@
+{
+  "kind": "area",
+  "title": "Domain shatterbelt.flying",
+  "description": "A domain of the Shatterbelt example, as `y-purpose zspace` projects it.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+      "symbol": "domain flying"
+    }
+  ],
+  "entities": [
+    {
+      "id": "kpf3yjm6",
+      "title": "domain shatterbelt.flying",
+      "summary": "Flying a ship through the belt: the rules of the game, and playing one.",
+      "purpose": "Flying a ship through the belt: the rules of the game, and playing one.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "domain flying"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "x-y-importance": "core",
+      "details": "Journeys: [fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/jgphpxgz)."
+    }
+  ]
+}

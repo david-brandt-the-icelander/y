@@ -10,7 +10,8 @@
       "consumers": [
         "tools/y-compile (src/model.rs and the lowering), through the Rust library",
         "tools/bare-rust's example checks: tests/y_examples.rs, y_levels, y_paths, y_lint",
-        "tools/paths: ytree.py and every script that reads Y through it (regen.py, pathfacts.py, places.py, yp.py, ylint.py, trace.py)"
+        "tools/paths: ytree.py and every script that reads Y through it (regen.py, pathfacts.py, places.py, yp.py, ylint.py, trace.py)",
+        "tools/y-purpose (src/model.rs), through the Rust library: the purpose, section and item nodes, and the code's facets, capabilities, functions and types"
       ],
       "guarantees": [
         "Every node has kind and line; a node over several lines has end.",

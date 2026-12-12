@@ -1,0 +1,70 @@
+{
+  "kind": "user-journey",
+  "title": "Journeys of shatterbelt.flying",
+  "description": "The journeys declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+      "symbol": "domain shatterbelt.flying"
+    }
+  ],
+  "entities": [
+    {
+      "id": "jgphpxgz",
+      "name": "Fly alone",
+      "description": "A player launches a game alone and flies it until every ship is lost.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "journey fly_alone"
+        }
+      ],
+      "persona": "Player, as an onlooker",
+      "goal": "Break as much rock as they can before the last ship goes.",
+      "stages": [
+        {
+          "id": "c9hhcnrb",
+          "context": "At the title screen, which shows how to play.",
+          "touchpoint": "The game's window.",
+          "action": "Launches a game. ([launch a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/y76msw9x))",
+          "outcome": "A game has started in wave 1 with three ships, and the player is its pilot.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+              "symbol": "journey fly_alone > launch"
+            }
+          ]
+        },
+        {
+          "id": "q3yzmt3a",
+          "context": "In the belt, with rock drifting at the ship.",
+          "touchpoint": "The game's window and the keyboard.",
+          "action": "Flies, wave after wave, until every ship is lost. ([fly a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/3pbunr2d))",
+          "outcome": "The game is over, with a score and the wave reached.",
+          "sources": [
+            {
+              "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+              "symbol": "journey fly_alone > fly"
+            }
+          ]
+        }
+      ],
+      "actorRef": ".#actor/h9qxyb73",
+      "evidenceStatus": "proposed",
+      "x-y-ranking": {
+        "impact": "major",
+        "frequency": "regular",
+        "domainImportance": "core",
+        "weightPerDay": 10000.0,
+        "class": "high"
+      },
+      "details": "Declared; operations its stages bind still end in `fail not_implemented`."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#use-case",
+      "relationship": "The use cases the stages use."
+    }
+  ]
+}

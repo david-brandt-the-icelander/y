@@ -1,0 +1,81 @@
+{
+  "kind": "plan",
+  "title": "Planned changes in shatterbelt",
+  "description": "The planned versions declared in this domain, each with its gap.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt.y",
+      "symbol": "domain shatterbelt"
+    }
+  ],
+  "entities": [
+    {
+      "id": "r78mztq4",
+      "title": "planned journey group playing",
+      "summary": "Everything a player does in Shatterbelt, alone or with friends.",
+      "goal": "Flying with friends, and the public table, are what the browser game adds to flying alone.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "r78mztq4-1",
+          "title": "The planned journey `shatterbelt.standing.climb_the_table` lands, so the group can contain it.",
+          "status": "open"
+        },
+        {
+          "id": "r78mztq4-2",
+          "title": "The planned journey `shatterbelt.together.fly_with_friends` lands, so the group can contain it.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "planned journey group playing"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 2,
+      "scope": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt#area",
+          "description": "Changes the current journey group playing."
+        }
+      ]
+    },
+    {
+      "id": "rzgq8h5u",
+      "title": "planned journey group competing",
+      "summary": "Measuring oneself against other pilots.",
+      "goal": "A group for the journeys where a score is compared with someone else's.",
+      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
+      "steps": [
+        {
+          "id": "rzgq8h5u-1",
+          "title": "The planned journey `shatterbelt.standing.climb_the_table` lands, so the group can contain it.",
+          "status": "open"
+        },
+        {
+          "id": "rzgq8h5u-2",
+          "title": "The planned journey `shatterbelt.together.fly_with_friends` lands, so the group can contain it.",
+          "status": "open"
+        }
+      ],
+      "status": "open",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "symbol": "planned journey group competing"
+        }
+      ],
+      "evidenceStatus": "proposed",
+      "x-y-gap": 2,
+      "scope": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt.y",
+          "description": "Adds the journey group shatterbelt.competing."
+        }
+      ]
+    }
+  ]
+}

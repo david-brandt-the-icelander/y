@@ -1,0 +1,47 @@
+{
+  "kind": "decisions",
+  "title": "Decisions of shatterbelt.standing",
+  "description": "The decisions declared in this domain.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+      "symbol": "domain shatterbelt.standing"
+    }
+  ],
+  "entities": [
+    {
+      "id": "b99h4pr6",
+      "title": "Desktop sign in",
+      "summary": "How a pilot on the desktop proves to the scores service who they are.",
+      "status": "open",
+      "context": "The scores service answers only players signed in to icelander.net with the role games:play, by a session cookie a browser holds (scores_service cannot signed_out_submissions). A desktop program holds no such cookie, and Y's standard library has no way to sign in yet.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "decision desktop_sign_in"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "waitingOn": "shatterbelt_owner",
+      "options": [
+        {
+          "title": "A sign-in for desktop programs at icelander.net"
+        },
+        {
+          "title": "a separate desktop table"
+        },
+        {
+          "title": "no public table for the desktop"
+        }
+      ],
+      "blocks": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/standing#plan/spyy6wrj"
+        },
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/standing#plan/u3eez2yb"
+        }
+      ]
+    }
+  ]
+}
