@@ -361,6 +361,74 @@
           "symbol": "notes"
         }
       ]
+    },
+    {
+      "id": "rules-and-replays",
+      "title": "How a recorded game survives a change of the rules",
+      "summary": "Every new rule that rolls the game's dice moves every later roll, so the same seed and keys give a different game in the next version of the rules; a replay is only good for the version that recorded it.",
+      "status": "open",
+      "context": "Shatterbelt's rules draw every random number from one generator in the game's state, so that the same seed and keys give the same game (replayable > same_seed_same_game). Step 5 landed six planned requirements; the two that roll new dice changed the game the tests fly from seed 7: crystal rock (a roll for each wave rock's material) took its score from 315 to 340, and drones (a roll for each wave's drone wait) took it to 1,780 over 244 frames rather than 200. The planned public table would check a submitted game by replaying it, as the browser game's scores service does, so a replay made before a change of the rules would no longer check.",
+      "options": [
+        {
+          "title": "Record the rules' version with every replay, and keep every version that a kept replay needs"
+        },
+        {
+          "title": "Give each kind of chance its own generator, seeded from the game's seed, so that a new rule moves only its own rolls"
+        },
+        {
+          "title": "Accept it: a change of the rules starts a new table, and old replays are not checked again"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "rolled"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.test.y",
+          "symbol": "a_game_is_flown_to_its_end"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
+          "symbol": "enter_the_public_table"
+        }
+      ]
+    },
+    {
+      "id": "criteria-and-the-reference",
+      "title": "What a requirement's criteria must say when a program follows a reference",
+      "summary": "Every criterion of Shatterbelt is tested and passes, and the game still differs from the browser game it cites wherever the criteria are silent.",
+      "status": "open",
+      "context": "The requirements cite the browser game's how-to-play text and its engine, but their criteria were written from the text. Step 5 found the gaps the tests cannot see: the browser game's drones swerve up and down, collide with rock, and break rock with their shots, none of which a criterion of `drones` names, so the Y drones fly straight across and every test passes; and two shots that reach an iron rock in the same step are two hits in the browser game and one here, since `iron_rocks > two_hits` does not say. Nothing in the chain compares the program with what it cites.",
+      "options": [
+        {
+          "title": "Criteria as complete as the reference: every behaviour of the cited engine is a criterion, or is named as left out"
+        },
+        {
+          "title": "A conformance test: the program and the reference are flown from the same seed and keys, and must agree"
+        },
+        {
+          "title": "The criteria are the specification; a citation is background, and differences where they are silent are allowed"
+        }
+      ],
+      "waitingOn": "the steward for meaning",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "drones"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "iron_rocks"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/references.y",
+          "symbol": "browser_engine"
+        }
+      ]
     }
   ]
 }

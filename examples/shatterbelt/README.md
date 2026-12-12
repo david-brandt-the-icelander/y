@@ -12,7 +12,8 @@ used as they are.
 
 ## Where it stands
 
-Step 4 of 6: **the slice is playable, every path of its code is tested, and every scenario of its purpose is accepted.**
+All six steps are done: **the game flies as the browser game's rules say, every path of its code is tested, every
+scenario of its purpose is accepted, and what it found is written up below.**
 
 1. **Purpose first** (done). The domain modules, the actors, the journeys, use cases, features and requirements of the
    slice, the planned rest, the terms, citations and stewards, and a code skeleton whose operations end in
@@ -28,13 +29,20 @@ Step 4 of 6: **the slice is playable, every path of its code is tested, and ever
    [`flying.test.y`](y/src/shatterbelt/flying.test.y) and [`standing.test.y`](y/src/shatterbelt/standing.test.y).
    `y-purpose` checks that every scenario is claimed and no role is forged; `tools/paths/route.py` checks that each
    use case and journey test takes its route.
-5. **Widening through planned changes.** The planned requirements land one at a time, each gap counted down to zero.
-6. **The findings,** written up for the proposal.
+5. **Widening through planned changes** (done). The six planned requirements landed one at a time, each its own
+   commit, each gap counted down to zero by `y-purpose status`: blink, streaks, crystal rock, iron rock, pods and
+   drones. 432 tests now: 339 for the 335 paths of the code, and 93 acceptance tests. Nothing in `flying` is planned
+   any more.
+6. **The findings** (done): what each step found is below, and
+   [what the tracer bullet showed](#what-the-tracer-bullet-showed) sums it up. The questions for an owner are open
+   records in the example's [`decisions`](../../.zazzcat-com/parts/examples/shatterbelt/decisions.json).
 
-The slice is the journeys [fly alone](y/src/shatterbelt/flying.y) and [beat my best](y/src/shatterbelt/standing.y):
-one ship, stone rock, waves, three ships and the best ten kept on this computer. Crystal and iron rock, pods, drones,
-blink and streaks are planned requirements. The public table and flying with friends are planned journeys, blocked by
-open decisions: a desktop program cannot sign in to icelander.net, and Y's standard library has no socket.
+The journeys [fly alone](y/src/shatterbelt/flying.y) and [beat my best](y/src/shatterbelt/standing.y) are current: a
+ship that turns, thrusts, fires and blinks; stone, crystal and iron rock; waves; streaks; pods with rapid fire, spread
+shot and a shield; drones and hunters; three ships, and the best ten kept on this computer. The public table and flying
+with friends stay planned journeys, blocked by open decisions: a desktop program cannot sign in to icelander.net, and
+Y's standard library has no socket. Drones fly straight across: the browser game's swerve, collide with rock, and
+break rock with their shots, which no criterion asks for (see what step 5 found).
 
 ## Files
 
@@ -274,3 +282,80 @@ And what is not a question, but worth knowing. From step 1:
 - **The use case that step 3 changed is now held.** The alternatives of `keep_a_best_score` are tested for the failure
   each gives back. What the pilot is then shown (the score alone, and why) is drawn by the session, outside the use
   case's bound operation, so only the module's tests see it.
+
+## What step 5 found
+
+Landing a planned requirement was the easy part of the chain: take `planned` off the requirement, write the code, a
+test for each new path and one for each criterion, and `y-purpose status` shows the gap at zero; the criteria kept the
+identities they had while planned. When the last planned requirement of `flying` landed, the domain's plan document
+left the zspace without anyone asking. The rest of what step 5 found is about the rules, the tests and the toolchain.
+
+- **Every rule that rolls the dice changed the recorded game** (open decision `rules-and-replays`). The test that
+  flies a whole game from seed 7 scored 315 before crystal, 340 after it (each wave rock now rolls for its material),
+  and 1,780 over 244 frames rather than 200 after drones (each wave now rolls for its drone's wait, which moves every
+  later roll on by one). Blink, streaks and pods roll nothing new, or roll only when crystal breaks, and left it
+  alone. So a replay is a replay of one version of the rules: `replayable > same_seed_same_game` holds within a
+  version, and the planned public table, which would check a game by replaying it, needs the version in the record.
+- **The criteria said less than the reference does** (open decision `criteria-and-the-reference`). Every criterion is
+  tested and passes, and the game still differs from the browser game wherever the criteria are silent: drones there
+  swerve up and down, collide with rock and break rock with their shots; two shots that reach an iron rock in the same
+  step are two hits there and one here, since "takes two hits" did not say. The criteria were written from the
+  browser game's how-to-play text, not from its engine. Matching a reference needs either criteria as complete as the
+  engine, or a test that flies both from the same seed.
+- **The path gate shaped the code.** A timer in seconds compared with `<= 0.0` has an `eq` path and a `lt` path the
+  enumerator thinks reachable, so the blink's recharge, the streak's window and the pods' lives are counts of steps
+  (`uint32`), which it knows cannot go below zero; the requirement says 3 s and the code says 180 steps. `hits_left >
+  1` had an impossible path for 0 hits, and `hits_left < 2` one for more than 2, so both became `max` or `min` and a
+  comparison with zero. A pod's field first called `left` gave an impossible path that renaming it `steps_left`
+  removed: the enumerator seems to take a field's type from its name, and a shot's `left` is a `float64`. One more
+  condition in `crash`'s `if` added three paths, so it moved into a function, `exposed`. None of this made the code
+  worse to read, but each change was made for the tool, not the reader.
+- **Y's compiler let through what only rustc refused.** A structure literal missing the new field `made_of`; a
+  parameter named `gun` that hid the constants `gun`, and one named `ship` that hid the structure; `game.pods.push(
+  new_pod(mutable game, at))`, which takes `game` mutably twice in one statement; a count added to a `uint32`; and a
+  test's `mutable x = 40.0` compared with `1200.0`, whose literal became a decimal. Each was fixed in the Y, and each
+  is a check Y's own checker could make. The lowering of `to_float64` from a `uint32`, which step 3 added as
+  `f64::from`, failed `bare-rust`'s level check, which cannot place a primitive's trait function in the standard
+  library: it now lowers to a cast.
+- **Criteria about chance are tested by sampling.** "About one rock in six is crystal", "a fifth of the drones in wave
+  3 are hunters" and "22% of broken crystal leaves a pod" are tested over 200 to 1,400 rolls, with bounds about three
+  standard deviations wide. A first try with 140 rolls from seed 7 got 30% crystal: the first rolls after a small seed
+  are low. A criterion's number is an expectation, and its test needs a sample and a tolerance the criterion does not
+  give.
+- **Y has no trigonometry.** The ship turns by a step's cosine and sine, given as constants; spread shot turns by 0.2
+  radians the same way; a hunter's miss, an angle in the browser game, is the tangent of one here, which spreads its
+  shots a little differently.
+- **The fake window had to see colour.** "Drawn blue" and "drawn rust with a crack" needed the fake to record the
+  colour of what is drawn (`drawn_in`); it now does. A test can now say what a player sees in the colours, but still
+  not where.
+- **More criteria needed the game set up by hand**: an iron rock with one hit left, a gun with rapid fire for 600
+  steps, a ship nothing can hurt for 100 s while a drone crosses. As in step 4, § 12 does not say whether that is
+  allowed.
+
+## What the tracer bullet showed
+
+Shatterbelt is the first program to declare its whole purpose in Y, check it, project it into the zspace, and hold it to
+the code with tests. The chain worked: two journeys, four use cases, two features, two capabilities, thirteen
+requirements with their criteria and a quality requirement are current; two journeys, four use cases and two features
+are planned, with their gaps counted; and every link from a journey's stage down to a path of the code is checked by a
+tool. What it showed, for the proposal:
+
+1. **The purpose is checkable, and checking it caught real errors.** Wrong returns (step 2), a use case the code had
+   quietly changed (step 3), and a fake that hid a screen from every test but the journey's (step 4) were all found
+   by the chain's checks, not by reading.
+2. **The chain has no place for the code at the touchpoint.** `main`, the round of screens that strings use cases
+   together, and the devices a player touches belong to no feature, capability or toolbox, and they are what the
+   journey tests drive and fake (`code-at-the-touchpoint`, `faking-at-the-touchpoint`).
+3. **Roles fit a server better than a desktop.** Nothing establishes the first role, nothing returns a pilot to an
+   onlooker, and at run time a role is a token nothing reads (`starting-role`, `returning-to-a-role`).
+4. **The rules of a game are requirements, not features**, and live in a toolbox, which fits the layer rules well.
+   Their criteria are the specification; where they are silent, the program may differ from its reference
+   (`criteria-and-the-reference`), and a rule that rolls dice changes every recorded game (`rules-and-replays`).
+5. **The projection needs more than the declarations say**: journey groups, stewards and planned capabilities have no
+   place in the zspace standard, and some facts are documentation entries the proposal does not name
+   (`journey-groups-in-the-standard`, `stewards-in-the-zspace`, `planned-capabilities`, `entries-the-projection-reads`).
+6. **The toolchain checks less than the language promises.** The compiler left five kinds of error to rustc (step 5),
+   and two lowering bugs (step 3) and one (step 4) were caught only by tests. The path gate works, at the cost of a test
+   for every path, 335 here, and of code shaped to what the enumerator can prove; the capabilities' own code is
+   outside it (`capability-code-and-the-path-gate`).
+7. **Rankings are guesses** without usage data (`rankings`).
