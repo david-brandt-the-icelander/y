@@ -58,7 +58,7 @@
       "alternatives": [
         {
           "atStep": "hyu4ph9w",
-          "condition": "`best_ten_error.unreadable`: The kept scores could not be read.",
+          "condition": "`best_ten_error.unreadable`: A kept score could not be read.",
           "outcome": "The kept scores could not be read: the title screen shows no best ten, and games play as usual.",
           "sources": [
             {
@@ -76,7 +76,7 @@
         "weightPerDay": 30.0,
         "class": "low"
       },
-      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
+      "details": "Every failure case of each bound operation has exactly one alternative."
     },
     {
       "id": "qwn5k4rr",
@@ -127,8 +127,8 @@
       "alternatives": [
         {
           "atStep": "q8c7smdn",
-          "condition": "`best_ten_error.unreadable`: The kept scores could not be read.",
-          "outcome": "The kept scores could not be read: the score is shown alone, and kept as the only one.",
+          "condition": "`best_ten_error.unreadable`: A kept score could not be read.",
+          "outcome": "The kept scores could not be read: the score is shown alone, not kept, and the pilot is told why.",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
@@ -139,7 +139,7 @@
         {
           "atStep": "q8c7smdn",
           "condition": "`best_ten_error.unwritable`: The best ten could not be written.",
-          "outcome": "The best ten could not be written: they are shown with the score among them, and the pilot is told they will not be there next time.",
+          "outcome": "The best ten could not be written: the score is shown alone, and the pilot is told it will not be there next time.",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
@@ -156,7 +156,7 @@
         "weightPerDay": 300.0,
         "class": "medium"
       },
-      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
+      "details": "Every failure case of each bound operation has exactly one alternative."
     }
   ],
   "relatedViews": [

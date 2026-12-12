@@ -22,6 +22,44 @@ pub struct Options {
     pub rust: Option<PathBuf>,
 }
 
+thread_local! {
+    /// The folder of the code module under `y/src`, with a slash after it: empty when it is `y/src` itself.
+    static MODULE_DIR: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+/// The path of the code module's file, or of its tests, as written in what is generated: `y/src/game.y`, or
+/// `y/src/shatterbelt/game.y` for a module in a folder of its own.
+pub fn y_path(name: &str, ext: &str) -> String {
+    MODULE_DIR.with(|d| format!("y/src/{}{name}{ext}", d.borrow()))
+}
+
+/// Whether a file holds code: its first line is `module …`. A purpose module starts with what it is instead
+/// (`domain …`, `terminology …`), and is read by `y-purpose`, not compiled.
+fn holds_code(p: &Path) -> bool {
+    read(p).map(|t| t.lines().find(|l| !l.trim().is_empty()).is_some_and(|l| l.starts_with("module "))).unwrap_or(false)
+}
+
+/// The example's code module under `y/src`: the one file of code that is neither `main.y` nor a test, in `y/src` or
+/// a folder below it. Its folder, relative to `y/src`, and its file's name.
+fn code_module(src: &Path) -> Result<(PathBuf, String), String> {
+    let mut found = vec![];
+    let mut dirs = vec![PathBuf::new()];
+    while let Some(rel) = dirs.pop() {
+        let mut entries: Vec<_> = fs::read_dir(src.join(&rel)).map_err(|e| format!("{}: {e}", src.join(&rel).display()))?.filter_map(|e| e.ok()).collect();
+        entries.sort_by_key(|e| e.file_name());
+        for e in entries {
+            let f = e.file_name().to_string_lossy().to_string();
+            if e.path().is_dir() {
+                dirs.push(rel.join(&f));
+            } else if f.ends_with(".y") && !f.ends_with(".test.y") && !(rel.as_os_str().is_empty() && f == "main.y") && holds_code(&e.path()) {
+                found.push((rel.clone(), f));
+            }
+        }
+    }
+    found.sort();
+    found.into_iter().next().ok_or_else(|| "no module in y/src".to_string())
+}
+
 pub fn read(p: &Path) -> Result<String, String> {
     fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))
 }
@@ -63,13 +101,14 @@ fn failure_roles(tree: &y_parse::Node, sites: &[evaluate::Site]) -> std::collect
 /// Compiles the example in `dir`.
 pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
     let src = dir.join("y/src");
-    let mut ys: Vec<String> = fs::read_dir(&src).map_err(|e| format!("{}: {e}", src.display()))?.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).filter(|f| f.ends_with(".y")).collect();
-    ys.sort();
-    let module_y = ys.iter().find(|f| !f.ends_with(".test.y") && *f != "main.y").ok_or("no module in y/src")?.clone();
-    let name = module_y.trim_end_matches(".y").to_string();
+    let (folder, file) = code_module(&src)?;
+    let name = file.trim_end_matches(".y").to_string();
+    let dir_text = if folder.as_os_str().is_empty() { String::new() } else { format!("{}/", folder.display()) };
+    MODULE_DIR.with(|d| *d.borrow_mut() = dir_text.clone());
+    let module_y = format!("{dir_text}{file}");
     let parse = |f: &str| y_parse::parse_file(&src.join(f));
     let tree = parse(&module_y)?;
-    let test_tree = parse(&format!("{name}.test.y"))?;
+    let test_tree = parse(&format!("{dir_text}{name}.test.y"))?;
     let main_tree = parse("main.y")?;
     // the lints (Y § 3.15): an error stops the build, a warning is reported with it
     let mut lint_errors = vec![];
@@ -87,7 +126,7 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
         }
     }
     let words = lint::Words { glossary, units, unit_names };
-    for (f, t) in [(&module_y, &tree), (&format!("{name}.test.y"), &test_tree), (&"main.y".to_string(), &main_tree)] {
+    for (f, t) in [(&module_y, &tree), (&format!("{dir_text}{name}.test.y"), &test_tree), (&"main.y".to_string(), &main_tree)] {
         let (e, w) = lint::lint(&format!("y/src/{f}"), &read(&src.join(f))?, t, f == &module_y, &words);
         lint_errors.extend(e);
         warnings.extend(w);
@@ -122,7 +161,7 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
     // each `compile`, evaluated by the build step, and the package lowered again with the values (Y § 3.17)
     let sites = lower::SITES.with(|s| std::mem::take(&mut *s.borrow_mut()));
     if !sites.is_empty() {
-        let module_sites: Vec<_> = sites.iter().filter(|s| s.id.starts_with(&format!("y/src/{name}.y:"))).cloned().collect();
+        let module_sites: Vec<_> = sites.iter().filter(|s| s.id.starts_with(&format!("{}:", y_path(&name, ".y")))).cloned().collect();
         let main_sites: Vec<_> = sites.iter().filter(|s| s.id.starts_with("y/src/main.y:")).cloned().collect();
         let mut module_text = e.module.clone();
         if !module_sites.is_empty() {

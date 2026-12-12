@@ -57,8 +57,7 @@
         "domainImportance": "core",
         "weightPerDay": 10000.0,
         "class": "high"
-      },
-      "details": "Declared; operations its stages bind still end in `fail not_implemented`."
+      }
     }
   ],
   "relatedViews": [

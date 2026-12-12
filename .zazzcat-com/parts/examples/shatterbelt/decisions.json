@@ -6,6 +6,10 @@
     {
       "path": "examples/shatterbelt/README.md",
       "symbol": "What step 1 found"
+    },
+    {
+      "path": "examples/shatterbelt/README.md",
+      "symbol": "What step 3 found"
     }
   ],
   "entities": [
@@ -109,7 +113,7 @@
       "title": "How a pilot becomes an onlooker again",
       "summary": "A role can be entered through a feature, but the proposal has no way back: a pilot whose game is over is at the title screen again.",
       "status": "open",
-      "context": "solo_flight turns player.onlooker into player.pilot. When the game ends, the player is back at the title screen, yet nothing turns a pilot into an onlooker, so a journey that flies twice, or looks up the best ten after a game, needs a role it cannot get back. § 6 gives a feature one transition, in one direction.",
+      "context": "solo_flight turns player.onlooker into player.pilot. When the game ends, the player is back at the title screen, yet nothing turns a pilot into an onlooker, so a journey that flies twice, or looks up the best ten after a game, needs a role it cannot get back. § 6 gives a feature one transition, in one direction. Step 3 sidesteps it: `one_game` turns a copy of the onlooker into the pilot, and the session keeps the onlooker for the next round. At run time an `acting` value is a plain token, so nothing stops the onlooker being used while the pilot exists.",
       "options": [
         {
           "title": "A feature may declare several transitions, such as a game's end turning player.pilot into player.onlooker"
@@ -139,7 +143,7 @@
       "title": "Who establishes the role a journey starts in",
       "summary": "Only a feature that turns into a role may create its capability; nothing creates the role a journey starts in.",
       "status": "open",
-      "context": "§ 6 says an acting<role=…> is made only by the operations of a feature that turns into that role, and `acting.as` exists only in tests. Every Shatterbelt journey starts as player.onlooker, which no feature turns into: on a server the role comes from the server's sign-in, but a desktop program has no sign-in, so the example's launch and show_best take an onlooker that nothing can make.",
+      "context": "§ 6 says an acting<role=…> is made only by the operations of a feature that turns into that role, and `acting.as` exists only in tests. Every Shatterbelt journey starts as player.onlooker, which no feature turns into: on a server the role comes from the server's sign-in, but a desktop program has no sign-in, so the example's launch and show_best take an onlooker that nothing can make. Step 3 took the first option provisionally: `main` calls `system.acting(player.onlooker)`, which the prototype runtime gives, so the game runs; the decision stays open.",
       "options": [
         {
           "title": "main makes the starting roles of the program's journeys from system"
@@ -161,6 +165,10 @@
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
           "symbol": "flight.launch"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/main.y",
+          "symbol": "main"
         }
       ]
     },
@@ -255,6 +263,63 @@
         {
           "path": "examples/shatterbelt/README.md",
           "symbol": "What step 2 found"
+        }
+      ]
+    },
+    {
+      "id": "code-at-the-touchpoint",
+      "title": "What the code at a touchpoint belongs to",
+      "summary": "The program's entry, and the code that strings use cases together where the player acts, belong to no feature, capability or toolbox.",
+      "status": "open",
+      "context": "P7 says every declaration in code belongs to a feature, a capability or a toolbox. Shatterbelt's `main` and its `session` facet (the title screen, a game, the scores, round after round) belong to none: they call the features' operations in the order the journeys give, and hold the cockpit to show the title and scores screens, which L2 reserves for the features that declare it. y-purpose accepts what only `main` reaches, and lists it.",
+      "options": [
+        {
+          "title": "A touchpoint construct: the code a person acts through, which drives use cases and may hold the capabilities its screens need"
+        },
+        {
+          "title": "Code reached only from a use case's touchpoint belongs to the use cases it drives"
+        },
+        {
+          "title": "The entry belongs to the top domain, and the session becomes a feature of its own"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "3.1 No loose ends"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "facet session"
+        }
+      ]
+    },
+    {
+      "id": "capability-code-and-the-path-gate",
+      "title": "Whether a declared capability's operations are held to the path gate",
+      "summary": "The paths tool walks functions only, so the operations of declared capabilities have no paths and need no tests.",
+      "status": "open",
+      "context": "Y § 3.14 asks a test for every path of a module's functions. Shatterbelt's `cockpit.title`, `cockpit.after`, `best_ten_store.read` and `best_ten_store.write` branch and loop, and are tested only through the functions that call them, because no rule asks more. The code with effects is the code least held to the gate.",
+      "options": [
+        {
+          "title": "A capability's operations are functions to the path gate, claimed as `covers cockpit.title > …`"
+        },
+        {
+          "title": "They are exempt, as code at the boundary is tested through its callers"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "tools/paths/yp.py",
+          "symbol": "paths"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "capability cockpit"
         }
       ]
     }

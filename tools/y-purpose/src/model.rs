@@ -99,6 +99,11 @@ pub struct Decl {
     pub cases: Vec<String>,
     /// The type names its signature, fields, cases and documented entries use.
     pub uses: Vec<String>,
+    /// The names its body refers to: the functions it calls, and the constants, types and values it names.
+    pub calls: Vec<String>,
+    /// The members its body calls on a value, `cockpit.show(…)` as `show`, and the roles it turns a value into,
+    /// `x.turned_into(player.pilot)` as `turned_into player.pilot`.
+    pub member_calls: Vec<String>,
 }
 
 impl Decl {
@@ -140,6 +145,8 @@ pub struct Module {
     pub decls: Vec<Decl>,
     /// The names it imports: `random`, `store`, …
     pub imports: Vec<String>,
+    /// Each name it imports with the module it is from: `(shatterbelt.game, session.play)`.
+    pub imported: Vec<(String, String)>,
 }
 
 /// An example's Y files under `y/src`, read.
@@ -323,7 +330,7 @@ fn module(tree: &Node, src: &str, file: &str) -> Option<Module> {
     let first = decls.first().filter(|d| d.kind == "module")?;
     let path = first.str("name")?.to_string();
     let kind = first.str("construct").unwrap_or("module").to_string();
-    let mut m = Module { kind, path: path.clone(), planned: first.flag("planned"), file: file.to_string(), decls: vec![], imports: vec![] };
+    let mut m = Module { kind, path: path.clone(), planned: first.flag("planned"), file: file.to_string(), decls: vec![], imports: vec![], imported: vec![] };
     let lines: Vec<&str> = src.lines().collect();
     for d in &decls[1..] {
         match d.kind {
@@ -344,7 +351,11 @@ fn module(tree: &Node, src: &str, file: &str) -> Option<Module> {
                     m.decls.push(code(c, &path, Some(&facet), file, &lines));
                 }
             }
-            "import" => m.imports.extend(strs(d, "names")),
+            "import" => {
+                let from = s(d, "from").unwrap_or_default();
+                m.imported.extend(strs(d, "names").into_iter().map(|n| (from.clone(), n)));
+                m.imports.extend(strs(d, "names"));
+            }
             "test" => {}
             _ => m.decls.push(code(d, &path, None, file, &lines)),
         }
@@ -437,6 +448,23 @@ fn callable(n: &Node, d: &mut Decl) {
     let body = n.nodes("body");
     d.not_implemented = body.len() == 1 && body[0].kind == "fail" && body[0].node("value").and_then(|v| v.str("name")) == Some("not_implemented");
     d.uses.extend(d.fails.iter().cloned());
+    for b in &body {
+        b.walk(&mut |x: &Node| match x.kind {
+            "name" => d.calls.extend(x.str("name").map(str::to_string)),
+            "call" => {
+                let Some(callee) = x.node("callee").filter(|c| c.kind == "member") else { return };
+                let m = callee.str("name").unwrap_or("").to_string();
+                if m == "turned_into" {
+                    let role = x.nodes("args").first().map(|a| y_text(a)).unwrap_or_default();
+                    d.member_calls.push(format!("turned_into {role}"));
+                }
+                d.member_calls.push(m);
+            }
+            _ => {}
+        });
+    }
+    d.calls.sort();
+    d.calls.dedup();
     for (_, names) in &d.doc.types {
         d.uses.extend(names.iter().cloned());
     }
@@ -450,4 +478,14 @@ pub fn last(q: &str) -> &str {
 /// A text ending in a full stop.
 pub fn sentence(s: &str) -> String {
     if s.ends_with('.') { s.to_string() } else { format!("{s}.") }
+}
+
+/// The text of a small expression, `player.pilot`: names joined by their members.
+fn y_text(n: &Node) -> String {
+    let n = n.node("value").filter(|_| n.kind == "arg").unwrap_or(n);
+    match n.kind {
+        "name" => n.str("name").unwrap_or("").to_string(),
+        "member" => format!("{}.{}", n.node("object").map(y_text).unwrap_or_default(), n.str("name").unwrap_or("")),
+        _ => String::new(),
+    }
 }

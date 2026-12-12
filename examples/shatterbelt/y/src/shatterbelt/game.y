@@ -1,20 +1,52 @@
 module shatterbelt.game
 
 from standard.random import random
-from standard.store import store, store_error
-from standard.time import clock, instant
+from standard.store import record_failure, store, store_error
+from standard.time import clock, duration, instant
 from standard.wait import forever
-from standard.window import key, window
+from standard.window import colour, key, window
 
 
--- The window a pilot flies in: what draws the field and reads the keys.
+-- The rules of the belt and of the best ten: what `solo_flight` and `best_ten` work with. None of it holds a
+-- capability.
+toolbox belt_rules:
+    includes:
+        facet shatterbelt.game.rules
+        facet shatterbelt.game.ranking
+
+
+-- The window a pilot flies in, and the best ten as this computer keeps them.
 public facet devices:
+    -- The window's size, in pixels: the field's.
+    constants screen:
+        width is int32 = 1280
+        height is int32 = 800
+
+
+    -- How long a step of the game is, as the clock counts it: 1/60 s, to the microsecond.
+    constants pacing:
+        step_time is duration = 16667us
+
+
+    -- The colours of what is drawn.
+    constants palette:
+        space is colour = colour(red: 8, green: 10, blue: 20)
+        rock is colour = colour(red: 120, green: 112, blue: 102)
+        rock_core is colour = colour(red: 86, green: 80, blue: 74)
+        ship is colour = colour(red: 230, green: 236, blue: 245)
+        shot is colour = colour(red: 255, green: 214, blue: 120)
+        text is colour = colour(red: 220, green: 224, blue: 232)
+        marked is colour = colour(red: 255, green: 214, blue: 120)
+
+
     ------------------------------------------------------------------------------------------------------------------------
-    The game's window, narrowed to what a game needs: drawing a frame, reading the keys held, and waiting for the next
+    The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next
     frame.
 
     window: Where the game is drawn and the keys are read, as window.
+
     clock: What paces the steps, as clock.
+
     forever: The right to wait for the next frame as long as it takes, as forever.
     ------------------------------------------------------------------------------------------------------------------------
     capability cockpit:
@@ -29,7 +61,7 @@ public facet devices:
         held: The keys held, as list<element_type=key>.
         ----------------------------------------------------------------------------------------------------------------
         operation keys_held(me) returns held:
-            fail not_implemented
+            return held = me.window.keys_held()
 
 
         ----------------------------------------------------------------------------------------------------------------
@@ -38,7 +70,7 @@ public facet devices:
         now: The time now, as instant.
         ----------------------------------------------------------------------------------------------------------------
         operation now(me) returns now:
-            fail not_implemented
+            return now = me.clock.now()
 
 
         ----------------------------------------------------------------------------------------------------------------
@@ -47,7 +79,11 @@ public facet devices:
         game: The game to draw, as game.
         ----------------------------------------------------------------------------------------------------------------
         operation show(me, game):
-            fail not_implemented
+            inject(window = me.window, forever = me.forever):
+                draw_game(game)
+
+                region frame_shown is forever because "a hidden window shows no frames, and the game waits until it is shown":
+                    window.next_frame()
 
 
         ----------------------------------------------------------------------------------------------------------------
@@ -56,7 +92,54 @@ public facet devices:
         closed: Whether the window was closed, as boolean.
         ----------------------------------------------------------------------------------------------------------------
         operation closed(me) returns closed:
-            fail not_implemented
+            return closed = me.window.close_requested()
+
+
+        ----------------------------------------------------------------------------------------------------------------
+        Shows the title screen, with how to play and the best ten, until the player presses Space or Enter, or closes
+        the window.
+
+        best: The best ten, best first, as list<element_type=kept_score>.
+
+        asked: Whether the player asked for a game; false when the window was closed, as boolean.
+        ----------------------------------------------------------------------------------------------------------------
+        operation title(me, best) returns asked:
+            inject(window = me.window, forever = me.forever):
+                while waiting = (not window.close_requested()):
+                    if starting = pressed_go(window.keys_pressed()):
+                        return asked = true
+                    else idle:
+                        draw_title(best)
+
+                        region frame_shown is forever because "a hidden window shows no frames, and the title waits until it is shown":
+                            window.next_frame()
+                else closed_at_once
+                return asked = false
+
+
+        ----------------------------------------------------------------------------------------------------------------
+        Shows how a game ended, and where its score stands among the best ten, until the player presses Space or
+        Enter, or closes the window.
+
+        ended: What the game ended with, as summary.
+        best: The best ten to show, best first, as list<element_type=kept_score>.
+        place: Where the game's score is among them, if it is, as optional<value_type=uint32>.
+        warning: What went wrong keeping the score, or nothing, as string.
+
+        open: Whether the window is still open, as boolean.
+        ----------------------------------------------------------------------------------------------------------------
+        operation after(me, ended, best, place, warning) returns open:
+            inject(window = me.window, forever = me.forever):
+                while waiting = (not window.close_requested()):
+                    if going_on = pressed_go(window.keys_pressed()):
+                        return open = true
+                    else idle:
+                        draw_standing(ended, best, place, warning)
+
+                        region frame_shown is forever because "a hidden window shows no frames, and the scores wait until they are shown":
+                            window.next_frame()
+                else closed_at_once
+                return open = false
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -73,21 +156,1137 @@ public facet devices:
 
         scores: The kept scores, as list<element_type=kept_score>.
 
-        fails store_error: The scores could not be read.
+        fails best_ten_error.unreadable: A kept score could not be read.
         ----------------------------------------------------------------------------------------------------------------
-        operation read(me) returns scores fails store_error:
-            fail not_implemented
+        operation read(me) returns scores fails best_ten_error:
+            mutable found = list.new()
+
+            for record in me.kept.read_all():
+                conditional stored = record:
+                    condition stored.readable = (stored == result.ok):
+                        found.push(stored.value)
+                    else stored.unreadable:
+                        fail best_ten_error.unreadable(failure: stored.failure)
+            else nothing_kept
+            return scores = found.sorted()
 
 
         ----------------------------------------------------------------------------------------------------------------
-        Replaces the kept scores with these.
+        Keeps these scores, each under its place, and saves them.
 
         scores: The scores to keep, best first, as list<element_type=kept_score>.
 
-        fails store_error: The scores could not be written.
+        fails best_ten_error.unwritable: The scores could not be saved.
         ----------------------------------------------------------------------------------------------------------------
-        operation write(me, scores) fails store_error:
-            fail not_implemented
+        operation write(me, scores) fails best_ten_error:
+            for one in scores:
+                me.kept.put(one)
+            else none_to_keep
+
+            conditional saved = me.kept.save():
+                condition saved.done = (saved == result.ok):
+                    return
+                else saved.failed:
+                    fail best_ten_error.unwritable(error: saved.failure())
+
+
+-- What the cockpit draws: the capability's own code, which holds the window.
+facet drawing:
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether Space or Enter is among the keys pressed: what starts a game, and goes back to the title screen.
+
+    pressed: The keys pressed, as list<element_type=key>.
+
+    go: Whether one of them is Space or Enter, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function pressed_go(pressed) returns go:
+        return go = (pressed.contains(key.space) or pressed.contains(key.enter))
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws a game: the rock, the shots, the ship while it is in the field, and the score, the wave and the ships left.
+
+    game: The game, as game.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_game(game, injected window):
+        window.clear(palette.space)
+        draw_rocks(game.rocks)
+        draw_shots(game.shots)
+        window.write(text: "Score {game.score}   Wave {game.wave}   Ships {game.spare}", x: 16, y: 32, size: 28, colour: palette.text)
+        draw_ship_if_shown(game)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws every rock.
+
+    rocks: The rocks, as list<element_type=rock>.
+
+    window: Where they are drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_rocks(rocks, injected window):
+        for one in rocks:
+            draw_rock(one)
+        else no_rock
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws every shot: a small dot.
+
+    shots: The shots, as list<element_type=shot>.
+
+    window: Where they are drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_shots(shots, injected window):
+        for one in shots:
+            window.circle(x: one.at.x.to_int32_nearest(), y: one.at.y.to_int32_nearest(), radius: 2, colour: palette.shot)
+        else no_shots
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws the ship, while it is in the field and not blinked out.
+
+    game: The game, as game.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_ship_if_shown(game, injected window):
+        if aboard = (game.flying and shown_now(game.ship)):
+            draw_ship(game.ship)
+        else unseen:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws a rock: a disc of its size, with a darker core.
+
+    rock: The rock, as rock.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_rock(rock, injected window):
+        radius = kind_of(rock.size).radius.to_int32_nearest()
+        x = rock.at.x.to_int32_nearest()
+        y = rock.at.y.to_int32_nearest()
+        window.circle(x: x, y: y, radius: radius, colour: palette.rock)
+        window.circle(x: x, y: y, radius: radius - 4, colour: palette.rock_core)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws the ship: a triangle pointing the way it heads.
+
+    ship: The ship, as ship.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_ship(ship, injected window):
+        across = vector(x: 0.0 - ship.heading.y, y: ship.heading.x)
+        nose = plus(ship.at, scaled(ship.heading, 18.0))
+        back = plus(ship.at, scaled(ship.heading, -12.0))
+        left = plus(back, scaled(across, -11.0))
+        right = plus(back, scaled(across, 11.0))
+        edge(nose, left)
+        edge(left, right)
+        edge(right, nose)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws one edge of the ship.
+
+    from: Where it starts, as vector.
+    to: Where it ends, as vector.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function edge(from, to, injected window):
+        window.line(from_x: from.x.to_int32_nearest(), from_y: from.y.to_int32_nearest(), to_x: to.x.to_int32_nearest(), to_y: to.y.to_int32_nearest(), thickness: 2, colour: palette.ship)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether a ship is drawn in this frame: a guarded ship blinks, four times a second.
+
+    ship: The ship, as ship.
+
+    shown: Whether it is drawn, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function shown_now(ship) returns shown:
+        if guarded = (ship.guarded > 0.0):
+            return shown = ((ship.guarded * 8.0).to_int32_nearest() % 2 == 0)
+        else unguarded:
+            return shown = true
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws the title screen: the name, how to play, and the best ten.
+
+    best: The best ten, best first, as list<element_type=kept_score>.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_title(best, injected window):
+        window.clear(palette.space)
+        window.write(text: "SHATTERBELT", x: 460, y: 160, size: 64, colour: palette.text)
+        window.write(text: "Left and Right, or A and D, turn. Up or W thrusts. Space fires.", x: 300, y: 230, size: 26, colour: palette.text)
+        window.write(text: "Press Space or Enter to launch.", x: 470, y: 280, size: 26, colour: palette.marked)
+        draw_best(best, optional.none, 360)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws how a game ended, and the best ten with its score marked.
+
+    ended: What the game ended with, as summary.
+    best: The best ten to show, best first, as list<element_type=kept_score>.
+    place: Where the game's score is among them, if it is, as optional<value_type=uint32>.
+    warning: What went wrong keeping the score, or nothing, as string.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_standing(ended, best, place, warning, injected window):
+        window.clear(palette.space)
+        window.write(text: "GAME OVER", x: 500, y: 160, size: 56, colour: palette.text)
+        window.write(text: "Score {ended.score}, in wave {ended.wave}. Press Space or Enter.", x: 400, y: 220, size: 28, colour: palette.text)
+        window.write(text: warning, x: 400, y: 260, size: 24, colour: palette.marked)
+        draw_best(best, place, 320)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws the best ten, one line each, from a height down, marking one place.
+
+    best: The best ten, best first, as list<element_type=kept_score>.
+    place: The place to mark, if any, as optional<value_type=uint32>.
+    top: The height of the first line, in pixels from the top, as int32.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_best(best, place, top, injected window):
+        mutable y = top
+
+        for one in best:
+            window.write(text: "{one.place}.  {one.score}   wave {one.wave}", x: 540, y: y, size: 26, colour: shade_of(one, place))
+            y := y + 32
+        else none_kept
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The colour a line of the best ten is written in: the place just won stands out.
+
+    one: The kept score, as kept_score.
+    place: The place just won, if any, as optional<value_type=uint32>.
+
+    shade: The colour, as colour.
+    ------------------------------------------------------------------------------------------------------------------------
+    function shade_of(one, place) returns shade:
+        if won = (place == optional.some(one.place)):
+            return shade = palette.marked
+        else others:
+            return shade = palette.text
+
+
+-- The rules of the belt: how a ship handles, how rock moves and breaks, and how waves, ships and points go.
+public facet rules:
+    -- The field the game is flown in, in pixels.
+    constants field:
+        width is float64 = 1280.0
+        height is float64 = 800.0
+
+
+    -- How a ship handles, and how it fires. A step is 1/60 s.
+    constants handling:
+        -- The length of a step, in seconds.
+        step is float64 = 0.016666666666666666
+
+        -- The cosine of the turn in one step: 4.4 radians a second, for a step.
+        turn_cosine is float64 = 0.9973123159156969
+
+        -- The sine of the turn in one step.
+        turn_sine is float64 = 0.07326762260964392
+
+        -- What thrust adds to the speed in a second, in pixels a second.
+        thrust is float64 = 340.0
+
+        -- The fastest a ship flies, in pixels a second.
+        top_speed is float64 = 430.0
+
+        -- What the speed is multiplied by in a step without thrust: e^(-0.6/60).
+        drag is float64 = 0.9900498337491681
+
+        -- How far from its centre a ship is hit, in pixels.
+        ship_radius is float64 = 14.0
+
+        -- How fast a shot flies, in pixels a second.
+        shot_speed is float64 = 640.0
+
+        -- How long a shot lasts, in seconds.
+        shot_life is float64 = 0.95
+
+        -- The least time between two shots of fresh presses, in seconds.
+        fresh_fire is float64 = 0.1
+
+        -- The time between two shots while Space is held, in seconds.
+        held_fire is float64 = 0.24
+
+        -- The most shots of one ship in flight.
+        most_shots is uint32 = 5
+
+
+    -- How the belt comes.
+    constants belt:
+        -- How many large rocks wave 1 has.
+        first_rocks is uint32 = 4
+
+        -- The most large rocks a wave has.
+        most_rocks is uint32 = 14
+
+        -- The least distance from the ship a rock appears at, in pixels.
+        clear_distance is float64 = 240.0
+
+        -- How long after launch wave 1 comes, in seconds.
+        first_delay is float64 = 1.5
+
+        -- How long after a wave is cleared the next comes, in seconds.
+        next_delay is float64 = 2.5
+
+
+    -- How a pilot's ships go.
+    constants lives:
+        -- The ships a game starts with.
+        ships is uint32 = 3
+
+        -- How long a lost ship takes to come back, in seconds.
+        back_after is float64 = 2.0
+
+        -- How long nothing can hurt a new ship, in seconds.
+        guarded_for is float64 = 3.0
+
+        -- The points that earn another ship.
+        extra_every is uint32 = 10000
+
+
+    -- The sizes of rock.
+    constants rock_size:
+        large = "large"
+        medium = "medium"
+        small = "small"
+
+
+    -- A point or a velocity in the field: in pixels, or in pixels a second, x to the right and y down.
+    structure vector:
+        x is float64
+        y is float64
+
+
+    -- What a size of rock is like.
+    structure rock_kind:
+        -- How far from its centre it is hit, in pixels.
+        radius is float64
+
+        -- What breaking it is worth.
+        worth is uint32
+
+        -- How fast its pieces fly at the least, in pixels a second.
+        speed is float64
+
+
+    -- A rock in the belt.
+    structure rock:
+        at is vector
+        velocity is vector
+        size is rock_size
+
+
+    -- A shot in flight.
+    structure shot:
+        at is vector
+        velocity is vector
+
+        -- How long it has left, in seconds.
+        left is float64
+
+
+    -- A ship.
+    structure ship:
+        at is vector
+        velocity is vector
+
+        -- The way it points, as a vector of length 1.
+        heading is vector
+
+        -- How long nothing can hurt it yet, in seconds.
+        guarded is float64
+
+
+    -- What the pilot holds down in a step.
+    structure controls:
+        left is boolean
+        right is boolean
+        thrust is boolean
+        fire is boolean
+
+
+    -- The game's own source of random numbers: a Park and Miller generator, which gives the same numbers on every
+    -- machine.
+    structure dice:
+        -- Its state, from 1 to 2,147,483,646.
+        state is uint64
+
+
+    -- A game in progress.
+    structure game:
+        -- The seed the game started from.
+        seed is uint64
+
+        -- What draws the belt's random numbers, from the seed.
+        dice is dice
+
+        ship is ship
+
+        -- Whether the ship is in the field.
+        flying is boolean
+
+        -- The ships left besides the one in the field, or the one coming back.
+        spare is uint32
+
+        score is uint32
+
+        -- The score that earns the next ship.
+        next_extra is uint32
+
+        -- The wave reached: 0 before the first.
+        wave is uint32
+
+        -- Whether a wave is on its way, and how long it takes yet, in seconds.
+        wave_due is boolean
+        wave_in is float64
+
+        -- Whether a lost ship is coming back, and how long it takes yet, in seconds.
+        coming_back is boolean
+        back_in is float64
+
+        -- How long since the last shot, in seconds.
+        since_shot is float64
+
+        -- Whether Space was held in the step before.
+        trigger_held is boolean
+
+        shots is list<element_type=shot>
+        rocks is list<element_type=rock>
+
+        -- Whether every ship is lost.
+        over is boolean
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A new game from a seed: wave 1 is 1.5 s away, the ship is at the centre, and two more ships are waiting.
+
+    seed: The seed, from 1 to 2,147,483,646, as uint64.
+
+    started: The game, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function new_game(seed) returns started:
+        return started = game(
+            seed: seed,
+            dice: dice(state: seed),
+            ship: new_ship(),
+            flying: true,
+            spare: lives.ships - 1,
+            score: 0,
+            next_extra: lives.extra_every,
+            wave: 0,
+            wave_due: true,
+            wave_in: belt.first_delay,
+            coming_back: false,
+            back_in: 0.0,
+            since_shot: 1.0,
+            trigger_held: false,
+            shots: [],
+            rocks: [],
+            over: false,
+        )
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A new ship: at the centre, still, pointing up, and guarded.
+
+    made: The ship, as ship.
+    ------------------------------------------------------------------------------------------------------------------------
+    function new_ship() returns made:
+        return made = ship(
+            at: vector(x: field.width / 2.0, y: field.height / 2.0),
+            velocity: vector(x: 0.0, y: 0.0),
+            heading: vector(x: 0.0, y: -1.0),
+            guarded: lives.guarded_for,
+        )
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What the pilot holds down, from the keys held: Left or A, Right or D, Up or W, and Space.
+
+    held: The keys held, as list<element_type=key>.
+
+    read: The controls, as controls.
+    ------------------------------------------------------------------------------------------------------------------------
+    function controls_from(held) returns read:
+        return read = controls(
+            left: either(held, key.left, key.a),
+            right: either(held, key.right, key.d),
+            thrust: either(held, key.up, key.w),
+            fire: held.contains(key.space),
+        )
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether either of two keys is held.
+
+    held: The keys held, as list<element_type=key>.
+    one: A key, as key.
+    other: Another key, as key.
+
+    down: Whether one of them is held, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function either(held, one, other) returns down:
+        return down = (held.contains(one) or held.contains(other))
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Moves a game on by one step: the ship handles, fires, and moves; the shots and the rock move; shots break rock,
+    rock breaks the ship; and lost ships and new waves come when they are due.
+
+    game: The game, which changes, as game.
+    controls: What the pilot holds down in this step, as controls.
+    ------------------------------------------------------------------------------------------------------------------------
+    function advance(mutable game, controls)
+            where playing = (not game.over):
+        steer(mutable game, controls)
+        fire(mutable game, controls)
+        drift(mutable game)
+        shoot_rocks(mutable game)
+        ram_rocks(mutable game)
+        bring_back(mutable game)
+        clear_wave(mutable game)
+        start_wave_when_due(mutable game)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Turns, thrusts and moves the ship, if it is in the field.
+
+    game: The game, which changes, as game.
+    controls: What the pilot holds down, as controls.
+    ------------------------------------------------------------------------------------------------------------------------
+    function steer(mutable game, controls):
+        if aboard = game.flying:
+            game.ship := handled(game.ship, controls)
+        else waiting:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A ship one step on: turned, thrust or slowed, moved across edges that wrap, and a step less guarded.
+
+    before: The ship, as ship.
+    controls: What the pilot holds down, as controls.
+
+    moved: The ship a step on, as ship.
+    ------------------------------------------------------------------------------------------------------------------------
+    function handled(before, controls) returns moved:
+        heading = turned_right(turned_left(before.heading, controls.left), controls.right)
+        velocity = thrusted(before.velocity, heading, controls.thrust)
+        return moved = ship(
+            at: wrapped(plus(before.at, scaled(velocity, handling.step))),
+            velocity: velocity,
+            heading: heading,
+            guarded: (before.guarded - handling.step).max(0.0),
+        )
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A heading turned left by a step's turn, when the pilot turns left.
+
+    heading: The way the ship points, as vector.
+    turning: Whether the pilot turns left, as boolean.
+
+    now: The way it points after the step, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function turned_left(heading, turning) returns now:
+        if left = turning:
+            c = handling.turn_cosine
+            s = handling.turn_sine
+            return now = unit(vector(x: heading.x * c + heading.y * s, y: heading.y * c - heading.x * s))
+        else straight:
+            return now = heading
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A heading turned right by a step's turn, when the pilot turns right.
+
+    heading: The way the ship points, as vector.
+    turning: Whether the pilot turns right, as boolean.
+
+    now: The way it points after the step, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function turned_right(heading, turning) returns now:
+        if right = turning:
+            c = handling.turn_cosine
+            s = handling.turn_sine
+            return now = unit(vector(x: heading.x * c - heading.y * s, y: heading.y * c + heading.x * s))
+        else straight:
+            return now = heading
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A ship's velocity after a step: thrust adds to it, up to the top speed; without thrust it slows.
+
+    velocity: The velocity, as vector.
+    heading: The way the ship points, as vector.
+    thrusting: Whether the pilot thrusts, as boolean.
+
+    now: The velocity after the step, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function thrusted(velocity, heading, thrusting) returns now:
+        if pushing = thrusting:
+            return now = capped(plus(velocity, scaled(heading, handling.thrust * handling.step)))
+        else coasting:
+            return now = scaled(velocity, handling.drag)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A velocity no faster than the top speed.
+
+    velocity: The velocity, as vector.
+
+    now: The velocity, slowed to the top speed if it is faster, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function capped(velocity) returns now:
+        speed = length(velocity)
+
+        if too_fast = (speed > handling.top_speed):
+            return now = scaled(velocity, handling.top_speed / speed)
+        else within:
+            return now = velocity
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Fires a shot when Space is held and the ship may fire.
+
+    game: The game, which changes, as game.
+    controls: What the pilot holds down, as controls.
+    ------------------------------------------------------------------------------------------------------------------------
+    function fire(mutable game, controls):
+        if shooting = (controls.fire and may_shoot(game)):
+            game.shots.push(shot_from(game.ship))
+            game.since_shot := 0.0
+        else holding_fire:
+            game.since_shot := game.since_shot + handling.step
+        game.trigger_held := controls.fire
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether the ship may fire in this step: it is in the field, has fewer than five shots in flight, and has waited
+    long enough since its last.
+
+    game: The game, as game.
+
+    ready: Whether it may, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function may_shoot(game) returns ready:
+        waited = game.since_shot + handling.step
+        return ready = (game.flying and (waited >= reload_time(game.trigger_held)) and (game.shots.count() < handling.most_shots))
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    How long a ship waits between two shots: less for a fresh press than while Space is held.
+
+    held: Whether Space was held in the step before, as boolean.
+
+    wait: The time between shots, in seconds, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function reload_time(held) returns wait:
+        if holding = held:
+            return wait = handling.held_fire
+        else pressed:
+            return wait = handling.fresh_fire
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A shot fired from a ship: from its nose, forward.
+
+    ship: The ship, as ship.
+
+    fired: The shot, as shot.
+    ------------------------------------------------------------------------------------------------------------------------
+    function shot_from(ship) returns fired:
+        return fired = shot(
+            at: plus(ship.at, scaled(ship.heading, handling.ship_radius)),
+            velocity: scaled(ship.heading, handling.shot_speed),
+            left: handling.shot_life,
+        )
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Moves the shots and the rock a step on, across edges that wrap; shots whose time is up are gone.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function drift(mutable game):
+        game.shots := flown(game.shots)
+        game.rocks := drifted(game.rocks)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Shots a step on, without those whose time is up.
+
+    shots: The shots, as list<element_type=shot>.
+
+    flying: The shots still flying, as list<element_type=shot>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function flown(shots) returns flying:
+        mutable kept = list.new()
+
+        for one in shots:
+            moved = shot(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, left: one.left - handling.step)
+
+            if spent = (moved.left <= 0.0):
+                continue
+            else lasting:
+                kept.push(moved)
+        else no_shots
+        return flying = kept
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Rocks a step on.
+
+    rocks: The rocks, as list<element_type=rock>.
+
+    moved: The rocks moved, as list<element_type=rock>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function drifted(rocks) returns moved:
+        mutable out = list.new()
+
+        for one in rocks:
+            out.push(rock(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, size: one.size))
+        else no_rock
+        return moved = out
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Breaks every rock a shot touches, and uses the shots up.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function shoot_rocks(mutable game):
+        rocks = game.rocks
+        game.rocks := list.new()
+
+        for one in rocks:
+            if struck = touched_by(game.shots, one):
+                game.shots := missing(game.shots, one)
+                break_up(mutable game, one)
+            else missed:
+                game.rocks.push(one)
+        else no_rock
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether any of the shots touches a rock.
+
+    shots: The shots, as list<element_type=shot>.
+    rock: The rock, as rock.
+
+    touched: Whether one does, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function touched_by(shots, rock) returns touched:
+        for one in shots:
+            if hit = within_reach(one.at, rock, 0.0):
+                return touched = true
+            else passed:
+                continue
+        else no_shots
+        return touched = false
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The shots that do not touch a rock.
+
+    shots: The shots, as list<element_type=shot>.
+    rock: The rock, as rock.
+
+    left: The shots that miss it, as list<element_type=shot>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function missing(shots, rock) returns left:
+        mutable kept = list.new()
+
+        for one in shots:
+            if hit = within_reach(one.at, rock, 0.0):
+                continue
+            else passed:
+                kept.push(one)
+        else no_shots
+        return left = kept
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether a point is within a rock, or within a distance of its edge.
+
+    point: The point, as vector.
+    rock: The rock, as rock.
+    margin: How far outside its edge still counts, in pixels, as float64.
+
+    inside: Whether the point is that close, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function within_reach(point, rock, margin) returns inside:
+        return inside = (distance(point, rock.at) < kind_of(rock.size).radius + margin)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Breaks a rock: its worth is scored, and its pieces join the belt.
+
+    game: The game, which changes, as game.
+    rock: The rock broken, as rock.
+    ------------------------------------------------------------------------------------------------------------------------
+    function break_up(mutable game, rock):
+        game.score := game.score + kind_of(rock.size).worth
+        award_ships(mutable game)
+        pieces = pieces_of(mutable game, rock)
+        game.rocks.extend(pieces)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The pieces a broken rock leaves: a large one two medium, a medium one two small, and a small one nothing.
+
+    game: The game, whose dice are rolled, as game.
+    rock: The rock broken, as rock.
+
+    pieces: The pieces, flying off in random directions, as list<element_type=rock>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function pieces_of(mutable game, rock) returns pieces:
+        conditional broken = rock.size:
+            condition broken.large = (broken == rock_size.large):
+                return pieces = [piece(mutable game, rock.at, rock_size.medium), piece(mutable game, rock.at, rock_size.medium)]
+            condition broken.medium = (broken == rock_size.medium):
+                return pieces = [piece(mutable game, rock.at, rock_size.small), piece(mutable game, rock.at, rock_size.small)]
+            else broken.small:
+                return pieces = []
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A new rock of a size at a point, flying off in a random direction, at up to half again its size's least speed.
+
+    game: The game, whose dice are rolled, as game.
+    at: Where the rock is, as vector.
+    size: Its size, as rock_size.
+
+    made: The rock, as rock.
+    ------------------------------------------------------------------------------------------------------------------------
+    function piece(mutable game, at, size) returns made:
+        speed = kind_of(size).speed * (1.0 + 0.5 * rolled(mutable game))
+        return made = rock(at: at, velocity: scaled(random_direction(mutable game), speed), size: size)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What a size of rock is like: large rock is slow, and small rock fast and worth the most.
+
+    size: The size, as rock_size.
+
+    kind: Its radius, worth and speed, as rock_kind.
+    ------------------------------------------------------------------------------------------------------------------------
+    function kind_of(size) returns kind:
+        conditional sized = size:
+            condition sized.large = (sized == rock_size.large):
+                return kind = rock_kind(radius: 46.0, worth: 25, speed: 40.0)
+            condition sized.medium = (sized == rock_size.medium):
+                return kind = rock_kind(radius: 24.0, worth: 60, speed: 70.0)
+            else sized.small:
+                return kind = rock_kind(radius: 12.0, worth: 120, speed: 100.0)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Earns another ship for every 10,000 points.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function award_ships(mutable game):
+        if earned = (game.score >= game.next_extra):
+            game.spare := game.spare + 1
+            game.next_extra := game.next_extra + lives.extra_every
+        else not_yet:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Loses the ship to a rock that touches it, unless it is still guarded.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function ram_rocks(mutable game):
+        if exposed = (game.flying and (game.ship.guarded <= 0.0)):
+            crash(mutable game)
+        else safe:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Loses the ship to the first rock that touches it, which breaks as if shot.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function crash(mutable game):
+        rocks = game.rocks
+        game.rocks := list.new()
+
+        for one in rocks:
+            if rammed = (game.flying and within_reach(game.ship.at, one, handling.ship_radius)):
+                lose_ship(mutable game)
+                break_up(mutable game, one)
+            else clear:
+                game.rocks.push(one)
+        else no_rock
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Takes the ship out of the field: another comes back 2 s later if one is left, and otherwise the game is over.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function lose_ship(mutable game):
+        game.flying := false
+
+        if spare_left = (game.spare > 0):
+            game.spare := game.spare - 1
+            game.coming_back := true
+            game.back_in := lives.back_after
+        else last:
+            game.over := true
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Brings a lost ship back at the centre, when it is due.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function bring_back(mutable game):
+        if returning = game.coming_back:
+            game.back_in := game.back_in - handling.step
+
+            if due = (game.back_in <= 0.0):
+                game.coming_back := false
+                game.flying := true
+                game.ship := new_ship()
+            else not_yet:
+                return
+        else in_the_field:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    When no rock is left and no wave is on its way, the next wave is due 2.5 s later.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function clear_wave(mutable game):
+        if cleared = (game.rocks.is_empty() and (not game.wave_due)):
+            game.wave_due := true
+            game.wave_in := belt.next_delay
+        else rock_left:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Starts the wave on its way, when it is due.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function start_wave_when_due(mutable game):
+        if coming = game.wave_due:
+            game.wave_in := game.wave_in - handling.step
+
+            if due = (game.wave_in <= 0.0):
+                game.wave_due := false
+                game.wave := game.wave + 1
+                made = new_rocks(mutable game, rocks_in_wave(game.wave))
+                game.rocks.extend(made)
+            else not_yet:
+                return
+        else none_coming:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    How many large rocks a wave has: four in wave 1, and one more each wave, up to fourteen.
+
+    wave: The wave, from 1, as uint32.
+
+    count: The large rocks, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function rocks_in_wave(wave) returns count:
+        return count = (belt.first_rocks + wave - 1).min(belt.most_rocks)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    New large rocks at the edges of the field.
+
+    game: The game, whose dice are rolled, as game.
+    count: How many, as uint32.
+
+    made: The rocks, as list<element_type=rock>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function new_rocks(mutable game, count) returns made:
+        mutable out = list.new()
+
+        for each in range(from: 0, below: count):
+            spot = edge_spot(mutable game)
+            out.push(piece(mutable game, clear_of(spot, game.ship.at), rock_size.large))
+        else none
+        return made = out
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A random point on the top or the left edge of the field.
+
+    game: The game, whose dice are rolled, as game.
+
+    spot: The point, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function edge_spot(mutable game) returns spot:
+        along = rolled(mutable game)
+
+        if top = (rolled(mutable game) < 0.5):
+            return spot = vector(x: along * field.width, y: 0.0)
+        else left:
+            return spot = vector(x: 0.0, y: along * field.height)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A point on an edge where a rock may appear: the one given, unless it is within 240 pixels of the ship; then the
+    point on the top edge half the field across from the ship.
+
+    spot: The point, as vector.
+    ship: Where the ship is, as vector.
+
+    placed: Where the rock appears, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function clear_of(spot, ship) returns placed:
+        if too_close = (distance(spot, ship) < belt.clear_distance):
+            return placed = vector(x: wrapped_across(ship.x + field.width / 2.0, field.width), y: 0.0)
+        else far_enough:
+            return placed = spot
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A random direction.
+
+    game: The game, whose dice are rolled, as game.
+
+    direction: A vector of length 1, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function random_direction(mutable game) returns direction:
+        across = rolled(mutable game) * 2.0 - 1.0
+        down = (1.0 - across * across).square_root()
+
+        if upward = (rolled(mutable game) < 0.5):
+            return direction = vector(x: across, y: 0.0 - down)
+        else downward:
+            return direction = vector(x: across, y: down)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Rolls the game's dice: a number from 0 up to 1, and the dice moved on.
+
+    game: The game, whose dice move on, as game.
+
+    value: The number, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function rolled(mutable game) returns value:
+        next = (game.dice.state * 48271) % 2147483647
+        game.dice := dice(state: next)
+        return value = (next - 1).to_float64() / 2147483646.0
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A point in the field: one past an edge comes back at the opposite one.
+
+    point: The point, as vector.
+
+    inside: The point in the field, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function wrapped(point) returns inside:
+        return inside = vector(x: wrapped_across(point.x, field.width), y: wrapped_across(point.y, field.height))
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A position along one side of the field, wrapped into it.
+
+    value: The position, as float64.
+    size: The side's length, as float64.
+
+    inside: The position from 0 up to the side's length, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function wrapped_across(value, size) returns inside:
+        conditional beyond = value:
+            condition beyond.before = (beyond < 0.0):
+                return inside = beyond + size
+            condition beyond.after = (beyond >= size):
+                return inside = beyond - size
+            else beyond.within:
+                return inside = beyond
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The sum of two vectors.
+
+    a: One, as vector.
+    b: The other, as vector.
+
+    sum: Their sum, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function plus(a, b) returns sum:
+        return sum = vector(x: a.x + b.x, y: a.y + b.y)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A vector multiplied by a number.
+
+    v: The vector, as vector.
+    by: The number, as float64.
+
+    product: The vector, that many times as long, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function scaled(v, by) returns product:
+        return product = vector(x: v.x * by, y: v.y * by)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    How long a vector is.
+
+    v: The vector, as vector.
+
+    size: Its length, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function length(v) returns size:
+        return size = (v.x * v.x + v.y * v.y).square_root()
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A vector of length 1, the same way as one that is longer than nothing.
+
+    v: The vector, as vector.
+
+    one: The vector of length 1, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function unit(v) returns one:
+        return one = scaled(v, 1.0 / length(v))
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The distance between two points, straight across the field.
+
+    a: One, as vector.
+    b: The other, as vector.
+
+    apart: The distance, in pixels, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function distance(a, b) returns apart:
+        return apart = length(vector(x: a.x - b.x, y: a.y - b.y))
 
 
 -- Flying one game alone.
@@ -104,12 +1303,6 @@ public facet flight:
     -- Why a game ended before its last ship was lost.
     type flight_end:
         case window_closed
-
-
-    -- A game in progress.
-    structure game:
-        -- The seed the game started from.
-        seed is uint64
 
 
     -- A game just started, and the player who now flies it.
@@ -130,13 +1323,15 @@ public facet flight:
     started: The new game and its pilot, as launched.
     ------------------------------------------------------------------------------------------------------------------------
     function launch(injected onlooker, injected random) returns started:
-        fail not_implemented
+        seed = random.index_below(2147483646).to_uint64() + 1
+        return started = launched(game: new_game(seed), pilot: onlooker.turned_into(player.pilot))
 
 
     ------------------------------------------------------------------------------------------------------------------------
     Flies a game, a step of 1/60 s at a time, each step drawn, until every ship is lost.
 
     game: The game, which changes, as game.
+
     pilot: The player flying it, as acting<role=player.pilot>.
     cockpit: Where it is drawn and the keys are read, as cockpit.
 
@@ -145,7 +1340,38 @@ public facet flight:
     fails flight_end.window_closed: The window was closed during the game.
     ------------------------------------------------------------------------------------------------------------------------
     function fly(mutable game, injected pilot, injected cockpit) returns ended fails flight_end:
-        fail not_implemented
+        mutable last_step = cockpit.now()
+
+        while going = (not game.over):
+            if closed = cockpit.closed():
+                fail flight_end.window_closed
+            else open:
+                held = controls_from(cockpit.keys_held())
+                last_step := catch_up(mutable game, held, last_step, cockpit.now())
+                cockpit.show(game)
+        else over_already
+        return ended = summary(score: game.score, wave: game.wave)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Moves a game on one step for each step time that has passed since its last step, so that a slow frame does not
+    slow the game.
+
+    game: The game, which changes, as game.
+    held: What the pilot holds down, as controls.
+    last_step: When the game last stepped, as instant.
+    now: The time now, as instant.
+
+    stepped: When the game last stepped once it has caught up, as instant.
+    ------------------------------------------------------------------------------------------------------------------------
+    function catch_up(mutable game, held, last_step, now) returns stepped:
+        mutable step = last_step
+
+        while due = ((not game.over) and (now - step >= pacing.step_time)):
+            advance(mutable game, held)
+            step := step + pacing.step_time
+        else not_due
+        return stepped = step
 
 
 -- The best ten, as this computer keeps them.
@@ -159,7 +1385,7 @@ public facet scores:
 
     -- Why the best ten could not be used.
     type best_ten_error:
-        case unreadable(error is store_error)
+        case unreadable(failure is record_failure)
         case unwritable(error is store_error)
 
 
@@ -180,10 +1406,10 @@ public facet scores:
 
     best: The best ten, best first, as list<element_type=kept_score>.
 
-    fails best_ten_error.unreadable: The kept scores could not be read.
+    fails best_ten_error.unreadable: A kept score could not be read.
     ------------------------------------------------------------------------------------------------------------------------
     function show_best(injected onlooker, injected store) returns best fails best_ten_error:
-        fail not_implemented
+        return best = store.read() or fail
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -191,14 +1417,214 @@ public facet scores:
     its place among them.
 
     ended: What the game ended with, as summary.
+
     pilot: The player whose game it was, as acting<role=player.pilot>.
     store: The kept scores, as best_ten_store.
 
     after: The best ten after the game, and the score's place among them, as standing.
+
     changes: The kept scores, when the game's score is good enough.
 
-    fails best_ten_error.unreadable: The kept scores could not be read.
+    fails best_ten_error.unreadable: A kept score could not be read.
     fails best_ten_error.unwritable: The best ten could not be written.
     ------------------------------------------------------------------------------------------------------------------------
     function keep_score(ended, injected pilot, injected store) returns after fails best_ten_error:
-        fail not_implemented
+        best = store.read() or fail
+        now = placed(best, ended)
+
+        if improved = (now.place != optional.none):
+            store.write(now.best) or fail
+            return after = now
+        else unchanged:
+            return after = now
+
+
+-- Where a score stands among the best ten.
+public facet ranking:
+    ------------------------------------------------------------------------------------------------------------------------
+    The best ten after a game: with its score in its place, if it is above zero and beats the tenth best or fewer
+    than ten are kept.
+
+    best: The best ten before the game, best first, as list<element_type=kept_score>.
+    ended: What the game ended with, as summary.
+
+    after: The best ten after it, and the score's place among them, as standing.
+    ------------------------------------------------------------------------------------------------------------------------
+    function placed(best, ended) returns after:
+        position = place_among(best, ended.score)
+
+        if kept = ((ended.score > 0) and (position <= 10)):
+            return after = standing(best: inserted(best, position, ended), place: optional.some(position))
+        else not_kept:
+            return after = standing(best: best, place: optional.none)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The place a score would take among the best ten: below every kept score as good or better, so that a tie places
+    it below the older one.
+
+    best: The best ten, best first, as list<element_type=kept_score>.
+    score: The score, as uint32.
+
+    position: Its place, from 1, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function place_among(best, score) returns position:
+        mutable place = 1
+
+        for one in best:
+            if ahead = (one.score >= score):
+                place := place + 1
+            else behind:
+                continue
+        else none_kept
+        return position = place
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The best ten with a game's score put in at its place: those below move down one, and the eleventh drops out.
+
+    best: The best ten, best first, as list<element_type=kept_score>.
+    position: The game's place, as uint32.
+    ended: What the game ended with, as summary.
+
+    now: The best ten, best first, as list<element_type=kept_score>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function inserted(best, position, ended) returns now:
+        mutable out = list.new()
+
+        for one in best:
+            moved = kept_score(place: moved_down(one.place, position), score: one.score, wave: one.wave)
+
+            if within = (moved.place <= 10):
+                out.push(moved)
+            else dropped:
+                continue
+        else none_kept
+        out.push(kept_score(place: position, score: ended.score, wave: ended.wave))
+        return now = out.sorted()
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A kept score's place once a new score is put in: one lower if it is at the new score's place or below.
+
+    place: The kept score's place, as uint32.
+    position: The new score's place, as uint32.
+
+    now: Its place after, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function moved_down(place, position) returns now:
+        if below = (place >= position):
+            return now = place + 1
+        else above:
+            return now = place
+
+
+-- Playing in a window: the title screen, a game, and its score, one after another until the window is closed. What
+-- strings the use cases together at the touchpoint; `main` calls it.
+public facet session:
+    ------------------------------------------------------------------------------------------------------------------------
+    Plays Shatterbelt in a window, one game after another, until the window is closed.
+
+    onlooker: The player, at the title screen, as acting<role=player.onlooker>.
+    cockpit: Where the games are drawn and the keys are read, as cockpit.
+    store: The kept scores, as best_ten_store.
+    random: Where each game's seed comes from, as random.
+    ------------------------------------------------------------------------------------------------------------------------
+    function play(injected onlooker, injected cockpit, injected store, injected random):
+        mutable open = true
+
+        while again = open:
+            open := one_round()
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The title screen, and a game if the player asks for one.
+
+    onlooker: The player, at the title screen, as acting<role=player.onlooker>.
+    cockpit: Where the game is drawn and the keys are read, as cockpit.
+    store: The kept scores, as best_ten_store.
+    random: Where the game's seed comes from, as random.
+
+    open: Whether the window is still open, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function one_round(injected onlooker, injected cockpit, injected store, injected random) returns open:
+        best = best_or_nothing()
+
+        if asked = cockpit.title(best):
+            return open = one_game()
+        else closed:
+            return open = false
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The best ten for the title screen; none when they could not be read, and games play as usual.
+
+    onlooker: The player, at the title screen, as acting<role=player.onlooker>.
+    store: The kept scores, as best_ten_store.
+
+    best: The best ten, best first, as list<element_type=kept_score>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function best_or_nothing(injected onlooker, injected store) returns best:
+        conditional read = show_best():
+            condition read.shown = (read == result.ok):
+                return best = read.value
+            else read.unreadable:
+                return best = []
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Launches a game, flies it, and keeps its score.
+
+    onlooker: The player, at the title screen, as acting<role=player.onlooker>.
+    cockpit: Where the game is drawn and the keys are read, as cockpit.
+    store: The kept scores, as best_ten_store.
+    random: Where the game's seed comes from, as random.
+
+    open: Whether the window is still open, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function one_game(injected onlooker, injected cockpit, injected store, injected random) returns open:
+        started = launch()
+        mutable game = started.game
+        pilot = started.pilot
+
+        inject(pilot = pilot):
+            conditional flown = fly(mutable game):
+                condition flown.over = (flown == result.ok):
+                    return open = afterwards(flown.value)
+                else flown.closed:
+                    return open = false
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Keeps a game's score, and shows where it stands; when the best ten could not be read or written, the score is
+    shown alone, and the pilot is told why.
+
+    ended: What the game ended with, as summary.
+
+    pilot: The player whose game it was, as acting<role=player.pilot>.
+    cockpit: Where the scores are drawn, as cockpit.
+    store: The kept scores, as best_ten_store.
+
+    open: Whether the window is still open, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function afterwards(ended, injected pilot, injected cockpit, injected store) returns open:
+        conditional kept = keep_score(ended):
+            condition kept.done = (kept == result.ok):
+                return open = cockpit.after(ended, kept.value.best, kept.value.place, "")
+            else kept.failed:
+                return open = cockpit.after(ended, [], optional.none, complaint(kept.failure()))
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What the pilot is told when the best ten could not be used.
+
+    error: Why, as best_ten_error.
+
+    said: The line to show, as string.
+    ------------------------------------------------------------------------------------------------------------------------
+    function complaint(error) returns said:
+        conditional why = error:
+            condition why.unreadable = (why == best_ten_error.unreadable):
+                return said = "The best ten could not be read, so your score was not kept."
+            else why.unwritable:
+                return said = "The best ten could not be saved, so your score will not be there next time."

@@ -90,6 +90,76 @@ fn p7_code_that_belongs_to_nothing() {
 }
 
 #[test]
+fn p6_a_tool_nothing_reaches() {
+    refused(
+        "p6",
+        &[(
+            "shatterbelt/game.y",
+            "    function either(held, one, other) returns down:",
+            "    function unused_tool(n) returns m:\n        return m = n\n\n\n    function either(held, one, other) returns down:",
+        )],
+        "P6",
+        "unused_tool` of `shatterbelt.game.belt_rules` is reached from no feature",
+    );
+}
+
+#[test]
+fn l4_a_tool_that_holds_a_capability() {
+    refused(
+        "l4",
+        &[(
+            "shatterbelt/game.y",
+            "    function either(held, one, other) returns down:",
+            "    function either(held, one, other, injected cockpit) returns down:",
+        )],
+        "tool_holds_capability",
+        "tool `shatterbelt.game.rules.either`",
+    );
+}
+
+#[test]
+fn l3_a_tool_that_calls_a_capability() {
+    refused(
+        "l3-tool",
+        &[(
+            "shatterbelt/game.y",
+            "    function either(held, one, other) returns down:",
+            "    function peek(window) returns seen:\n        return seen = window.keys_held()\n\n\n    function either(held, one, other) returns down:",
+        )],
+        "layer_inverted",
+        "calls the capability's operation `keys_held`",
+    );
+}
+
+#[test]
+fn l3_a_capability_that_calls_a_feature() {
+    refused(
+        "l3-capability",
+        &[(
+            "shatterbelt/game.y",
+            "            return held = me.window.keys_held()",
+            "            started = launch()\n            return held = me.window.keys_held()",
+        )],
+        "layer_inverted",
+        "calls the feature's operation `launch`",
+    );
+}
+
+#[test]
+fn a_feature_that_does_not_turn_its_role_in_code() {
+    refused(
+        "turns",
+        &[(
+            "shatterbelt/game.y",
+            "onlooker.turned_into(player.pilot)",
+            "onlooker",
+        )],
+        "role_not_turned",
+        "feature `shatterbelt.flying.solo_flight` turns `player.onlooker` into `player.pilot`",
+    );
+}
+
+#[test]
 fn p8_a_topic_with_no_steward() {
     refused("p8", &[(TOP, "example_maintainers for code, security and\n  operations.", "example_maintainers for code and\n  operations.")], "P8", "no steward for `security`");
 }

@@ -1,0 +1,1436 @@
+//! Lowered from `y/src/shatterbelt/game.y`, the Y module `game`.
+//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet.
+//! Each named decision of the Y source is marked `// y: #name` where its condition is tested.
+
+use std::{time::Duration, time::Instant};
+use y_collections::{list, List};
+use y_runtime::{acting::Acting, list, require, store::RecordFailure, store::Schema, store::Store, store::StoreError, Clock, Forever, Random};
+use y_string::YString;
+use y_window::{Colour, Key, Window};
+use self::{devices::*, drawing::*, flight::*, ranking::*, rules::*, scores::*, session::*};
+
+#[cfg(test)]
+mod tests;
+
+
+/// The Y facet `devices`: the window a pilot flies in, and the best ten as this computer keeps them.
+pub mod devices {
+    use super::*;
+
+    /// The window's size, in pixels: the field's.
+    pub mod screen {
+        pub const WIDTH: i32 = 1280;
+
+        pub const HEIGHT: i32 = 800;
+    }
+
+    /// How long a step of the game is, as the clock counts it: 1/60 s, to the microsecond.
+    pub mod pacing {
+        use super::*;
+
+        pub const STEP_TIME: Duration = Duration::from_micros(16667);
+    }
+
+    /// The colours of what is drawn.
+    pub mod palette {
+        use super::*;
+
+        pub const SPACE: Colour = Colour::rgb(8, 10, 20);
+
+        pub const ROCK: Colour = Colour::rgb(120, 112, 102);
+
+        pub const ROCK_CORE: Colour = Colour::rgb(86, 80, 74);
+
+        pub const SHIP: Colour = Colour::rgb(230, 236, 245);
+
+        pub const SHOT: Colour = Colour::rgb(255, 214, 120);
+
+        pub const TEXT: Colour = Colour::rgb(220, 224, 232);
+
+        pub const MARKED: Colour = Colour::rgb(255, 214, 120);
+    }
+
+    /// The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next
+    /// frame.
+    pub struct Cockpit {
+        pub window: Window,
+        pub clock: Clock,
+        pub forever: Forever,
+    }
+
+    impl Cockpit {
+        /// Gives the keys held down now, of those a game reads: the arrows, W, A, S and D, Space and Enter.
+        ///
+        /// - Returns the keys held.
+        pub fn keys_held(&mut self) -> List<Key> {
+            List::from(self.window.keys_held())
+        }
+
+        /// Gives the time now, to pace the steps by.
+        ///
+        /// - Returns the time now.
+        pub fn now(&mut self) -> Instant {
+            self.clock.now()
+        }
+
+        /// Draws one frame of a game, and waits for the window to show it.
+        ///
+        /// - `game`: the game to draw.
+        pub async fn show(&mut self, game: &Game) {
+            {
+                // y: inject(window = me.window, forever = me.forever)
+                let window = &mut self.window;
+                let forever = &mut self.forever;
+                draw_game(game, window);
+                window.next_frame(forever).await; // y: region frame_shown is forever because "a hidden window shows no frames, and the game waits until it is shown"
+            }
+        }
+
+        /// Tells whether the player has closed the window.
+        ///
+        /// - Returns whether the window was closed.
+        pub fn closed(&mut self) -> bool {
+            self.window.close_requested()
+        }
+
+        /// Shows the title screen, with how to play and the best ten, until the player presses Space or Enter, or closes
+        /// the window.
+        ///
+        /// - `best`: the best ten, best first.
+        /// - Returns whether the player asked for a game; false when the window was closed.
+        pub async fn title(&mut self, best: &List<KeptScore>) -> bool {
+            {
+                // y: inject(window = me.window, forever = me.forever)
+                let window = &mut self.window;
+                let forever = &mut self.forever;
+                while !window.close_requested() { // y: #waiting, else #closed_at_once
+                    if pressed_go(&List::from(window.keys_pressed())) { // y: #starting
+                        return true;
+                    } else { // y: #idle
+                        draw_title(best, window);
+                        window.next_frame(forever).await; // y: region frame_shown is forever because "a hidden window shows no frames, and the title waits until it is shown"
+                    }
+                }
+                return false;
+            }
+        }
+
+        /// Shows how a game ended, and where its score stands among the best ten, until the player presses Space or
+        /// Enter, or closes the window.
+        ///
+        /// - `ended`: what the game ended with.
+        /// - `best`: the best ten to show, best first.
+        /// - `place`: where the game's score is among them, if it is.
+        /// - `warning`: what went wrong keeping the score, or nothing.
+        /// - Returns whether the window is still open.
+        pub async fn after(&mut self, ended: &Summary, best: &List<KeptScore>, place: Option<u32>, warning: &YString) -> bool {
+            {
+                // y: inject(window = me.window, forever = me.forever)
+                let window = &mut self.window;
+                let forever = &mut self.forever;
+                while !window.close_requested() { // y: #waiting, else #closed_at_once
+                    if pressed_go(&List::from(window.keys_pressed())) { // y: #going_on
+                        return true;
+                    } else { // y: #idle
+                        draw_standing(ended, best, place, warning, window);
+                        window.next_frame(forever).await; // y: region frame_shown is forever because "a hidden window shows no frames, and the scores wait until they are shown"
+                    }
+                }
+                return false;
+            }
+        }
+    }
+
+    /// The best ten as this computer keeps them, and nothing else that is stored.
+    pub struct BestTenStore {
+        pub kept: Store<KeptScore>,
+    }
+
+    impl BestTenStore {
+        /// Reads the kept scores, best first.
+        ///
+        /// - Returns the kept scores.
+        /// - Fails `Unreadable`: a kept score could not be read.
+        pub fn read(&mut self) -> Result<List<KeptScore>, BestTenError> {
+            let mut found = List::new();
+            for record in self.kept.read_all() { // y: #record, else #nothing_kept
+                match record {
+                    Ok(stored) => { // y: #stored.readable
+                        found.push(stored);
+                    }
+                    Err(stored) => { // y: #stored.unreadable
+                        return Err(BestTenError::Unreadable { failure: stored });
+                    }
+                }
+            }
+            Ok(List::from(list::sorted(&found)))
+        }
+
+        /// Keeps these scores, each under its place, and saves them.
+        ///
+        /// - `scores`: the scores to keep, best first.
+        /// - Fails `Unwritable`: the scores could not be saved.
+        pub fn write(&mut self, scores: &List<KeptScore>) -> Result<(), BestTenError> {
+            for &one in scores { // y: #one, else #none_to_keep
+                self.kept.put(&one);
+            }
+            match self.kept.save() {
+                Ok(_) => Ok(()), // y: #saved.done
+                Err(saved) => Err(BestTenError::Unwritable { error: saved }), // y: #saved.failed
+            }
+        }
+    }
+}
+
+/// The Y facet `drawing`: what the cockpit draws: the capability's own code, which holds the window.
+pub mod drawing {
+    use super::*;
+
+    /// Whether Space or Enter is among the keys pressed: what starts a game, and goes back to the title screen.
+    ///
+    /// - `pressed`: the keys pressed.
+    /// - Returns whether one of them is Space or Enter.
+    pub fn pressed_go(pressed: &List<Key>) -> bool {
+        pressed.contains(&Key::Space) || pressed.contains(&Key::Enter)
+    }
+
+    /// Draws a game: the rock, the shots, the ship while it is in the field, and the score, the wave and the ships left.
+    ///
+    /// - `game`: the game.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_game(game: &Game, window: &mut Window) {
+        window.clear(palette::SPACE);
+        draw_rocks(&game.rocks, window);
+        draw_shots(&game.shots, window);
+        window.write(&format!("Score {}   Wave {}   Ships {}", game.score, game.wave, game.spare), 16, 32, 28, palette::TEXT);
+        draw_ship_if_shown(game, window);
+    }
+
+    /// Draws every rock.
+    ///
+    /// - `rocks`: the rocks.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_rocks(rocks: &List<Rock>, window: &mut Window) {
+        for &one in rocks { // y: #one, else #no_rock
+            draw_rock(&one, window);
+        }
+    }
+
+    /// Draws every shot: a small dot.
+    ///
+    /// - `shots`: the shots.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_shots(shots: &List<Shot>, window: &mut Window) {
+        for &one in shots { // y: #one, else #no_shots
+            let round_i32: i32 = one.at.x.round() as i32;
+            let round_i32_2: i32 = one.at.y.round() as i32;
+            window.circle(round_i32, round_i32_2, 2, palette::SHOT);
+        }
+    }
+
+    /// Draws the ship, while it is in the field and not blinked out.
+    ///
+    /// - `game`: the game.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_ship_if_shown(game: &Game, window: &mut Window) {
+        if game.flying && shown_now(&game.ship) { // y: #aboard
+            draw_ship(&game.ship, window);
+        } else { // y: #unseen
+        }
+    }
+
+    /// Draws a rock: a disc of its size, with a darker core.
+    ///
+    /// - `rock`: the rock.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_rock(rock: &Rock, window: &mut Window) {
+        let round_i32: i32 = kind_of(rock.size).radius.round() as i32;
+        let radius = round_i32;
+        let round_i32_2: i32 = rock.at.x.round() as i32;
+        let x = round_i32_2;
+        let round_i32_3: i32 = rock.at.y.round() as i32;
+        let y = round_i32_3;
+        window.circle(x, y, radius, palette::ROCK);
+        window.circle(x, y, radius - 4, palette::ROCK_CORE);
+    }
+
+    /// Draws the ship: a triangle pointing the way it heads.
+    ///
+    /// - `ship`: the ship.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_ship(ship: &Ship, window: &mut Window) {
+        let k0_0_f64: f64 = 0.0;
+        let across = Vector { x: k0_0_f64 - ship.heading.y, y: ship.heading.x };
+        let k18_0_f64: f64 = 18.0;
+        let nose = plus(&ship.at, &scaled(&ship.heading, k18_0_f64));
+        let kneg12_0_f64: f64 = -12.0;
+        let back = plus(&ship.at, &scaled(&ship.heading, kneg12_0_f64));
+        let kneg11_0_f64: f64 = -11.0;
+        let left = plus(&back, &scaled(&across, kneg11_0_f64));
+        let k11_0_f64: f64 = 11.0;
+        let right = plus(&back, &scaled(&across, k11_0_f64));
+        edge(&nose, &left, window);
+        edge(&left, &right, window);
+        edge(&right, &nose, window);
+    }
+
+    /// Draws one edge of the ship.
+    ///
+    /// - `from`: where it starts.
+    /// - `to`: where it ends.
+    /// - `window`: the Y `injected` parameter.
+    pub fn edge(from: &Vector, to: &Vector, window: &mut Window) {
+        let round_i32: i32 = from.x.round() as i32;
+        let round_i32_2: i32 = from.y.round() as i32;
+        let round_i32_3: i32 = to.x.round() as i32;
+        let round_i32_4: i32 = to.y.round() as i32;
+        window.line(round_i32, round_i32_2, round_i32_3, round_i32_4, 2, palette::SHIP);
+    }
+
+    /// Whether a ship is drawn in this frame: a guarded ship blinks, four times a second.
+    ///
+    /// - `ship`: the ship.
+    /// - Returns whether it is drawn.
+    pub fn shown_now(ship: &Ship) -> bool {
+        let k0_0_f64: f64 = 0.0;
+        if ship.guarded > k0_0_f64 { // y: #guarded
+            let k8_0_f64: f64 = 8.0;
+            let round_i32: i32 = (ship.guarded * k8_0_f64).round() as i32;
+            round_i32 % 2 == 0
+        } else { // y: #unguarded
+            true
+        }
+    }
+
+    /// Draws the title screen: the name, how to play, and the best ten.
+    ///
+    /// - `best`: the best ten, best first.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_title(best: &List<KeptScore>, window: &mut Window) {
+        window.clear(palette::SPACE);
+        window.write("SHATTERBELT", 460, 160, 64, palette::TEXT);
+        window.write("Left and Right, or A and D, turn. Up or W thrusts. Space fires.", 300, 230, 26, palette::TEXT);
+        window.write("Press Space or Enter to launch.", 470, 280, 26, palette::MARKED);
+        draw_best(best, None, 360, window);
+    }
+
+    /// Draws how a game ended, and the best ten with its score marked.
+    ///
+    /// - `ended`: what the game ended with.
+    /// - `best`: the best ten to show, best first.
+    /// - `place`: where the game's score is among them, if it is.
+    /// - `warning`: what went wrong keeping the score, or nothing.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_standing(ended: &Summary, best: &List<KeptScore>, place: Option<u32>, warning: &YString, window: &mut Window) {
+        window.clear(palette::SPACE);
+        window.write("GAME OVER", 500, 160, 56, palette::TEXT);
+        window.write(&format!("Score {}, in wave {}. Press Space or Enter.", ended.score, ended.wave), 400, 220, 28, palette::TEXT);
+        window.write(warning.as_str(), 400, 260, 24, palette::MARKED);
+        draw_best(best, place, 320, window);
+    }
+
+    /// Draws the best ten, one line each, from a height down, marking one place.
+    ///
+    /// - `best`: the best ten, best first.
+    /// - `place`: the place to mark, if any.
+    /// - `top`: the height of the first line, in pixels from the top.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_best(best: &List<KeptScore>, place: Option<u32>, top: i32, window: &mut Window) {
+        let mut y = top;
+        for &one in best { // y: #one, else #none_kept
+            window.write(&format!("{}.  {}   wave {}", one.place, one.score, one.wave), 540, y, 26, shade_of(&one, place));
+            y += 32;
+        }
+    }
+
+    /// The colour a line of the best ten is written in: the place just won stands out.
+    ///
+    /// - `one`: the kept score.
+    /// - `place`: the place just won, if any.
+    /// - Returns the colour.
+    pub fn shade_of(one: &KeptScore, place: Option<u32>) -> Colour {
+        if place == Some(one.place) { // y: #won
+            palette::MARKED
+        } else { // y: #others
+            palette::TEXT
+        }
+    }
+}
+
+/// The Y facet `rules`: the rules of the belt: how a ship handles, how rock moves and breaks, and how waves, ships and points go.
+pub mod rules {
+    use super::*;
+
+    /// The field the game is flown in, in pixels.
+    pub mod field {
+        use super::*;
+
+        pub const WIDTH: f64 = 1280.0;
+
+        pub const HEIGHT: f64 = 800.0;
+    }
+
+    /// How a ship handles, and how it fires. A step is 1/60 s.
+    pub mod handling {
+        use super::*;
+
+        /// The length of a step, in seconds.
+        pub const STEP: f64 = 0.016666666666666666;
+
+        /// The cosine of the turn in one step: 4.4 radians a second, for a step.
+        pub const TURN_COSINE: f64 = 0.9973123159156969;
+
+        /// The sine of the turn in one step.
+        pub const TURN_SINE: f64 = 0.07326762260964392;
+
+        /// What thrust adds to the speed in a second, in pixels a second.
+        pub const THRUST: f64 = 340.0;
+
+        /// The fastest a ship flies, in pixels a second.
+        pub const TOP_SPEED: f64 = 430.0;
+
+        /// What the speed is multiplied by in a step without thrust: e^(-0.6/60).
+        pub const DRAG: f64 = 0.9900498337491681;
+
+        /// How far from its centre a ship is hit, in pixels.
+        pub const SHIP_RADIUS: f64 = 14.0;
+
+        /// How fast a shot flies, in pixels a second.
+        pub const SHOT_SPEED: f64 = 640.0;
+
+        /// How long a shot lasts, in seconds.
+        pub const SHOT_LIFE: f64 = 0.95;
+
+        /// The least time between two shots of fresh presses, in seconds.
+        pub const FRESH_FIRE: f64 = 0.1;
+
+        /// The time between two shots while Space is held, in seconds.
+        pub const HELD_FIRE: f64 = 0.24;
+
+        /// The most shots of one ship in flight.
+        pub const MOST_SHOTS: u32 = 5;
+    }
+
+    /// How the belt comes.
+    pub mod belt {
+        use super::*;
+
+        /// How many large rocks wave 1 has.
+        pub const FIRST_ROCKS: u32 = 4;
+
+        /// The most large rocks a wave has.
+        pub const MOST_ROCKS: u32 = 14;
+
+        /// The least distance from the ship a rock appears at, in pixels.
+        pub const CLEAR_DISTANCE: f64 = 240.0;
+
+        /// How long after launch wave 1 comes, in seconds.
+        pub const FIRST_DELAY: f64 = 1.5;
+
+        /// How long after a wave is cleared the next comes, in seconds.
+        pub const NEXT_DELAY: f64 = 2.5;
+    }
+
+    /// How a pilot's ships go.
+    pub mod lives {
+        use super::*;
+
+        /// The ships a game starts with.
+        pub const SHIPS: u32 = 3;
+
+        /// How long a lost ship takes to come back, in seconds.
+        pub const BACK_AFTER: f64 = 2.0;
+
+        /// How long nothing can hurt a new ship, in seconds.
+        pub const GUARDED_FOR: f64 = 3.0;
+
+        /// The points that earn another ship.
+        pub const EXTRA_EVERY: u32 = 10000;
+    }
+
+    /// The sizes of rock.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum RockSize {
+        Large,
+        Medium,
+        Small,
+    }
+
+    /// A point or a velocity in the field: in pixels, or in pixels a second, x to the right and y down.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct Vector {
+        pub(super) x: f64,
+        pub(super) y: f64,
+    }
+
+    /// What a size of rock is like.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct RockKind {
+        pub(super) radius: f64,
+        pub(super) worth: u32,
+        pub(super) speed: f64,
+    }
+
+    /// A rock in the belt.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct Rock {
+        pub(super) at: Vector,
+        pub(super) velocity: Vector,
+        pub(super) size: RockSize,
+    }
+
+    /// A shot in flight.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct Shot {
+        pub(super) at: Vector,
+        pub(super) velocity: Vector,
+        pub(super) left: f64,
+    }
+
+    /// A ship.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct Ship {
+        pub(super) at: Vector,
+        pub(super) velocity: Vector,
+        pub(super) heading: Vector,
+        pub(super) guarded: f64,
+    }
+
+    /// What the pilot holds down in a step.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct Controls {
+        pub(super) left: bool,
+        pub(super) right: bool,
+        pub(super) thrust: bool,
+        pub(super) fire: bool,
+    }
+
+    /// The game's own source of random numbers: a Park and Miller generator, which gives the same numbers on every
+    /// machine.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    pub struct Dice {
+        pub(super) state: u64,
+    }
+
+    /// A game in progress.
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct Game {
+        pub(super) seed: u64,
+        pub(super) dice: Dice,
+        pub(super) ship: Ship,
+        pub(super) flying: bool,
+        pub(super) spare: u32,
+        pub(super) score: u32,
+        pub(super) next_extra: u32,
+        pub(super) wave: u32,
+        pub(super) wave_due: bool,
+        pub(super) wave_in: f64,
+        pub(super) coming_back: bool,
+        pub(super) back_in: f64,
+        pub(super) since_shot: f64,
+        pub(super) trigger_held: bool,
+        pub(super) shots: List<Shot>,
+        pub(super) rocks: List<Rock>,
+        pub(super) over: bool,
+    }
+
+    /// A new game from a seed: wave 1 is 1.5 s away, the ship is at the centre, and two more ships are waiting.
+    ///
+    /// - `seed`: the seed, from 1 to 2,147,483,646.
+    /// - Returns the game.
+    pub fn new_game(seed: u64) -> Game {
+        let k0_0_f64: f64 = 0.0;
+        let k1_0_f64: f64 = 1.0;
+        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, shots: List::new(), rocks: List::new(), over: false }
+    }
+
+    /// A new ship: at the centre, still, pointing up, and guarded.
+    ///
+    /// - Returns the ship.
+    pub fn new_ship() -> Ship {
+        let k2_0_f64: f64 = 2.0;
+        let k2_0_f64_2: f64 = 2.0;
+        let k0_0_f64: f64 = 0.0;
+        let k0_0_f64_2: f64 = 0.0;
+        let k0_0_f64_3: f64 = 0.0;
+        let kneg1_0_f64: f64 = -1.0;
+        Ship { at: Vector { x: field::WIDTH / k2_0_f64, y: field::HEIGHT / k2_0_f64_2 }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, heading: Vector { x: k0_0_f64_3, y: kneg1_0_f64 }, guarded: lives::GUARDED_FOR }
+    }
+
+    /// What the pilot holds down, from the keys held: Left or A, Right or D, Up or W, and Space.
+    ///
+    /// - `held`: the keys held.
+    /// - Returns the controls.
+    pub fn controls_from(held: &List<Key>) -> Controls {
+        Controls { left: either(held, Key::Left, Key::A), right: either(held, Key::Right, Key::D), thrust: either(held, Key::Up, Key::W), fire: held.contains(&Key::Space) }
+    }
+
+    /// Whether either of two keys is held.
+    ///
+    /// - `held`: the keys held.
+    /// - `one`: a key.
+    /// - `other`: another key.
+    /// - Returns whether one of them is held.
+    pub fn either(held: &List<Key>, one: Key, other: Key) -> bool {
+        held.contains(&one) || held.contains(&other)
+    }
+
+    /// Moves a game on by one step: the ship handles, fires, and moves; the shots and the rock move; shots break rock,
+    /// rock breaks the ship; and lost ships and new waves come when they are due.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `controls`: what the pilot holds down in this step.
+    pub fn advance(game: &mut Game, controls: &Controls) {
+        require(!game.over, "game::advance#playing");
+        steer(game, controls);
+        fire(game, controls);
+        drift(game);
+        shoot_rocks(game);
+        ram_rocks(game);
+        bring_back(game);
+        clear_wave(game);
+        start_wave_when_due(game);
+    }
+
+    /// Turns, thrusts and moves the ship, if it is in the field.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `controls`: what the pilot holds down.
+    pub fn steer(game: &mut Game, controls: &Controls) {
+        if game.flying { // y: #aboard
+            game.ship = handled(&game.ship, controls);
+        } else { // y: #waiting
+        }
+    }
+
+    /// A ship one step on: turned, thrust or slowed, moved across edges that wrap, and a step less guarded.
+    ///
+    /// - `before`: the ship.
+    /// - `controls`: what the pilot holds down.
+    /// - Returns the ship a step on.
+    pub fn handled(before: &Ship, controls: &Controls) -> Ship {
+        let heading = turned_right(&turned_left(&before.heading, controls.left), controls.right);
+        let velocity = thrusted(&before.velocity, &heading, controls.thrust);
+        let k0_0_f64: f64 = 0.0;
+        Ship { at: wrapped(&plus(&before.at, &scaled(&velocity, handling::STEP))), velocity, heading, guarded: (before.guarded - handling::STEP).max(k0_0_f64) }
+    }
+
+    /// A heading turned left by a step's turn, when the pilot turns left.
+    ///
+    /// - `heading`: the way the ship points.
+    /// - `turning`: whether the pilot turns left.
+    /// - Returns the way it points after the step.
+    pub fn turned_left(heading: &Vector, turning: bool) -> Vector {
+        if turning { // y: #left
+            let c = handling::TURN_COSINE;
+            let s = handling::TURN_SINE;
+            unit(&Vector { x: heading.x * c + heading.y * s, y: heading.y * c - heading.x * s })
+        } else { // y: #straight
+            *heading
+        }
+    }
+
+    /// A heading turned right by a step's turn, when the pilot turns right.
+    ///
+    /// - `heading`: the way the ship points.
+    /// - `turning`: whether the pilot turns right.
+    /// - Returns the way it points after the step.
+    pub fn turned_right(heading: &Vector, turning: bool) -> Vector {
+        if turning { // y: #right
+            let c = handling::TURN_COSINE;
+            let s = handling::TURN_SINE;
+            unit(&Vector { x: heading.x * c - heading.y * s, y: heading.y * c + heading.x * s })
+        } else { // y: #straight
+            *heading
+        }
+    }
+
+    /// A ship's velocity after a step: thrust adds to it, up to the top speed; without thrust it slows.
+    ///
+    /// - `velocity`: the velocity.
+    /// - `heading`: the way the ship points.
+    /// - `thrusting`: whether the pilot thrusts.
+    /// - Returns the velocity after the step.
+    pub fn thrusted(velocity: &Vector, heading: &Vector, thrusting: bool) -> Vector {
+        if thrusting { // y: #pushing
+            capped(&plus(velocity, &scaled(heading, handling::THRUST * handling::STEP)))
+        } else { // y: #coasting
+            scaled(velocity, handling::DRAG)
+        }
+    }
+
+    /// A velocity no faster than the top speed.
+    ///
+    /// - `velocity`: the velocity.
+    /// - Returns the velocity, slowed to the top speed if it is faster.
+    pub fn capped(velocity: &Vector) -> Vector {
+        let speed = length(velocity);
+        if speed > handling::TOP_SPEED { // y: #too_fast
+            scaled(velocity, handling::TOP_SPEED / speed)
+        } else { // y: #within
+            *velocity
+        }
+    }
+
+    /// Fires a shot when Space is held and the ship may fire.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `controls`: what the pilot holds down.
+    pub fn fire(game: &mut Game, controls: &Controls) {
+        if controls.fire && may_shoot(game) { // y: #shooting
+            game.shots.push(shot_from(&game.ship));
+            let k0_0_f64: f64 = 0.0;
+            game.since_shot = k0_0_f64;
+        } else { // y: #holding_fire
+            game.since_shot += handling::STEP;
+        }
+        game.trigger_held = controls.fire;
+    }
+
+    /// Whether the ship may fire in this step: it is in the field, has fewer than five shots in flight, and has waited
+    /// long enough since its last.
+    ///
+    /// - `game`: the game.
+    /// - Returns whether it may.
+    pub fn may_shoot(game: &Game) -> bool {
+        let waited = game.since_shot + handling::STEP;
+        game.flying && waited >= reload_time(game.trigger_held) && list::count(&game.shots) < handling::MOST_SHOTS
+    }
+
+    /// How long a ship waits between two shots: less for a fresh press than while Space is held.
+    ///
+    /// - `held`: whether Space was held in the step before.
+    /// - Returns the time between shots, in seconds.
+    pub fn reload_time(held: bool) -> f64 {
+        if held { // y: #holding
+            handling::HELD_FIRE
+        } else { // y: #pressed
+            handling::FRESH_FIRE
+        }
+    }
+
+    /// A shot fired from a ship: from its nose, forward.
+    ///
+    /// - `ship`: the ship.
+    /// - Returns the shot.
+    pub fn shot_from(ship: &Ship) -> Shot {
+        Shot { at: plus(&ship.at, &scaled(&ship.heading, handling::SHIP_RADIUS)), velocity: scaled(&ship.heading, handling::SHOT_SPEED), left: handling::SHOT_LIFE }
+    }
+
+    /// Moves the shots and the rock a step on, across edges that wrap; shots whose time is up are gone.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn drift(game: &mut Game) {
+        game.shots = flown(&game.shots);
+        game.rocks = drifted(&game.rocks);
+    }
+
+    /// Shots a step on, without those whose time is up.
+    ///
+    /// - `shots`: the shots.
+    /// - Returns the shots still flying.
+    pub fn flown(shots: &List<Shot>) -> List<Shot> {
+        let mut kept: List<Shot> = List::new();
+        for &one in shots { // y: #one, else #no_shots
+            let moved = Shot { at: wrapped(&plus(&one.at, &scaled(&one.velocity, handling::STEP))), velocity: one.velocity, left: one.left - handling::STEP };
+            let k0_0_f64: f64 = 0.0;
+            if moved.left <= k0_0_f64 { // y: #spent
+                continue;
+            } else { // y: #lasting
+                kept.push(moved);
+            }
+        }
+        kept
+    }
+
+    /// Rocks a step on.
+    ///
+    /// - `rocks`: the rocks.
+    /// - Returns the rocks moved.
+    pub fn drifted(rocks: &List<Rock>) -> List<Rock> {
+        let mut out: List<Rock> = List::new();
+        for &one in rocks { // y: #one, else #no_rock
+            out.push(Rock { at: wrapped(&plus(&one.at, &scaled(&one.velocity, handling::STEP))), velocity: one.velocity, size: one.size });
+        }
+        out
+    }
+
+    /// Breaks every rock a shot touches, and uses the shots up.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn shoot_rocks(game: &mut Game) {
+        let rocks = game.rocks.clone(); // y: a copy, because `game.rocks` is replaced while `rocks` is read
+        game.rocks = List::new();
+        for &one in &rocks { // y: #one, else #no_rock
+            if touched_by(&game.shots, &one) { // y: #struck
+                game.shots = missing(&game.shots, &one);
+                break_up(game, &one);
+            } else { // y: #missed
+                game.rocks.push(one);
+            }
+        }
+    }
+
+    /// Whether any of the shots touches a rock.
+    ///
+    /// - `shots`: the shots.
+    /// - `rock`: the rock.
+    /// - Returns whether one does.
+    pub fn touched_by(shots: &List<Shot>, rock: &Rock) -> bool {
+        for &one in shots { // y: #one, else #no_shots
+            let k0_0_f64: f64 = 0.0;
+            if within_reach(&one.at, rock, k0_0_f64) { // y: #hit
+                return true;
+            } else { // y: #passed
+                continue;
+            }
+        }
+        false
+    }
+
+    /// The shots that do not touch a rock.
+    ///
+    /// - `shots`: the shots.
+    /// - `rock`: the rock.
+    /// - Returns the shots that miss it.
+    pub fn missing(shots: &List<Shot>, rock: &Rock) -> List<Shot> {
+        let mut kept: List<Shot> = List::new();
+        for &one in shots { // y: #one, else #no_shots
+            let k0_0_f64: f64 = 0.0;
+            if within_reach(&one.at, rock, k0_0_f64) { // y: #hit
+                continue;
+            } else { // y: #passed
+                kept.push(one);
+            }
+        }
+        kept
+    }
+
+    /// Whether a point is within a rock, or within a distance of its edge.
+    ///
+    /// - `point`: the point.
+    /// - `rock`: the rock.
+    /// - `margin`: how far outside its edge still counts, in pixels.
+    /// - Returns whether the point is that close.
+    pub fn within_reach(point: &Vector, rock: &Rock, margin: f64) -> bool {
+        distance(point, &rock.at) < kind_of(rock.size).radius + margin
+    }
+
+    /// Breaks a rock: its worth is scored, and its pieces join the belt.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `rock`: the rock broken.
+    pub fn break_up(game: &mut Game, rock: &Rock) {
+        game.score += kind_of(rock.size).worth;
+        award_ships(game);
+        let pieces = pieces_of(game, rock);
+        game.rocks.extend(pieces);
+    }
+
+    /// The pieces a broken rock leaves: a large one two medium, a medium one two small, and a small one nothing.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - `rock`: the rock broken.
+    /// - Returns the pieces, flying off in random directions.
+    pub fn pieces_of(game: &mut Game, rock: &Rock) -> List<Rock> {
+        match rock.size {
+            RockSize::Large => list![piece(game, rock.at, RockSize::Medium), piece(game, rock.at, RockSize::Medium)], // y: #broken.large
+            RockSize::Medium => list![piece(game, rock.at, RockSize::Small), piece(game, rock.at, RockSize::Small)], // y: #broken.medium
+            _ => List::new(), // y: #broken.small
+        }
+    }
+
+    /// A new rock of a size at a point, flying off in a random direction, at up to half again its size's least speed.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - `at`: where the rock is.
+    /// - `size`: its size.
+    /// - Returns the rock.
+    pub fn piece(game: &mut Game, at: Vector, size: RockSize) -> Rock {
+        let k1_0_f64: f64 = 1.0;
+        let k0_5_f64: f64 = 0.5;
+        let speed = kind_of(size).speed * (k1_0_f64 + k0_5_f64 * rolled(game));
+        Rock { at, velocity: scaled(&random_direction(game), speed), size }
+    }
+
+    /// What a size of rock is like: large rock is slow, and small rock fast and worth the most.
+    ///
+    /// - `size`: the size.
+    /// - Returns its radius, worth and speed.
+    pub fn kind_of(size: RockSize) -> RockKind {
+        match size {
+            RockSize::Large => { let k46_0_f64: f64 = 46.0; let k40_0_f64: f64 = 40.0; RockKind { radius: k46_0_f64, worth: 25, speed: k40_0_f64 } }, // y: #sized.large
+            RockSize::Medium => { let k24_0_f64: f64 = 24.0; let k70_0_f64: f64 = 70.0; RockKind { radius: k24_0_f64, worth: 60, speed: k70_0_f64 } }, // y: #sized.medium
+            _ => { let k12_0_f64: f64 = 12.0; let k100_0_f64: f64 = 100.0; RockKind { radius: k12_0_f64, worth: 120, speed: k100_0_f64 } }, // y: #sized.small
+        }
+    }
+
+    /// Earns another ship for every 10,000 points.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn award_ships(game: &mut Game) {
+        if game.score >= game.next_extra { // y: #earned
+            game.spare += 1;
+            game.next_extra += lives::EXTRA_EVERY;
+        } else { // y: #not_yet
+        }
+    }
+
+    /// Loses the ship to a rock that touches it, unless it is still guarded.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn ram_rocks(game: &mut Game) {
+        if game.flying && { let k0_0_f64: f64 = 0.0; game.ship.guarded <= k0_0_f64 } { // y: #exposed
+            crash(game);
+        } else { // y: #safe
+        }
+    }
+
+    /// Loses the ship to the first rock that touches it, which breaks as if shot.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn crash(game: &mut Game) {
+        let rocks = game.rocks.clone(); // y: a copy, because `game.rocks` is replaced while `rocks` is read
+        game.rocks = List::new();
+        for &one in &rocks { // y: #one, else #no_rock
+            if game.flying && within_reach(&game.ship.at, &one, handling::SHIP_RADIUS) { // y: #rammed
+                lose_ship(game);
+                break_up(game, &one);
+            } else { // y: #clear
+                game.rocks.push(one);
+            }
+        }
+    }
+
+    /// Takes the ship out of the field: another comes back 2 s later if one is left, and otherwise the game is over.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn lose_ship(game: &mut Game) {
+        game.flying = false;
+        if game.spare > 0 { // y: #spare_left
+            game.spare -= 1;
+            game.coming_back = true;
+            game.back_in = lives::BACK_AFTER;
+        } else { // y: #last
+            game.over = true;
+        }
+    }
+
+    /// Brings a lost ship back at the centre, when it is due.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn bring_back(game: &mut Game) {
+        if game.coming_back { // y: #returning
+            game.back_in -= handling::STEP;
+            let k0_0_f64: f64 = 0.0;
+            if game.back_in <= k0_0_f64 { // y: #due
+                game.coming_back = false;
+                game.flying = true;
+                game.ship = new_ship();
+            } else { // y: #not_yet
+            }
+        } else { // y: #in_the_field
+        }
+    }
+
+    /// When no rock is left and no wave is on its way, the next wave is due 2.5 s later.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn clear_wave(game: &mut Game) {
+        if game.rocks.is_empty() && !game.wave_due { // y: #cleared
+            game.wave_due = true;
+            game.wave_in = belt::NEXT_DELAY;
+        } else { // y: #rock_left
+        }
+    }
+
+    /// Starts the wave on its way, when it is due.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn start_wave_when_due(game: &mut Game) {
+        if game.wave_due { // y: #coming
+            game.wave_in -= handling::STEP;
+            let k0_0_f64: f64 = 0.0;
+            if game.wave_in <= k0_0_f64 { // y: #due
+                game.wave_due = false;
+                game.wave += 1;
+                let made = new_rocks(game, rocks_in_wave(game.wave));
+                game.rocks.extend(made);
+            } else { // y: #not_yet
+            }
+        } else { // y: #none_coming
+        }
+    }
+
+    /// How many large rocks a wave has: four in wave 1, and one more each wave, up to fourteen.
+    ///
+    /// - `wave`: the wave, from 1.
+    /// - Returns the large rocks.
+    pub fn rocks_in_wave(wave: u32) -> u32 {
+        (belt::FIRST_ROCKS + wave - 1).min(belt::MOST_ROCKS)
+    }
+
+    /// New large rocks at the edges of the field.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - `count`: how many.
+    /// - Returns the rocks.
+    pub fn new_rocks(game: &mut Game, count: u32) -> List<Rock> {
+        let mut out: List<Rock> = List::new();
+        for each in 0..count { // y: #each, else #none
+            let spot = edge_spot(game);
+            out.push(piece(game, clear_of(&spot, &game.ship.at), RockSize::Large));
+        }
+        out
+    }
+
+    /// A random point on the top or the left edge of the field.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - Returns the point.
+    pub fn edge_spot(game: &mut Game) -> Vector {
+        let along = rolled(game);
+        let k0_5_f64: f64 = 0.5;
+        if rolled(game) < k0_5_f64 { // y: #top
+            let k0_0_f64: f64 = 0.0;
+            Vector { x: along * field::WIDTH, y: k0_0_f64 }
+        } else { // y: #left
+            let k0_0_f64_2: f64 = 0.0;
+            Vector { x: k0_0_f64_2, y: along * field::HEIGHT }
+        }
+    }
+
+    /// A point on an edge where a rock may appear: the one given, unless it is within 240 pixels of the ship; then the
+    /// point on the top edge half the field across from the ship.
+    ///
+    /// - `spot`: the point.
+    /// - `ship`: where the ship is.
+    /// - Returns where the rock appears.
+    pub fn clear_of(spot: &Vector, ship: &Vector) -> Vector {
+        if distance(spot, ship) < belt::CLEAR_DISTANCE { // y: #too_close
+            let k2_0_f64: f64 = 2.0;
+            let k0_0_f64: f64 = 0.0;
+            Vector { x: wrapped_across(ship.x + field::WIDTH / k2_0_f64, field::WIDTH), y: k0_0_f64 }
+        } else { // y: #far_enough
+            *spot
+        }
+    }
+
+    /// A random direction.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - Returns a vector of length 1.
+    pub fn random_direction(game: &mut Game) -> Vector {
+        let k2_0_f64: f64 = 2.0;
+        let k1_0_f64: f64 = 1.0;
+        let across = rolled(game) * k2_0_f64 - k1_0_f64;
+        let k1_0_f64_2: f64 = 1.0;
+        let down = (k1_0_f64_2 - across * across).sqrt();
+        let k0_5_f64: f64 = 0.5;
+        if rolled(game) < k0_5_f64 { // y: #upward
+            let k0_0_f64: f64 = 0.0;
+            Vector { x: across, y: k0_0_f64 - down }
+        } else { // y: #downward
+            Vector { x: across, y: down }
+        }
+    }
+
+    /// Rolls the game's dice: a number from 0 up to 1, and the dice moved on.
+    ///
+    /// - `game`: the game, whose dice move on.
+    /// - Returns the number.
+    pub fn rolled(game: &mut Game) -> f64 {
+        let next = game.dice.state * 48271 % 2147483647;
+        game.dice = Dice { state: next };
+        let value_f64: f64 = (next - 1) as f64;
+        let k2147483646_0_f64: f64 = 2147483646.0;
+        value_f64 / k2147483646_0_f64
+    }
+
+    /// A point in the field: one past an edge comes back at the opposite one.
+    ///
+    /// - `point`: the point.
+    /// - Returns the point in the field.
+    pub fn wrapped(point: &Vector) -> Vector {
+        Vector { x: wrapped_across(point.x, field::WIDTH), y: wrapped_across(point.y, field::HEIGHT) }
+    }
+
+    /// A position along one side of the field, wrapped into it.
+    ///
+    /// - `value`: the position.
+    /// - `size`: the side's length.
+    /// - Returns the position from 0 up to the side's length.
+    pub fn wrapped_across(value: f64, size: f64) -> f64 {
+        let beyond = value;
+        let k0_0_f64: f64 = 0.0;
+        if beyond < k0_0_f64 { // y: #beyond.before
+            beyond + size
+        } else if beyond >= size { // y: #beyond.after
+            beyond - size
+        } else { // y: #beyond.within
+            beyond
+        }
+    }
+
+    /// The sum of two vectors.
+    ///
+    /// - `a`: one.
+    /// - `b`: the other.
+    /// - Returns their sum.
+    pub fn plus(a: &Vector, b: &Vector) -> Vector {
+        Vector { x: a.x + b.x, y: a.y + b.y }
+    }
+
+    /// A vector multiplied by a number.
+    ///
+    /// - `v`: the vector.
+    /// - `by`: the number.
+    /// - Returns the vector, that many times as long.
+    pub fn scaled(v: &Vector, by: f64) -> Vector {
+        Vector { x: v.x * by, y: v.y * by }
+    }
+
+    /// How long a vector is.
+    ///
+    /// - `v`: the vector.
+    /// - Returns its length.
+    pub fn length(v: &Vector) -> f64 {
+        (v.x * v.x + v.y * v.y).sqrt()
+    }
+
+    /// A vector of length 1, the same way as one that is longer than nothing.
+    ///
+    /// - `v`: the vector.
+    /// - Returns the vector of length 1.
+    pub fn unit(v: &Vector) -> Vector {
+        let k1_0_f64: f64 = 1.0;
+        scaled(v, k1_0_f64 / length(v))
+    }
+
+    /// The distance between two points, straight across the field.
+    ///
+    /// - `a`: one.
+    /// - `b`: the other.
+    /// - Returns the distance, in pixels.
+    pub fn distance(a: &Vector, b: &Vector) -> f64 {
+        length(&Vector { x: a.x - b.x, y: a.y - b.y })
+    }
+}
+
+/// The Y facet `flight`: flying one game alone.
+pub mod flight {
+    use super::*;
+
+    /// What a game ended with.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    pub struct Summary {
+        pub(super) score: u32,
+        pub(super) wave: u32,
+    }
+
+    /// Why a game ended before its last ship was lost.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum FlightEnd {
+        WindowClosed,
+    }
+
+    /// A game just started, and the player who now flies it.
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct Launched {
+        pub(super) game: Game,
+        pub(super) pilot: Acting,
+    }
+
+    /// Starts a game alone, from a new seed: wave 1 comes 1.5 s later, with three ships and no score.
+    ///
+    /// - `onlooker`, `random`: the Y `injected` parameters.
+    /// - Returns the new game and its pilot.
+    pub fn launch(onlooker: &mut Acting, random: &mut Random) -> Launched {
+        let index_below_u64: u64 = random.index_below(2147483646) as u64;
+        let seed = index_below_u64 + 1;
+        Launched { game: new_game(seed), pilot: onlooker.turned_into("player.pilot") }
+    }
+
+    /// Flies a game, a step of 1/60 s at a time, each step drawn, until every ship is lost.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `pilot`, `cockpit`: the Y `injected` parameters.
+    /// - Returns what the game ended with.
+    /// - Fails `WindowClosed`: the window was closed during the game.
+    pub async fn fly(game: &mut Game, pilot: &mut Acting, cockpit: &mut Cockpit) -> Result<Summary, FlightEnd> {
+        let mut last_step = cockpit.now();
+        while !game.over { // y: #going, else #over_already
+            if cockpit.closed() { // y: #closed
+                return Err(FlightEnd::WindowClosed);
+            } else { // y: #open
+                let held = controls_from(&cockpit.keys_held());
+                last_step = catch_up(game, &held, last_step, cockpit.now());
+                cockpit.show(game).await;
+            }
+        }
+        Ok(Summary { score: game.score, wave: game.wave })
+    }
+
+    /// Moves a game on one step for each step time that has passed since its last step, so that a slow frame does not
+    /// slow the game.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `held`: what the pilot holds down.
+    /// - `last_step`: when the game last stepped.
+    /// - `now`: the time now.
+    /// - Returns when the game last stepped once it has caught up.
+    pub fn catch_up(game: &mut Game, held: &Controls, last_step: Instant, now: Instant) -> Instant {
+        let mut step = last_step;
+        while !game.over && now - step >= pacing::STEP_TIME { // y: #due, else #not_due
+            advance(game, held);
+            step += pacing::STEP_TIME;
+        }
+        step
+    }
+}
+
+/// The Y facet `scores`: the best ten, as this computer keeps them.
+pub mod scores {
+    use super::*;
+
+    /// A score as kept, version 1.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    pub struct KeptScore {
+        pub(super) place: u32,
+        pub(super) score: u32,
+        pub(super) wave: u32,
+    }
+
+    /// How a `kept_score` is stored: by its `place`, its other fields separated by `;`, and each earlier version read and migrated.
+    impl Schema for KeptScore {
+        const NAME: &'static str = "kept_score";
+        const VERSION: u32 = 1;
+
+        fn key(&self) -> String {
+            self.place.to_string()
+        }
+
+        fn encode(&self) -> String {
+            [self.score.to_string(), self.wave.to_string()].join(";")
+        }
+
+        fn decode(key: &str, version: u32, text: &str) -> Result<Self, String> {
+            let place = key.parse().map_err(|_| format!("`{key}` is not a place"))?;
+            let fields = text.split(';').collect::<Vec<&str>>();
+            match (version, fields.as_slice()) {
+                (1, [score_text, wave_text]) => {
+                    let score = score_text.parse().map_err(|_| format!("`{score_text}` is not a score"))?;
+                    let wave = wave_text.parse().map_err(|_| format!("`{wave_text}` is not a wave"))?;
+                    Ok(KeptScore { place, score, wave })
+                }
+                _ => Err(format!("not a kept_score of version {version}")),
+            }
+        }
+    }
+
+    /// Why the best ten could not be used.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub enum BestTenError {
+        Unreadable { failure: RecordFailure },
+        Unwritable { error: StoreError },
+    }
+
+    /// Y's `or fail` on a `StoreError` converts through `BestTenError`'s one case that carries it (Y § 3.4).
+    impl From<StoreError> for BestTenError {
+        fn from(error: StoreError) -> BestTenError {
+            BestTenError::Unwritable { error }
+        }
+    }
+
+    /// The best ten after a game, and where the game's score is among them.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct Standing {
+        pub(super) best: List<KeptScore>,
+        pub(super) place: Option<u32>,
+    }
+
+    /// Reads the best ten, best first, to show on the title screen.
+    ///
+    /// - `onlooker`, `store`: the Y `injected` parameters.
+    /// - Returns the best ten, best first.
+    /// - Fails `Unreadable`: a kept score could not be read.
+    pub fn show_best(onlooker: &mut Acting, store: &mut BestTenStore) -> Result<List<KeptScore>, BestTenError> {
+        let best = store.read()?;
+        Ok(best)
+    }
+
+    /// Keeps a game's score among the best ten, if it is above zero and beats the tenth best, and gives the best ten with
+    /// its place among them.
+    ///
+    /// - `ended`: what the game ended with.
+    /// - `pilot`, `store`: the Y `injected` parameters.
+    /// - Returns the best ten after the game, and the score's place among them.
+    /// - Fails `Unreadable`: a kept score could not be read.
+    /// - Fails `Unwritable`: the best ten could not be written.
+    pub fn keep_score(ended: &Summary, pilot: &mut Acting, store: &mut BestTenStore) -> Result<Standing, BestTenError> {
+        let best = store.read()?;
+        let now = placed(best, ended);
+        if now.place.is_some() { // y: #improved
+            store.write(&now.best)?;
+            Ok(now)
+        } else { // y: #unchanged
+            Ok(now)
+        }
+    }
+}
+
+/// The Y facet `ranking`: where a score stands among the best ten.
+pub mod ranking {
+    use super::*;
+
+    /// The best ten after a game: with its score in its place, if it is above zero and beats the tenth best or fewer
+    /// than ten are kept.
+    ///
+    /// - `best`: the best ten before the game, best first.
+    /// - `ended`: what the game ended with.
+    /// - Returns the best ten after it, and the score's place among them.
+    pub fn placed(best: List<KeptScore>, ended: &Summary) -> Standing {
+        let position = place_among(&best, ended.score);
+        if ended.score > 0 && position <= 10 { // y: #kept
+            Standing { best: inserted(&best, position, ended), place: Some(position) }
+        } else { // y: #not_kept
+            Standing { best, place: None }
+        }
+    }
+
+    /// The place a score would take among the best ten: below every kept score as good or better, so that a tie places
+    /// it below the older one.
+    ///
+    /// - `best`: the best ten, best first.
+    /// - `score`: the score.
+    /// - Returns its place, from 1.
+    pub fn place_among(best: &List<KeptScore>, score: u32) -> u32 {
+        let mut place = 1;
+        for &one in best { // y: #one, else #none_kept
+            if one.score >= score { // y: #ahead
+                place += 1;
+            } else { // y: #behind
+                continue;
+            }
+        }
+        place
+    }
+
+    /// The best ten with a game's score put in at its place: those below move down one, and the eleventh drops out.
+    ///
+    /// - `best`: the best ten, best first.
+    /// - `position`: the game's place.
+    /// - `ended`: what the game ended with.
+    /// - Returns the best ten, best first.
+    pub fn inserted(best: &List<KeptScore>, position: u32, ended: &Summary) -> List<KeptScore> {
+        let mut out = List::new();
+        for &one in best { // y: #one, else #none_kept
+            let moved = KeptScore { place: moved_down(one.place, position), score: one.score, wave: one.wave };
+            if moved.place <= 10 { // y: #within
+                out.push(moved);
+            } else { // y: #dropped
+                continue;
+            }
+        }
+        out.push(KeptScore { place: position, score: ended.score, wave: ended.wave });
+        List::from(list::sorted(&out))
+    }
+
+    /// A kept score's place once a new score is put in: one lower if it is at the new score's place or below.
+    ///
+    /// - `place`: the kept score's place.
+    /// - `position`: the new score's place.
+    /// - Returns its place after.
+    pub fn moved_down(place: u32, position: u32) -> u32 {
+        if place >= position { // y: #below
+            place + 1
+        } else { // y: #above
+            place
+        }
+    }
+}
+
+/// The Y facet `session`: playing in a window: the title screen, a game, and its score, one after another until the window is closed. What strings the use cases together at the touchpoint; `main` calls it.
+pub mod session {
+    use super::*;
+
+    /// Plays Shatterbelt in a window, one game after another, until the window is closed.
+    ///
+    /// - `onlooker`, `cockpit`, `store`, `random`: the Y `injected` parameters.
+    pub async fn play(onlooker: &mut Acting, cockpit: &mut Cockpit, store: &mut BestTenStore, random: &mut Random) {
+        let mut open = true;
+        while open { // y: #again
+            open = one_round(onlooker, cockpit, store, random).await;
+        }
+    }
+
+    /// The title screen, and a game if the player asks for one.
+    ///
+    /// - `onlooker`, `cockpit`, `store`, `random`: the Y `injected` parameters.
+    /// - Returns whether the window is still open.
+    pub async fn one_round(onlooker: &mut Acting, cockpit: &mut Cockpit, store: &mut BestTenStore, random: &mut Random) -> bool {
+        let best = best_or_nothing(onlooker, store);
+        if cockpit.title(&best).await { // y: #asked
+            one_game(onlooker, cockpit, store, random).await
+        } else { // y: #closed
+            false
+        }
+    }
+
+    /// The best ten for the title screen; none when they could not be read, and games play as usual.
+    ///
+    /// - `onlooker`, `store`: the Y `injected` parameters.
+    /// - Returns the best ten, best first.
+    pub fn best_or_nothing(onlooker: &mut Acting, store: &mut BestTenStore) -> List<KeptScore> {
+        match show_best(onlooker, store) {
+            Ok(read) => read, // y: #read.shown
+            Err(_) => List::new(), // y: #read.unreadable
+        }
+    }
+
+    /// Launches a game, flies it, and keeps its score.
+    ///
+    /// - `onlooker`, `cockpit`, `store`, `random`: the Y `injected` parameters.
+    /// - Returns whether the window is still open.
+    pub async fn one_game(onlooker: &mut Acting, cockpit: &mut Cockpit, store: &mut BestTenStore, random: &mut Random) -> bool {
+        let started = launch(onlooker, random);
+        let mut game = started.game;
+        let pilot = started.pilot;
+        {
+            // y: inject(pilot = pilot)
+            let mut pilot = pilot;
+            match fly(&mut game, &mut pilot, cockpit).await {
+                Ok(flown) => { // y: #flown.over
+                    return afterwards(&flown, &mut pilot, cockpit, store).await;
+                }
+                Err(_) => { // y: #flown.closed
+                    return false;
+                }
+            }
+        }
+    }
+
+    /// Keeps a game's score, and shows where it stands; when the best ten could not be read or written, the score is
+    /// shown alone, and the pilot is told why.
+    ///
+    /// - `ended`: what the game ended with.
+    /// - `pilot`, `cockpit`, `store`: the Y `injected` parameters.
+    /// - Returns whether the window is still open.
+    pub async fn afterwards(ended: &Summary, pilot: &mut Acting, cockpit: &mut Cockpit, store: &mut BestTenStore) -> bool {
+        match keep_score(ended, pilot, store) {
+            Ok(kept) => cockpit.after(ended, &kept.best, kept.place, &YString::new("")).await, // y: #kept.done
+            Err(kept) => cockpit.after(ended, &List::new(), None, &complaint(&kept)).await, // y: #kept.failed
+        }
+    }
+
+    /// What the pilot is told when the best ten could not be used.
+    ///
+    /// - `error`: why.
+    /// - Returns the line to show.
+    pub fn complaint(error: &BestTenError) -> YString {
+        match error {
+            BestTenError::Unreadable { .. } => YString::new("The best ten could not be read, so your score was not kept."), // y: #why.unreadable
+            _ => YString::new("The best ten could not be saved, so your score will not be there next time."), // y: #why.unwritable
+        }
+    }
+}

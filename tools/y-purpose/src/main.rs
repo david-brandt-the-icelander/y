@@ -50,6 +50,7 @@ fn main() {
             if cmd == "check" {
                 println!("no errors: {} names, {planned} planned versions", names.len());
                 check::not_applicable(&ex).iter().for_each(|n| println!("not checked: {n}"));
+                check::notes(&ex).iter().for_each(|n| println!("accepted: {n}"));
                 return;
             }
             let Some(repo) = flag("--repo").pop() else { usage() };
@@ -75,6 +76,7 @@ fn main() {
             }
             println!("{total} steps in all");
             check::not_applicable(&ex).iter().for_each(|n| println!("not checked: {n}"));
+            check::notes(&ex).iter().for_each(|n| println!("accepted: {n}"));
         }
         _ => usage(),
     }

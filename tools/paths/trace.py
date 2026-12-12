@@ -19,6 +19,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SCRATCH = os.environ.get("YTRACE_WORK") or os.path.join(tempfile.gettempdir(), "y-trace")
 
 
+
+def module_file(example, name):
+    """The module's file, or its tests', in `y/src` or a folder below it (`y/src/shatterbelt/game.y`)."""
+    src = os.path.join(example, "y", "src")
+    for d, _, files in sorted(os.walk(src)):
+        if name in files:
+            return os.path.join(d, name)
+    return os.path.join(src, name)
+
 def split_rust(e, sep):
     parts, depth, last, q, k = [], 0, 0, False, 0
     while k < len(e):
@@ -81,6 +90,10 @@ def instrument_pred(e):
 
 def instrument_operand(e):
     e = strip_rust_parens(e)
+    # A comparison with a typed literal lowers as `{ let k: T = v; a <= k }`: instrument the comparison inside.
+    held = re.fullmatch(r"\{ (let \w+: \w+ = [^;]+;) (.*) \}", e)
+    if held:
+        return f"{{ {held.group(1)} {instrument_operand(held.group(2))} }}"
     c = rust_comparison(e)
     if c and not e.startswith("!"):
         a, op, b = c
@@ -367,7 +380,7 @@ def main():
         print(r.stdout[-3000:], r.stderr[-6000:])
         raise SystemExit("tests failed")
 
-    y = os.path.join(example, "y", "src", f"{module}.y")
+    y = module_file(example, f"{module}.y")
     m = yp.Module(y)
     statics, problems = yp.all_paths(m)
     by_function = {}
@@ -391,7 +404,7 @@ def main():
                 unknown.add((fn + " > " + " > ".join(raw), tuple(found)))
     import json
     json.dump({t: sorted(v) for t, v in taken.items()}, open(os.path.join(work, "taken.json"), "w"), indent=1)
-    claimed = claims(os.path.join(example, "y", "src", f"{module}.test.y"))
+    claimed = claims(module_file(example, f"{module}.test.y"))
     bad = 0
     for test, cs in claimed.items():
         missing = [c for c in cs if c not in taken.get(test, set())]

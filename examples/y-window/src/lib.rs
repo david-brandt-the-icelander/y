@@ -27,11 +27,12 @@ pub enum Key {
     S,
     D,
     Space,
+    Enter,
     Escape,
 }
 
 impl Key {
-    const ALL: [(Key, macroquad::input::KeyCode); 10] = {
+    const ALL: [(Key, macroquad::input::KeyCode); 11] = {
         use macroquad::input::KeyCode;
         [
             (Key::Up, KeyCode::Up),
@@ -43,6 +44,7 @@ impl Key {
             (Key::S, KeyCode::S),
             (Key::D, KeyCode::D),
             (Key::Space, KeyCode::Space),
+            (Key::Enter, KeyCode::Enter),
             (Key::Escape, KeyCode::Escape),
         ]
     };
@@ -148,6 +150,8 @@ struct Fake {
     fills: u32,
     /// How many circles have been filled.
     circles: u32,
+    /// How many lines have been drawn.
+    lines: u32,
 }
 
 /// A window on the screen, or a fake of it for tests: it draws, and reads the keys pressed.
@@ -178,7 +182,7 @@ impl Window {
     /// A fake window for a test, in whose frames the player presses keys and clicks: Y's `fake window(frames: …)` with
     /// `frame(keys: …, clicks: …)`. After the last frame, the player asks to close the window.
     pub fn fake_frames(frames: Vec<Frame>) -> Window {
-        Window { fake: Some(Fake { frames, shown: 0, written: Vec::new(), pictures: 0, fills: 0, circles: 0 }) }
+        Window { fake: Some(Fake { frames, shown: 0, written: Vec::new(), pictures: 0, fills: 0, circles: 0, lines: 0 }) }
     }
 
     /// Fills the whole window with a colour.
@@ -201,6 +205,14 @@ impl Window {
         match &mut self.fake {
             Some(fake) => fake.circles += 1,
             None => macroquad::shapes::draw_circle(x as f32, y as f32, radius as f32, colour.drawn()),
+        }
+    }
+
+    /// Draws a straight line between two points, in pixels from the top left, `thickness` pixels wide.
+    pub fn line(&mut self, from_x: i32, from_y: i32, to_x: i32, to_y: i32, thickness: i32, colour: Colour) {
+        match &mut self.fake {
+            Some(fake) => fake.lines += 1,
+            None => macroquad::shapes::draw_line(from_x as f32, from_y as f32, to_x as f32, to_y as f32, thickness as f32, colour.drawn()),
         }
     }
 
@@ -250,6 +262,14 @@ impl Window {
         }
     }
 
+    /// The keys held down now. In a fake window, the keys of the frame are held for that frame.
+    pub fn keys_held(&self) -> Vec<Key> {
+        match &self.fake {
+            None => Key::ALL.iter().filter(|(_, code)| macroquad::input::is_key_down(*code)).map(|(key, _)| *key).collect(),
+            Some(fake) => fake.frames.get(fake.shown).map(|frame| frame.keys.clone()).unwrap_or_default(),
+        }
+    }
+
     /// Whether the player has asked to close the window.
     pub fn close_requested(&self) -> bool {
         match &self.fake {
@@ -280,6 +300,11 @@ impl Window {
     /// How many circles a fake window has been given to fill.
     pub fn circles(&self) -> u32 {
         self.fake.as_ref().map_or(0, |fake| fake.circles)
+    }
+
+    /// How many lines a fake window has been given to draw.
+    pub fn lines(&self) -> u32 {
+        self.fake.as_ref().map_or(0, |fake| fake.lines)
     }
 
     /// How many pictures a fake window has been given to draw.

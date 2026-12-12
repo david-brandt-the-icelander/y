@@ -76,6 +76,11 @@ fn hangman() {
 }
 
 #[test]
+fn shatterbelt() {
+    end_to_end("shatterbelt", "game");
+}
+
+#[test]
 fn snake() {
     end_to_end("snake", "snake");
 }

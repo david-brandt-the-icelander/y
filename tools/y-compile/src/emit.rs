@@ -137,6 +137,8 @@ pub fn imports_for(code: &str) -> std::collections::BTreeSet<String> {
         ("Random", "y_runtime::Random"),
         ("System", "y_runtime::System"),
         ("Clock", "y_runtime::Clock"),
+        ("Acting", "y_runtime::acting::Acting"),
+        ("RecordFailure", "y_runtime::store::RecordFailure"),
         ("ConstraintViolation", "y_runtime::ConstraintViolation"),
         ("Window", "y_window::Window"),
         ("Colour", "y_window::Colour"),
@@ -315,7 +317,8 @@ impl<'a> Lowerer<'a> {
             (Some(r), None) => format!(" -> {}", self.rust_type(r)),
             (None, None) => String::new(),
         };
-        let asynchronous = if self.m.suspending.contains(&f.name) { "async " } else { "" };
+        let key = if f.me.is_some() { format!(".{}", f.name) } else { f.name.clone() };
+        let asynchronous = if self.m.suspending.contains(&key) { "async " } else { "" };
         let generics = self.generic_params(&f.generics, true);
         format!("{vis}{asynchronous}fn {}{generics}({}){rt}", f.name, ps.join(", "))
     }
@@ -623,12 +626,18 @@ impl<'a> Lowerer<'a> {
         if eq {
             derives.push("Eq");
         }
+        // a structure of whole numbers alone is ordered by its fields in order, as a schema's records sort by their key
+        // first: what `sorted()` needs
+        if matches!(&info.def, TypeDef::Struct { fields, .. } if !fields.is_empty() && fields.iter().all(|(_, t)| matches!(t, Ty::U32 | Ty::U64 | Ty::I32 | Ty::U16))) {
+            derives.push("PartialOrd");
+            derives.push("Ord");
+        }
         // a structure that holds an index into an arena is the arena's own, and derives nothing
         let indexed = matches!(&info.def, TypeDef::Struct { fields, .. } if fields.iter().any(|(_, t)| matches!(t, Ty::Index(_)) || matches!(t, Ty::Opt(x) if matches!(**x, Ty::Index(_)))));
         // a `transient` field is left out of equality (Y § 3.3): `PartialEq` is written out, without it
         let transient: Vec<String> = d.nodes("members").iter().filter(|x| x.flag("transient")).filter_map(|x| x.str("name").map(str::to_string)).collect();
         if !transient.is_empty() {
-            derives.retain(|x| *x != "PartialEq" && *x != "Eq" && *x != "Hash");
+            derives.retain(|x| *x != "PartialEq" && *x != "Eq" && *x != "Hash" && *x != "PartialOrd" && *x != "Ord");
         }
         if !indexed {
             self.line(format!("#[derive({})]", derives.join(", ")));
@@ -945,6 +954,7 @@ impl<'a> Lowerer<'a> {
                 self.trait_item(d, if facet { "pub " } else { "" })
             }
             "implementation" => self.implementation_item(d),
+            "capability" => self.capability_item(d),
             // `allow(code) because "…"` above a declaration: a claim, kept as a marker
             "allow" => self.line(format!("// y: allow({}) because \"{}\"", d.str("code").unwrap_or(""), d.str("because").unwrap_or(""))),
             // a schema is its latest version's structure; the earlier versions are read by its `Schema` impl
@@ -1249,6 +1259,8 @@ pub fn main_out(main: &Module, lib: &Module, lib_crate: &str, y_path: &str) -> (
         }
         for (facet, mut items) in by_facet {
             items.sort_by(|a, b| (a.chars().next().is_some_and(char::is_uppercase), a).cmp(&(b.chars().next().is_some_and(char::is_uppercase), b)));
+            // the library's one module, by its last name: `shatterbelt.game` is the Rust module `game`
+            let from = if from.rsplit('.').next() == Some(lib.name.as_str()) { lib.name.as_str() } else { from };
             let path = if facet.is_empty() { format!("{lib_crate}::{from}") } else { format!("{lib_crate}::{from}::{facet}") };
             if items.len() == 1 {
                 imports.push(format!("use {path}::{};", items[0]));
@@ -1274,6 +1286,9 @@ pub fn main_out(main: &Module, lib: &Module, lib_crate: &str, y_path: &str) -> (
             Some(e) => format!(" -> Result<(), {}>", l.rust_type(e)),
             None => String::new(),
         };
+        // the window's entry point ends as Rust's `main` does, with a result: one that cannot fail, when `main` cannot
+        let opens_window = d.find("call").iter().any(|n| n.node("callee").is_some_and(|c| c.kind == "member" && c.str("name") == Some("window")));
+        let rt = if opens_window && f.fails.is_none() { " -> Result<(), ()>".to_string() } else { rt };
         // a window opens before any code runs: `main` opens it with the constants `system.window(…)` names, and runs
         // the entry point, which may suspend, on the window's executor
         let mut window_args = None;
@@ -1307,7 +1322,7 @@ pub fn main_out(main: &Module, lib: &Module, lib_crate: &str, y_path: &str) -> (
             l.bind(&p.name, p.ty.clone(), Form::Place);
         }
         l.block(&d.nodes("body"), false);
-        if f.fails.is_some() {
+        if f.fails.is_some() || opens_window {
             l.line("Ok(())");
         }
         l.ind -= 1;
@@ -1352,7 +1367,7 @@ pub fn lib_file(module: &str) -> String {
 
 pub fn emit(m: &Module, test_tree: &Node, test_module: &Module, main: &Module, lib_crate: &str) -> Emitted {
     let name = m.name.clone();
-    let (module, copies, invariant_sites, regions) = module_out(m, &format!("y/src/{name}.y"));
+    let (module, copies, invariant_sites, regions) = module_out(m, &crate::y_path(&name, ".y"));
     let (main_text, main_regions) = main_out(main, m, lib_crate, "y/src/main.y");
     Emitted {
         regions,
@@ -1361,7 +1376,7 @@ pub fn emit(m: &Module, test_tree: &Node, test_module: &Module, main: &Module, l
         main_copies: vec![],
         lib: lib_file(&name),
         module,
-        tests: tests_file(m, test_tree, test_module, &format!("y/src/{name}.test.y")),
+        tests: tests_file(m, test_tree, test_module, &crate::y_path(&name, ".test.y")),
         main: main_text,
         main_regions,
     }

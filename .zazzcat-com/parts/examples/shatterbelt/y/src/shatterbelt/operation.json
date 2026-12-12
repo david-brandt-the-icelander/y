@@ -94,6 +94,48 @@
       "evidenceStatus": "proposed"
     },
     {
+      "id": "kqz9drcm",
+      "name": "cockpit.title",
+      "description": "Shows the title screen, with how to play and the best ten, until the player presses Space or Enter, or closes the window.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.title"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.devices.cockpit.title"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`asked`: Whether the player asked for a game; false when the window was closed, as boolean.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "dzr38ny8",
+      "name": "cockpit.after",
+      "description": "Shows how a game ended, and where its score stands among the best ten, until the player presses Space or Enter, or closes the window.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.after"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+        "symbol": "shatterbelt.game.devices.cockpit.after"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`open`: Whether the window is still open, as boolean.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
       "id": "xymn4mr4",
       "name": "best_ten_store.read",
       "description": "Reads the kept scores, best first.",
@@ -112,14 +154,14 @@
       "authorization": "Holding a `best_ten_store`, which only the features that declare it hold.",
       "result": "`scores`: The kept scores, as list<element_type=kept_score>.",
       "failures": [
-        "`store_error`: The scores could not be read."
+        "`best_ten_error.unreadable`: A kept score could not be read."
       ],
       "evidenceStatus": "proposed"
     },
     {
       "id": "dbpahqt9",
       "name": "best_ten_store.write",
-      "description": "Replaces the kept scores with these.",
+      "description": "Keeps these scores, each under its place, and saves them.",
       "sources": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
@@ -135,7 +177,7 @@
       "authorization": "Holding a `best_ten_store`, which only the features that declare it hold.",
       "result": "Nothing.",
       "failures": [
-        "`store_error`: The scores could not be written."
+        "`best_ten_error.unwritable`: The scores could not be saved."
       ],
       "evidenceStatus": "proposed"
     },
@@ -202,7 +244,7 @@
       "authorization": "The caller holds `acting<role=player.onlooker>`, and the capabilities `store`, as injected parameters.",
       "result": "`best`: The best ten, best first, as list<element_type=kept_score>.",
       "failures": [
-        "`best_ten_error.unreadable`: The kept scores could not be read."
+        "`best_ten_error.unreadable`: A kept score could not be read."
       ],
       "evidenceStatus": "proposed"
     },
@@ -225,7 +267,7 @@
       "authorization": "The caller holds `acting<role=player.pilot>`, and the capabilities `store`, as injected parameters.",
       "result": "`after`: The best ten after the game, and the score's place among them, as standing.",
       "failures": [
-        "`best_ten_error.unreadable`: The kept scores could not be read.",
+        "`best_ten_error.unreadable`: A kept score could not be read.",
         "`best_ten_error.unwritable`: The best ten could not be written."
       ],
       "evidenceStatus": "proposed"

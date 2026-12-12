@@ -64,7 +64,7 @@
         "weightPerDay": 10000.0,
         "class": "high"
       },
-      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
+      "details": "Every failure case of each bound operation has exactly one alternative."
     },
     {
       "id": "3pbunr2d",
@@ -133,7 +133,7 @@
         "weightPerDay": 10000.0,
         "class": "high"
       },
-      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
+      "details": "Every failure case of each bound operation has exactly one alternative."
     }
   ],
   "relatedViews": [

@@ -58,7 +58,9 @@ pub const HEADS: &[&str] = &[
 pub fn split_name(name: &str) -> Option<(&str, &str)> {
     let (f, r) = name.split_once('#')?;
     let ident = |s: &str| !s.is_empty() && s.chars().next().is_some_and(|c| c.is_ascii_lowercase() || c == '_') && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
-    (f.split("::").all(ident) && ident(r)).then_some((f, r))
+    // a method's path names its type: `module::Cockpit::show`
+    let segment = |s: &str| ident(s) || (s.chars().next().is_some_and(|c| c.is_ascii_uppercase()) && s.chars().all(|c| c.is_ascii_alphanumeric()));
+    (f.split("::").all(segment) && f.rsplit("::").next().is_some_and(ident) && ident(r)).then_some((f, r))
 }
 
 /// The head a clause starts with.
@@ -418,7 +420,30 @@ pub fn check_body_with(brs: &str, js: &Value, name: &str, facts: Option<&[crate:
     }
     if has("forever because") {
         // `forever` is the capability to wait without bound: a parameter of type `Forever`, given to a call in the region
-        let forever: Vec<&String> = params.iter().filter(|(_, ty, _)| ty == "Forever" || ty.ends_with("<target_type=Forever>")).map(|(n, ..)| n).collect();
+        let mut forever: Vec<String> = params.iter().filter(|(_, ty, _)| ty == "Forever" || ty.ends_with("<target_type=Forever>")).map(|(n, ..)| n.clone()).collect();
+        // or, in a method, a field of its type that holds `Forever`, lent to a name: `let forever = &mut self.forever;`
+        if let Some((ty, _)) = f.rsplit_once("::") {
+            let fields: Vec<String> = js["subjects"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|s| s["kind"] == "type" && s["name"] == ty)
+                .flat_map(|s| s["fields"].as_array().cloned().unwrap_or_default())
+                .filter(|x| x["type"] == "Forever")
+                .filter_map(|x| x["name"].as_str().map(str::to_string))
+                .collect();
+            for field in fields {
+                for line in brs.lines() {
+                    let l = line.trim();
+                    for lent in [format!(" = &mut self.{field};"), format!(" = &self.{field};")] {
+                        if let Some(n) = l.strip_prefix("let ").and_then(|r| r.strip_suffix(lent.as_str())) {
+                            forever.push(n.trim_start_matches("mut ").to_string());
+                        }
+                    }
+                }
+            }
+        }
+        let forever: Vec<&String> = forever.iter().collect();
         let given = calls.iter().any(|c| c.child_by_field_name("arguments").is_some_and(|a| forever.iter().any(|n| names(&descendants(&[a]), brs, n))));
         if !given {
             return Err(format!("{} gives no `Forever` capability to its wait", says("forever because")));

@@ -7,6 +7,7 @@
 //! cancellation (Y § 3.8); in [`arena`], arenas and resources (Y § 3.6); in [`store`], stored records of a schema and
 //! their migrations (Y § 3.12); in [`pattern`], the matcher for `matches(pattern"…")` (Y § 3.1).
 //! It is only as large as the examples need. Where it is simpler than Y's semantics, the item says so.
+pub mod acting;
 pub mod arena;
 pub mod claims;
 pub mod command;
@@ -311,6 +312,12 @@ impl System {
     /// one that does not exist yet is an empty store.
     pub fn store<S: store::Schema>(&self, path: &str) -> store::Store<S> {
         store::Store::open(std::path::PathBuf::from(path)).unwrap_or_else(|e| fault("y_runtime::System::store", &e.reason))
+    }
+
+    /// Y's `system.acting(actor.role)`: the actor the program starts with, in its starting role (behaviour in the
+    /// language § 6). A program with no sign-in has no other way to know who is at the keyboard.
+    pub fn acting(&self, role: &'static str) -> acting::Acting {
+        acting::Acting::given(role)
     }
 
     pub fn forever(&self) -> Forever {

@@ -93,11 +93,11 @@ use case keep_a_best_score by player.pilot:
         -- Sees where the score stands, and presses Space or Enter to go back to the title screen.
         look by player.pilot
     alternatives:
-        -- The kept scores could not be read: the score is shown alone, and kept as the only one.
+        -- The kept scores could not be read: the score is shown alone, not kept, and the pilot is told why.
         keep.unreadable = best_ten_error.unreadable
 
-        -- The best ten could not be written: they are shown with the score among them, and the pilot is told they
-        -- will not be there next time.
+        -- The best ten could not be written: the score is shown alone, and the pilot is told it will not be there next
+        -- time.
         keep.unwritable = best_ten_error.unwritable
 
 

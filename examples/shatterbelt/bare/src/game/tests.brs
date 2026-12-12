@@ -1,0 +1,1875 @@
+//! Lowered from `y/src/shatterbelt/game.test.y`. Each test says, in a comment, the path its Y source declares it covers.
+//! An `or fail` in a test's `given` or `when` lowers to `expect`: a failure there fails the test.
+
+use super::*;
+use y_window::{block_on, Frame};
+
+/// A game in wave 1 with no rock in it yet: its ship at the centre, no longer guarded, and two more ships waiting.
+///
+/// - Returns the game.
+fn flying() {
+    let game = new_game(7);
+    let k0_0_f64 = 0.0;
+    game.ship.guarded = k0_0_f64;
+    game.wave = 1;
+    game.wave_due = false;
+    game
+}
+
+/// A rock that does not move.
+///
+/// - `x`: where it is across.
+/// - `y`: where it is down.
+/// - `size`: its size.
+/// - Returns the rock.
+fn still_rock(x, y, size) {
+    let k0_0_f64 = 0.0;
+    let k0_0_f64_2 = 0.0;
+    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size }
+}
+
+/// A shot that does not move.
+///
+/// - `x`: where it is across.
+/// - `y`: where it is down.
+/// - `left`: how long it has left, in seconds.
+/// - Returns the shot.
+fn still_shot(x, y, left) {
+    let k0_0_f64 = 0.0;
+    let k0_0_f64_2 = 0.0;
+    Shot { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, left }
+}
+
+/// Nothing held down.
+///
+/// - Returns the controls.
+fn nothing_held() {
+    Controls { left: false, right: false, thrust: false, fire: false }
+}
+
+/// Space held down, and nothing else.
+///
+/// - Returns the controls.
+fn firing() {
+    Controls { left: false, right: false, thrust: false, fire: true }
+}
+
+/// A kept score from wave 1.
+///
+/// - `place`: its place.
+/// - `score`: the score.
+/// - Returns the kept score.
+fn kept(place, score) {
+    KeptScore { place, score, wave: 1 }
+}
+
+/// The best ten, full: 1,000 points in first place, down to 100 in tenth.
+///
+/// - Returns the scores.
+fn full_ten() {
+    list![kept(1, 1000), kept(2, 900), kept(3, 800), kept(4, 700), kept(5, 600), kept(6, 500), kept(7, 400), kept(8, 300), kept(9, 200), kept(10, 100)]
+}
+
+/// The best ten as a fake store holds them: 1,000 points in first place, down to 100 in tenth.
+///
+/// - Returns the stored lines.
+fn ten_lines() {
+    list![YString::new("kept_score v1 1|1000;1"), YString::new("kept_score v1 2|900;1"), YString::new("kept_score v1 3|800;1"), YString::new("kept_score v1 4|700;1"), YString::new("kept_score v1 5|600;1"), YString::new("kept_score v1 6|500;1"), YString::new("kept_score v1 7|400;1"), YString::new("kept_score v1 8|300;1"), YString::new("kept_score v1 9|200;1"), YString::new("kept_score v1 10|100;1")]
+}
+
+/// A cockpit with a fake window, whose frames hold these keys down, and a clock that moves on a quarter of a second, 15
+/// steps, each frame.
+///
+/// - `frames`: the keys held in each frame.
+/// - Returns the cockpit.
+fn fake_cockpit(frames) {
+    Cockpit { window: Window::fake_frames(frames.into_vec()), clock: Clock::fake(Duration::from_millis(250)), forever: Forever::fake() }
+}
+
+/// Frames in which the player holds Up and Space: the ship thrusts and fires, and Space goes on past each screen.
+///
+/// - `count`: how many frames.
+/// - Returns the frames.
+fn thrusting_and_firing(count) {
+    List::from(list::repeated(Frame { keys: vec![Key::Up, Key::Space], clicks: Vec::new() }, count))
+}
+
+#[test]
+fn a_new_game_waits_for_wave_one() {
+    // y: covers new_game
+    let started = new_game(7);
+    assert!(started.wave == 0, "no_wave_yet");
+    let value_v = started.wave_due && { let k1_5_f64 = 1.5; started.wave_in == k1_5_f64 };
+    assert!(value_v, "wave_one_due");
+    assert!(started.spare == 2, "two_waiting");
+    assert!(started.score == 0, "no_score");
+    assert!(started.flying, "flying");
+}
+
+#[test]
+fn a_new_ship_is_guarded_at_the_centre() {
+    // y: covers new_ship
+    let made = new_ship();
+    let k640_0_f64 = 640.0;
+    let k400_0_f64 = 400.0;
+    assert!(made.at == Vector { x: k640_0_f64, y: k400_0_f64 }, "at_the_centre");
+    let k0_0_f64 = 0.0;
+    let k0_0_f64_2 = 0.0;
+    assert!(made.velocity == Vector { x: k0_0_f64, y: k0_0_f64_2 }, "still");
+    let k0_0_f64_3 = 0.0;
+    let kneg1_0_f64 = -1.0;
+    assert!(made.heading == Vector { x: k0_0_f64_3, y: kneg1_0_f64 }, "pointing_up");
+    let k3_0_f64 = 3.0;
+    assert!(made.guarded == k3_0_f64, "guarded");
+}
+
+#[test]
+fn the_letters_and_space_are_controls() {
+    // y: covers controls_from
+    let read = controls_from(&list![Key::A, Key::W, Key::Space]);
+    assert!(read.left, "left");
+    assert!(!read.right, "not_right");
+    assert!(read.thrust, "thrust");
+    assert!(read.fire, "fire");
+}
+
+#[test]
+fn either_key_counts() {
+    // y: covers either
+    let down = either(&list![Key::D], Key::Right, Key::D);
+    assert!(down, "held");
+}
+
+#[test]
+fn a_step_moves_the_game_on() {
+    // y: covers advance
+    let game = new_game(7);
+    advance(&mut game, &nothing_held());
+    let k1_5_f64 = 1.5;
+    assert!(game.wave_in < k1_5_f64, "nearer");
+    assert!(game.flying, "still_flying");
+}
+
+#[test]
+fn a_ship_in_the_field_turns() {
+    // y: covers steer > aboard
+    let game = flying();
+    steer(&mut game, &Controls { left: true, right: false, thrust: false, fire: false });
+    let k0_0_f64 = 0.0;
+    assert!(game.ship.heading.x < k0_0_f64, "turned");
+}
+
+#[test]
+fn a_ship_coming_back_does_not_turn() {
+    // y: covers steer > waiting
+    let game = flying();
+    game.flying = false;
+    steer(&mut game, &Controls { left: true, right: false, thrust: false, fire: false });
+    let k0_0_f64 = 0.0;
+    let kneg1_0_f64 = -1.0;
+    assert!(game.ship.heading == Vector { x: k0_0_f64, y: kneg1_0_f64 }, "not_turned");
+}
+
+#[test]
+fn a_handled_ship_moves_and_its_guard_runs_down() {
+    // y: covers handled
+    let moved = handled(&new_ship(), &Controls { left: false, right: false, thrust: true, fire: false });
+    let k0_0_f64 = 0.0;
+    assert!(moved.velocity.y < k0_0_f64, "faster");
+    let k400_0_f64 = 400.0;
+    assert!(moved.at.y < k400_0_f64, "moved_up");
+    let k3_0_f64 = 3.0;
+    assert!(moved.guarded < k3_0_f64, "less_guarded");
+}
+
+#[test]
+fn left_turns_anticlockwise() {
+    // y: covers turned_left > left
+    let k0_0_f64 = 0.0;
+    let kneg1_0_f64 = -1.0;
+    let now = turned_left(&Vector { x: k0_0_f64, y: kneg1_0_f64 }, true);
+    let k0_0_f64_2 = 0.0;
+    assert!(now.x < k0_0_f64_2, "to_the_left");
+    let kneg0_074_f64 = -0.074;
+    let value_v = now.x > kneg0_074_f64 && { let kneg0_073_f64 = -0.073; now.x < kneg0_073_f64 };
+    assert!(value_v, "by_a_step");
+}
+
+#[test]
+fn no_left_no_turn() {
+    // y: covers turned_left > straight
+    let k0_0_f64 = 0.0;
+    let kneg1_0_f64 = -1.0;
+    let now = turned_left(&Vector { x: k0_0_f64, y: kneg1_0_f64 }, false);
+    let k0_0_f64_2 = 0.0;
+    let kneg1_0_f64_2 = -1.0;
+    assert!(now == Vector { x: k0_0_f64_2, y: kneg1_0_f64_2 }, "straight");
+}
+
+#[test]
+fn right_turns_clockwise() {
+    // y: covers turned_right > right
+    let k0_0_f64 = 0.0;
+    let kneg1_0_f64 = -1.0;
+    let now = turned_right(&Vector { x: k0_0_f64, y: kneg1_0_f64 }, true);
+    let k0_0_f64_2 = 0.0;
+    assert!(now.x > k0_0_f64_2, "to_the_right");
+}
+
+#[test]
+fn no_right_no_turn() {
+    // y: covers turned_right > straight
+    let k0_0_f64 = 0.0;
+    let kneg1_0_f64 = -1.0;
+    let now = turned_right(&Vector { x: k0_0_f64, y: kneg1_0_f64 }, false);
+    let k0_0_f64_2 = 0.0;
+    let kneg1_0_f64_2 = -1.0;
+    assert!(now == Vector { x: k0_0_f64_2, y: kneg1_0_f64_2 }, "straight");
+}
+
+#[test]
+fn thrust_adds_speed() {
+    // y: covers thrusted > pushing
+    let k0_0_f64 = 0.0;
+    let k0_0_f64_2 = 0.0;
+    let k1_0_f64 = 1.0;
+    let k0_0_f64_3 = 0.0;
+    let now = thrusted(&Vector { x: k0_0_f64, y: k0_0_f64_2 }, &Vector { x: k1_0_f64, y: k0_0_f64_3 }, true);
+    let k5_66_f64 = 5.66;
+    let value_v = now.x > k5_66_f64 && { let k5_67_f64 = 5.67; now.x < k5_67_f64 } && { let k0_0_f64_4 = 0.0; now.y == k0_0_f64_4 };
+    assert!(value_v, "along_the_heading");
+}
+
+#[test]
+fn without_thrust_a_ship_slows() {
+    // y: covers thrusted > coasting
+    let k100_0_f64 = 100.0;
+    let k0_0_f64 = 0.0;
+    let k0_0_f64_2 = 0.0;
+    let kneg1_0_f64 = -1.0;
+    let now = thrusted(&Vector { x: k100_0_f64, y: k0_0_f64 }, &Vector { x: k0_0_f64_2, y: kneg1_0_f64 }, false);
+    let k99_0_f64 = 99.0;
+    let value_v = now.x > k99_0_f64 && { let k99_01_f64 = 99.01; now.x < k99_01_f64 };
+    assert!(value_v, "slower");
+}
+
+#[test]
+fn top_speed_caps() {
+    // y: covers capped > too_fast
+    let k500_0_f64 = 500.0;
+    let k0_0_f64 = 0.0;
+    let now = capped(&Vector { x: k500_0_f64, y: k0_0_f64 });
+    let k430_0_f64 = 430.0;
+    let k0_0_f64_2 = 0.0;
+    assert!(now == Vector { x: k430_0_f64, y: k0_0_f64_2 }, "at_the_top");
+}
+
+#[test]
+fn slower_than_the_top_is_kept() {
+    // y: covers capped > within
+    let k300_0_f64 = 300.0;
+    let k0_0_f64 = 0.0;
+    let now = capped(&Vector { x: k300_0_f64, y: k0_0_f64 });
+    let k300_0_f64_2 = 300.0;
+    let k0_0_f64_2 = 0.0;
+    assert!(now == Vector { x: k300_0_f64_2, y: k0_0_f64_2 }, "kept");
+}
+
+#[test]
+fn space_fires() {
+    // y: covers fire > shooting
+    let game = flying();
+    fire(&mut game, &firing());
+    assert!(game.shots.count() == 1, "one_shot");
+    let k0_0_f64 = 0.0;
+    assert!(game.since_shot == k0_0_f64, "reloading");
+    assert!(game.trigger_held, "held");
+}
+
+#[test]
+fn without_space_nothing_fires() {
+    // y: covers fire > holding_fire'1
+    let game = flying();
+    fire(&mut game, &nothing_held());
+    assert!(game.shots.is_empty(), "no_shot");
+    let k1_0_f64 = 1.0;
+    assert!(game.since_shot > k1_0_f64, "longer");
+    assert!(!game.trigger_held, "released");
+}
+
+#[test]
+fn space_does_not_fire_too_soon() {
+    // y: covers fire > holding_fire'2
+    let game = flying();
+    let k0_0_f64 = 0.0;
+    game.since_shot = k0_0_f64;
+    fire(&mut game, &firing());
+    assert!(game.shots.is_empty(), "no_shot");
+}
+
+#[test]
+fn a_ship_may_fire() {
+    // y: covers may_shoot
+    let ready = may_shoot(&flying());
+    assert!(ready, "may");
+}
+
+#[test]
+fn holding_fires_slowly() {
+    // y: covers reload_time > holding
+    let wait = reload_time(true);
+    let k0_24_f64 = 0.24;
+    assert!(wait == k0_24_f64, "slow");
+}
+
+#[test]
+fn pressing_fires_quickly() {
+    // y: covers reload_time > pressed
+    let wait = reload_time(false);
+    let k0_1_f64 = 0.1;
+    assert!(wait == k0_1_f64, "quick");
+}
+
+#[test]
+fn a_shot_leaves_the_nose() {
+    // y: covers shot_from
+    let fired = shot_from(&new_ship());
+    let k640_0_f64 = 640.0;
+    let k386_0_f64 = 386.0;
+    assert!(fired.at == Vector { x: k640_0_f64, y: k386_0_f64 }, "at_the_nose");
+    let k0_0_f64 = 0.0;
+    let kneg640_0_f64 = -640.0;
+    assert!(fired.velocity == Vector { x: k0_0_f64, y: kneg640_0_f64 }, "forward");
+    let k0_95_f64 = 0.95;
+    assert!(fired.left == k0_95_f64, "lasting");
+}
+
+#[test]
+fn drifting_moves_shots_and_rock() {
+    // y: covers drift
+    let game = flying();
+    game.shots = rust! { list![Shot { at: Vector { x: 100.0_f64, y: 100.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, left: 0.5_f64 }] };
+    game.rocks = rust! { list![Rock { at: Vector { x: 200.0_f64, y: 200.0_f64 }, velocity: Vector { x: 0.0_f64, y: 60.0_f64 }, size: RockSize::Large }] };
+    drift(&mut game);
+    let k101_0_f64 = 101.0;
+    let k100_0_f64 = 100.0;
+    assert!(game.shots[0].at == Vector { x: k101_0_f64, y: k100_0_f64 }, "shot_moved");
+    let k200_0_f64 = 200.0;
+    let k201_0_f64 = 201.0;
+    assert!(game.rocks[0].at == Vector { x: k200_0_f64, y: k201_0_f64 }, "rock_moved");
+}
+
+#[test]
+fn no_shots_fly_on() {
+    // y: covers flown > no_shots
+    let flying = flown(&List::new());
+    assert!(flying.is_empty(), "none");
+}
+
+#[test]
+fn a_shot_with_time_left_flies_on() {
+    // y: covers flown > one > lasting
+    let flying = flown(&rust! { list![still_shot(10.0_f64, 10.0_f64, 0.5_f64)] });
+    assert!(flying.count() == 1, "flies_on");
+}
+
+#[test]
+fn a_shot_whose_time_is_up_is_gone() {
+    // y: covers flown > one > spent'eq
+    let flying = flown(&rust! { list![still_shot(10.0_f64, 10.0_f64, 0.016666666666666666_f64)] });
+    assert!(flying.is_empty(), "gone");
+}
+
+#[test]
+fn a_shot_with_less_than_a_step_is_gone() {
+    // y: covers flown > one > spent'lt
+    let flying = flown(&rust! { list![still_shot(10.0_f64, 10.0_f64, 0.01_f64)] });
+    assert!(flying.is_empty(), "gone");
+}
+
+#[test]
+fn two_shots_fly_on() {
+    // y: covers flown > one'many > lasting
+    let flying = flown(&rust! { list![still_shot(10.0_f64, 10.0_f64, 0.5_f64), still_shot(20.0_f64, 10.0_f64, 0.5_f64)] });
+    assert!(flying.count() == 2, "both");
+}
+
+#[test]
+fn of_two_shots_the_spent_one_goes() {
+    // y: covers flown > one'many > spent'eq
+    let flying = flown(&rust! { list![still_shot(10.0_f64, 10.0_f64, 0.5_f64), still_shot(20.0_f64, 10.0_f64, 0.016666666666666666_f64)] });
+    assert!(flying.count() == 1, "one_left");
+}
+
+#[test]
+fn of_two_shots_the_nearly_spent_one_goes() {
+    // y: covers flown > one'many > spent'lt
+    let flying = flown(&rust! { list![still_shot(10.0_f64, 10.0_f64, 0.5_f64), still_shot(20.0_f64, 10.0_f64, 0.01_f64)] });
+    assert!(flying.count() == 1, "one_left");
+}
+
+#[test]
+fn no_rock_drifts() {
+    // y: covers drifted > no_rock
+    let moved = drifted(&List::new());
+    assert!(moved.is_empty(), "none");
+}
+
+#[test]
+fn a_rock_drifts_across_an_edge() {
+    // y: covers drifted > one
+    let moved = drifted(&rust! { list![Rock { at: Vector { x: 1279.5_f64, y: 10.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, size: RockSize::Small }] });
+    let k0_5_f64 = 0.5;
+    let k10_0_f64 = 10.0;
+    assert!(moved[0].at == Vector { x: k0_5_f64, y: k10_0_f64 }, "wrapped");
+}
+
+#[test]
+fn every_rock_drifts() {
+    // y: covers drifted > one'many
+    let moved = drifted(&rust! { list![still_rock(10.0_f64, 10.0_f64, RockSize::Small), still_rock(20.0_f64, 10.0_f64, RockSize::Small)] });
+    assert!(moved.count() == 2, "both");
+}
+
+#[test]
+fn with_no_rock_nothing_is_shot() {
+    // y: covers shoot_rocks > no_rock
+    let game = flying();
+    game.shots = rust! { list![still_shot(100.0_f64, 100.0_f64, 0.5_f64)] };
+    shoot_rocks(&mut game);
+    assert!(game.shots.count() == 1, "shot_flies_on");
+}
+
+#[test]
+fn a_rock_no_shot_touches_stays_whole() {
+    // y: covers shoot_rocks > one > missed
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Large)] };
+    game.shots = rust! { list![still_shot(300.0_f64, 300.0_f64, 0.5_f64)] };
+    shoot_rocks(&mut game);
+    assert!(game.rocks.count() == 1, "whole");
+    assert!(game.score == 0, "no_score");
+}
+
+#[test]
+fn a_shot_breaks_a_large_rock() {
+    // y: covers shoot_rocks > one > struck
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Large)] };
+    game.shots = rust! { list![still_shot(110.0_f64, 100.0_f64, 0.5_f64)] };
+    shoot_rocks(&mut game);
+    assert!(game.rocks.count() == 2 && game.rocks[0].size == RockSize::Medium && game.rocks[1].size == RockSize::Medium, "two_medium");
+    assert!(game.score == 25, "scored");
+    assert!(game.shots.is_empty(), "shot_spent");
+}
+
+#[test]
+fn rocks_no_shot_touches_stay_whole() {
+    // y: covers shoot_rocks > one'many > missed
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Large), still_rock(500.0_f64, 100.0_f64, RockSize::Large)] };
+    shoot_rocks(&mut game);
+    assert!(game.rocks.count() == 2, "whole");
+}
+
+#[test]
+fn of_two_rocks_the_one_shot_breaks() {
+    // y: covers shoot_rocks > one'many > struck
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Large), still_rock(500.0_f64, 100.0_f64, RockSize::Small)] };
+    game.shots = rust! { list![still_shot(505.0_f64, 100.0_f64, 0.5_f64)] };
+    shoot_rocks(&mut game);
+    assert!(game.rocks.count() == 1, "small_gone");
+    assert!(game.score == 120, "scored");
+}
+
+#[test]
+fn no_shots_touch_nothing() {
+    // y: covers touched_by > no_shots
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let touched = touched_by(&List::new(), &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(!touched, "untouched");
+}
+
+#[test]
+fn a_shot_inside_a_rock_touches_it() {
+    // y: covers touched_by > one > hit
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let touched = touched_by(&rust! { list![still_shot(100.0_f64, 130.0_f64, 0.5_f64)] }, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(touched, "hit");
+}
+
+#[test]
+fn a_shot_outside_a_rock_misses() {
+    // y: covers touched_by > one > passed
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let touched = touched_by(&rust! { list![still_shot(100.0_f64, 150.0_f64, 0.5_f64)] }, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(!touched, "missed");
+}
+
+#[test]
+fn the_second_shot_touches() {
+    // y: covers touched_by > one'many > hit
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let touched = touched_by(&rust! { list![still_shot(400.0_f64, 400.0_f64, 0.5_f64), still_shot(100.0_f64, 100.0_f64, 0.5_f64)] }, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Small));
+    assert!(touched, "hit");
+}
+
+#[test]
+fn neither_shot_touches() {
+    // y: covers touched_by > one'many > passed
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let touched = touched_by(&rust! { list![still_shot(400.0_f64, 400.0_f64, 0.5_f64), still_shot(500.0_f64, 500.0_f64, 0.5_f64)] }, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Small));
+    assert!(!touched, "missed");
+}
+
+#[test]
+fn no_shots_none_missing() {
+    // y: covers missing > no_shots
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let left = missing(&List::new(), &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(left.is_empty(), "none");
+}
+
+#[test]
+fn a_shot_that_hits_is_used_up() {
+    // y: covers missing > one > hit
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let left = missing(&rust! { list![still_shot(100.0_f64, 100.0_f64, 0.5_f64)] }, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(left.is_empty(), "used_up");
+}
+
+#[test]
+fn a_shot_that_misses_flies_on() {
+    // y: covers missing > one > passed
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let left = missing(&rust! { list![still_shot(300.0_f64, 100.0_f64, 0.5_f64)] }, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(left.count() == 1, "flies_on");
+}
+
+#[test]
+fn of_two_shots_the_hit_is_used_up() {
+    // y: covers missing > one'many > hit
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let left = missing(&rust! { list![still_shot(300.0_f64, 100.0_f64, 0.5_f64), still_shot(100.0_f64, 100.0_f64, 0.5_f64)] }, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    rust! { assert!(left == list![still_shot(300.0_f64, 100.0_f64, 0.5_f64)], "one_flies_on") };
+}
+
+#[test]
+fn two_shots_that_miss_fly_on() {
+    // y: covers missing > one'many > passed
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let left = missing(&rust! { list![still_shot(300.0_f64, 100.0_f64, 0.5_f64), still_shot(400.0_f64, 100.0_f64, 0.5_f64)] }, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(left.count() == 2, "both");
+}
+
+#[test]
+fn within_reach_counts_the_margin() {
+    // y: covers within_reach
+    let k100_0_f64 = 100.0;
+    let k155_0_f64 = 155.0;
+    let k100_0_f64_2 = 100.0;
+    let k100_0_f64_3 = 100.0;
+    let k14_0_f64 = 14.0;
+    let inside = within_reach(&Vector { x: k100_0_f64, y: k155_0_f64 }, &still_rock(k100_0_f64_2, k100_0_f64_3, RockSize::Large), k14_0_f64);
+    assert!(inside, "reached");
+}
+
+#[test]
+fn breaking_a_rock_scores_and_leaves_pieces() {
+    // y: covers break_up
+    let game = flying();
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    break_up(&mut game, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium));
+    assert!(game.score == 60, "scored");
+    assert!(game.rocks.count() == 2, "two_small");
+}
+
+#[test]
+fn a_large_rock_breaks_in_two() {
+    // y: covers pieces_of > broken.large
+    let game = flying();
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let pieces = pieces_of(&mut game, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(pieces.count() == 2, "two_medium");
+    assert!(pieces[0].size == RockSize::Medium, "medium");
+}
+
+#[test]
+fn a_medium_rock_breaks_in_two() {
+    // y: covers pieces_of > broken.medium
+    let game = flying();
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let pieces = pieces_of(&mut game, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium));
+    assert!(pieces.count() == 2 && pieces[1].size == RockSize::Small, "two_small");
+}
+
+#[test]
+fn a_small_rock_is_destroyed() {
+    // y: covers pieces_of > broken.small
+    let game = flying();
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    let pieces = pieces_of(&mut game, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Small));
+    assert!(pieces.is_empty(), "nothing");
+}
+
+#[test]
+fn a_piece_flies_off() {
+    // y: covers piece
+    let game = flying();
+    let k10_0_f64 = 10.0;
+    let k20_0_f64 = 20.0;
+    let made = piece(&mut game, Vector { x: k10_0_f64, y: k20_0_f64 }, RockSize::Small);
+    let k10_0_f64_2 = 10.0;
+    let k20_0_f64_2 = 20.0;
+    assert!(made.at == Vector { x: k10_0_f64_2, y: k20_0_f64_2 }, "where_it_broke");
+    let k100_0_f64 = 100.0;
+    let value_v = length(&made.velocity) >= k100_0_f64 && { let k150_0_f64 = 150.0; length(&made.velocity) <= k150_0_f64 };
+    assert!(value_v, "fast_enough");
+}
+
+#[test]
+fn large_rock_is_worth_25() {
+    // y: covers kind_of > sized.large
+    let kind = kind_of(RockSize::Large);
+    assert!(kind.worth == 25, "worth");
+}
+
+#[test]
+fn medium_rock_is_worth_60() {
+    // y: covers kind_of > sized.medium
+    let kind = kind_of(RockSize::Medium);
+    assert!(kind.worth == 60, "worth");
+}
+
+#[test]
+fn small_rock_is_worth_120() {
+    // y: covers kind_of > sized.small
+    let kind = kind_of(RockSize::Small);
+    assert!(kind.worth == 120, "worth");
+}
+
+#[test]
+fn ten_thousand_earns_a_ship() {
+    // y: covers award_ships > earned'eq
+    let game = flying();
+    game.score = 10000;
+    award_ships(&mut game);
+    assert!(game.spare == 3, "another");
+    assert!(game.next_extra == 20000, "next_at_twenty");
+}
+
+#[test]
+fn passing_ten_thousand_earns_a_ship() {
+    // y: covers award_ships > earned'gt
+    let game = flying();
+    game.score = 10060;
+    award_ships(&mut game);
+    assert!(game.spare == 3, "another");
+}
+
+#[test]
+fn below_ten_thousand_no_ship() {
+    // y: covers award_ships > not_yet
+    let game = flying();
+    game.score = 9999;
+    award_ships(&mut game);
+    assert!(game.spare == 2, "none");
+}
+
+#[test]
+fn a_rock_destroys_an_unguarded_ship() {
+    // y: covers ram_rocks > exposed'2eq
+    let game = flying();
+    game.rocks = rust! { list![still_rock(640.0_f64, 400.0_f64, RockSize::Large)] };
+    ram_rocks(&mut game);
+    assert!(!game.flying, "lost");
+    assert!(game.coming_back, "coming_back");
+    assert!(game.rocks.count() == 2, "broken");
+    assert!(game.score == 25, "scored");
+}
+
+#[test]
+fn a_ship_past_its_guard_is_exposed() {
+    // y: covers ram_rocks > exposed'2lt
+    let game = flying();
+    let kneg1_0_f64 = -1.0;
+    game.ship.guarded = kneg1_0_f64;
+    game.rocks = rust! { list![still_rock(640.0_f64, 400.0_f64, RockSize::Small)] };
+    ram_rocks(&mut game);
+    assert!(!game.flying, "lost");
+}
+
+#[test]
+fn no_rock_hurts_a_ship_not_in_the_field() {
+    // y: covers ram_rocks > safe'1
+    let game = flying();
+    game.flying = false;
+    game.rocks = rust! { list![still_rock(640.0_f64, 400.0_f64, RockSize::Large)] };
+    ram_rocks(&mut game);
+    assert!(game.rocks.count() == 1, "whole");
+}
+
+#[test]
+fn no_rock_hurts_a_guarded_ship() {
+    // y: covers ram_rocks > safe'2
+    let game = flying();
+    let k1_0_f64 = 1.0;
+    game.ship.guarded = k1_0_f64;
+    game.rocks = rust! { list![still_rock(640.0_f64, 400.0_f64, RockSize::Large)] };
+    ram_rocks(&mut game);
+    assert!(game.flying, "still_flying");
+    assert!(game.rocks.count() == 1, "whole");
+}
+
+#[test]
+fn with_no_rock_nothing_crashes() {
+    // y: covers crash > no_rock
+    let game = flying();
+    crash(&mut game);
+    assert!(game.flying, "still_flying");
+}
+
+#[test]
+fn a_rock_stays_whole_without_a_ship() {
+    // y: covers crash > one > clear'1
+    let game = flying();
+    game.flying = false;
+    game.rocks = rust! { list![still_rock(640.0_f64, 400.0_f64, RockSize::Large)] };
+    crash(&mut game);
+    assert!(game.rocks.count() == 1, "whole");
+}
+
+#[test]
+fn a_rock_away_from_the_ship_stays_whole() {
+    // y: covers crash > one > clear'2
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Large)] };
+    crash(&mut game);
+    assert!(game.rocks.count() == 1, "whole");
+    assert!(game.flying, "still_flying");
+}
+
+#[test]
+fn a_rock_on_the_ship_destroys_it() {
+    // y: covers crash > one > rammed
+    let game = flying();
+    game.rocks = rust! { list![still_rock(650.0_f64, 400.0_f64, RockSize::Small)] };
+    crash(&mut game);
+    assert!(!game.flying, "lost");
+    assert!(game.rocks.is_empty(), "destroyed");
+}
+
+#[test]
+fn only_the_first_rock_destroys_the_ship() {
+    // y: covers crash > one'many > clear'1
+    let game = flying();
+    game.rocks = rust! { list![still_rock(640.0_f64, 400.0_f64, RockSize::Small), still_rock(645.0_f64, 400.0_f64, RockSize::Small)] };
+    crash(&mut game);
+    assert!(game.rocks.count() == 1, "one_left");
+    assert!(!game.flying, "lost");
+}
+
+#[test]
+fn rocks_away_from_the_ship_stay_whole() {
+    // y: covers crash > one'many > clear'2
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Large), still_rock(900.0_f64, 100.0_f64, RockSize::Large)] };
+    crash(&mut game);
+    assert!(game.rocks.count() == 2, "whole");
+}
+
+#[test]
+fn the_second_rock_destroys_the_ship() {
+    // y: covers crash > one'many > rammed
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Large), still_rock(640.0_f64, 410.0_f64, RockSize::Small)] };
+    crash(&mut game);
+    assert!(!game.flying, "lost");
+    assert!(game.rocks.count() == 1, "one_left");
+}
+
+#[test]
+fn a_lost_ship_comes_back() {
+    // y: covers lose_ship > spare_left
+    let game = flying();
+    lose_ship(&mut game);
+    assert!(game.spare == 1, "one_spare");
+    let value_v = game.coming_back && { let k2_0_f64 = 2.0; game.back_in == k2_0_f64 };
+    assert!(value_v, "coming_back");
+    assert!(!game.over, "not_over");
+}
+
+#[test]
+fn losing_the_last_ship_ends_the_game() {
+    // y: covers lose_ship > last
+    let game = flying();
+    game.spare = 0;
+    lose_ship(&mut game);
+    assert!(game.over, "over");
+}
+
+#[test]
+fn a_ship_in_the_field_stays() {
+    // y: covers bring_back > in_the_field
+    let game = flying();
+    bring_back(&mut game);
+    assert!(game.flying, "flying");
+}
+
+#[test]
+fn a_ship_comes_back_on_time() {
+    // y: covers bring_back > returning > due'eq
+    let game = flying();
+    game.flying = false;
+    game.coming_back = true;
+    let k0_016666666666666666_f64 = 0.016666666666666666;
+    game.back_in = k0_016666666666666666_f64;
+    let k10_0_f64 = 10.0;
+    let k10_0_f64_2 = 10.0;
+    game.ship.at = Vector { x: k10_0_f64, y: k10_0_f64_2 };
+    bring_back(&mut game);
+    assert!(game.flying && !game.coming_back, "back");
+    let k640_0_f64 = 640.0;
+    let k400_0_f64 = 400.0;
+    assert!(game.ship.at == Vector { x: k640_0_f64, y: k400_0_f64 }, "at_the_centre");
+    let k3_0_f64 = 3.0;
+    assert!(game.ship.guarded == k3_0_f64, "guarded");
+}
+
+#[test]
+fn a_late_ship_comes_back() {
+    // y: covers bring_back > returning > due'lt
+    let game = flying();
+    game.flying = false;
+    game.coming_back = true;
+    let k0_01_f64 = 0.01;
+    game.back_in = k0_01_f64;
+    bring_back(&mut game);
+    assert!(game.flying, "back");
+}
+
+#[test]
+fn a_ship_does_not_come_back_early() {
+    // y: covers bring_back > returning > not_yet
+    let game = flying();
+    game.flying = false;
+    game.coming_back = true;
+    let k1_0_f64 = 1.0;
+    game.back_in = k1_0_f64;
+    bring_back(&mut game);
+    assert!(!game.flying, "not_back");
+    let k1_0_f64_2 = 1.0;
+    assert!(game.back_in < k1_0_f64_2, "nearer");
+}
+
+#[test]
+fn a_cleared_wave_brings_the_next() {
+    // y: covers clear_wave > cleared
+    let game = flying();
+    clear_wave(&mut game);
+    let value_v = game.wave_due && { let k2_5_f64 = 2.5; game.wave_in == k2_5_f64 };
+    assert!(value_v, "due");
+}
+
+#[test]
+fn rock_left_no_wave_due() {
+    // y: covers clear_wave > rock_left'1
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Small)] };
+    clear_wave(&mut game);
+    assert!(!game.wave_due, "none_due");
+}
+
+#[test]
+fn a_wave_on_its_way_is_not_put_off() {
+    // y: covers clear_wave > rock_left'2
+    let game = flying();
+    game.wave_due = true;
+    let k1_0_f64 = 1.0;
+    game.wave_in = k1_0_f64;
+    clear_wave(&mut game);
+    let k1_0_f64_2 = 1.0;
+    assert!(game.wave_in == k1_0_f64_2, "as_it_was");
+}
+
+#[test]
+fn no_wave_comes_while_none_is_due() {
+    // y: covers start_wave_when_due > none_coming
+    let game = flying();
+    start_wave_when_due(&mut game);
+    assert!(game.wave == 1, "same_wave");
+}
+
+#[test]
+fn a_wave_does_not_come_early() {
+    // y: covers start_wave_when_due > coming > not_yet
+    let game = new_game(7);
+    start_wave_when_due(&mut game);
+    assert!(game.wave == 0, "no_wave");
+    let k1_5_f64 = 1.5;
+    assert!(game.wave_in < k1_5_f64, "nearer");
+}
+
+#[test]
+fn wave_one_comes_on_time() {
+    // y: covers start_wave_when_due > coming > due'eq
+    let game = new_game(7);
+    let k0_016666666666666666_f64 = 0.016666666666666666;
+    game.wave_in = k0_016666666666666666_f64;
+    start_wave_when_due(&mut game);
+    assert!(game.wave == 1, "wave_one");
+    assert!(game.rocks.count() == 4, "four_rocks");
+    assert!(!game.wave_due, "not_due");
+}
+
+#[test]
+fn a_late_wave_comes() {
+    // y: covers start_wave_when_due > coming > due'lt
+    let game = new_game(7);
+    let k0_01_f64 = 0.01;
+    game.wave_in = k0_01_f64;
+    start_wave_when_due(&mut game);
+    assert!(game.wave == 1, "wave_one");
+}
+
+#[test]
+fn each_wave_has_one_more_rock() {
+    // y: covers rocks_in_wave
+    let first = rocks_in_wave(1);
+    assert!(first == 4, "four");
+    assert!(rocks_in_wave(2) == 5, "five_next");
+    assert!(rocks_in_wave(30) == 14, "fourteen_at_most");
+}
+
+#[test]
+fn no_new_rocks() {
+    // y: covers new_rocks > none
+    let game = flying();
+    let made = new_rocks(&mut game, 0);
+    assert!(made.is_empty(), "none");
+}
+
+#[test]
+fn one_new_rock() {
+    // y: covers new_rocks > each
+    let game = flying();
+    let made = new_rocks(&mut game, 1);
+    assert!(made.count() == 1 && made[0].size == RockSize::Large, "one_large");
+    let k0_0_f64 = 0.0;
+    let value_v = made[0].at.x == k0_0_f64 || { let k0_0_f64_2 = 0.0; made[0].at.y == k0_0_f64_2 };
+    assert!(value_v, "at_an_edge");
+}
+
+#[test]
+fn new_rocks_are_clear_of_the_ship() {
+    // y: covers new_rocks > each'many
+    let game = flying();
+    let made = new_rocks(&mut game, 4);
+    assert!(made.count() == 4, "four");
+    let k240_0_f64 = 240.0;
+    assert!(distance(&made[3].at, &game.ship.at) >= k240_0_f64, "clear");
+}
+
+#[test]
+fn a_spot_on_the_top_edge() {
+    // y: covers edge_spot > top
+    let game = flying();
+    game.dice = Dice { state: 1 };
+    let spot = edge_spot(&mut game);
+    let k0_0_f64 = 0.0;
+    assert!(spot.y == k0_0_f64, "top");
+}
+
+#[test]
+fn a_half_puts_the_spot_on_the_left() {
+    // y: covers edge_spot > left'eq
+    let game = flying();
+    game.dice = Dice { state: 112685717 };
+    let spot = edge_spot(&mut game);
+    let k0_0_f64 = 0.0;
+    assert!(spot.x == k0_0_f64, "left");
+}
+
+#[test]
+fn a_spot_on_the_left_edge() {
+    // y: covers edge_spot > left'gt
+    let game = flying();
+    game.dice = Dice { state: 7 };
+    let spot = edge_spot(&mut game);
+    let k0_0_f64 = 0.0;
+    assert!(spot.x == k0_0_f64, "left");
+}
+
+#[test]
+fn a_spot_near_the_ship_moves_across() {
+    // y: covers clear_of > too_close
+    let k100_0_f64 = 100.0;
+    let k0_0_f64 = 0.0;
+    let k100_0_f64_2 = 100.0;
+    let k100_0_f64_3 = 100.0;
+    let placed = clear_of(&Vector { x: k100_0_f64, y: k0_0_f64 }, &Vector { x: k100_0_f64_2, y: k100_0_f64_3 });
+    let k740_0_f64 = 740.0;
+    let k0_0_f64_2 = 0.0;
+    assert!(placed == Vector { x: k740_0_f64, y: k0_0_f64_2 }, "across");
+}
+
+#[test]
+fn a_spot_far_from_the_ship_stays() {
+    // y: covers clear_of > far_enough
+    let k0_0_f64 = 0.0;
+    let k0_0_f64_2 = 0.0;
+    let k640_0_f64 = 640.0;
+    let k400_0_f64 = 400.0;
+    let placed = clear_of(&Vector { x: k0_0_f64, y: k0_0_f64_2 }, &Vector { x: k640_0_f64, y: k400_0_f64 });
+    let k0_0_f64_3 = 0.0;
+    let k0_0_f64_4 = 0.0;
+    assert!(placed == Vector { x: k0_0_f64_3, y: k0_0_f64_4 }, "stays");
+}
+
+#[test]
+fn a_direction_up() {
+    // y: covers random_direction > upward
+    let game = flying();
+    game.dice = Dice { state: 1 };
+    let direction = random_direction(&mut game);
+    let k0_0_f64 = 0.0;
+    assert!(direction.y < k0_0_f64, "up");
+    let k0_999999_f64 = 0.999999;
+    let value_v = length(&direction) > k0_999999_f64 && { let k1_000001_f64 = 1.000001; length(&direction) < k1_000001_f64 };
+    assert!(value_v, "of_length_one");
+}
+
+#[test]
+fn a_half_points_down() {
+    // y: covers random_direction > downward'eq
+    let game = flying();
+    game.dice = Dice { state: 112685717 };
+    let direction = random_direction(&mut game);
+    let k0_0_f64 = 0.0;
+    assert!(direction.y >= k0_0_f64, "down");
+}
+
+#[test]
+fn a_direction_down() {
+    // y: covers random_direction > downward'gt
+    let game = flying();
+    game.dice = Dice { state: 7 };
+    let direction = random_direction(&mut game);
+    let k0_0_f64 = 0.0;
+    assert!(direction.y > k0_0_f64, "down");
+}
+
+#[test]
+fn the_dice_roll_the_same() {
+    // y: covers rolled
+    let game = flying();
+    game.dice = Dice { state: 1 };
+    let value = rolled(&mut game);
+    assert!(game.dice == Dice { state: 48271 }, "moved_on");
+    let k0_0000224_f64 = 0.0000224;
+    let value_v = value > k0_0000224_f64 && { let k0_0000225_f64 = 0.0000225; value < k0_0000225_f64 };
+    assert!(value_v, "from_zero_to_one");
+}
+
+#[test]
+fn a_point_wraps() {
+    // y: covers wrapped
+    let kneg10_0_f64 = -10.0;
+    let k810_0_f64 = 810.0;
+    let inside = wrapped(&Vector { x: kneg10_0_f64, y: k810_0_f64 });
+    let k1270_0_f64 = 1270.0;
+    let k10_0_f64 = 10.0;
+    assert!(inside == Vector { x: k1270_0_f64, y: k10_0_f64 }, "both_ways");
+}
+
+#[test]
+fn before_the_start_wraps() {
+    // y: covers wrapped_across > beyond.before
+    let kneg1_0_f64 = -1.0;
+    let k1280_0_f64 = 1280.0;
+    let inside = wrapped_across(kneg1_0_f64, k1280_0_f64);
+    let k1279_0_f64 = 1279.0;
+    assert!(inside == k1279_0_f64, "at_the_end");
+}
+
+#[test]
+fn past_the_end_wraps() {
+    // y: covers wrapped_across > beyond.after
+    let k1280_0_f64 = 1280.0;
+    let k1280_0_f64_2 = 1280.0;
+    let inside = wrapped_across(k1280_0_f64, k1280_0_f64_2);
+    let k0_0_f64 = 0.0;
+    assert!(inside == k0_0_f64, "at_the_start");
+}
+
+#[test]
+fn on_the_side_stays() {
+    // y: covers wrapped_across > beyond.within
+    let k10_0_f64 = 10.0;
+    let k1280_0_f64 = 1280.0;
+    let inside = wrapped_across(k10_0_f64, k1280_0_f64);
+    let k10_0_f64_2 = 10.0;
+    assert!(inside == k10_0_f64_2, "stays");
+}
+
+#[test]
+fn vectors_add() {
+    // y: covers plus
+    let k1_0_f64 = 1.0;
+    let k2_0_f64 = 2.0;
+    let k3_0_f64 = 3.0;
+    let k4_0_f64 = 4.0;
+    let sum = plus(&Vector { x: k1_0_f64, y: k2_0_f64 }, &Vector { x: k3_0_f64, y: k4_0_f64 });
+    let k4_0_f64_2 = 4.0;
+    let k6_0_f64 = 6.0;
+    assert!(sum == Vector { x: k4_0_f64_2, y: k6_0_f64 }, "added");
+}
+
+#[test]
+fn a_vector_scales() {
+    // y: covers scaled
+    let k1_0_f64 = 1.0;
+    let kneg2_0_f64 = -2.0;
+    let k3_0_f64 = 3.0;
+    let product = scaled(&Vector { x: k1_0_f64, y: kneg2_0_f64 }, k3_0_f64);
+    let k3_0_f64_2 = 3.0;
+    let kneg6_0_f64 = -6.0;
+    assert!(product == Vector { x: k3_0_f64_2, y: kneg6_0_f64 }, "three_times");
+}
+
+#[test]
+fn a_vector_has_a_length() {
+    // y: covers length
+    let k3_0_f64 = 3.0;
+    let k4_0_f64 = 4.0;
+    let size = length(&Vector { x: k3_0_f64, y: k4_0_f64 });
+    let k5_0_f64 = 5.0;
+    assert!(size == k5_0_f64, "five");
+}
+
+#[test]
+fn a_unit_vector() {
+    // y: covers unit
+    let k0_0_f64 = 0.0;
+    let k5_0_f64 = 5.0;
+    let one = unit(&Vector { x: k0_0_f64, y: k5_0_f64 });
+    let k0_0_f64_2 = 0.0;
+    let k1_0_f64 = 1.0;
+    assert!(one == Vector { x: k0_0_f64_2, y: k1_0_f64 }, "down");
+}
+
+#[test]
+fn the_distance_is_straight() {
+    // y: covers distance
+    let k1_0_f64 = 1.0;
+    let k1_0_f64_2 = 1.0;
+    let k4_0_f64 = 4.0;
+    let k5_0_f64 = 5.0;
+    let apart = distance(&Vector { x: k1_0_f64, y: k1_0_f64_2 }, &Vector { x: k4_0_f64, y: k5_0_f64 });
+    let k5_0_f64_2 = 5.0;
+    assert!(apart == k5_0_f64_2, "five");
+}
+
+#[test]
+fn space_is_go() {
+    // y: covers pressed_go
+    let go = pressed_go(&list![Key::Left, Key::Space]);
+    assert!(go, "space");
+    assert!(!pressed_go(&list![Key::Left]), "not_left");
+}
+
+#[test]
+fn a_game_is_drawn() {
+    // y: covers draw_game
+    let game = flying();
+    game.rocks = rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Large)] };
+    game.shots = rust! { list![still_shot(300.0_f64, 300.0_f64, 0.5_f64)] };
+    let window = Window::fake(&[]);
+    draw_game(&game, &mut window);
+    assert!(window.circles() == 3, "rock_and_shot");
+    assert!(window.lines() == 3, "ship");
+    assert!(window.written().iter().any(|line| line == "Score 0   Wave 1   Ships 2"), "standing");
+}
+
+#[test]
+fn no_rock_is_drawn() {
+    // y: covers draw_rocks > no_rock
+    let window = Window::fake(&[]);
+    draw_rocks(&List::new(), &mut window);
+    assert!(window.circles() == 0, "none");
+}
+
+#[test]
+fn a_rock_is_drawn() {
+    // y: covers draw_rocks > one
+    let window = Window::fake(&[]);
+    draw_rocks(&rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Small)] }, &mut window);
+    assert!(window.circles() == 2, "two_discs");
+}
+
+#[test]
+fn every_rock_is_drawn() {
+    // y: covers draw_rocks > one'many
+    let window = Window::fake(&[]);
+    draw_rocks(&rust! { list![still_rock(100.0_f64, 100.0_f64, RockSize::Small), still_rock(200.0_f64, 100.0_f64, RockSize::Large)] }, &mut window);
+    assert!(window.circles() == 4, "four_discs");
+}
+
+#[test]
+fn no_shot_is_drawn() {
+    // y: covers draw_shots > no_shots
+    let window = Window::fake(&[]);
+    draw_shots(&List::new(), &mut window);
+    assert!(window.circles() == 0, "none");
+}
+
+#[test]
+fn a_shot_is_drawn() {
+    // y: covers draw_shots > one
+    let window = Window::fake(&[]);
+    draw_shots(&rust! { list![still_shot(10.0_f64, 10.0_f64, 0.5_f64)] }, &mut window);
+    assert!(window.circles() == 1, "one_dot");
+}
+
+#[test]
+fn every_shot_is_drawn() {
+    // y: covers draw_shots > one'many
+    let window = Window::fake(&[]);
+    draw_shots(&rust! { list![still_shot(10.0_f64, 10.0_f64, 0.5_f64), still_shot(20.0_f64, 10.0_f64, 0.5_f64)] }, &mut window);
+    assert!(window.circles() == 2, "two_dots");
+}
+
+#[test]
+fn a_ship_in_the_field_is_drawn() {
+    // y: covers draw_ship_if_shown > aboard
+    let window = Window::fake(&[]);
+    draw_ship_if_shown(&flying(), &mut window);
+    assert!(window.lines() == 3, "three_edges");
+}
+
+#[test]
+fn a_ship_coming_back_is_not_drawn() {
+    // y: covers draw_ship_if_shown > unseen'1
+    let game = flying();
+    game.flying = false;
+    let window = Window::fake(&[]);
+    draw_ship_if_shown(&game, &mut window);
+    assert!(window.lines() == 0, "not_drawn");
+}
+
+#[test]
+fn a_blinked_out_ship_is_not_drawn() {
+    // y: covers draw_ship_if_shown > unseen'2
+    let game = flying();
+    let k0_125_f64 = 0.125;
+    game.ship.guarded = k0_125_f64;
+    let window = Window::fake(&[]);
+    draw_ship_if_shown(&game, &mut window);
+    assert!(window.lines() == 0, "not_drawn");
+}
+
+#[test]
+fn a_rock_has_a_core() {
+    // y: covers draw_rock
+    let window = Window::fake(&[]);
+    let k100_0_f64 = 100.0;
+    let k100_0_f64_2 = 100.0;
+    draw_rock(&still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium), &mut window);
+    assert!(window.circles() == 2, "two_discs");
+}
+
+#[test]
+fn a_ship_is_a_triangle() {
+    // y: covers draw_ship
+    let window = Window::fake(&[]);
+    draw_ship(&new_ship(), &mut window);
+    assert!(window.lines() == 3, "three_edges");
+}
+
+#[test]
+fn an_edge_is_a_line() {
+    // y: covers edge
+    let window = Window::fake(&[]);
+    let k0_0_f64 = 0.0;
+    let k0_0_f64_2 = 0.0;
+    let k10_0_f64 = 10.0;
+    let k10_0_f64_2 = 10.0;
+    edge(&Vector { x: k0_0_f64, y: k0_0_f64_2 }, &Vector { x: k10_0_f64, y: k10_0_f64_2 }, &mut window);
+    assert!(window.lines() == 1, "one_line");
+}
+
+#[test]
+fn a_guarded_ship_blinks() {
+    // y: covers shown_now > guarded
+    let seen = new_ship();
+    let hidden = new_ship();
+    let k0_25_f64 = 0.25;
+    seen.guarded = k0_25_f64;
+    let k0_125_f64 = 0.125;
+    hidden.guarded = k0_125_f64;
+    let drawn = shown_now(&seen);
+    assert!(drawn && !shown_now(&hidden), "blinking");
+}
+
+#[test]
+fn a_ship_just_unguarded_is_drawn() {
+    // y: covers shown_now > unguarded'eq
+    let ship = new_ship();
+    let k0_0_f64 = 0.0;
+    ship.guarded = k0_0_f64;
+    let drawn = shown_now(&ship);
+    assert!(drawn, "shown");
+}
+
+#[test]
+fn a_ship_past_its_guard_is_drawn() {
+    // y: covers shown_now > unguarded'lt
+    let ship = new_ship();
+    let kneg1_0_f64 = -1.0;
+    ship.guarded = kneg1_0_f64;
+    let drawn = shown_now(&ship);
+    assert!(drawn, "shown");
+}
+
+#[test]
+fn the_title_screen() {
+    // y: covers draw_title
+    let window = Window::fake(&[]);
+    draw_title(&list![kept(1, 500)], &mut window);
+    assert!(window.written().iter().any(|line| line == "SHATTERBELT"), "named");
+    assert!(window.written().iter().any(|line| line == "Press Space or Enter to launch."), "how_to_launch");
+    assert!(window.written().iter().any(|line| line == "1.  500   wave 1"), "best");
+}
+
+#[test]
+fn the_standing_screen() {
+    // y: covers draw_standing
+    let window = Window::fake(&[]);
+    draw_standing(&Summary { score: 500, wave: 2 }, &list![kept(1, 500)], Some(1), &YString::new(""), &mut window);
+    assert!(window.written().iter().any(|line| line == "GAME OVER"), "over");
+    assert!(window.written().iter().any(|line| line == "Score 500, in wave 2. Press Space or Enter."), "how");
+    assert!(window.written().iter().any(|line| line == "1.  500   wave 1"), "best");
+}
+
+#[test]
+fn no_best_is_drawn() {
+    // y: covers draw_best > none_kept
+    let window = Window::fake(&[]);
+    draw_best(&List::new(), None, 300, &mut window);
+    assert!(window.written().is_empty(), "nothing");
+}
+
+#[test]
+fn one_best_is_drawn() {
+    // y: covers draw_best > one
+    let window = Window::fake(&[]);
+    draw_best(&list![kept(1, 700)], None, 300, &mut window);
+    assert!(window.written() == ["1.  700   wave 1"], "line");
+}
+
+#[test]
+fn every_best_is_drawn() {
+    // y: covers draw_best > one'many
+    let window = Window::fake(&[]);
+    draw_best(&list![kept(1, 700), kept(2, 600)], None, 300, &mut window);
+    assert!(window.written() == ["1.  700   wave 1", "2.  600   wave 1"], "lines");
+}
+
+#[test]
+fn the_place_won_stands_out() {
+    // y: covers shade_of > won
+    let shade = shade_of(&kept(2, 600), Some(2));
+    assert!(shade == palette::MARKED, "marked");
+}
+
+#[test]
+fn other_places_are_plain() {
+    // y: covers shade_of > others
+    let shade = shade_of(&kept(2, 600), Some(3));
+    assert!(shade == palette::TEXT, "plain");
+}
+
+#[test]
+fn a_launch_makes_a_pilot() {
+    // y: covers launch
+    let onlooker = Acting::given("player.onlooker");
+    let random = Random::seeded(7);
+    let started = launch(&mut onlooker, &mut random);
+    assert!(started.game.wave == 0 && started.game.spare == 2, "a_new_game");
+    assert!(started.game.seed > 0, "seeded");
+    assert!(started.pilot == Acting::given("player.pilot"), "a_pilot");
+}
+
+#[test]
+fn a_game_already_over_ends() {
+    // y: covers fly > over_already
+    let game = flying();
+    game.over = true;
+    let pilot = Acting::given("player.pilot");
+    let cockpit = Cockpit { window: Window::fake(&[&[]]), clock: Clock::fake(Duration::from_millis(17)), forever: Forever::fake() };
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit)).expect("when");
+    assert!(ended == Summary { score: 0, wave: 1 }, "wave_one");
+    assert!(cockpit.window.frames_shown() == 0, "not_drawn");
+}
+
+#[test]
+fn a_window_closed_at_once_ends_the_game() {
+    // y: covers fly > going > closed
+    let game = flying();
+    let pilot = Acting::given("player.pilot");
+    let cockpit = Cockpit { window: Window::fake(&[]), clock: Clock::fake(Duration::from_millis(17)), forever: Forever::fake() };
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(ended == Err(FlightEnd::WindowClosed), "closed");
+}
+
+#[test]
+fn a_window_closed_later_ends_the_game() {
+    // y: covers fly > going'many > closed
+    let game = flying();
+    let pilot = Acting::given("player.pilot");
+    let cockpit = Cockpit { window: Window::fake(&[&[]]), clock: Clock::fake(Duration::from_millis(17)), forever: Forever::fake() };
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(ended == Err(FlightEnd::WindowClosed), "closed");
+    assert!(cockpit.window.frames_shown() == 1, "one_frame");
+}
+
+#[test]
+fn the_last_ship_lost_at_once() {
+    // y: covers fly > going > open
+    let game = flying();
+    game.spare = 0;
+    game.rocks = rust! { list![still_rock(640.0_f64, 400.0_f64, RockSize::Large)] };
+    let pilot = Acting::given("player.pilot");
+    let cockpit = Cockpit { window: Window::fake(&[&[], &[]]), clock: Clock::fake(Duration::from_millis(17)), forever: Forever::fake() };
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit)).expect("when");
+    assert!(ended == Summary { score: 25, wave: 1 }, "scored");
+    assert!(cockpit.window.frames_shown() == 1, "one_frame");
+}
+
+#[test]
+fn the_last_ship_lost_later() {
+    // y: covers fly > going'many > open
+    let game = flying();
+    game.spare = 0;
+    let k0_02_f64 = 0.02;
+    game.ship.guarded = k0_02_f64;
+    game.rocks = rust! { list![still_rock(640.0_f64, 400.0_f64, RockSize::Large)] };
+    let pilot = Acting::given("player.pilot");
+    let cockpit = Cockpit { window: Window::fake(&[&[], &[], &[]]), clock: Clock::fake(Duration::from_millis(17)), forever: Forever::fake() };
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit)).expect("when");
+    assert!(ended == Summary { score: 25, wave: 1 }, "scored");
+    assert!(cockpit.window.frames_shown() == 2, "two_frames");
+}
+
+#[test]
+fn a_step_time_makes_a_step() {
+    // y: covers catch_up > due'2eq
+    let game = new_game(7);
+    let clock = Clock::fake(Duration::from_micros(16667));
+    let stepped = catch_up(&mut game, &nothing_held(), clock.now(), clock.now());
+    let k1_5_f64 = 1.5;
+    assert!(game.wave_in == k1_5_f64 - handling::STEP, "one_step");
+}
+
+#[test]
+fn a_little_more_makes_a_step() {
+    // y: covers catch_up > due'2gt
+    let game = new_game(7);
+    let clock = Clock::fake(Duration::from_millis(20));
+    let stepped = catch_up(&mut game, &nothing_held(), clock.now(), clock.now());
+    let k1_5_f64 = 1.5;
+    assert!(game.wave_in == k1_5_f64 - handling::STEP, "one_step");
+}
+
+#[test]
+fn two_step_times_make_two_steps() {
+    // y: covers catch_up > due'many'2eq
+    let game = new_game(7);
+    let clock = Clock::fake(Duration::from_micros(33334));
+    let stepped = catch_up(&mut game, &nothing_held(), clock.now(), clock.now());
+    let k1_5_f64 = 1.5;
+    assert!(game.wave_in == k1_5_f64 - handling::STEP - handling::STEP, "two_steps");
+}
+
+#[test]
+fn a_slow_frame_makes_more_steps() {
+    // y: covers catch_up > due'many'2gt
+    let game = new_game(7);
+    let clock = Clock::fake(Duration::from_millis(40));
+    let stepped = catch_up(&mut game, &nothing_held(), clock.now(), clock.now());
+    let k1_5_f64 = 1.5;
+    assert!(game.wave_in == k1_5_f64 - handling::STEP - handling::STEP, "two_steps");
+}
+
+#[test]
+fn a_game_over_makes_no_step() {
+    // y: covers catch_up > not_due'1
+    let game = flying();
+    game.over = true;
+    game.wave_due = true;
+    let clock = Clock::fake(Duration::from_millis(40));
+    let stepped = catch_up(&mut game, &nothing_held(), clock.now(), clock.now());
+    let k1_5_f64 = 1.5;
+    assert!(game.wave_in == k1_5_f64, "no_step");
+}
+
+#[test]
+fn too_soon_makes_no_step() {
+    // y: covers catch_up > not_due'2
+    let game = new_game(7);
+    let clock = Clock::fake(Duration::from_millis(10));
+    let stepped = catch_up(&mut game, &nothing_held(), clock.now(), clock.now());
+    let k1_5_f64 = 1.5;
+    assert!(game.wave_in == k1_5_f64, "no_step");
+}
+
+#[test]
+fn the_best_ten_are_read() {
+    // y: covers show_best
+    let onlooker = Acting::given("player.onlooker");
+    let store = BestTenStore { kept: Store::fake(&ten_lines().iter().map(|l| l.as_str()).collect_vec_str()) };
+    let best = show_best(&mut onlooker, &mut store).expect("when");
+    assert!(best == full_ten(), "in_order");
+}
+
+#[test]
+fn an_unreadable_best_ten() {
+    // y: covers show_best > best'fails
+    let onlooker = Acting::given("player.onlooker");
+    let store = BestTenStore { kept: Store::fake(&["kept_score v1 1|lots;1"]) };
+    let best = show_best(&mut onlooker, &mut store);
+    assert!(best != Ok(full_ten()), "failed");
+}
+
+#[test]
+fn a_score_is_not_kept_if_the_best_ten_cannot_be_read() {
+    // y: covers keep_score > best'fails
+    let pilot = Acting::given("player.pilot");
+    let store = BestTenStore { kept: Store::fake(&["kept_score v1 1|lots;1"]) };
+    let after = keep_score(&Summary { score: 500, wave: 2 }, &mut pilot, &mut store);
+    assert!(after != Ok(Standing { best: List::new(), place: None }), "failed");
+}
+
+#[test]
+fn a_good_score_is_kept() {
+    // y: covers keep_score > improved
+    let pilot = Acting::given("player.pilot");
+    let store = BestTenStore { kept: Store::fake(&ten_lines().iter().map(|l| l.as_str()).collect_vec_str()) };
+    let after = keep_score(&Summary { score: 650, wave: 2 }, &mut pilot, &mut store).expect("when");
+    assert!(after.place == Some(5), "fifth");
+    assert!(after.best.count() == 10, "ten");
+    assert!(store.read() == Ok(after.best), "saved");
+}
+
+#[test]
+fn a_good_score_is_lost_if_the_disk_is_full() {
+    // y: covers keep_score > improved > write'fails
+    let pilot = Acting::given("player.pilot");
+    let store = BestTenStore { kept: Store::fake_unsaved(&[]) };
+    let after = keep_score(&Summary { score: 650, wave: 2 }, &mut pilot, &mut store);
+    assert!(after != Ok(Standing { best: list![kept(1, 650)], place: Some(1) }), "failed");
+}
+
+#[test]
+fn a_poor_score_is_not_kept() {
+    // y: covers keep_score > unchanged
+    let pilot = Acting::given("player.pilot");
+    let store = BestTenStore { kept: Store::fake(&ten_lines().iter().map(|l| l.as_str()).collect_vec_str()) };
+    let after = keep_score(&Summary { score: 50, wave: 1 }, &mut pilot, &mut store).expect("when");
+    assert!(after.place.is_none(), "unplaced");
+    assert!(after.best == full_ten(), "unchanged");
+}
+
+#[test]
+fn a_score_takes_its_place() {
+    // y: covers placed > kept'2lt
+    let after = placed(full_ten(), &Summary { score: 650, wave: 2 });
+    assert!(after.place == Some(5), "fifth");
+    assert!(after.best.count() == 10, "ten");
+}
+
+#[test]
+fn a_score_takes_tenth_place() {
+    // y: covers placed > kept'2eq
+    let after = placed(full_ten(), &Summary { score: 150, wave: 2 });
+    assert!(after.place == Some(10), "tenth");
+    assert!(after.best[9] == KeptScore { place: 10, score: 150, wave: 2 }, "replaced");
+}
+
+#[test]
+fn nothing_scored_is_not_kept() {
+    // y: covers placed > not_kept'1
+    let after = placed(List::new(), &Summary { score: 0, wave: 1 });
+    assert!(after.place.is_none(), "unplaced");
+    assert!(after.best.is_empty(), "empty");
+}
+
+#[test]
+fn a_score_below_the_tenth_is_not_kept() {
+    // y: covers placed > not_kept'2
+    let after = placed(full_ten(), &Summary { score: 100, wave: 1 });
+    assert!(after.place.is_none(), "unplaced");
+}
+
+#[test]
+fn with_none_kept_a_score_is_first() {
+    // y: covers place_among > none_kept
+    let position = place_among(&List::new(), 10);
+    assert!(position == 1, "first");
+}
+
+#[test]
+fn a_tie_is_placed_below() {
+    // y: covers place_among > one > ahead'eq
+    let position = place_among(&list![kept(1, 500)], 500);
+    assert!(position == 2, "second");
+}
+
+#[test]
+fn a_lower_score_is_placed_below() {
+    // y: covers place_among > one > ahead'gt
+    let position = place_among(&list![kept(1, 500)], 400);
+    assert!(position == 2, "second");
+}
+
+#[test]
+fn a_higher_score_is_placed_above() {
+    // y: covers place_among > one > behind
+    let position = place_among(&list![kept(1, 500)], 600);
+    assert!(position == 1, "first");
+}
+
+#[test]
+fn a_tie_with_the_last_is_placed_last() {
+    // y: covers place_among > one'many > ahead'eq
+    let position = place_among(&list![kept(1, 500), kept(2, 400)], 400);
+    assert!(position == 3, "third");
+}
+
+#[test]
+fn a_score_below_two() {
+    // y: covers place_among > one'many > ahead'gt
+    let position = place_among(&list![kept(1, 500), kept(2, 400)], 300);
+    assert!(position == 3, "third");
+}
+
+#[test]
+fn a_score_between_two() {
+    // y: covers place_among > one'many > behind
+    let position = place_among(&list![kept(1, 500), kept(2, 400)], 450);
+    assert!(position == 2, "second");
+}
+
+#[test]
+fn a_score_goes_in_alone() {
+    // y: covers inserted > none_kept
+    let now = inserted(&List::new(), 1, &Summary { score: 300, wave: 2 });
+    assert!(now == list![KeptScore { place: 1, score: 300, wave: 2 }], "alone");
+}
+
+#[test]
+fn the_tenth_drops_out() {
+    // y: covers inserted > one > dropped
+    let now = inserted(&list![kept(10, 100)], 10, &Summary { score: 150, wave: 2 });
+    assert!(now == list![KeptScore { place: 10, score: 150, wave: 2 }], "replaced");
+}
+
+#[test]
+fn the_ninth_becomes_tenth() {
+    // y: covers inserted > one > within'eq
+    let now = inserted(&list![kept(9, 200)], 9, &Summary { score: 250, wave: 2 });
+    assert!(now == list![KeptScore { place: 9, score: 250, wave: 2 }, kept(10, 200)], "moved");
+}
+
+#[test]
+fn a_score_above_keeps_its_place() {
+    // y: covers inserted > one > within'lt
+    let now = inserted(&list![kept(1, 500)], 2, &Summary { score: 250, wave: 2 });
+    assert!(now == list![kept(1, 500), KeptScore { place: 2, score: 250, wave: 2 }], "kept_first");
+}
+
+#[test]
+fn of_ten_the_last_drops_out() {
+    // y: covers inserted > one'many > dropped
+    let now = inserted(&full_ten(), 5, &Summary { score: 650, wave: 2 });
+    assert!(now.count() == 10, "ten");
+    assert!(now[9] == kept(10, 200), "last");
+}
+
+#[test]
+fn of_two_the_second_becomes_tenth() {
+    // y: covers inserted > one'many > within'eq
+    let now = inserted(&list![kept(8, 300), kept(9, 200)], 8, &Summary { score: 350, wave: 2 });
+    assert!(now == list![KeptScore { place: 8, score: 350, wave: 2 }, kept(9, 300), kept(10, 200)], "three");
+}
+
+#[test]
+fn of_two_above_both_stay() {
+    // y: covers inserted > one'many > within'lt
+    let now = inserted(&list![kept(1, 500), kept(2, 400)], 3, &Summary { score: 350, wave: 2 });
+    assert!(now.count() == 3, "three");
+    assert!(now[2] == KeptScore { place: 3, score: 350, wave: 2 }, "new_third");
+}
+
+#[test]
+fn a_place_above_stays() {
+    // y: covers moved_down > above
+    let now = moved_down(1, 3);
+    assert!(now == 1, "stays");
+}
+
+#[test]
+fn the_place_taken_moves_down() {
+    // y: covers moved_down > below'eq
+    let now = moved_down(3, 3);
+    assert!(now == 4, "down");
+}
+
+#[test]
+fn a_place_below_moves_down() {
+    // y: covers moved_down > below'gt
+    let now = moved_down(5, 3);
+    assert!(now == 6, "down");
+}
+
+#[test]
+fn the_title_shows_the_best_ten() {
+    // y: covers best_or_nothing > read.shown
+    let onlooker = Acting::given("player.onlooker");
+    let store = BestTenStore { kept: Store::fake(&ten_lines().iter().map(|l| l.as_str()).collect_vec_str()) };
+    let best = best_or_nothing(&mut onlooker, &mut store);
+    assert!(best == full_ten(), "ten");
+}
+
+#[test]
+fn an_unreadable_best_ten_is_not_shown() {
+    // y: covers best_or_nothing > read.unreadable
+    let onlooker = Acting::given("player.onlooker");
+    let store = BestTenStore { kept: Store::fake(&["kept_score v1 1|lots;1"]) };
+    let best = best_or_nothing(&mut onlooker, &mut store);
+    assert!(best.is_empty(), "none");
+}
+
+#[test]
+fn a_window_closed_at_the_title() {
+    // y: covers one_round > closed
+    let onlooker = Acting::given("player.onlooker");
+    let cockpit = fake_cockpit(List::new());
+    let store = BestTenStore { kept: Store::fake(&[]) };
+    let random = Random::seeded(7);
+    let open = block_on(one_round(&mut onlooker, &mut cockpit, &mut store, &mut random));
+    assert!(!open, "closed");
+}
+
+#[test]
+fn space_at_the_title_launches_a_game() {
+    // y: covers one_round > asked
+    let onlooker = Acting::given("player.onlooker");
+    let cockpit = fake_cockpit(list![Frame { keys: vec![Key::Space], clicks: Vec::new() }]);
+    let store = BestTenStore { kept: Store::fake(&[]) };
+    let random = Random::seeded(7);
+    let open = block_on(one_round(&mut onlooker, &mut cockpit, &mut store, &mut random));
+    assert!(cockpit.window.frames_shown() == 1, "flown_a_frame");
+    assert!(!open, "then_closed");
+}
+
+#[test]
+fn a_game_is_flown_to_its_end() {
+    // y: covers one_game > flown.over
+    let onlooker = Acting::given("player.onlooker");
+    let cockpit = fake_cockpit(thrusting_and_firing(200));
+    let store = BestTenStore { kept: Store::fake(&[]) };
+    let random = Random::seeded(7);
+    let open = block_on(one_game(&mut onlooker, &mut cockpit, &mut store, &mut random));
+    assert!(open, "still_open");
+    assert!(cockpit.window.frames_shown() == 177, "ended_in_177_frames");
+    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 315, wave: 1 }]), "kept_first");
+}
+
+#[test]
+fn a_window_closed_during_a_game() {
+    // y: covers one_game > flown.closed
+    let onlooker = Acting::given("player.onlooker");
+    let cockpit = fake_cockpit(thrusting_and_firing(20));
+    let store = BestTenStore { kept: Store::fake(&[]) };
+    let random = Random::seeded(7);
+    let open = block_on(one_game(&mut onlooker, &mut cockpit, &mut store, &mut random));
+    assert!(!open, "closed");
+    assert!(store.read() == Ok(List::new()), "none_kept");
+}
+
+#[test]
+fn after_a_game_the_score_is_shown() {
+    // y: covers afterwards > kept.done
+    let pilot = Acting::given("player.pilot");
+    let cockpit = fake_cockpit(list![Frame::default(), Frame { keys: vec![Key::Space], clicks: Vec::new() }]);
+    let store = BestTenStore { kept: Store::fake(&ten_lines().iter().map(|l| l.as_str()).collect_vec_str()) };
+    let open = block_on(afterwards(&Summary { score: 650, wave: 2 }, &mut pilot, &mut cockpit, &mut store));
+    assert!(open, "still_open");
+    assert!(cockpit.window.written().iter().any(|line| line == "Score 650, in wave 2. Press Space or Enter."), "shown");
+    assert!(cockpit.window.written().iter().any(|line| line == "5.  650   wave 2"), "fifth");
+}
+
+#[test]
+fn after_a_game_a_score_not_kept_is_shown_alone() {
+    // y: covers afterwards > kept.failed
+    let pilot = Acting::given("player.pilot");
+    let cockpit = fake_cockpit(list![Frame::default(), Frame { keys: vec![Key::Space], clicks: Vec::new() }]);
+    let store = BestTenStore { kept: Store::fake_unsaved(&[]) };
+    let open = block_on(afterwards(&Summary { score: 650, wave: 2 }, &mut pilot, &mut cockpit, &mut store));
+    assert!(open, "still_open");
+    assert!(cockpit.window.written().iter().any(|line| line == "Score 650, in wave 2. Press Space or Enter."), "shown");
+    assert!(!cockpit.window.written().iter().any(|line| line == "1.  650   wave 2"), "alone");
+}
+
+#[test]
+fn the_pilot_is_told_the_best_ten_could_not_be_read() {
+    // y: covers complaint > why.unreadable
+    let said = complaint(&BestTenError::Unreadable { failure: RecordFailure { key: "1".to_string(), version: 1, reason: "`lots` is not a score".to_string() } });
+    assert!(said == "The best ten could not be read, so your score was not kept.", "told");
+}
+
+#[test]
+fn the_pilot_is_told_the_best_ten_could_not_be_saved() {
+    // y: covers complaint > why.unwritable
+    let said = complaint(&BestTenError::Unwritable { error: StoreError { reason: "the disk is full".to_string() } });
+    assert!(said == "The best ten could not be saved, so your score will not be there next time.", "told");
+}
+
+#[test]
+fn play_ends_at_the_first_title() {
+    // y: covers play > again
+    let onlooker = Acting::given("player.onlooker");
+    let cockpit = fake_cockpit(List::new());
+    let store = BestTenStore { kept: Store::fake(&[]) };
+    let random = Random::seeded(7);
+    block_on(play(&mut onlooker, &mut cockpit, &mut store, &mut random));
+    assert!(cockpit.window.frames_shown() == 0, "no_frame");
+}
+
+#[test]
+fn play_goes_on_game_after_game() {
+    // y: covers play > again'many
+    let onlooker = Acting::given("player.onlooker");
+    let cockpit = fake_cockpit(thrusting_and_firing(200));
+    let store = BestTenStore { kept: Store::fake(&[]) };
+    let random = Random::seeded(7);
+    block_on(play(&mut onlooker, &mut cockpit, &mut store, &mut random));
+    assert!(cockpit.window.frames_shown() == 200, "every_frame");
+    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 315, wave: 1 }]), "first_game_kept");
+}

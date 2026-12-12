@@ -50,6 +50,8 @@ pub trait Schema: Sized {
 /// of a transaction a write joined ([`Store::put_in`]).
 struct Kept {
     file: Option<PathBuf>,
+    /// For a fake: whether saving fails, as a full disk would make it.
+    saves_fail: bool,
     records: BTreeMap<String, (u32, String)>,
     /// The version of the commit that last wrote a record, as shared state has one: what a transaction's read checks.
     version: u64,
@@ -61,6 +63,9 @@ impl Kept {
     }
 
     fn save(&self, name: &str) -> Result<(), StoreError> {
+        if self.saves_fail {
+            return Err(StoreError { reason: "the disk is full".into() });
+        }
         match &self.file {
             Some(f) => std::fs::write(f, self.lines(name).join("\n") + "\n").map_err(|e| StoreError { reason: e.to_string() }),
             None => Ok(()),
@@ -103,10 +108,18 @@ impl<S: Schema> Store<S> {
 
     /// A store in memory, with these lines already in it: what a test injects.
     pub fn fake(lines: &[&str]) -> Self {
-        let store = Store { kept: Arc::new(Mutex::new(Kept { file: None, records: BTreeMap::new(), version: 0 })), _schema: std::marker::PhantomData };
+        let store = Store { kept: Arc::new(Mutex::new(Kept { file: None, saves_fail: false, records: BTreeMap::new(), version: 0 })), _schema: std::marker::PhantomData };
         for line in lines {
             store.load_line(line).unwrap_or_else(|e| super::fault("y_runtime::store::fake", &e.reason));
         }
+        store
+    }
+
+    /// A store in memory, with these lines already in it, that cannot be saved: Y's `fake store(lines: …, saves:
+    /// failing)`, for a test of what a full disk does.
+    pub fn fake_unsaved(lines: &[&str]) -> Self {
+        let store = Store::fake(lines);
+        store.kept().saves_fail = true;
         store
     }
 
