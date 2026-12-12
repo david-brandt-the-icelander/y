@@ -388,6 +388,40 @@
       "details": "Cites browser_game.how_to_play, browser_engine.pods ([references](examples/shatterbelt/domains/shatterbelt#references))."
     },
     {
+      "id": "vm8ywbjg",
+      "title": "Drones",
+      "summary": "Drones cross the field and shoot.",
+      "statement": "Drones cross the field and shoot.",
+      "acceptanceCriteria": [
+        "large_drone: The large drone crosses the field and fires in any direction, and is worth 250.",
+        "hunter: From wave 3, the small hunter aims at the ship, and is worth 700."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement drones"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "2cu4xyp9",
+          "name": "large_drone"
+        },
+        {
+          "id": "d6p7pysk",
+          "name": "hunter"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.drones ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
       "id": "sd45rb7h",
       "title": "Blink",
       "summary": "Blink: a jump ahead that nothing can hurt.",

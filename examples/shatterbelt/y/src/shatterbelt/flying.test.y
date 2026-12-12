@@ -316,6 +316,71 @@ function holding_pods(pods, holds) returns count:
 
 
 ------------------------------------------------------------------------------------------------------------------------
+A game in wave 1 with one rock resting in a far corner, so that no wave is due, a drone due in the next step, and a
+ship nothing can hurt for 100 s.
+
+started: The game, as game.
+------------------------------------------------------------------------------------------------------------------------
+function drone_on_the_way() returns started:
+    mutable game = in_flight()
+    game.rocks := [resting_rock(1200.0, 740.0, rock_size.small)]
+    game.drone_in := 0.01
+    game.ship.guarded := 100.0
+    return started = game
+
+
+------------------------------------------------------------------------------------------------------------------------
+A drone that stays where it is.
+
+x: Where it is across, as float64.
+y: Where it is down, as float64.
+hunter: Whether it is a hunter, as boolean.
+steps: How many steps until it may fire, as uint32.
+
+made: The drone, as drone.
+------------------------------------------------------------------------------------------------------------------------
+function resting_drone(x, y, hunter, steps) returns made:
+    return made = drone(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), hunter: hunter, fire_steps: steps)
+
+
+------------------------------------------------------------------------------------------------------------------------
+New drones, one after another, for the wave the game is in.
+
+game: The game, whose dice are rolled, as game.
+count: How many, as uint32.
+
+made: The drones, as list<element_type=drone>.
+------------------------------------------------------------------------------------------------------------------------
+function drones_sent(mutable game, count) returns made:
+    mutable out = list.new()
+
+    while more = (out.count() < count):
+        one = new_drone(mutable game)
+        out.push(one)
+    else done
+    return made = out
+
+
+------------------------------------------------------------------------------------------------------------------------
+How many of the drones are hunters.
+
+crossing: The drones, as list<element_type=drone>.
+
+count: How many, as uint32.
+------------------------------------------------------------------------------------------------------------------------
+function hunters_in(crossing) returns count:
+    mutable found = 0
+
+    for one in crossing:
+        if hunting = one.hunter:
+            found := found + 1
+        else large:
+            continue
+    else no_drone
+    return count = found
+
+
+------------------------------------------------------------------------------------------------------------------------
 How many of the rocks are crystal.
 
 rocks: The rocks, as list<element_type=rock>.
@@ -481,14 +546,14 @@ test a_player_flies_alone
         covers journey fly_alone:
     inject:
             onlooker = acting.given(player.onlooker)
-            cockpit = quarter_by_quarter(flown_then_going_on(200))
+            cockpit = quarter_by_quarter(flown_then_going_on(244))
             store = best_ten_store(kept: fake store(lines: []))
             random = fake random(seed: 7)
     when:
         open = one_game()
     then:
         still_open = open
-        ended_with_a_score = cockpit.window.written().contains("Score 340   Wave 1   Ships 0")
+        ended_with_a_score = cockpit.window.written().contains("Score 1780   Wave 1   Ships 0")
 
 
 -- Left turns the ship left, a step's turn at a time.
@@ -1174,6 +1239,144 @@ test a_shield_takes_one_hit
         ended = fly(mutable game)
     then:
         lost = (game.spare == 1)
+
+
+-- During a wave a large drone comes in from one side of the field, and crosses it.
+test a_drone_comes_during_a_wave
+        covers requirement drones > large_drone:
+    given:
+        mutable game = drone_on_the_way()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 2))
+    when:
+        ended = fly(mutable game)
+    then:
+        one = (game.drones.count() == 1)
+        large = (not game.drones.at_number(1).hunter)
+        coming_in = ((game.drones.at_number(1).at.x > -30.0) and (game.drones.at_number(1).at.x < -26.0))
+
+
+-- A large drone over the field fires in any direction: five seconds in, the two shots still flying fly at 330 pixels a
+-- second, different ways.
+test a_large_drone_fires_anywhere
+        covers requirement drones > large_drone:
+    given:
+        mutable game = drone_on_the_way()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 300))
+    when:
+        ended = fly(mutable game)
+    then:
+        crossing = ((game.drones.at_number(1).at.x > 510.0) and (game.drones.at_number(1).at.x < 530.0))
+        two = (game.zaps.count() == 2)
+        shot_speed = ((length(game.zaps.at_number(1).velocity) > 329.99) and (length(game.zaps.at_number(1).velocity) < 330.01))
+        different_ways = (game.zaps.at_number(1).velocity != game.zaps.at_number(2).velocity)
+
+
+-- A large drone that has crossed the field is gone.
+test a_large_drone_crosses_and_is_gone
+        covers requirement drones > large_drone:
+    given:
+        mutable game = drone_on_the_way()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 750))
+    when:
+        ended = fly(mutable game)
+    then:
+        gone = game.drones.is_empty()
+
+
+-- A drone's shot destroys an unguarded ship.
+test a_drones_shot_destroys_the_ship
+        covers requirement drones > large_drone:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(1200.0, 740.0, rock_size.small)]
+        game.zaps := [shot(at: vector(x: 540.0, y: 400.0), velocity: vector(x: 330.0, y: 0.0), left: 1.8)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        lost = (game.spare == 1)
+
+
+-- Shooting down a large drone is worth 250.
+test a_large_drone_is_worth_250
+        covers requirement drones > large_drone:
+    given:
+        mutable game = in_flight()
+        game.drones := [resting_drone(640.0, 150.0, false, 30)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        downed = game.drones.is_empty()
+        worth = (game.score == 250)
+
+
+-- No hunter comes before wave 3: of 1,400 drones sent in wave 2, none.
+test no_hunter_before_wave_three
+        covers requirement drones > hunter:
+    given:
+        mutable game = in_wave(2)
+    when:
+        sent = drones_sent(mutable game, 1400)
+    then:
+        none = (hunters_in(sent) == 0)
+
+
+-- From wave 3 hunters come: of 1,400 drones sent in wave 3, between 196 and 364 (14% to 26%).
+test hunters_come_from_wave_three
+        covers requirement drones > hunter:
+    given:
+        mutable game = in_wave(3)
+    when:
+        sent = drones_sent(mutable game, 1400)
+    then:
+        about_a_fifth = ((hunters_in(sent) >= 196) and (hunters_in(sent) <= 364))
+
+
+-- A hunter aims at the ship: in wave 3, its shot flies at the ship, off by no more than a third of the way across.
+test a_hunter_aims_at_the_ship
+        covers requirement drones > hunter:
+    given:
+        mutable game = in_wave(3)
+        game.rocks := [resting_rock(1200.0, 740.0, rock_size.small)]
+        game.drones := [resting_drone(200.0, 400.0, true, 1)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        one = (game.zaps.count() == 1)
+        at_the_ship = (game.zaps.at_number(1).velocity.x > 300.0)
+        within_the_miss = ((game.zaps.at_number(1).velocity.y > -110.0) and (game.zaps.at_number(1).velocity.y < 110.0))
+
+
+-- Shooting down a hunter is worth 700.
+test a_hunter_is_worth_700
+        covers requirement drones > hunter:
+    given:
+        mutable game = in_wave(3)
+        game.drones := [resting_drone(640.0, 150.0, true, 30)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        downed = game.drones.is_empty()
+        worth = (game.score == 700)
 
 
 -- A shot that hits a large rock breaks it into two medium ones, and is used up.

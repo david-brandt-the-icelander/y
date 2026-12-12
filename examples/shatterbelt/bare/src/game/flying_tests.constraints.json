@@ -167,6 +167,48 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::drone_on_the_way",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::resting_drone",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "hunter", "type": "bool" },
+        { "name": "steps", "type": "u32" }
+      ],
+      "result": { "type": "Drone" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::drones_sent",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        },
+        { "name": "count", "type": "u32" }
+      ],
+      "result": { "type": "list<element_type=Drone> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::hunters_in",
+      "params": [
+        {
+          "name": "crossing",
+          "type": "ref<target_type=list<element_type=Drone> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "result": { "type": "u32" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::crystal_in",
       "params": [
         {
@@ -479,6 +521,51 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_drone_comes_during_a_wave",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_large_drone_fires_anywhere",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_large_drone_crosses_and_is_gone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_drones_shot_destroys_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_large_drone_is_worth_250",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::no_hunter_before_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::hunters_come_from_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_hunter_aims_at_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_hunter_is_worth_700",
+      "params": []
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::a_shot_breaks_a_large_rock_in_two",
       "params": []
     },
@@ -617,6 +704,15 @@
       "locals": { "k640_0_f64": "f64", "k780_0_f64": "f64", "k80_0_f64": "f64" }
     },
     "shatterbelt_example::game::flying_tests::drifting_pod": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::flying_tests::drone_on_the_way": {
+      "locals": { "k0_01_f64": "f64", "k100_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::resting_drone": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::drones_sent": {
+      "locals": { "out": "list<element_type=Drone> as 'List'" }
+    },
     "shatterbelt_example::game::flying_tests::waiting_for_wave": { "locals": { "k0_01_f64": "f64" } },
     "shatterbelt_example::game::flying_tests::blinking_twice": {
       "locals": { "out": "list<element_type=Frame> as 'List'" }
@@ -702,6 +798,15 @@
         "k0_0_f64_2": "f64",
         "k300_0_f64_2": "f64"
       }
+    },
+    "shatterbelt_example::game::flying_tests::a_drone_comes_during_a_wave": {
+      "locals": { "kneg30_0_f64": "f64", "kneg26_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_large_drone_fires_anywhere": {
+      "locals": { "k510_0_f64": "f64", "k530_0_f64": "f64", "k329_99_f64": "f64", "k330_01_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_hunter_aims_at_the_ship": {
+      "locals": { "k300_0_f64": "f64", "kneg110_0_f64": "f64", "k110_0_f64": "f64" }
     },
     "shatterbelt_example::game::flying_tests::a_shot_that_hits_is_spent": {
       "locals": { "k200_0_f64": "f64", "k600_0_f64": "f64" }

@@ -104,6 +104,22 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::tests::still_drone",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "hunter", "type": "bool" }
+      ],
+      "result": { "type": "Drone" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::drone_due",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::tests::a_new_game_waits_for_wave_one",
       "params": []
     },
@@ -924,13 +940,223 @@
     { "kind": "function", "name": "shatterbelt_example::game::tests::spread_shot_is_three", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::rapid_fire_is_one", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_power_lasts", "params": [] },
-    { "kind": "function", "name": "shatterbelt_example::game::tests::a_power_wears_off", "params": [] }
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_power_wears_off", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_hunter_aims_at_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_large_drone_fires_anywhere",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_hunter_with_no_ship_fires_anywhere",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_downed_drone_drops_a_pod",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_downed_drone_keeps_its_pod",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_drone_is_drawn", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_drone_is_drawn_red", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::drones_are_drawn", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_zap_is_drawn", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_zap_is_drawn_red", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::zaps_are_drawn", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_ready_drone_fires", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_drone_waits_to_fire", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_on_the_left_edge_holds_fire",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_left_of_the_field_holds_fire",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_right_of_the_field_holds_fire",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::wave_one_waits_thirteen_to_twenty_two_seconds",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::later_waves_wait_less", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_drone_flies", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_drone_crosses", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_just_beyond_the_left_stays",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_past_the_left_is_gone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_past_the_right_is_gone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::drones_just_beyond_the_left_stay",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::drones_cross", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::drones_past_the_left_are_gone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::drones_past_the_right_are_gone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::no_hunter_before_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::wave_three_sends_a_fifth_hunters",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::wave_five_sends_more_hunters",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::hunters_stop_at_seven_tenths",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_hunter_is_small_fast_and_worth_700",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_large_drone_is_worth_250",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_comes_from_the_left",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_comes_from_the_right",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_roll_of_a_half_sends_a_drone_from_the_right",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_new_pod_drifts_off", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_drone_rams", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_guarded_ship_survives_a_drone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_drone_away_does_not_ram",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_drone_rams_the_ship", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::guarded_ship_survives_drones",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::drones_away_do_not_ram", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::the_second_drone_rams_the_ship",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_second_drone", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_drone_between_waves", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_drone_without_rock", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_drone_waits_its_time", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_drone_comes_on_time", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_late_drone_comes", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_drone_to_shoot", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_shot_misses_a_drone", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_shot_downs_a_drone", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::shots_miss_drones", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_shot_downs_one_of_two_drones",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_shot_is_near", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_close_shot_is_near", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_far_shot_is_not_near", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::one_of_two_shots_is_near",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::neither_of_two_shots_is_near",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_shot_is_kept", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_close_shot_is_not_kept",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_far_shot_is_kept", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::of_two_shots_the_close_one_goes",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::two_far_shots_are_kept", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_zap_hurts", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_zap_on_a_guarded_ship", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_zap_away_misses", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_zap_destroys_the_ship", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::zaps_on_a_guarded_ship", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::zaps_away_miss", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::the_second_zap_destroys_the_ship",
+      "params": []
+    }
   ],
   "holes": {
     "shatterbelt_example::game::tests::flying": { "locals": { "k0_0_f64": "f64" } },
     "shatterbelt_example::game::tests::still_rock": { "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" } },
     "shatterbelt_example::game::tests::still_shot": { "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" } },
     "shatterbelt_example::game::tests::still_pod": { "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" } },
+    "shatterbelt_example::game::tests::still_drone": { "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" } },
+    "shatterbelt_example::game::tests::drone_due": { "locals": { "k0_01_f64": "f64" } },
     "shatterbelt_example::game::tests::a_new_game_waits_for_wave_one": { "locals": { "k1_5_f64": "f64" } },
     "shatterbelt_example::game::tests::a_new_ship_is_guarded_at_the_centre": {
       "locals": {
@@ -1310,6 +1536,119 @@
     },
     "shatterbelt_example::game::tests::spread_shot_fires_three": {
       "locals": { "k0_0_f64": "f64", "kneg640_0_f64": "f64", "kneg127_0_f64": "f64", "k127_0_f64": "f64" }
-    }
+    },
+    "shatterbelt_example::game::tests::a_hunter_aims_at_the_ship": {
+      "locals": {
+        "k100_0_f64": "f64",
+        "k400_0_f64": "f64",
+        "k0_9_f64": "f64",
+        "kneg0_39_f64": "f64",
+        "k0_39_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::tests::a_large_drone_fires_anywhere": {
+      "locals": { "k100_0_f64": "f64", "k400_0_f64": "f64", "k0_9999_f64": "f64", "k1_0001_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_hunter_with_no_ship_fires_anywhere": {
+      "locals": { "k100_0_f64": "f64", "k400_0_f64": "f64", "k0_9999_f64": "f64", "k1_0001_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_downed_drone_drops_a_pod": {
+      "locals": { "k300_0_f64": "f64", "k200_0_f64": "f64", "k300_0_f64_2": "f64", "k200_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_downed_drone_keeps_its_pod": {
+      "locals": { "k300_0_f64": "f64", "k200_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_ready_drone_fires": {
+      "locals": { "k100_0_f64": "f64", "k300_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_drone_waits_to_fire": {
+      "locals": { "k100_0_f64": "f64", "k300_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_drone_on_the_left_edge_holds_fire": {
+      "locals": { "k0_0_f64": "f64", "k300_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_drone_left_of_the_field_holds_fire": {
+      "locals": { "kneg10_0_f64": "f64", "k300_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_drone_right_of_the_field_holds_fire": {
+      "locals": { "k1280_0_f64": "f64", "k300_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::wave_one_waits_thirteen_to_twenty_two_seconds": {
+      "locals": { "k13_0_f64": "f64", "k22_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::later_waves_wait_less": {
+      "locals": { "k5_85_f64": "f64", "k9_9_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_drone_crosses": {
+      "locals": { "k102_0_f64": "f64", "k300_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::no_hunter_before_wave_three": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::tests::wave_three_sends_a_fifth_hunters": { "locals": { "k0_2_f64": "f64" } },
+    "shatterbelt_example::game::tests::wave_five_sends_more_hunters": { "locals": { "k0_36_f64": "f64" } },
+    "shatterbelt_example::game::tests::hunters_stop_at_seven_tenths": { "locals": { "k0_7_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_hunter_is_small_fast_and_worth_700": {
+      "locals": { "k11_0_f64": "f64", "k165_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_large_drone_is_worth_250": {
+      "locals": { "k20_0_f64": "f64", "k110_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_drone_comes_from_the_left": {
+      "locals": {
+        "kneg30_0_f64": "f64",
+        "k110_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k120_0_f64": "f64",
+        "k680_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::tests::a_drone_comes_from_the_right": {
+      "locals": { "k1310_0_f64": "f64", "kneg110_0_f64": "f64", "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_roll_of_a_half_sends_a_drone_from_the_right": {
+      "locals": { "k1310_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_new_pod_drifts_off": {
+      "locals": { "k10_0_f64": "f64", "k20_0_f64": "f64", "k10_0_f64_2": "f64", "k20_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_guarded_ship_survives_a_drone": { "locals": { "k1_0_f64": "f64" } },
+    "shatterbelt_example::game::tests::guarded_ship_survives_drones": { "locals": { "k1_0_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_drone_waits_its_time": {
+      "locals": { "k5_0_f64": "f64", "k4_98_f64": "f64", "k4_99_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_drone_comes_on_time": {
+      "locals": { "k0_016666666666666666_f64": "f64", "k13_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::no_shot_is_near": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_close_shot_is_near": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_far_shot_is_not_near": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::one_of_two_shots_is_near": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::neither_of_two_shots_is_near": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::no_shot_is_kept": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_close_shot_is_not_kept": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_far_shot_is_kept": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::of_two_shots_the_close_one_goes": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::two_far_shots_are_kept": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64", "k20_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_zap_on_a_guarded_ship": { "locals": { "k1_0_f64": "f64" } },
+    "shatterbelt_example::game::tests::zaps_on_a_guarded_ship": { "locals": { "k1_0_f64": "f64" } }
   }
 }

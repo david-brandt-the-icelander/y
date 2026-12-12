@@ -44,6 +44,7 @@ public facet devices:
         rapid is colour = colour(red: 255, green: 120, blue: 90)
         spread is colour = colour(red: 120, green: 230, blue: 140)
         shield is colour = colour(red: 120, green: 200, blue: 255)
+        drone is colour = colour(red: 255, green: 59, blue: 59)
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -222,7 +223,9 @@ facet drawing:
         window.clear(palette.space)
         draw_rocks(game.rocks)
         draw_pods(game.pods)
+        draw_drones(game.drones)
         draw_shots(game.shots)
+        draw_zaps(game.zaps)
         window.write(text: "Score {game.score}   Wave {game.wave}   Ships {game.spare}", x: 16, y: 32, size: 28, colour: palette.text)
         draw_blink_bar(game)
         draw_ship_if_shown(game)
@@ -297,6 +300,32 @@ facet drawing:
             window.line(from_x: x - 20, from_y: y + 20, to_x: x + 20, to_y: y + 20, thickness: 2, colour: palette.shield)
         else bare:
             return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws every drone: a red disc of its size.
+
+    crossing: The drones, as list<element_type=drone>.
+
+    window: Where they are drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_drones(crossing, injected window):
+        for one in crossing:
+            window.circle(x: one.at.x.to_int32_nearest(), y: one.at.y.to_int32_nearest(), radius: kind_of_drone(one.hunter).radius.to_int32_nearest(), colour: palette.drone)
+        else no_drone
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws every drone's shot: a red dot.
+
+    zaps: The shots, as list<element_type=shot>.
+
+    window: Where they are drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_zaps(zaps, injected window):
+        for one in zaps:
+            window.circle(x: one.at.x.to_int32_nearest(), y: one.at.y.to_int32_nearest(), radius: 3, colour: palette.drone)
+        else no_zap
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -578,6 +607,73 @@ public facet rules:
         shield_guard is float64 = 1.0
 
 
+    -- The drones that cross the field and shoot.
+    constants drones:
+        -- How far from its centre a large drone is hit, in pixels.
+        large_radius is float64 = 20.0
+
+        -- How far from its centre a hunter is hit, in pixels.
+        hunter_radius is float64 = 11.0
+
+        -- How fast a large drone crosses, in pixels a second.
+        large_speed is float64 = 110.0
+
+        -- How fast a hunter crosses, in pixels a second.
+        hunter_speed is float64 = 165.0
+
+        -- What shooting down a large drone is worth.
+        large_worth is uint32 = 250
+
+        -- What shooting down a hunter is worth.
+        hunter_worth is uint32 = 700
+
+        -- How many steps a large drone waits between two shots: 1.3 s.
+        large_reload is uint32 = 78
+
+        -- How many steps a hunter waits between two shots: 1 s.
+        hunter_reload is uint32 = 60
+
+        -- How many steps a new drone waits before its first shot: 0.8 s.
+        first_shot is uint32 = 48
+
+        -- How fast a drone's shot flies, in pixels a second.
+        shot_speed is float64 = 330.0
+
+        -- How long a drone's shot lasts, in seconds.
+        shot_life is float64 = 1.8
+
+        -- The first wave a hunter may come in.
+        hunter_from is uint32 = 3
+
+        -- The share of that wave's drones that are hunters, in hundredths.
+        hunter_first is uint32 = 20
+
+        -- How many hundredths more of each later wave's drones are hunters.
+        hunter_more is uint32 = 8
+
+        -- The most of a wave's drones that are hunters, in hundredths.
+        hunter_most is uint32 = 70
+
+        -- The share of drones shot down that leave a pod.
+        pod_share is float64 = 0.5
+
+        -- The least time a wave waits for a drone, before the pace of later waves, in seconds.
+        shortest_wait is float64 = 13.0
+
+        -- How much longer it may wait, in seconds.
+        longer_wait is float64 = 9.0
+
+        -- How far beyond its side of the field a drone comes in, in pixels.
+        coming_in is float64 = 30.0
+
+        -- How far beyond the other side a drone is gone, in pixels.
+        gone_beyond is float64 = 40.0
+
+        -- The widest a hunter misses the ship, as the tangent of the angle, and the narrowest it gets in later waves.
+        widest_miss is float64 = 0.45
+        narrowest_miss is float64 = 0.06
+
+
     -- How the belt comes.
     constants belt:
         -- How many large rocks wave 1 has.
@@ -712,6 +808,26 @@ public facet rules:
         steps_left is uint32
 
 
+    -- What a drone is like: how big, how fast, what it is worth, and how many steps it waits between two shots.
+    structure drone_kind:
+        radius is float64
+        speed is float64
+        worth is uint32
+        reload is uint32
+
+
+    -- A drone crossing the field.
+    structure drone:
+        at is vector
+        velocity is vector
+
+        -- Whether it is a hunter, which aims at the ship, or a large drone, which fires in any direction.
+        hunter is boolean
+
+        -- How many steps until it may fire: 0 when it may.
+        fire_steps is uint32
+
+
     -- A ship.
     structure ship:
         at is vector
@@ -795,6 +911,14 @@ public facet rules:
         -- Whether the ship has a shield.
         shielded is boolean
 
+        drones is list<element_type=drone>
+
+        -- The drones' shots in flight.
+        zaps is list<element_type=shot>
+
+        -- How long until the next drone comes, in seconds, once a wave is in the field and no drone is.
+        drone_in is float64
+
         -- The hits in the current streak: 0 when there is none.
         streak is uint32
 
@@ -836,6 +960,9 @@ public facet rules:
             gun: gun.plain,
             power_steps: 0,
             shielded: false,
+            drones: [],
+            zaps: [],
+            drone_in: drones.shortest_wait + drones.longer_wait,
             streak: 0,
             since_hit: 0,
             over: false,
@@ -900,8 +1027,12 @@ public facet rules:
         fire(mutable game, controls)
         blink(mutable game, controls)
         drift(mutable game)
+        fly_drones(mutable game)
         shoot_rocks(mutable game)
+        shoot_drones(mutable game)
         ram_rocks(mutable game)
+        ram_drones(mutable game)
+        zap_ship(mutable game)
         collect_pods(mutable game)
         wear_off(mutable game)
         bring_back(mutable game)
@@ -1343,13 +1474,283 @@ public facet rules:
     function drop_pod(mutable game, rock):
         if crystal = (rock.made_of == material.crystal):
             if dropped = (rolled(mutable game) < pods.drop_share):
-                velocity = scaled(random_direction(mutable game), pods.speed)
-                holds = pod_kind_of(rolled(mutable game))
-                game.pods.push(pod(at: rock.at, velocity: velocity, holds: holds, steps_left: pods.lasts))
+                dropped_pod = new_pod(mutable game, rock.at)
+                game.pods.push(dropped_pod)
             else kept:
                 return
         else not_crystal:
             return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A new pod, drifting off from a point in a random direction, and holding what the dice say.
+
+    game: The game, whose dice are rolled, as game.
+    at: Where it is, as vector.
+
+    made: The pod, as pod.
+    ------------------------------------------------------------------------------------------------------------------------
+    function new_pod(mutable game, at) returns made:
+        velocity = scaled(random_direction(mutable game), pods.speed)
+        holds = pod_kind_of(rolled(mutable game))
+        return made = pod(at: at, velocity: velocity, holds: holds, steps_left: pods.lasts)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    How long a wave waits for its next drone: 13 to 22 s in wave 1, six hundredths less each wave after, down to 0.45 of
+    that.
+
+    game: The game, whose dice are rolled, as game.
+
+    wait: The wait, in seconds, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function drone_wait(mutable game) returns wait:
+        sooner = (6 * (game.wave.max(1) - 1)).min(55)
+        pace = (100 - sooner).to_float64() / 100.0
+        return wait = (drones.shortest_wait + rolled(mutable game) * drones.longer_wait) * pace
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The share of a wave's drones that are hunters: none before wave 3, a fifth in wave 3, and eight hundredths more each
+    wave after, to at most seven tenths.
+
+    wave: The wave, from 1, as uint32.
+
+    share: The share, from 0 up to 1, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function hunter_share(wave) returns share:
+        if early = (wave < drones.hunter_from):
+            return share = 0.0
+        else hunting:
+            hundredths = (drones.hunter_first + drones.hunter_more * (wave - drones.hunter_from)).min(drones.hunter_most)
+            return share = hundredths.to_float64() / 100.0
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What a drone is like: a hunter is small, fast, worth 700 and fires every second; a large drone is worth 250 and fires
+    every 1.3 s.
+
+    hunter: Whether it is a hunter, as boolean.
+
+    kind: What it is like, as drone_kind.
+    ------------------------------------------------------------------------------------------------------------------------
+    function kind_of_drone(hunter) returns kind:
+        if hunting = hunter:
+            return kind = drone_kind(radius: drones.hunter_radius, speed: drones.hunter_speed, worth: drones.hunter_worth, reload: drones.hunter_reload)
+        else large:
+            return kind = drone_kind(radius: drones.large_radius, speed: drones.large_speed, worth: drones.large_worth, reload: drones.large_reload)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Sends a drone, moves the drones and their shots a step on, and lets the drones fire. A drone flies straight across;
+    one past the far side is gone.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function fly_drones(mutable game):
+        send_drone(mutable game)
+        game.zaps := flown(game.zaps)
+        crossing = game.drones
+        game.drones := list.new()
+
+        for one in crossing:
+            moved = drone(at: plus(one.at, scaled(one.velocity, handling.step)), velocity: one.velocity, hunter: one.hunter, fire_steps: one.fire_steps.max(1) - 1)
+
+            if gone = ((moved.at.x < 0.0 - drones.gone_beyond) or (moved.at.x > field.width + drones.gone_beyond)):
+                continue
+            else across:
+                fired = drone_fire(mutable game, moved)
+                game.drones.push(fired)
+        else no_drone
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Sends a drone in from one side when no drone is in the field, a wave's rock is, and the wave has waited long
+    enough.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function send_drone(mutable game):
+        if waiting = (game.drones.is_empty() and (not game.wave_due) and (not game.rocks.is_empty())):
+            game.drone_in := game.drone_in - handling.step
+
+            if due = (game.drone_in <= 0.0):
+                sent = new_drone(mutable game)
+                game.drones.push(sent)
+                game.drone_in := drone_wait(mutable game)
+            else not_yet:
+                return
+        else busy:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A new drone, a hunter for the wave's share of rolls, coming in from the left or the right at a random height
+    between 15% and 85% of the field's.
+
+    game: The game, whose dice are rolled, as game.
+
+    made: The drone, as drone.
+    ------------------------------------------------------------------------------------------------------------------------
+    function new_drone(mutable game) returns made:
+        hunter = (rolled(mutable game) < hunter_share(game.wave))
+        speed = kind_of_drone(hunter).speed
+        y = field.height * (0.15 + 0.7 * rolled(mutable game))
+
+        if from_left = (rolled(mutable game) < 0.5):
+            return made = drone(at: vector(x: 0.0 - drones.coming_in, y: y), velocity: vector(x: speed, y: 0.0), hunter: hunter, fire_steps: drones.first_shot)
+        else from_right:
+            return made = drone(at: vector(x: field.width + drones.coming_in, y: y), velocity: vector(x: 0.0 - speed, y: 0.0), hunter: hunter, fire_steps: drones.first_shot)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Lets a drone fire, when it has waited long enough and is over the field: then it waits again.
+
+    game: The game, which changes, as game.
+    one: The drone, as drone.
+
+    ready: The drone, as drone.
+    ------------------------------------------------------------------------------------------------------------------------
+    function drone_fire(mutable game, one) returns ready:
+        if firing = ((one.fire_steps == 0) and (one.at.x > 0.0) and (one.at.x < field.width)):
+            direction = aim(mutable game, one)
+            game.zaps.push(shot(at: one.at, velocity: scaled(direction, drones.shot_speed), left: drones.shot_life))
+            mutable reloaded = one
+            reloaded.fire_steps := kind_of_drone(one.hunter).reload
+            return ready = reloaded
+        else holding:
+            return ready = one
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Which way a drone fires: a hunter at the ship, if it is in the field, missing by up to 0.45 less 0.04 a wave, and at
+    least 0.06; otherwise in a random direction. The miss is the tangent of the angle off, since Y has no trigonometry.
+
+    game: The game, whose dice are rolled, as game.
+    one: The drone, as drone.
+
+    direction: A vector of length 1, as vector.
+    ------------------------------------------------------------------------------------------------------------------------
+    function aim(mutable game, one) returns direction:
+        if hunting = (one.hunter and game.flying):
+            towards = unit(vector(x: game.ship.at.x - one.at.x, y: game.ship.at.y - one.at.y))
+            widest = (drones.widest_miss - 0.04 * game.wave.to_float64()).max(drones.narrowest_miss)
+            off = (rolled(mutable game) * 2.0 - 1.0) * widest
+            return direction = unit(plus(towards, scaled(vector(x: 0.0 - towards.y, y: towards.x), off)))
+        else anywhere:
+            return direction = random_direction(mutable game)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Shoots down every drone a shot touches, and uses the shots up.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function shoot_drones(mutable game):
+        crossing = game.drones
+        game.drones := list.new()
+
+        for one in crossing:
+            reach = kind_of_drone(one.hunter).radius
+
+            if struck = shot_near(game.shots, one.at, reach):
+                game.shots := shots_away(game.shots, one.at, reach)
+                down(mutable game, one)
+            else missed:
+                game.drones.push(one)
+        else no_drone
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether any of the shots is near a point.
+
+    shots: The shots, as list<element_type=shot>.
+    at: The point, as vector.
+    reach: How near, in pixels, as float64.
+
+    near: Whether one is, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function shot_near(shots, at, reach) returns near:
+        for one in shots:
+            if close = (distance(one.at, at) < reach):
+                return near = true
+            else far:
+                continue
+        else no_shots
+        return near = false
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The shots that are not near a point.
+
+    shots: The shots, as list<element_type=shot>.
+    at: The point, as vector.
+    reach: How near, in pixels, as float64.
+
+    left: The shots further off, as list<element_type=shot>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function shots_away(shots, at, reach) returns left:
+        mutable kept = list.new()
+
+        for one in shots:
+            if close = (distance(one.at, at) < reach):
+                continue
+            else far:
+                kept.push(one)
+        else no_shots
+        return left = kept
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Shoots a drone down: its worth is scored, and it leaves a pod for half the rolls of the dice.
+
+    game: The game, which changes, as game.
+    one: The drone, as drone.
+    ------------------------------------------------------------------------------------------------------------------------
+    function down(mutable game, one):
+        score_hit(mutable game, kind_of_drone(one.hunter).worth)
+        award_ships(mutable game)
+
+        if dropped = (rolled(mutable game) < drones.pod_share):
+            left_behind = new_pod(mutable game, one.at)
+            game.pods.push(left_behind)
+        else kept:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Hurts the ship with every drone that touches it, and downs the drone, as if shot.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function ram_drones(mutable game):
+        crossing = game.drones
+        game.drones := list.new()
+
+        for one in crossing:
+            if rammed = (exposed(game) and (distance(game.ship.at, one.at) < kind_of_drone(one.hunter).radius + handling.ship_radius)):
+                hurt(mutable game)
+                down(mutable game, one)
+            else clear:
+                game.drones.push(one)
+        else no_drone
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Hurts the ship with a drone's shot that touches it, which is used up.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function zap_ship(mutable game):
+        flying = game.zaps
+        game.zaps := list.new()
+
+        for one in flying:
+            if struck = (exposed(game) and (distance(game.ship.at, one.at) < handling.ship_radius)):
+                hurt(mutable game)
+            else missed:
+                game.zaps.push(one)
+        else no_zap
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1692,6 +2093,7 @@ public facet rules:
                 game.wave := game.wave + 1
                 made = new_rocks(mutable game, rocks_in_wave(game.wave))
                 game.rocks.extend(made)
+                game.drone_in := drone_wait(mutable game)
             else not_yet:
                 return
         else none_coming:

@@ -313,7 +313,7 @@ Drones cross the field and shoot.
 why: The browser game's enemies that shoot back.
 cites: browser_game.how_to_play, browser_engine.drones
 -------------------------------------------------------------------------------------------------------
-planned requirement drones:
+requirement drones:
     criteria:
         -- The large drone crosses the field and fires in any direction, and is worth 250.
         large_drone

@@ -66,6 +66,8 @@ pub mod devices {
         pub const SPREAD: Colour = Colour::rgb(120, 230, 140);
 
         pub const SHIELD: Colour = Colour::rgb(120, 200, 255);
+
+        pub const DRONE: Colour = Colour::rgb(255, 59, 59);
     }
 
     /// The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next
@@ -221,7 +223,9 @@ pub mod drawing {
         window.clear(palette::SPACE);
         draw_rocks(&game.rocks, window);
         draw_pods(&game.pods, window);
+        draw_drones(&game.drones, window);
         draw_shots(&game.shots, window);
+        draw_zaps(&game.zaps, window);
         window.write(&format!("Score {}   Wave {}   Ships {}", game.score, game.wave, game.spare), 16, 32, 28, palette::TEXT);
         draw_blink_bar(game, window);
         draw_ship_if_shown(game, window);
@@ -284,6 +288,31 @@ pub mod drawing {
             let y = round_i32_2;
             window.line(x - 20, y + 20, x + 20, y + 20, 2, palette::SHIELD);
         } else { // y: #bare
+        }
+    }
+
+    /// Draws every drone: a red disc of its size.
+    ///
+    /// - `crossing`: the drones.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_drones(crossing: &List<Drone>, window: &mut Window) {
+        for &one in crossing { // y: #one, else #no_drone
+            let round_i32: i32 = one.at.x.round() as i32;
+            let round_i32_2: i32 = one.at.y.round() as i32;
+            let round_i32_3: i32 = kind_of_drone(one.hunter).radius.round() as i32;
+            window.circle(round_i32, round_i32_2, round_i32_3, palette::DRONE);
+        }
+    }
+
+    /// Draws every drone's shot: a red dot.
+    ///
+    /// - `zaps`: the shots.
+    /// - `window`: the Y `injected` parameter.
+    pub fn draw_zaps(zaps: &List<Shot>, window: &mut Window) {
+        for &one in zaps { // y: #one, else #no_zap
+            let round_i32: i32 = one.at.x.round() as i32;
+            let round_i32_2: i32 = one.at.y.round() as i32;
+            window.circle(round_i32, round_i32_2, 3, palette::DRONE);
         }
     }
 
@@ -565,6 +594,76 @@ pub mod rules {
         pub const SHIELD_GUARD: f64 = 1.0;
     }
 
+    /// The drones that cross the field and shoot.
+    pub mod drones {
+        use super::*;
+
+        /// How far from its centre a large drone is hit, in pixels.
+        pub const LARGE_RADIUS: f64 = 20.0;
+
+        /// How far from its centre a hunter is hit, in pixels.
+        pub const HUNTER_RADIUS: f64 = 11.0;
+
+        /// How fast a large drone crosses, in pixels a second.
+        pub const LARGE_SPEED: f64 = 110.0;
+
+        /// How fast a hunter crosses, in pixels a second.
+        pub const HUNTER_SPEED: f64 = 165.0;
+
+        /// What shooting down a large drone is worth.
+        pub const LARGE_WORTH: u32 = 250;
+
+        /// What shooting down a hunter is worth.
+        pub const HUNTER_WORTH: u32 = 700;
+
+        /// How many steps a large drone waits between two shots: 1.3 s.
+        pub const LARGE_RELOAD: u32 = 78;
+
+        /// How many steps a hunter waits between two shots: 1 s.
+        pub const HUNTER_RELOAD: u32 = 60;
+
+        /// How many steps a new drone waits before its first shot: 0.8 s.
+        pub const FIRST_SHOT: u32 = 48;
+
+        /// How fast a drone's shot flies, in pixels a second.
+        pub const SHOT_SPEED: f64 = 330.0;
+
+        /// How long a drone's shot lasts, in seconds.
+        pub const SHOT_LIFE: f64 = 1.8;
+
+        /// The first wave a hunter may come in.
+        pub const HUNTER_FROM: u32 = 3;
+
+        /// The share of that wave's drones that are hunters, in hundredths.
+        pub const HUNTER_FIRST: u32 = 20;
+
+        /// How many hundredths more of each later wave's drones are hunters.
+        pub const HUNTER_MORE: u32 = 8;
+
+        /// The most of a wave's drones that are hunters, in hundredths.
+        pub const HUNTER_MOST: u32 = 70;
+
+        /// The share of drones shot down that leave a pod.
+        pub const POD_SHARE: f64 = 0.5;
+
+        /// The least time a wave waits for a drone, before the pace of later waves, in seconds.
+        pub const SHORTEST_WAIT: f64 = 13.0;
+
+        /// How much longer it may wait, in seconds.
+        pub const LONGER_WAIT: f64 = 9.0;
+
+        /// How far beyond its side of the field a drone comes in, in pixels.
+        pub const COMING_IN: f64 = 30.0;
+
+        /// How far beyond the other side a drone is gone, in pixels.
+        pub const GONE_BEYOND: f64 = 40.0;
+
+        /// The widest a hunter misses the ship, as the tangent of the angle, and the narrowest it gets in later waves.
+        pub const WIDEST_MISS: f64 = 0.45;
+
+        pub const NARROWEST_MISS: f64 = 0.06;
+    }
+
     /// How the belt comes.
     pub mod belt {
         use super::*;
@@ -703,6 +802,24 @@ pub mod rules {
         pub(super) steps_left: u32,
     }
 
+    /// What a drone is like: how big, how fast, what it is worth, and how many steps it waits between two shots.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct DroneKind {
+        pub(super) radius: f64,
+        pub(super) speed: f64,
+        pub(super) worth: u32,
+        pub(super) reload: u32,
+    }
+
+    /// A drone crossing the field.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct Drone {
+        pub(super) at: Vector,
+        pub(super) velocity: Vector,
+        pub(super) hunter: bool,
+        pub(super) fire_steps: u32,
+    }
+
     /// A ship.
     #[derive(Clone, Copy, Debug, PartialEq)]
     pub struct Ship {
@@ -754,6 +871,9 @@ pub mod rules {
         pub(super) gun: Gun,
         pub(super) power_steps: u32,
         pub(super) shielded: bool,
+        pub(super) drones: List<Drone>,
+        pub(super) zaps: List<Shot>,
+        pub(super) drone_in: f64,
         pub(super) streak: u32,
         pub(super) since_hit: u32,
         pub(super) over: bool,
@@ -766,7 +886,7 @@ pub mod rules {
     pub fn new_game(seed: u64) -> Game {
         let k0_0_f64: f64 = 0.0;
         let k1_0_f64: f64 = 1.0;
-        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, blink_steps: 0, blink_held: false, shots: List::new(), rocks: List::new(), pods: List::new(), gun: Gun::Plain, power_steps: 0, shielded: false, streak: 0, since_hit: 0, over: false }
+        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, blink_steps: 0, blink_held: false, shots: List::new(), rocks: List::new(), pods: List::new(), gun: Gun::Plain, power_steps: 0, shielded: false, drones: List::new(), zaps: List::new(), drone_in: drones::SHORTEST_WAIT + drones::LONGER_WAIT, streak: 0, since_hit: 0, over: false }
     }
 
     /// A new ship: at the centre, still, pointing up, and guarded.
@@ -812,8 +932,12 @@ pub mod rules {
         fire(game, controls);
         blink(game, controls);
         drift(game);
+        fly_drones(game);
         shoot_rocks(game);
+        shoot_drones(game);
         ram_rocks(game);
+        ram_drones(game);
+        zap_ship(game);
         collect_pods(game);
         wear_off(game);
         bring_back(game);
@@ -1183,12 +1307,263 @@ pub mod rules {
     pub fn drop_pod(game: &mut Game, rock: &Rock) {
         if rock.made_of == Material::Crystal { // y: #crystal
             if rolled(game) < pods::DROP_SHARE { // y: #dropped
-                let velocity = scaled(&random_direction(game), pods::SPEED);
-                let holds = pod_kind_of(rolled(game));
-                game.pods.push(Pod { at: rock.at, velocity, holds, steps_left: pods::LASTS });
+                let dropped_pod = new_pod(game, rock.at);
+                game.pods.push(dropped_pod);
             } else { // y: #kept
             }
         } else { // y: #not_crystal
+        }
+    }
+
+    /// A new pod, drifting off from a point in a random direction, and holding what the dice say.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - `at`: where it is.
+    /// - Returns the pod.
+    pub fn new_pod(game: &mut Game, at: Vector) -> Pod {
+        let velocity = scaled(&random_direction(game), pods::SPEED);
+        let holds = pod_kind_of(rolled(game));
+        Pod { at, velocity, holds, steps_left: pods::LASTS }
+    }
+
+    /// How long a wave waits for its next drone: 13 to 22 s in wave 1, six hundredths less each wave after, down to 0.45 of
+    /// that.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - Returns the wait, in seconds.
+    pub fn drone_wait(game: &mut Game) -> f64 {
+        let sooner = (6 * (game.wave.max(1) - 1)).min(55);
+        let value_f64: f64 = (100 - sooner) as f64;
+        let k100_0_f64: f64 = 100.0;
+        let pace = value_f64 / k100_0_f64;
+        (drones::SHORTEST_WAIT + rolled(game) * drones::LONGER_WAIT) * pace
+    }
+
+    /// The share of a wave's drones that are hunters: none before wave 3, a fifth in wave 3, and eight hundredths more each
+    /// wave after, to at most seven tenths.
+    ///
+    /// - `wave`: the wave, from 1.
+    /// - Returns the share, from 0 up to 1.
+    pub fn hunter_share(wave: u32) -> f64 {
+        if wave < drones::HUNTER_FROM { // y: #early
+            let k0_0_f64: f64 = 0.0;
+            k0_0_f64
+        } else { // y: #hunting
+            let hundredths = (drones::HUNTER_FIRST + drones::HUNTER_MORE * (wave - drones::HUNTER_FROM)).min(drones::HUNTER_MOST);
+            let hundredths_f64: f64 = hundredths as f64;
+            let k100_0_f64: f64 = 100.0;
+            hundredths_f64 / k100_0_f64
+        }
+    }
+
+    /// What a drone is like: a hunter is small, fast, worth 700 and fires every second; a large drone is worth 250 and fires
+    /// every 1.3 s.
+    ///
+    /// - `hunter`: whether it is a hunter.
+    /// - Returns what it is like.
+    pub fn kind_of_drone(hunter: bool) -> DroneKind {
+        if hunter { // y: #hunting
+            DroneKind { radius: drones::HUNTER_RADIUS, speed: drones::HUNTER_SPEED, worth: drones::HUNTER_WORTH, reload: drones::HUNTER_RELOAD }
+        } else { // y: #large
+            DroneKind { radius: drones::LARGE_RADIUS, speed: drones::LARGE_SPEED, worth: drones::LARGE_WORTH, reload: drones::LARGE_RELOAD }
+        }
+    }
+
+    /// Sends a drone, moves the drones and their shots a step on, and lets the drones fire. A drone flies straight across;
+    /// one past the far side is gone.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn fly_drones(game: &mut Game) {
+        send_drone(game);
+        game.zaps = flown(&game.zaps);
+        let crossing = game.drones.clone(); // y: a copy, because `game.drones` is replaced while `crossing` is read
+        game.drones = List::new();
+        for &one in &crossing { // y: #one, else #no_drone
+            let moved = Drone { at: plus(&one.at, &scaled(&one.velocity, handling::STEP)), velocity: one.velocity, hunter: one.hunter, fire_steps: one.fire_steps.max(1) - 1 };
+            let k0_0_f64: f64 = 0.0;
+            if moved.at.x < k0_0_f64 - drones::GONE_BEYOND || moved.at.x > field::WIDTH + drones::GONE_BEYOND { // y: #gone
+                continue;
+            } else { // y: #across
+                let fired = drone_fire(game, &moved);
+                game.drones.push(fired);
+            }
+        }
+    }
+
+    /// Sends a drone in from one side when no drone is in the field, a wave's rock is, and the wave has waited long
+    /// enough.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn send_drone(game: &mut Game) {
+        if game.drones.is_empty() && !game.wave_due && !game.rocks.is_empty() { // y: #waiting
+            game.drone_in -= handling::STEP;
+            let k0_0_f64: f64 = 0.0;
+            if game.drone_in <= k0_0_f64 { // y: #due
+                let sent = new_drone(game);
+                game.drones.push(sent);
+                game.drone_in = drone_wait(game);
+            } else { // y: #not_yet
+            }
+        } else { // y: #busy
+        }
+    }
+
+    /// A new drone, a hunter for the wave's share of rolls, coming in from the left or the right at a random height
+    /// between 15% and 85% of the field's.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - Returns the drone.
+    pub fn new_drone(game: &mut Game) -> Drone {
+        let hunter = rolled(game) < hunter_share(game.wave);
+        let speed = kind_of_drone(hunter).speed;
+        let k0_15_f64: f64 = 0.15;
+        let k0_7_f64: f64 = 0.7;
+        let y = field::HEIGHT * (k0_15_f64 + k0_7_f64 * rolled(game));
+        let k0_5_f64: f64 = 0.5;
+        if rolled(game) < k0_5_f64 { // y: #from_left
+            let k0_0_f64: f64 = 0.0;
+            let k0_0_f64_2: f64 = 0.0;
+            Drone { at: Vector { x: k0_0_f64 - drones::COMING_IN, y }, velocity: Vector { x: speed, y: k0_0_f64_2 }, hunter, fire_steps: drones::FIRST_SHOT }
+        } else { // y: #from_right
+            let k0_0_f64_3: f64 = 0.0;
+            let k0_0_f64_4: f64 = 0.0;
+            Drone { at: Vector { x: field::WIDTH + drones::COMING_IN, y }, velocity: Vector { x: k0_0_f64_3 - speed, y: k0_0_f64_4 }, hunter, fire_steps: drones::FIRST_SHOT }
+        }
+    }
+
+    /// Lets a drone fire, when it has waited long enough and is over the field: then it waits again.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `one`: the drone.
+    /// - Returns the drone.
+    pub fn drone_fire(game: &mut Game, one: &Drone) -> Drone {
+        if one.fire_steps == 0 && { let k0_0_f64: f64 = 0.0; one.at.x > k0_0_f64 } && one.at.x < field::WIDTH { // y: #firing
+            let direction = aim(game, one);
+            game.zaps.push(Shot { at: one.at, velocity: scaled(&direction, drones::SHOT_SPEED), left: drones::SHOT_LIFE });
+            let mut reloaded = *one;
+            reloaded.fire_steps = kind_of_drone(one.hunter).reload;
+            reloaded
+        } else { // y: #holding
+            *one
+        }
+    }
+
+    /// Which way a drone fires: a hunter at the ship, if it is in the field, missing by up to 0.45 less 0.04 a wave, and at
+    /// least 0.06; otherwise in a random direction. The miss is the tangent of the angle off, since Y has no trigonometry.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - `one`: the drone.
+    /// - Returns a vector of length 1.
+    pub fn aim(game: &mut Game, one: &Drone) -> Vector {
+        if one.hunter && game.flying { // y: #hunting
+            let towards = unit(&Vector { x: game.ship.at.x - one.at.x, y: game.ship.at.y - one.at.y });
+            let k0_04_f64: f64 = 0.04;
+            let wave_f64: f64 = game.wave as f64;
+            let widest = (drones::WIDEST_MISS - k0_04_f64 * wave_f64).max(drones::NARROWEST_MISS);
+            let k2_0_f64: f64 = 2.0;
+            let k1_0_f64: f64 = 1.0;
+            let off = (rolled(game) * k2_0_f64 - k1_0_f64) * widest;
+            let k0_0_f64: f64 = 0.0;
+            unit(&plus(&towards, &scaled(&Vector { x: k0_0_f64 - towards.y, y: towards.x }, off)))
+        } else { // y: #anywhere
+            random_direction(game)
+        }
+    }
+
+    /// Shoots down every drone a shot touches, and uses the shots up.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn shoot_drones(game: &mut Game) {
+        let crossing = game.drones.clone(); // y: a copy, because `game.drones` is replaced while `crossing` is read
+        game.drones = List::new();
+        for &one in &crossing { // y: #one, else #no_drone
+            let reach = kind_of_drone(one.hunter).radius;
+            if shot_near(&game.shots, &one.at, reach) { // y: #struck
+                game.shots = shots_away(&game.shots, &one.at, reach);
+                down(game, &one);
+            } else { // y: #missed
+                game.drones.push(one);
+            }
+        }
+    }
+
+    /// Whether any of the shots is near a point.
+    ///
+    /// - `shots`: the shots.
+    /// - `at`: the point.
+    /// - `reach`: how near, in pixels.
+    /// - Returns whether one is.
+    pub fn shot_near(shots: &List<Shot>, at: &Vector, reach: f64) -> bool {
+        for &one in shots { // y: #one, else #no_shots
+            if distance(&one.at, at) < reach { // y: #close
+                return true;
+            } else { // y: #far
+                continue;
+            }
+        }
+        false
+    }
+
+    /// The shots that are not near a point.
+    ///
+    /// - `shots`: the shots.
+    /// - `at`: the point.
+    /// - `reach`: how near, in pixels.
+    /// - Returns the shots further off.
+    pub fn shots_away(shots: &List<Shot>, at: &Vector, reach: f64) -> List<Shot> {
+        let mut kept: List<Shot> = List::new();
+        for &one in shots { // y: #one, else #no_shots
+            if distance(&one.at, at) < reach { // y: #close
+                continue;
+            } else { // y: #far
+                kept.push(one);
+            }
+        }
+        kept
+    }
+
+    /// Shoots a drone down: its worth is scored, and it leaves a pod for half the rolls of the dice.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `one`: the drone.
+    pub fn down(game: &mut Game, one: &Drone) {
+        score_hit(game, kind_of_drone(one.hunter).worth);
+        award_ships(game);
+        if rolled(game) < drones::POD_SHARE { // y: #dropped
+            let left_behind = new_pod(game, one.at);
+            game.pods.push(left_behind);
+        } else { // y: #kept
+        }
+    }
+
+    /// Hurts the ship with every drone that touches it, and downs the drone, as if shot.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn ram_drones(game: &mut Game) {
+        let crossing = game.drones.clone(); // y: a copy, because `game.drones` is replaced while `crossing` is read
+        game.drones = List::new();
+        for &one in &crossing { // y: #one, else #no_drone
+            if exposed(game) && distance(&game.ship.at, &one.at) < kind_of_drone(one.hunter).radius + handling::SHIP_RADIUS { // y: #rammed
+                hurt(game);
+                down(game, &one);
+            } else { // y: #clear
+                game.drones.push(one);
+            }
+        }
+    }
+
+    /// Hurts the ship with a drone's shot that touches it, which is used up.
+    ///
+    /// - `game`: the game, which changes.
+    pub fn zap_ship(game: &mut Game) {
+        let flying = game.zaps.clone(); // y: a copy, because `game.zaps` is replaced while `flying` is read
+        game.zaps = List::new();
+        for &one in &flying { // y: #one, else #no_zap
+            if exposed(game) && distance(&game.ship.at, &one.at) < handling::SHIP_RADIUS { // y: #struck
+                hurt(game);
+            } else { // y: #missed
+                game.zaps.push(one);
+            }
         }
     }
 
@@ -1491,6 +1866,7 @@ pub mod rules {
                 game.wave += 1;
                 let made = new_rocks(game, rocks_in_wave(game.wave));
                 game.rocks.extend(made);
+                game.drone_in = drone_wait(game);
             } else { // y: #not_yet
             }
         } else { // y: #none_coming

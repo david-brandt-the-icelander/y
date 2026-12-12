@@ -101,13 +101,13 @@ fn a_score_is_lost_when_the_best_ten_cannot_be_written() {
 fn a_player_beats_their_best() {
     // y: covers journey beat_my_best
     let onlooker = Acting::given("player.onlooker");
-    let cockpit = a_cockpit(looked_then_flown(200));
+    let cockpit = a_cockpit(looked_then_flown(244));
     let store = BestTenStore { kept: Store::fake(&["kept_score v1 1|200;1"]) };
     let random = Random::seeded(7);
     let open = block_on(one_round(&mut onlooker, &mut cockpit, &mut store, &mut random));
     assert!(open, "still_open");
     assert!(cockpit.window.written().iter().any(|line| line == "1.  200   wave 1"), "best_shown");
-    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 340, wave: 1 }, KeptScore { place: 2, score: 200, wave: 1 }]), "beaten");
+    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 1780, wave: 1 }, KeptScore { place: 2, score: 200, wave: 1 }]), "beaten");
 }
 
 #[test]

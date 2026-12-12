@@ -270,6 +270,63 @@ fn holding_pods(pods: &List<Pod>, holds: PodKind) -> u32 {
     found
 }
 
+/// A game in wave 1 with one rock resting in a far corner, so that no wave is due, a drone due in the next step, and a
+/// ship nothing can hurt for 100 s.
+///
+/// - Returns the game.
+fn drone_on_the_way() -> Game {
+    let mut game = in_flight();
+    game.rocks = list![resting_rock(1200.0_f64, 740.0_f64, RockSize::Small)];
+    let k0_01_f64: f64 = 0.01;
+    game.drone_in = k0_01_f64;
+    let k100_0_f64: f64 = 100.0;
+    game.ship.guarded = k100_0_f64;
+    game
+}
+
+/// A drone that stays where it is.
+///
+/// - `x`: where it is across.
+/// - `y`: where it is down.
+/// - `hunter`: whether it is a hunter.
+/// - `steps`: how many steps until it may fire.
+/// - Returns the drone.
+fn resting_drone(x: f64, y: f64, hunter: bool, steps: u32) -> Drone {
+    let k0_0_f64: f64 = 0.0;
+    let k0_0_f64_2: f64 = 0.0;
+    Drone { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, hunter, fire_steps: steps }
+}
+
+/// New drones, one after another, for the wave the game is in.
+///
+/// - `game`: the game, whose dice are rolled.
+/// - `count`: how many.
+/// - Returns the drones.
+fn drones_sent(game: &mut Game, count: u32) -> List<Drone> {
+    let mut out: List<Drone> = List::new();
+    while list::count(&out) < count { // y: #more, else #done
+        let one = new_drone(game);
+        out.push(one);
+    }
+    out
+}
+
+/// How many of the drones are hunters.
+///
+/// - `crossing`: the drones.
+/// - Returns how many.
+fn hunters_in(crossing: &List<Drone>) -> u32 {
+    let mut found = 0;
+    for &one in crossing { // y: #one, else #no_drone
+        if one.hunter { // y: #hunting
+            found += 1;
+        } else { // y: #large
+            continue;
+        }
+    }
+    found
+}
+
 /// How many of the rocks are crystal.
 ///
 /// - `rocks`: the rocks.
@@ -404,12 +461,12 @@ fn a_window_closed_ends_a_game() {
 fn a_player_flies_alone() {
     // y: covers journey fly_alone
     let mut onlooker = Acting::given("player.onlooker");
-    let mut cockpit = quarter_by_quarter(flown_then_going_on(200));
+    let mut cockpit = quarter_by_quarter(flown_then_going_on(244));
     let mut store = BestTenStore { kept: Store::fake(&[]) };
     let mut random = Random::seeded(7);
     let open = block_on(one_game(&mut onlooker, &mut cockpit, &mut store, &mut random));
     assert!(open, "still_open");
-    assert!(cockpit.window.written().iter().any(|line| line == "Score 340   Wave 1   Ships 0"), "ended_with_a_score");
+    assert!(cockpit.window.written().iter().any(|line| line == "Score 1780   Wave 1   Ships 0"), "ended_with_a_score");
 }
 
 #[test]
@@ -971,6 +1028,118 @@ fn a_shield_takes_one_hit() {
     let mut cockpit = step_by_step(holding(List::new(), 120));
     let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
     assert!(game.spare == 1, "lost");
+}
+
+#[test]
+fn a_drone_comes_during_a_wave() {
+    // y: covers requirement drones > large_drone
+    let mut game = drone_on_the_way();
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 2));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.drones.count() == 1, "one");
+    assert!(!list::at_number(&game.drones, 1).hunter, "large");
+    let kneg30_0_f64: f64 = -30.0;
+    let value_v = list::at_number(&game.drones, 1).at.x > kneg30_0_f64 && { let kneg26_0_f64: f64 = -26.0; list::at_number(&game.drones, 1).at.x < kneg26_0_f64 };
+    assert!(value_v, "coming_in");
+}
+
+#[test]
+fn a_large_drone_fires_anywhere() {
+    // y: covers requirement drones > large_drone
+    let mut game = drone_on_the_way();
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 300));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    let k510_0_f64: f64 = 510.0;
+    let value_v = list::at_number(&game.drones, 1).at.x > k510_0_f64 && { let k530_0_f64: f64 = 530.0; list::at_number(&game.drones, 1).at.x < k530_0_f64 };
+    assert!(value_v, "crossing");
+    assert!(game.zaps.count() == 2, "two");
+    let k329_99_f64: f64 = 329.99;
+    let value_v_2 = length(&list::at_number(&game.zaps, 1).velocity) > k329_99_f64 && { let k330_01_f64: f64 = 330.01; length(&list::at_number(&game.zaps, 1).velocity) < k330_01_f64 };
+    assert!(value_v_2, "shot_speed");
+    assert!(list::at_number(&game.zaps, 1).velocity != list::at_number(&game.zaps, 2).velocity, "different_ways");
+}
+
+#[test]
+fn a_large_drone_crosses_and_is_gone() {
+    // y: covers requirement drones > large_drone
+    let mut game = drone_on_the_way();
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 750));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.drones.is_empty(), "gone");
+}
+
+#[test]
+fn a_drones_shot_destroys_the_ship() {
+    // y: covers requirement drones > large_drone
+    let mut game = in_flight();
+    game.rocks = list![resting_rock(1200.0_f64, 740.0_f64, RockSize::Small)];
+    game.zaps = list![Shot { at: Vector { x: 540.0_f64, y: 400.0_f64 }, velocity: Vector { x: 330.0_f64, y: 0.0_f64 }, left: 1.8_f64 }];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 30));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.spare == 1, "lost");
+}
+
+#[test]
+fn a_large_drone_is_worth_250() {
+    // y: covers requirement drones > large_drone
+    let mut game = in_flight();
+    game.drones = list![resting_drone(640.0_f64, 150.0_f64, false, 30)];
+    game.shots = list![resting_shot(640.0_f64, 150.0_f64)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.drones.is_empty(), "downed");
+    assert!(game.score == 250, "worth");
+}
+
+#[test]
+fn no_hunter_before_wave_three() {
+    // y: covers requirement drones > hunter
+    let mut game = in_wave(2);
+    let sent = drones_sent(&mut game, 1400);
+    assert!(hunters_in(&sent) == 0, "none");
+}
+
+#[test]
+fn hunters_come_from_wave_three() {
+    // y: covers requirement drones > hunter
+    let mut game = in_wave(3);
+    let sent = drones_sent(&mut game, 1400);
+    assert!(hunters_in(&sent) >= 196 && hunters_in(&sent) <= 364, "about_a_fifth");
+}
+
+#[test]
+fn a_hunter_aims_at_the_ship() {
+    // y: covers requirement drones > hunter
+    let mut game = in_wave(3);
+    game.rocks = list![resting_rock(1200.0_f64, 740.0_f64, RockSize::Small)];
+    game.drones = list![resting_drone(200.0_f64, 400.0_f64, true, 1)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.zaps.count() == 1, "one");
+    let k300_0_f64: f64 = 300.0;
+    assert!(list::at_number(&game.zaps, 1).velocity.x > k300_0_f64, "at_the_ship");
+    let kneg110_0_f64: f64 = -110.0;
+    let value_v = list::at_number(&game.zaps, 1).velocity.y > kneg110_0_f64 && { let k110_0_f64: f64 = 110.0; list::at_number(&game.zaps, 1).velocity.y < k110_0_f64 };
+    assert!(value_v, "within_the_miss");
+}
+
+#[test]
+fn a_hunter_is_worth_700() {
+    // y: covers requirement drones > hunter
+    let mut game = in_wave(3);
+    game.drones = list![resting_drone(640.0_f64, 150.0_f64, true, 30)];
+    game.shots = list![resting_shot(640.0_f64, 150.0_f64)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.drones.is_empty(), "downed");
+    assert!(game.score == 700, "worth");
 }
 
 #[test]
