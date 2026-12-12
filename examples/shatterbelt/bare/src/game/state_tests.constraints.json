@@ -1,0 +1,38 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/state_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::state_tests::flying",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::state_tests::a_direction_up", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::state_tests::a_half_points_down",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::state_tests::a_direction_down", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::state_tests::the_dice_roll_the_same",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::state_tests::flying": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::state_tests::a_direction_up": {
+      "locals": { "k0_0_f64": "f64", "k0_999999_f64": "f64", "k1_000001_f64": "f64" }
+    },
+    "shatterbelt_example::game::state_tests::a_half_points_down": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::state_tests::a_direction_down": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::state_tests::the_dice_roll_the_same": {
+      "locals": { "k0_0000224_f64": "f64", "k0_0000225_f64": "f64" }
+    }
+  }
+}

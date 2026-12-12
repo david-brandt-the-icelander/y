@@ -46,7 +46,7 @@
           "id": "pgk6cnmv",
           "actor": "The system",
           "participantKind": "system",
-          "action": "Starts a game from a new seed. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut): `shatterbelt.game.flight.launch`)",
+          "action": "Starts a game from a new seed. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut): `shatterbelt.game.flight.flight.launch`)",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
@@ -103,7 +103,7 @@
           "id": "kfz4ujxr",
           "actor": "The system",
           "participantKind": "system",
-          "action": "Moves the game on in steps of 1/60 s, drawing each, until every ship is lost. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut): `shatterbelt.game.flight.fly`)",
+          "action": "Moves the game on in steps of 1/60 s, drawing each, until every ship is lost. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut): `shatterbelt.game.flight.flight.fly`)",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",

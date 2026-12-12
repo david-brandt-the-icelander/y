@@ -2,8 +2,9 @@
 //! under the example's `domains/` and code areas is written from the Y files, and one no longer written is removed;
 //! the example's actors go into the root `actor` document, as this repository keeps its actors (AGENTS.md).
 //!
-//! Areas: a domain `a.b` is `<example>/domains/a/b`; a code module is its file's folder, `<example>/y/src/a` for
-//! `y/src/a/game.y`; a terminology, citations or stewards module is its domain's area.
+//! Areas: a domain `a.b` is `<example>/domains/a/b`; a code module is its file without `.y`, `<example>/y/src/a/game`
+//! for `y/src/a/game.y`, so that the modules of one folder have an area each; a terminology, citations or stewards
+//! module is its domain's area.
 use crate::identity::table;
 use crate::model::{Decl, Example, Item, Module};
 use serde_json::{json, Map, Value};
@@ -70,8 +71,8 @@ impl<'a> Z<'a> {
         let m = self.ex.module(path);
         match m.map(|m| m.kind.as_str()) {
             Some("domain") => format!("{}/domains/{}", self.area, path.replace('.', "/")),
-            // a code module's area is its file's folder
-            Some("module") => format!("{}/{}", self.area, m.unwrap().file.rsplit_once('/').map_or("", |(d, _)| d)),
+            // a code module's area is its file without `.y`: the modules of a folder have one each
+            Some("module") => format!("{}/{}", self.area, m.unwrap().file.trim_end_matches(".y")),
             _ => self.ex.domain_of(path).map_or_else(|| format!("{}/domains/{}", self.area, path.replace('.', "/")), |d| self.area_of(&d.path)),
         }
     }
@@ -435,13 +436,14 @@ impl<'a> Z<'a> {
             return;
         }
         let mut ents = vec![];
-        let mut code_areas = BTreeSet::new();
+        // the code areas of the capabilities they hold, and of their operations: one module's, or several
+        let (mut cap_areas, mut op_areas) = (BTreeSet::new(), BTreeSet::new());
         for d in fs {
             let ops: Vec<String> = d.section("operations").iter().map(|o| o.key().to_string()).collect();
             let caps: Vec<String> = d.section("capabilities").iter().map(|o| o.key().to_string()).collect();
             let held: Vec<String> = caps.iter().map(|c| match self.ex.current(c) {
                 Some(x) => {
-                    code_areas.insert(self.area_of(&x.module));
+                    cap_areas.insert(self.area_of(&x.module));
                     format!("[{}]({}#capability/{})", last(c), self.area_of(&x.module), self.id(c))
                 }
                 None => format!("`{c}` (the system's)"),
@@ -456,7 +458,7 @@ impl<'a> Z<'a> {
             let implementation: Vec<Value> = ops.iter().map(|o| {
                 let file = self.ex.current(o).map_or(d.file.clone(), |x| x.file.clone());
                 if let Some(x) = self.ex.current(o) {
-                    code_areas.insert(self.area_of(&x.module));
+                    op_areas.insert(self.area_of(&x.module));
                 }
                 json!({"path": self.path(&file), "symbol": o})
             }).collect();
@@ -467,8 +469,10 @@ impl<'a> Z<'a> {
         }
         let area = self.area_of(&m.path);
         let mut rel = vec![json!({"ref": format!("{area}#use-case"), "relationship": "The use cases whose steps bind these features' operations."})];
-        for c in code_areas {
+        for c in cap_areas {
             rel.push(json!({"ref": format!("{c}#capability"), "relationship": "The declared capabilities these features hold."}));
+        }
+        for c in op_areas {
             rel.push(json!({"ref": format!("{c}#operation"), "relationship": "The operations these features offer."}));
         }
         self.write(&area, json!({"kind": "feature", "title": format!("Features of {}", m.path), "description": "The features declared in this domain.",
@@ -704,7 +708,11 @@ impl<'a> Z<'a> {
                                      "sources": fsrc.clone(), "entities": caps, "relatedViews": rel}));
         }
         if !ops.is_empty() {
-            let mut rel = vec![json!({"ref": format!("{area}#capability"), "relationship": "The capabilities whose operations these are, in part."})];
+            // the module's own capabilities, when it declares any
+            let mut rel = vec![];
+            if !caps.is_empty() {
+                rel.push(json!({"ref": format!("{area}#capability"), "relationship": "The capabilities whose operations these are, in part."}));
+            }
             rel.extend(feature_areas.iter().map(|a| json!({"ref": format!("{a}#use-case"), "relationship": "Use cases whose steps bind these operations."})));
             self.write(&area, json!({"kind": "operation", "title": format!("Operations of module {}", m.path),
                                      "description": "The features' operations, which use-case steps bind, and the declared capabilities' operations.",

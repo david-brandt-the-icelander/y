@@ -1,0 +1,199 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/waves_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::flying",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::still_rock",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "size", "type": "RockSize" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_roll_under_the_iron_share_makes_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::crystal_comes_after_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::no_iron_before_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::wave_three_is_a_tenth_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::wave_five_is_eighteen_hundredths_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::iron_stops_at_three_tenths",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_low_roll_makes_crystal",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_roll_of_018_makes_stone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_cleared_wave_brings_the_next",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::rock_left_no_wave_due",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_wave_on_its_way_is_not_put_off",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::no_wave_comes_while_none_is_due",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_wave_does_not_come_early",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::wave_one_comes_on_time",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::waves_tests::a_late_wave_comes", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::each_wave_has_one_more_rock",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::waves_tests::no_new_rocks", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::waves_tests::one_new_rock", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::new_rocks_are_clear_of_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_spot_on_the_top_edge",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_half_puts_the_spot_on_the_left",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_spot_on_the_left_edge",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_spot_near_the_ship_moves_across",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::waves_tests::a_spot_far_from_the_ship_stays",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::waves_tests::flying": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::waves_tests::still_rock": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::a_roll_under_the_iron_share_makes_iron": {
+      "locals": { "k0_09_f64": "f64", "k0_1_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::crystal_comes_after_iron": {
+      "locals": { "k0_27_f64": "f64", "k0_1_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::no_iron_before_wave_three": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::waves_tests::wave_three_is_a_tenth_iron": { "locals": { "k0_1_f64": "f64" } },
+    "shatterbelt_example::game::waves_tests::wave_five_is_eighteen_hundredths_iron": {
+      "locals": { "k0_18_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::iron_stops_at_three_tenths": { "locals": { "k0_3_f64": "f64" } },
+    "shatterbelt_example::game::waves_tests::a_low_roll_makes_crystal": {
+      "locals": { "k0_17_f64": "f64", "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::a_roll_of_018_makes_stone": {
+      "locals": { "k0_18_f64": "f64", "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::a_cleared_wave_brings_the_next": {
+      "locals": { "k2_5_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::a_wave_on_its_way_is_not_put_off": {
+      "locals": { "k1_0_f64": "f64", "k1_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::a_wave_does_not_come_early": { "locals": { "k1_5_f64": "f64" } },
+    "shatterbelt_example::game::waves_tests::wave_one_comes_on_time": {
+      "locals": { "k0_016666666666666666_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::a_late_wave_comes": { "locals": { "k0_01_f64": "f64" } },
+    "shatterbelt_example::game::waves_tests::one_new_rock": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::new_rocks_are_clear_of_the_ship": {
+      "locals": { "k240_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::a_spot_on_the_top_edge": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::waves_tests::a_half_puts_the_spot_on_the_left": {
+      "locals": { "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::waves_tests::a_spot_on_the_left_edge": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::waves_tests::a_spot_near_the_ship_moves_across": {
+      "locals": {
+        "k100_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k100_0_f64_2": "f64",
+        "k100_0_f64_3": "f64",
+        "k740_0_f64": "f64",
+        "k0_0_f64_2": "f64"
+      }
+    },
+    "shatterbelt_example::game::waves_tests::a_spot_far_from_the_ship_stays": {
+      "locals": {
+        "k0_0_f64": "f64",
+        "k0_0_f64_2": "f64",
+        "k640_0_f64": "f64",
+        "k400_0_f64": "f64",
+        "k0_0_f64_3": "f64",
+        "k0_0_f64_4": "f64"
+      }
+    }
+  }
+}

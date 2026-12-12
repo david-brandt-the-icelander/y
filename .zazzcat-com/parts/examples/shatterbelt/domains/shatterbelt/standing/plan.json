@@ -155,17 +155,17 @@
       "steps": [
         {
           "id": "a6y92mma-1",
-          "title": "The operation `shatterbelt.game.public_scores.submit_game` is written.",
+          "title": "The operation `shatterbelt.game.public_scores.public_scores.submit_game` is written.",
           "status": "open"
         },
         {
           "id": "a6y92mma-2",
-          "title": "The operation `shatterbelt.game.public_scores.show_table` is written.",
+          "title": "The operation `shatterbelt.game.public_scores.public_scores.show_table` is written.",
           "status": "open"
         },
         {
           "id": "a6y92mma-3",
-          "title": "The capability `shatterbelt.game.devices.scores_connection` is declared and written.",
+          "title": "The capability `shatterbelt.game.devices.devices.scores_connection` is declared and written.",
           "status": "open"
         }
       ],

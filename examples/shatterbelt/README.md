@@ -37,6 +37,11 @@ scenario of its purpose is accepted, and what it found is written up below.**
    [what the tracer bullet showed](#what-the-tracer-bullet-showed) sums it up. The questions for an owner are open
    records in the example's [`decisions`](../../.zazzcat-com/parts/examples/shatterbelt/decisions.json).
 
+Since then the code, once one module of 2,650 lines with its 4,000 lines of tests, is fifteen modules of one folder,
+each with its tests beside it, so that it can be read a part at a time ([reading the code](#reading-the-code),
+[what splitting it found](#what-splitting-the-code-found)). Nothing it does changed: the same 432 tests pass, and the
+same 335 paths are claimed.
+
 The journeys [fly alone](y/src/shatterbelt/flying.y) and [beat my best](y/src/shatterbelt/standing.y) are current: a
 ship that turns, thrusts, fires and blinks; stone, crystal and iron rock; waves; streaks; pods with rapid fire, spread
 shot and a shield; drones and hunters; three ships, and the best ten kept on this computer. The public table and flying
@@ -55,12 +60,44 @@ break rock with their shots, which no criterion asks for (see what step 5 found)
 | [`y/src/shatterbelt/terms.y`](y/src/shatterbelt/terms.y) | `terminology` | The game's terms |
 | [`y/src/shatterbelt/references.y`](y/src/shatterbelt/references.y) | `citations` | The browser game's README and its tuning numbers, by version |
 | [`y/src/shatterbelt/stewards.y`](y/src/shatterbelt/stewards.y) | `stewards` | Who answers for meaning, and who for code; one review rule |
-| [`y/src/shatterbelt/game.y`](y/src/shatterbelt/game.y) | `module shatterbelt.game` | The code: the toolbox `belt_rules` (the facets `rules` and `ranking`), the declared capabilities `cockpit` and `best_ten_store` (facet `devices`) and what the cockpit draws (`drawing`), the features' operations (`flight`, `scores`), and the program's round of title, game and scores (`session`) |
-| [`y/src/shatterbelt/game.test.y`](y/src/shatterbelt/game.test.y) | tests | A test for each path of `game.y` |
+| [`y/src/shatterbelt/game/`](y/src/shatterbelt/game/) | 15 modules, `module shatterbelt.game.*` | The code, one module per file, each with its tests beside it (`rocks.test.y` beside `rocks.y`): see [Reading the code](#reading-the-code) |
 | [`y/src/shatterbelt/flying.test.y`](y/src/shatterbelt/flying.test.y), [`standing.test.y`](y/src/shatterbelt/standing.test.y) | acceptance tests | Each domain's scenarios: its use cases' main flows and alternatives, its journeys, its requirements' criteria (proposal § 12) |
 | [`y/src/main.y`](y/src/main.y) | `module main` | The entry: makes the capabilities from the system's, the player an onlooker, and plays |
 | `bare/`, `src/`, [`Cargo.toml`](Cargo.toml) | generated | What `y-compile` lowers the Y to, and the Rust `bare-rust weave` makes of it |
 | `y/src/**/*.identities` | generated | The pinned identities, one line per declaration (proposal § 2.2), written by `y-purpose fix` |
+
+## Reading the code
+
+The code is in [`y/src/shatterbelt/game/`](y/src/shatterbelt/game/), one module per file. Each imports only from the
+modules above it in this table, so it reads from the top down: the field, what a game holds, then the rules one part at
+a time, then a step that runs them all, then the window, the flight and the session around them.
+
+| Module | Public facets | What it holds |
+|---|---|---|
+| [`space`](y/src/shatterbelt/game/space.y) | `geometry` | The field, vectors and their arithmetic, and how the field wraps around |
+| [`state`](y/src/shatterbelt/game/state.y) | `world`, `rolling` | Everything a game holds (ship, shots, rock, pods, drones, the game itself), what a game ended with, and the dice: every random number a game uses |
+| [`piloting`](y/src/shatterbelt/game/piloting.y) | `steering`, `blinks`, `guns` | The controls; how the ship turns, thrusts and blinks; how it fires, and how shots fly |
+| [`pods`](y/src/shatterbelt/game/pods.y) | `pickups` | How a pod is dropped, drifts, is collected and wears off |
+| [`scoring`](y/src/shatterbelt/game/scoring.y) | `scoring`, `losing` | What hits are worth, streaks and extra ships; how the ship is hurt, lost and brought back |
+| [`rocks`](y/src/shatterbelt/game/rocks.y) | `breaking` | How rock drifts, is hit, breaks into pieces, and rams the ship |
+| [`drones`](y/src/shatterbelt/game/drones.y) | `raids` | When drones come, how they fly, fire and are shot down, and what they do to the ship |
+| [`waves`](y/src/shatterbelt/game/waves.y) | `waves` | When a wave is cleared, when the next comes, and the rock it brings |
+| [`step`](y/src/shatterbelt/game/step.y) | `stepping` | A new game, and `advance`: one step of 1/60 s, every rule above in order. Also the toolbox `belt_rules`, which includes every facet above and `ranking` |
+| [`ranking`](y/src/shatterbelt/game/ranking.y) | `ranking` | The kept score, and where a score stands among the best ten |
+| [`drawing`](y/src/shatterbelt/game/drawing.y) | `drawing` | The screen and its colours, and drawing the field, the title screen and the scores |
+| [`devices`](y/src/shatterbelt/game/devices.y) | `devices` | The declared capabilities: `cockpit` (the window, the clock and the right to wait) and `best_ten_store` |
+| [`flight`](y/src/shatterbelt/game/flight.y) | `flight` | The feature `solo_flight`'s operations: `launch` a game, and `fly` it to its end |
+| [`scores`](y/src/shatterbelt/game/scores.y) | `scores` | The feature `best_ten`'s operations: `show_best` and `keep_score` |
+| [`session`](y/src/shatterbelt/game/session.y) | `session` | The program's round: the title screen, a game, its score, until the window is closed |
+
+To follow one step of a game, start at `advance` in `step.y`: each line calls a rule in one of the modules above it.
+To follow a whole game, start at `play` in `session.y`. A module's tests are in the file beside it, named for what they
+check; a test file copies the few helpers it uses (`flying()`, a game in wave 1), as Y has no way for test files to share
+them.
+
+The modules lower to one Rust module, `src/game.rs`, each facet a Rust module in it, and each module's tests to
+`src/game/<module>_tests.rs`: y-compile reads a folder's modules as one source, and checks their imports first
+([y-compile](../../tools/y-compile/README.md#the-modules-of-a-folder)).
 
 To play, from this folder (on Linux, Macroquad needs `libx11-dev`, `libxi-dev` and `libgl1-mesa-dev`):
 
@@ -108,8 +145,9 @@ python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json
 rules first and writes nothing if any is broken; `check` and `status` (each planned version's gap) only report. The
 test `the_committed_zspace_is_current` in `tools/y-purpose` fails when the zspace was not written again after a
 change. The domains are
-under `.zazzcat-com/parts/examples/shatterbelt/domains/`, the code module's capabilities and operations under
-`.zazzcat-com/parts/examples/shatterbelt/y/src/shatterbelt/`, and the actors in the root's `actor` document.
+under `.zazzcat-com/parts/examples/shatterbelt/domains/`, each code module's capabilities and operations under
+`.zazzcat-com/parts/examples/shatterbelt/y/src/shatterbelt/game/<module>/` (for those that have some: `devices`,
+`flight` and `scores`), and the actors in the root's `actor` document.
 
 ## The purpose at a glance
 
@@ -139,7 +177,7 @@ in a copy of this example and expect that rule's error; the example itself passe
 writes. It accepts the program's entry, which no rule places (see below), and says so.
 
 The code is checked as every example's is: `y-compile` lowers it, `bare-rust` weaves it and checks its levels and
-regions, the tests run, and every path of `game.y` is claimed by exactly one test that takes it.
+regions, the tests run, and every path of the code is claimed by exactly one test that takes it.
 
 The purpose is held to the code by the acceptance tests, each claiming one scenario: `covers use case fly_a_game`,
 `covers use case fly_a_game > play.closed`, `covers journey beat_my_best` or `covers requirement waves > first_wave`.
@@ -359,3 +397,41 @@ tool. What it showed, for the proposal:
    for every path, 335 here, and of code shaped to what the enumerator can prove; the capabilities' own code is
    outside it (`capability-code-and-the-path-gate`).
 7. **Rankings are guesses** without usage data (`rankings`).
+
+## What splitting the code found
+
+The code was one module, `shatterbelt.game`, because the compiler took one module per program. It is now fifteen,
+`shatterbelt.game.space` to `shatterbelt.game.session`, which y-compile reads together and checks the imports of.
+Moving the declarations changed none of them, but the split showed:
+
+1. **One structure holding everything decides the layers.** Most rules take `mutable game`, and `game` holds the ship,
+   the rock, the pods and the drones; so every structure a game holds is in `state`, below the rules, and every rule
+   that changes a game is in a module above it. A topic cannot keep its types and its rules together, and the dice
+   cannot sit with the geometry, as they roll on the game's own state. Y's rule against import cycles is what forces
+   this, and it gives a reading order: each module imports only from those before it in the table above.
+2. **Lowering the modules together is the prototype's, and costs checks.** y-compile reads a folder's modules as one
+   source and writes one Rust module, as it could already lower one module's facets; so it checks first what Y would:
+   each import used and from a public facet, every use imported, no cycle. One Rust module also asks what Y does not:
+   that no name or facet is declared twice among the modules.
+3. **Structures' fields are not private yet.** Y keeps a structure's fields private to its module unless the structure
+   declares them in a public facet of its own (Y § 3.1); every rule module reads `game`'s fields, so under that rule
+   each structure in `state` would need one. The toolchain does not check field privacy, so the structures were left
+   as they were. A note for when it does.
+4. **The path enumerator depended on reading order.** It typed a field read by the field's name, the first it met:
+   `left` was a `float64` while `shot` came before `controls`, and a boolean once `piloting.y` was read first, which
+   dropped two of `flown`'s paths. Both enumerators now type `x.f` by the structure `x` is, when they know it, a
+   structure's constructor included.
+5. **Paths stutter.** A facet in a module of the same name gives `shatterbelt.game.flight.flight.launch`, which the
+   purpose files name; and the toolbox `belt_rules` now includes fourteen facets of ten modules, where including the
+   folder would say what is meant.
+6. **Identities cannot move between modules.** `y-purpose fix` carries an identity over a rename within a module
+   (`--renamed`), not a move to another; the lines were moved to each module's `.identities` by hand, and the facet
+   `rules`, which is gone, is kept retired in `step.identities` so that its identity is never reused.
+7. **Test files cannot share helpers.** Each test file belongs to its module, and Y has nothing a test file can import
+   from another; so a helper such as `flying()`, a game in wave 1, is copied into each test file that uses it. A test
+   file may import from modules above its own (the rock's tests start games with `new_game`, from `step`), so its
+   imports are not part of the cycle check.
+8. **Two checks looked only inside one module.** y-purpose's `L3` saw a call to a feature's operation only within the
+   caller's module, and its zspace gave every code module of a folder the same area, so the last written replaced the
+   others' documents. Both now follow the module a name comes from, and each code module has an area of its own.
+

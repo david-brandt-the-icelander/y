@@ -1,0 +1,8 @@
+# Identities of module shatterbelt.game.step: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+3rb267zj toolbox shatterbelt.game.step.belt_rules
+pr9g44wk facet shatterbelt.game.step.stepping
+fzgne5tr function shatterbelt.game.step.stepping.advance
+65w3zz52 function shatterbelt.game.step.stepping.drift
+7fzf9k6t function shatterbelt.game.step.stepping.new_game
+ngrfbddm retired shatterbelt.game.rules

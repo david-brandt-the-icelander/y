@@ -194,22 +194,22 @@
       "steps": [
         {
           "id": "9sezsv94-1",
-          "title": "The operation `shatterbelt.game.matches.join` is written.",
+          "title": "The operation `shatterbelt.game.matches.matches.join` is written.",
           "status": "open"
         },
         {
           "id": "9sezsv94-2",
-          "title": "The operation `shatterbelt.game.matches.start` is written.",
+          "title": "The operation `shatterbelt.game.matches.matches.start` is written.",
           "status": "open"
         },
         {
           "id": "9sezsv94-3",
-          "title": "The operation `shatterbelt.game.matches.fly` is written.",
+          "title": "The operation `shatterbelt.game.matches.matches.fly` is written.",
           "status": "open"
         },
         {
           "id": "9sezsv94-4",
-          "title": "The capability `shatterbelt.game.devices.match_connection` is declared and written.",
+          "title": "The capability `shatterbelt.game.devices.devices.match_connection` is declared and written.",
           "status": "open"
         }
       ],

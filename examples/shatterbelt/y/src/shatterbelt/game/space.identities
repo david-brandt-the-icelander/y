@@ -1,0 +1,12 @@
+# Identities of module shatterbelt.game.space: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+7he3v47d facet shatterbelt.game.space.geometry
+fq7g7cm7 function shatterbelt.game.space.geometry.distance
+jx8xepsj constants shatterbelt.game.space.geometry.field
+fszy9pme function shatterbelt.game.space.geometry.length
+9rfa9ewe function shatterbelt.game.space.geometry.plus
+sssw28ka function shatterbelt.game.space.geometry.scaled
+cza4jm2t function shatterbelt.game.space.geometry.unit
+j9559r3u structure shatterbelt.game.space.geometry.vector
+eyg5bkyu function shatterbelt.game.space.geometry.wrapped
+5txebwj4 function shatterbelt.game.space.geometry.wrapped_across

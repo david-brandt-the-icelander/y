@@ -1,6 +1,8 @@
 module main
 
-from shatterbelt.game import devices.best_ten_store, devices.cockpit, devices.screen, session.play
+from shatterbelt.game.devices import devices.best_ten_store, devices.cockpit
+from shatterbelt.game.drawing import drawing.screen
+from shatterbelt.game.session import session.play
 
 
 ------------------------------------------------------------------------------------------------

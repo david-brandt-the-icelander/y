@@ -1,0 +1,9 @@
+# Identities of module shatterbelt.game.ranking: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+xsgkz7yw facet shatterbelt.game.ranking.ranking
+tw9njzhs function shatterbelt.game.ranking.ranking.inserted
+dzv5a2jm schema shatterbelt.game.ranking.ranking.kept_score
+f3cdqpky function shatterbelt.game.ranking.ranking.moved_down
+543keu3g function shatterbelt.game.ranking.ranking.place_among
+a9bxgb97 function shatterbelt.game.ranking.ranking.placed
+vmhcdhpw structure shatterbelt.game.ranking.ranking.standing

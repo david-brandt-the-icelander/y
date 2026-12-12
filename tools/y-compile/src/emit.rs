@@ -1053,7 +1053,10 @@ fn module_text(m: &Module, y_path: &str, mut l: Lowerer) -> String {
     for e in l.rendered.clone() {
         l.rendered_helper(&e);
     }
-    let mut out = vec![format!("//! Lowered from `{y_path}`, the Y module `{}`.", m.name)];
+    let mut out = vec![match crate::unit::current() {
+        Some(u) => format!("//! Lowered from the Y modules in `{}`, which lower together to the Rust module `{}`.", u.folder, m.name),
+        None => format!("//! Lowered from `{y_path}`, the Y module `{}`.", m.name),
+    }];
     out.push("//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet.".into());
     out.push("//! Each named decision of the Y source is marked `// y: #name` where its condition is tested.".into());
     out.push(String::new());
@@ -1271,7 +1274,8 @@ pub fn main_out(main: &Module, lib: &Module, lib_crate: &str, y_path: &str) -> (
         for (facet, mut items) in by_facet {
             items.sort_by(|a, b| (a.chars().next().is_some_and(char::is_uppercase), a).cmp(&(b.chars().next().is_some_and(char::is_uppercase), b)));
             // the library's one module, by its last name: `shatterbelt.game` is the Rust module `game`
-            let from = if from.rsplit('.').next() == Some(lib.name.as_str()) { lib.name.as_str() } else { from };
+            // and a module of the folder whose modules lower together to it (`crate::unit`)
+            let from = if from.rsplit('.').next() == Some(lib.name.as_str()) || crate::unit::holds(from) { lib.name.as_str() } else { from };
             let path = if facet.is_empty() { format!("{lib_crate}::{from}") } else { format!("{lib_crate}::{from}::{facet}") };
             if items.len() == 1 {
                 imports.push(format!("use {path}::{};", items[0]));

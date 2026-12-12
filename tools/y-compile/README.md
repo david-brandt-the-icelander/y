@@ -1,8 +1,9 @@
 # y-compile
 
-The Y compiler. It reads an example's Y source (`y/src/*.y`, or a module in a folder under it, `y/src/shatterbelt/
-game.y`, whose purpose modules beside it are left to `y-purpose`: the module, its tests and `main`, and each domain's
-acceptance tests, `<domain>.test.y` beside the domain's file, lowered to a test module of their own, `<domain>_tests`)
+The Y compiler. It reads an example's Y source (`y/src/*.y`, or a module in a folder under it, or the modules of one
+folder, `y/src/shatterbelt/game/*.y` ([below](#the-modules-of-a-folder)), whose purpose modules beside them are left to
+`y-purpose`: the code, its tests and `main`, and each domain's acceptance tests, `<domain>.test.y` beside the domain's
+file, lowered to a test module of their own, `<domain>_tests`)
 and writes what the examples' `bare/` folders hold: the bare Rust bodies, the constraint files and `y-facts.json`.
 `bare-rust weave` makes Rust of them, which builds and passes the example's lowered tests. Besides the eight examples,
 the Y test programs in [`tests/programs`](tests/programs/) prove the forms no example uses, through the same chain.
@@ -12,12 +13,42 @@ cargo run --release -- ../../examples/nim --out <dir>            # <dir>/src/*.b
 cargo run --release -- ../../examples/nim --rust <dir>           # the typed Rust it strips, for reading
 cargo test --release --test examples                             # each example and program compiled, woven, built, tested and traced
 cargo test --release --test errors                               # Y that must not compile, with the error it gives
+cargo test --release --test modules                              # the modules of a folder: their places and their imports
 cargo test --release --test library                              # the lowering's runtime operations, checked against the crates
 ```
 
 A program in `tests/programs/<name>` is laid out as an example is: `Cargo.toml`, and `y/src/<name>.y`, `<name>.test.y`
 and `main.y`. Its manifest names the runtime crates as `../y-runtime`, as an example's does, which resolves where its
 weave is made, beside the examples. Each program's tests claim every path of its module, as `trace.py` requires.
+
+## The modules of a folder
+
+An example's code is one module, or the modules of one folder below `y/src`. Shatterbelt's are
+`y/src/shatterbelt/game/space.y`, `state.y`, … `session.y`: the modules `shatterbelt.game.space` and so on, each with its
+own imports and tests (`space.test.y`). [`src/unit.rs`](src/unit.rs) reads them as one source, named after the folder
+(`y/src/shatterbelt/game.y`, which is no file): each module's declarations in turn, under one `module` line and the
+standard library's names they import, each module's own `module` line and imports left blank so that its lines keep
+their order. They lower, as one module's facets do, to one Rust module, `game`, each facet a Rust module inside it.
+Each module's tests lower to a test module of their own, `<module>_tests`, as a domain's acceptance tests do.
+
+What it writes names the place each line came from: a line of the one source, `y/src/shatterbelt/game.y:812`, is
+written as the module's file and line, `y/src/shatterbelt/game/rocks.y:14`, in the Rust, the bare files, the constraint
+files and `y-facts.json`, and in its errors. `y-facts.json` lists each module's file, and each test file with the Rust
+module it lowers to.
+
+Lowering them together is the prototype's, not Y's: Y lowers each module to its own (Y § 3.1). So before it lowers
+them, `unit.rs` checks what Y would and one Rust module does not:
+
+- each module's first line names it as its path does (`module shatterbelt.game.rocks` in `game/rocks.y`);
+- a module imports what it uses that another declares, from a public facet, and imports nothing it does not use; a
+  test file, the same, besides what its own module declares;
+- no import cycle, which it lists: `p.a imports p.b imports p.a`; a test file's imports are not part of the graph, as a
+  test may use what imports its module;
+- each name, and each facet, is declared once among the modules, as one Rust module holds them all.
+
+What a declaration uses is read from its tree: the names its code reads that are not its parameters, the values it
+binds or its `conditional`s' labels, the types it writes (its documentation's included), and the failures it declares.
+[`tests/modules.rs`](tests/modules.rs) checks each rule, and that the places are each module's.
 
 ## How it works
 

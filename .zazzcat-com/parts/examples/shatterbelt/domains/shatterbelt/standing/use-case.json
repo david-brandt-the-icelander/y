@@ -33,7 +33,7 @@
           "id": "hyu4ph9w",
           "actor": "The system",
           "participantKind": "system",
-          "action": "Reads the kept scores and shows them on the title screen. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h): `shatterbelt.game.scores.show_best`)",
+          "action": "Reads the kept scores and shows them on the title screen. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h): `shatterbelt.game.scores.scores.show_best`)",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
@@ -102,7 +102,7 @@
           "id": "q8c7smdn",
           "actor": "The system",
           "participantKind": "system",
-          "action": "Keeps the score among the best ten, if it is good enough, and shows them. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h): `shatterbelt.game.scores.keep_score`)",
+          "action": "Keeps the score among the best ten, if it is good enough, and shows them. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h): `shatterbelt.game.scores.scores.keep_score`)",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",

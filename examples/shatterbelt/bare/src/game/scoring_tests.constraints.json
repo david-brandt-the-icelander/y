@@ -1,0 +1,148 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/scoring_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::flying",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_new_ship_is_guarded_at_the_centre",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_quick_hit_goes_on_the_streak",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_hit_at_the_edge_of_the_window_goes_on",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_slow_hit_starts_a_new_streak",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::sixteen_hits_quadruple",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::fifteen_hits_triple",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::eleven_hits_triple",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::scoring_tests::ten_hits_double", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::scoring_tests::six_hits_double", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::five_hits_single",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::scoring_tests::one_hit_single", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::ten_thousand_earns_a_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::passing_ten_thousand_earns_a_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::below_ten_thousand_no_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_lost_ship_comes_back",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::losing_the_last_ship_ends_the_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_ship_in_the_field_stays",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_ship_comes_back_on_time",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_late_ship_comes_back",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_ship_does_not_come_back_early",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::an_unguarded_ship_is_exposed",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_bare_ship_is_lost",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scoring_tests::a_shield_takes_the_hit",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::scoring_tests::flying": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::scoring_tests::a_new_ship_is_guarded_at_the_centre": {
+      "locals": {
+        "k640_0_f64": "f64",
+        "k400_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k0_0_f64_2": "f64",
+        "k0_0_f64_3": "f64",
+        "kneg1_0_f64": "f64",
+        "k3_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::scoring_tests::a_lost_ship_comes_back": { "locals": { "k2_0_f64": "f64" } },
+    "shatterbelt_example::game::scoring_tests::a_ship_comes_back_on_time": {
+      "locals": {
+        "k0_016666666666666666_f64": "f64",
+        "k10_0_f64": "f64",
+        "k10_0_f64_2": "f64",
+        "k640_0_f64": "f64",
+        "k400_0_f64": "f64",
+        "k3_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::scoring_tests::a_late_ship_comes_back": { "locals": { "k0_01_f64": "f64" } },
+    "shatterbelt_example::game::scoring_tests::a_ship_does_not_come_back_early": {
+      "locals": { "k1_0_f64": "f64", "k1_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::scoring_tests::a_shield_takes_the_hit": { "locals": { "k1_0_f64": "f64" } }
+  }
+}

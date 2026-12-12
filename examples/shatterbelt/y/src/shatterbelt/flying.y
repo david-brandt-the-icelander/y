@@ -94,10 +94,10 @@ constraints: One pilot. The same seed and the same keys, step by step, give the 
 -------------------------------------------------------------------------------------------------------
 feature solo_flight turns player.onlooker into player.pilot:
     operations:
-        shatterbelt.game.flight.launch
-        shatterbelt.game.flight.fly
+        shatterbelt.game.flight.flight.launch
+        shatterbelt.game.flight.flight.fly
     capabilities:
-        shatterbelt.game.devices.cockpit
+        shatterbelt.game.devices.devices.cockpit
         random
 
 
@@ -236,7 +236,7 @@ Each step of a game is computed well within the frame it is drawn in.
 -------------------------------------------------------------------------------------------------------
 quality requirement steady_steps:
     applies to:
-        shatterbelt.game.flight.fly
+        shatterbelt.game.flight.flight.fly
     bounds:
         within: 4ms
 

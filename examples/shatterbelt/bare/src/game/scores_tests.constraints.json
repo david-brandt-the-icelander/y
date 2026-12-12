@@ -1,0 +1,57 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/scores_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::kept",
+      "params": [{ "name": "place", "type": "u32" }, { "name": "score", "type": "u32" }],
+      "result": { "type": "KeptScore" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::full_ten",
+      "params": [],
+      "result": { "type": "list<element_type=KeptScore> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::ten_lines",
+      "params": [],
+      "result": { "type": "list<element_type=string as 'YString'> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::the_best_ten_are_read",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::an_unreadable_best_ten",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::a_score_is_not_kept_if_the_best_ten_cannot_be_read",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::a_good_score_is_kept",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::a_good_score_is_lost_if_the_disk_is_full",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::scores_tests::a_poor_score_is_not_kept",
+      "params": []
+    }
+  ]
+}

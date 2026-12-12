@@ -14,7 +14,7 @@
       "title": "Steady steps",
       "summary": "Each step of a game is computed well within the frame it is drawn in.",
       "quality": "latency",
-      "requirement": "Each step of a game is computed well within the frame it is drawn in. Bound: `within: 4ms`, applied to `shatterbelt.game.flight.fly`.",
+      "requirement": "Each step of a game is computed well within the frame it is drawn in. Bound: `within: 4ms`, applied to `shatterbelt.game.flight.flight.fly`.",
       "measuredBy": "A measurement attestation, once the runtime can measure `within` (proposal § 7.3); none yet.",
       "status": "proposed",
       "evidenceStatus": "proposed",

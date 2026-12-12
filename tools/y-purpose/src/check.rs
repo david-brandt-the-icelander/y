@@ -605,8 +605,13 @@ fn belongs(c: &mut Ck) {
     let code = in_code(ex);
     let features: Vec<&Decl> = ex.all().into_iter().filter(|d| d.construct == "feature").collect();
     let feature_ops: BTreeSet<String> = features.iter().flat_map(|d| d.section("operations").iter().map(|o| o.key().to_string())).collect();
-    // a name the code calls is a feature's operation when it names one of the module's own
-    let is_feature_op = |d: &Decl, n: &str| feature_ops.contains(&format!("{}.{n}", d.module)) || code.iter().any(|x| x.module == d.module && x.name == n && feature_ops.contains(&x.q));
+    // a name the code calls is a feature's operation when it names one of the module's own, or one the module imports
+    // from another module of the example
+    let is_feature_op = |d: &Decl, n: &str| {
+        let from = ex.module(&d.module).and_then(|m| m.imported.iter().find(|(_, i)| i.rsplit('.').next() == Some(n)).map(|(f, _)| f.clone()));
+        feature_ops.contains(&format!("{}.{n}", d.module))
+            || code.iter().any(|x| (x.module == d.module || Some(&x.module) == from.as_ref()) && x.name == n && feature_ops.contains(&x.q))
+    };
     let capabilities: Vec<&Decl> = code.iter().filter(|d| d.construct == "capability").copied().collect();
     let cap_ops: BTreeSet<&str> = capabilities.iter().flat_map(|d| d.operations.iter().map(|o| o.name.as_str())).collect();
     for d in &code {

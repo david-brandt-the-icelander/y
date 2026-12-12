@@ -1,0 +1,15 @@
+# Identities of module shatterbelt.game.devices: pinned, one per declaration, never reused (proposal § 2.2).
+# Written by the toolchain, never by hand: <identity> <kind> <name>.
+tmhdctz3 facet shatterbelt.game.devices.devices
+wkpkpm2w type shatterbelt.game.devices.devices.best_ten_error
+h6t67c8b capability shatterbelt.game.devices.devices.best_ten_store
+xymn4mr4 operation shatterbelt.game.devices.devices.best_ten_store.read
+dbpahqt9 operation shatterbelt.game.devices.devices.best_ten_store.write
+8sjd4p8r capability shatterbelt.game.devices.devices.cockpit
+dzr38ny8 operation shatterbelt.game.devices.devices.cockpit.after
+9gjt2e56 operation shatterbelt.game.devices.devices.cockpit.closed
+pxj8q5n8 operation shatterbelt.game.devices.devices.cockpit.keys_held
+xhsm9k4c operation shatterbelt.game.devices.devices.cockpit.now
+bnrm66vc operation shatterbelt.game.devices.devices.cockpit.show
+kqz9drcm operation shatterbelt.game.devices.devices.cockpit.title
+ygfv8f33 constants shatterbelt.game.devices.devices.pacing

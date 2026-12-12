@@ -120,12 +120,12 @@ constraints: Up to nine pilots. Ships that touch are both lost. In co-op shots p
 -------------------------------------------------------------------------------------------------------
 planned feature match_flight turns player.onlooker into player.pilot:
     operations:
-        shatterbelt.game.matches.join
-        shatterbelt.game.matches.start
-        shatterbelt.game.matches.fly
+        shatterbelt.game.matches.matches.join
+        shatterbelt.game.matches.matches.start
+        shatterbelt.game.matches.matches.fly
     capabilities:
-        shatterbelt.game.devices.cockpit
-        shatterbelt.game.devices.match_connection
+        shatterbelt.game.devices.devices.cockpit
+        shatterbelt.game.devices.devices.match_connection
 
 
 -------------------------------------------------------------------------------------------------------

@@ -163,7 +163,7 @@
           "symbol": "6. Actors act in roles"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/flight.y",
           "symbol": "flight.launch"
         },
         {
@@ -291,7 +291,7 @@
           "symbol": "3.1 No loose ends"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/session.y",
           "symbol": "facet session"
         },
         {
@@ -322,7 +322,7 @@
           "symbol": "paths"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
           "symbol": "capability cockpit"
         }
       ]
@@ -383,11 +383,11 @@
       "evidenceStatus": "documented",
       "sources": [
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
-          "symbol": "rolled"
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/state.y",
+          "symbol": "rolling.rolled"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.test.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/session.test.y",
           "symbol": "a_game_is_flown_to_its_end"
         },
         {

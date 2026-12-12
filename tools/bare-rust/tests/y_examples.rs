@@ -124,7 +124,30 @@ fn nim_bare_files_weave_to_the_committed_rust_and_strip_back() {
 
 #[test]
 fn shatterbelt_bare_files_weave_to_the_committed_rust_and_strip_back() {
-    weaves_and_strips_back("shatterbelt", &["game", "game/flying_tests", "game/standing_tests", "game/tests", "lib", "main"]);
+    weaves_and_strips_back(
+        "shatterbelt",
+        &[
+            "game",
+            "game/drawing_tests",
+            "game/drones_tests",
+            "game/flight_tests",
+            "game/flying_tests",
+            "game/piloting_tests",
+            "game/pods_tests",
+            "game/ranking_tests",
+            "game/rocks_tests",
+            "game/scores_tests",
+            "game/scoring_tests",
+            "game/session_tests",
+            "game/space_tests",
+            "game/standing_tests",
+            "game/state_tests",
+            "game/step_tests",
+            "game/waves_tests",
+            "lib",
+            "main",
+        ],
+    );
 }
 
 #[test]
@@ -549,10 +572,19 @@ fn facts_match_the_y_source_and_the_bare_bodies(name: &str) {
         let (_, problems) = y_paths::all_paths(&read(&dir.join(y)));
         assert!(problems.is_empty(), "{y}: {problems:#?}");
     }
-    // the module the tests belong to: its paths are the ones they must cover
+    // the module the tests belong to: its paths are the ones they must cover; a module may be the modules of a folder,
+    // which lower together (y-compile's `unit`), and its paths are theirs
     let tested = facts["modules"].as_array().unwrap().iter().find(|m| m["y"].as_str().unwrap().ends_with(".test.y")).unwrap()["module"].as_str().unwrap().to_string();
-    let tested_y = facts["modules"].as_array().unwrap().iter().find(|m| m["module"] == tested.as_str() && !m["y"].as_str().unwrap().ends_with(".test.y")).unwrap()["y"].as_str().unwrap();
-    let (paths, _) = y_paths::all_paths(&read(&dir.join(tested_y)));
+    let tested_ys: Vec<&str> = facts["modules"].as_array().unwrap().iter().filter(|m| m["module"] == tested.as_str() && !m["y"].as_str().unwrap().ends_with(".test.y")).map(|m| m["y"].as_str().unwrap()).collect();
+    let tested_y = tested_ys.join(", ");
+    // read together, as y-compile reads them: each file without its `module` line and imports, which name what the
+    // others declare
+    let joined: String = tested_ys
+        .iter()
+        .map(|y| read(&dir.join(y)).lines().filter(|l| !l.starts_with("module ") && !l.starts_with("from ")).collect::<Vec<_>>().join("\n"))
+        .collect::<Vec<_>>()
+        .join("\n\n\n");
+    let (paths, _) = y_paths::all_paths(&joined);
     let ends = |kind: &str| match kind {
         "next" | "return" | "continue" | "break" => "returns",
         "fail" => "fails",
@@ -582,10 +614,12 @@ fn facts_match_the_y_source_and_the_bare_bodies(name: &str) {
     }
     // each test covers what its Y source declares and its Rust comment repeats; a test that covers no path of its own
     // (it checks what the paths do not tell apart, such as which failure a call gives) says nothing of covering
-    let test_module = facts["modules"].as_array().unwrap().iter().find(|m| m["y"].as_str().unwrap().ends_with(".test.y")).unwrap();
-    let rust_tests = read(&dir.join(test_module["rust"].as_str().unwrap()));
-    let test_tree = y_parse::parse_file(&dir.join(test_module["y"].as_str().unwrap())).unwrap_or_else(|e| panic!("{e}"));
     for (test, t) in facts["tests"].as_object().unwrap() {
+        // the test file it is in, and the Rust it lowers to
+        let test_y = t["y"].as_str().unwrap().rsplit_once(':').unwrap().0;
+        let test_module = facts["modules"].as_array().unwrap().iter().find(|m| m["y"] == test_y).unwrap_or_else(|| panic!("{test}: {test_y} is not among the modules"));
+        let rust_tests = read(&dir.join(test_module["rust"].as_str().unwrap()));
+        let test_tree = y_parse::parse_file(&dir.join(test_y)).unwrap_or_else(|e| panic!("{e}"));
         let covers: Vec<&str> = t["covers"].as_array().unwrap().iter().map(|c| c.as_str().unwrap()).collect();
         // the test is at the place the facts give, and covers there what they say
         let declared = nodes_at(t["y"].as_str().unwrap()).into_iter().find(|n| n.kind == "test" && n.str("name") == Some(test.as_str()));

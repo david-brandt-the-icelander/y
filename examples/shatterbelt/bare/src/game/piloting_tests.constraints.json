@@ -1,0 +1,352 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/piloting_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::flying",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::still_shot",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "left", "type": "f64" }
+      ],
+      "result": { "type": "Shot" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::nothing_held",
+      "params": [],
+      "result": { "type": "Controls" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::firing",
+      "params": [],
+      "result": { "type": "Controls" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::blinking",
+      "params": [],
+      "result": { "type": "Controls" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::the_letters_and_space_are_controls",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::either_key_counts",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_ship_in_the_field_turns",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_ship_coming_back_does_not_turn",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_handled_ship_moves_and_its_guard_runs_down",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::left_turns_anticlockwise",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::no_left_no_turn",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::right_turns_clockwise",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::no_right_no_turn",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::thrust_adds_speed",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::without_thrust_a_ship_slows",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::piloting_tests::top_speed_caps", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::slower_than_the_top_is_kept",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::piloting_tests::space_fires", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::without_space_nothing_fires",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::space_does_not_fire_too_soon",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::down_blinks_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::without_down_the_blink_recharges",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::down_held_does_not_blink_again",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_lost_ship_does_not_blink",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_blink_must_recharge",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_blinked_ship_wraps_and_is_guarded",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_ship_may_fire",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::holding_fires_slowly",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::pressing_fires_quickly",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_shot_leaves_the_nose",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::no_shots_fly_on",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_shot_with_time_left_flies_on",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_shot_whose_time_is_up_is_gone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_shot_with_less_than_a_step_is_gone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::two_shots_fly_on",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::of_two_shots_the_spent_one_goes",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::of_two_shots_the_nearly_spent_one_goes",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::rapid_fire_has_eight",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::spread_shot_has_nine",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_plain_gun_has_five",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::rapid_fire_waits_less",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_quarter_turn_clockwise",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::spread_shot_fires_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::a_plain_gun_fires_one",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::spread_shot_is_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::piloting_tests::rapid_fire_is_one",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::piloting_tests::flying": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::piloting_tests::still_shot": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::a_ship_in_the_field_turns": {
+      "locals": { "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::a_ship_coming_back_does_not_turn": {
+      "locals": { "k0_0_f64": "f64", "kneg1_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::a_handled_ship_moves_and_its_guard_runs_down": {
+      "locals": { "k0_0_f64": "f64", "k400_0_f64": "f64", "k3_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::left_turns_anticlockwise": {
+      "locals": {
+        "k0_0_f64": "f64",
+        "kneg1_0_f64": "f64",
+        "k0_0_f64_2": "f64",
+        "kneg0_074_f64": "f64",
+        "kneg0_073_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::piloting_tests::no_left_no_turn": {
+      "locals": { "k0_0_f64": "f64", "kneg1_0_f64": "f64", "k0_0_f64_2": "f64", "kneg1_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::right_turns_clockwise": {
+      "locals": { "k0_0_f64": "f64", "kneg1_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::no_right_no_turn": {
+      "locals": { "k0_0_f64": "f64", "kneg1_0_f64": "f64", "k0_0_f64_2": "f64", "kneg1_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::thrust_adds_speed": {
+      "locals": {
+        "k0_0_f64": "f64",
+        "k0_0_f64_2": "f64",
+        "k1_0_f64": "f64",
+        "k0_0_f64_3": "f64",
+        "k5_66_f64": "f64",
+        "k5_67_f64": "f64",
+        "k0_0_f64_4": "f64"
+      }
+    },
+    "shatterbelt_example::game::piloting_tests::without_thrust_a_ship_slows": {
+      "locals": {
+        "k100_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k0_0_f64_2": "f64",
+        "kneg1_0_f64": "f64",
+        "k99_0_f64": "f64",
+        "k99_01_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::piloting_tests::top_speed_caps": {
+      "locals": { "k500_0_f64": "f64", "k0_0_f64": "f64", "k430_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::slower_than_the_top_is_kept": {
+      "locals": { "k300_0_f64": "f64", "k0_0_f64": "f64", "k300_0_f64_2": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::space_fires": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::piloting_tests::without_space_nothing_fires": {
+      "locals": { "k1_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::space_does_not_fire_too_soon": {
+      "locals": { "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::down_blinks_the_ship": {
+      "locals": { "k640_0_f64": "f64", "k170_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::without_down_the_blink_recharges": {
+      "locals": { "k640_0_f64": "f64", "k400_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::down_held_does_not_blink_again": {
+      "locals": { "k640_0_f64": "f64", "k400_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::a_blink_must_recharge": {
+      "locals": { "k640_0_f64": "f64", "k400_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::a_blinked_ship_wraps_and_is_guarded": {
+      "locals": {
+        "k640_0_f64": "f64",
+        "k100_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k640_0_f64_2": "f64",
+        "k670_0_f64": "f64",
+        "k0_5_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::piloting_tests::holding_fires_slowly": { "locals": { "k0_24_f64": "f64" } },
+    "shatterbelt_example::game::piloting_tests::pressing_fires_quickly": { "locals": { "k0_1_f64": "f64" } },
+    "shatterbelt_example::game::piloting_tests::a_shot_leaves_the_nose": {
+      "locals": {
+        "k640_0_f64": "f64",
+        "k386_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "kneg640_0_f64": "f64",
+        "k0_95_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::piloting_tests::rapid_fire_waits_less": { "locals": { "k0_075_f64": "f64" } },
+    "shatterbelt_example::game::piloting_tests::a_quarter_turn_clockwise": {
+      "locals": { "k0_0_f64": "f64", "k1_0_f64": "f64", "k1_0_f64_2": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::piloting_tests::spread_shot_fires_three": {
+      "locals": { "k0_0_f64": "f64", "kneg640_0_f64": "f64", "kneg127_0_f64": "f64", "k127_0_f64": "f64" }
+    }
+  }
+}

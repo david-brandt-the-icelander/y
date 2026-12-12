@@ -81,12 +81,12 @@ fn p4_a_feature_no_use_case_uses() {
 
 #[test]
 fn p5_a_capability_no_feature_holds() {
-    refused("p5", &[(FLYING, "    capabilities:\n        shatterbelt.game.devices.cockpit\n", "    capabilities:\n        random\n")], "P5", "cockpit` is used by no current feature");
+    refused("p5", &[(FLYING, "    capabilities:\n        shatterbelt.game.devices.devices.cockpit\n", "    capabilities:\n        random\n")], "P5", "cockpit` is used by no current feature");
 }
 
 #[test]
 fn p7_code_that_belongs_to_nothing() {
-    refused("p7", &[("shatterbelt/game.y", "    -- Why a game ended", "    structure stray:\n        x is uint32\n\n\n    -- Why a game ended")], "P7", "stray` belongs to no feature");
+    refused("p7", &[("shatterbelt/game/flight.y", "    -- Why a game ended", "    structure stray:\n        x is uint32\n\n\n    -- Why a game ended")], "P7", "stray` belongs to no feature");
 }
 
 #[test]
@@ -94,12 +94,12 @@ fn p6_a_tool_nothing_reaches() {
     refused(
         "p6",
         &[(
-            "shatterbelt/game.y",
+            "shatterbelt/game/piloting.y",
             "    function either(held, one, other) returns down:",
             "    function unused_tool(n) returns m:\n        return m = n\n\n\n    function either(held, one, other) returns down:",
         )],
         "P6",
-        "unused_tool` of `shatterbelt.game.belt_rules` is reached from no feature",
+        "unused_tool` of `shatterbelt.game.step.belt_rules` is reached from no feature",
     );
 }
 
@@ -108,12 +108,12 @@ fn l4_a_tool_that_holds_a_capability() {
     refused(
         "l4",
         &[(
-            "shatterbelt/game.y",
+            "shatterbelt/game/piloting.y",
             "    function either(held, one, other) returns down:",
             "    function either(held, one, other, injected cockpit) returns down:",
         )],
         "tool_holds_capability",
-        "tool `shatterbelt.game.rules.either`",
+        "tool `shatterbelt.game.piloting.steering.either`",
     );
 }
 
@@ -122,7 +122,7 @@ fn l3_a_tool_that_calls_a_capability() {
     refused(
         "l3-tool",
         &[(
-            "shatterbelt/game.y",
+            "shatterbelt/game/piloting.y",
             "    function either(held, one, other) returns down:",
             "    function peek(window) returns seen:\n        return seen = window.keys_held()\n\n\n    function either(held, one, other) returns down:",
         )],
@@ -135,11 +135,10 @@ fn l3_a_tool_that_calls_a_capability() {
 fn l3_a_capability_that_calls_a_feature() {
     refused(
         "l3-capability",
-        &[(
-            "shatterbelt/game.y",
-            "            return held = me.window.keys_held()",
-            "            started = launch()\n            return held = me.window.keys_held()",
-        )],
+        &[
+            ("shatterbelt/game/devices.y", "from shatterbelt.game.drawing", "from shatterbelt.game.flight import flight.launch\nfrom shatterbelt.game.drawing"),
+            ("shatterbelt/game/devices.y", "            return held = me.window.keys_held()", "            started = launch()\n            return held = me.window.keys_held()"),
+        ],
         "layer_inverted",
         "calls the feature's operation `launch`",
     );
@@ -150,7 +149,7 @@ fn a_feature_that_does_not_turn_its_role_in_code() {
     refused(
         "turns",
         &[(
-            "shatterbelt/game.y",
+            "shatterbelt/game/flight.y",
             "onlooker.turned_into(player.pilot)",
             "onlooker",
         )],
@@ -192,7 +191,7 @@ fn y0910_an_actor_step_in_a_role_not_held() {
 
 #[test]
 fn l1_a_step_that_binds_a_capability() {
-    refused("l1", &[(FLYING, "        play uses solo_flight.fly\n", "        play uses shatterbelt.game.devices.cockpit.show\n")], "layer_bypassed", "capability");
+    refused("l1", &[(FLYING, "        play uses solo_flight.fly\n", "        play uses shatterbelt.game.devices.devices.cockpit.show\n")], "layer_bypassed", "capability");
 }
 
 #[test]
@@ -212,7 +211,7 @@ fn an_alternative_for_a_failure_the_operation_does_not_have() {
 
 #[test]
 fn a_documented_failure_its_type_does_not_have() {
-    refused("failure", &[("shatterbelt/game.y", "    fails flight_end.window_closed:", "    fails flight_end.crashed:")], "failure_undeclared", "no case `crashed`");
+    refused("failure", &[("shatterbelt/game/flight.y", "    fails flight_end.window_closed:", "    fails flight_end.crashed:")], "failure_undeclared", "no case `crashed`");
 }
 
 #[test]
