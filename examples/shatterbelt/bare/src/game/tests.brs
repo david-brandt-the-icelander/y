@@ -737,6 +737,88 @@ fn a_piece_flies_off() {
 }
 
 #[test]
+fn a_quick_hit_goes_on_the_streak() {
+    // y: covers score_hit > going_on'lt
+    let game = flying();
+    game.streak = 5;
+    game.since_hit = 30;
+    score_hit(&mut game, 120);
+    assert!(game.streak == 6, "sixth");
+    assert!(game.score == 240, "doubled");
+    assert!(game.since_hit == 0, "just_now");
+}
+
+#[test]
+fn a_hit_at_the_edge_of_the_window_goes_on() {
+    // y: covers score_hit > going_on'eq
+    let game = flying();
+    game.streak = 2;
+    game.since_hit = 96;
+    score_hit(&mut game, 25);
+    assert!(game.streak == 3, "third");
+}
+
+#[test]
+fn a_slow_hit_starts_a_new_streak() {
+    // y: covers score_hit > ended
+    let game = flying();
+    game.streak = 7;
+    game.since_hit = 97;
+    score_hit(&mut game, 60);
+    assert!(game.streak == 1, "first");
+    assert!(game.score == 60, "alone");
+}
+
+#[test]
+fn sixteen_hits_quadruple() {
+    // y: covers multiplier > fourth
+    let times = multiplier(16);
+    assert!(times == 4, "four");
+}
+
+#[test]
+fn fifteen_hits_triple() {
+    // y: covers multiplier > below_fourth'eq > third
+    let times = multiplier(15);
+    assert!(times == 3, "three");
+}
+
+#[test]
+fn eleven_hits_triple() {
+    // y: covers multiplier > below_fourth'lt > third
+    let times = multiplier(11);
+    assert!(times == 3, "three");
+}
+
+#[test]
+fn ten_hits_double() {
+    // y: covers multiplier > below_fourth'lt > below_third'eq > second
+    let times = multiplier(10);
+    assert!(times == 2, "two");
+}
+
+#[test]
+fn six_hits_double() {
+    // y: covers multiplier > below_fourth'lt > below_third'lt > second
+    let times = multiplier(6);
+    assert!(times == 2, "two");
+}
+
+#[test]
+fn five_hits_single() {
+    // y: covers multiplier > below_fourth'lt > below_third'lt > first'eq
+    let times = multiplier(5);
+    assert!(times == 1, "one");
+}
+
+#[test]
+fn one_hit_single() {
+    // y: covers multiplier > below_fourth'lt > below_third'lt > first'lt
+    let times = multiplier(1);
+    assert!(times == 1, "one");
+}
+
+#[test]
 fn large_rock_is_worth_25() {
     // y: covers kind_of > sized.large
     let kind = kind_of(RockSize::Large);

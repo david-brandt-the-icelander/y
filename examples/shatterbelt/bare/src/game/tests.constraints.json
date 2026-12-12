@@ -302,6 +302,28 @@
       "params": []
     },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_piece_flies_off", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_quick_hit_goes_on_the_streak",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_hit_at_the_edge_of_the_window_goes_on",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_slow_hit_starts_a_new_streak",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::sixteen_hits_quadruple", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::fifteen_hits_triple", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::eleven_hits_triple", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::ten_hits_double", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::six_hits_double", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::five_hits_single", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::one_hit_single", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::large_rock_is_worth_25", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::medium_rock_is_worth_60", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::small_rock_is_worth_120", "params": [] },

@@ -189,45 +189,6 @@
           "description": "Adds the requirement shatterbelt.flying.drones."
         }
       ]
-    },
-    {
-      "id": "3ghct4a9",
-      "title": "planned requirement streaks",
-      "summary": "Streaks: hits in quick succession multiply what they are worth.",
-      "goal": "The browser game's reward for keeping up the pace.",
-      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
-      "steps": [
-        {
-          "id": "3ghct4a9-1",
-          "title": "An acceptance test covers `streaks > keeps_going`.",
-          "status": "open"
-        },
-        {
-          "id": "3ghct4a9-2",
-          "title": "An acceptance test covers `streaks > multiplier`.",
-          "status": "open"
-        },
-        {
-          "id": "3ghct4a9-3",
-          "title": "`solo_flight` realises it, which the acceptance tests show.",
-          "status": "open"
-        }
-      ],
-      "status": "open",
-      "sources": [
-        {
-          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-          "symbol": "planned requirement streaks"
-        }
-      ],
-      "evidenceStatus": "proposed",
-      "x-y-gap": 3,
-      "scope": [
-        {
-          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-          "description": "Adds the requirement shatterbelt.flying.streaks."
-        }
-      ]
     }
   ]
 }

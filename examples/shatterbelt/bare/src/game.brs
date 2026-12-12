@@ -462,6 +462,15 @@ mod rules {
         const NEXT_DELAY = 2.5;
     }
 
+    /// How hits in quick succession are worth more.
+    mod streaking {
+        /// The most steps between two hits of a streak: 1.6 s.
+        const WINDOW = 96;
+
+        /// How many hits raise the multiplier by one.
+        const HITS_A_LEVEL = 5;
+    }
+
     /// How a pilot's ships go.
     mod lives {
         use super::*;
@@ -565,6 +574,8 @@ mod rules {
         blink_held,
         shots,
         rocks,
+        streak,
+        since_hit,
         over,
     }
 
@@ -575,7 +586,7 @@ mod rules {
     fn new_game(seed) {
         let k0_0_f64 = 0.0;
         let k1_0_f64 = 1.0;
-        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, blink_steps: 0, blink_held: false, shots: List::new(), rocks: List::new(), over: false }
+        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, blink_steps: 0, blink_held: false, shots: List::new(), rocks: List::new(), streak: 0, since_hit: 0, over: false }
     }
 
     /// A new ship: at the centre, still, pointing up, and guarded.
@@ -616,6 +627,7 @@ mod rules {
     /// - `controls`: what the pilot holds down in this step.
     fn advance(game, controls) {
         require(!game.over, "game::advance#playing");
+        game.since_hit += 1;
         steer(game, controls);
         fire(game, controls);
         blink(game, controls);
@@ -879,10 +891,45 @@ mod rules {
     /// - `game`: the game, which changes.
     /// - `rock`: the rock broken.
     fn break_up(game, rock) {
-        game.score += kind_of(rock.size).worth;
+        score_hit(game, kind_of(rock.size).worth);
         award_ships(game);
         let pieces = pieces_of(game, rock);
         game.rocks.extend(pieces);
+    }
+
+    /// Scores a hit: it goes on the streak if it came within 1.6 s of the last, and starts a new one otherwise, and its
+    /// worth is multiplied by what the streak has reached.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `worth`: what the hit is worth alone.
+    fn score_hit(game, worth) {
+        if game.since_hit <= streaking::WINDOW { // y: #going_on
+            game.streak += 1;
+        } else { // y: #ended
+            game.streak = 1;
+        }
+        game.since_hit = 0;
+        game.score += worth * multiplier(game.streak);
+    }
+
+    /// What a streak multiplies a hit's worth by: one more for every five hits, up to four.
+    ///
+    /// - `streak`: the hits in the streak.
+    /// - Returns the multiplier.
+    fn multiplier(streak) {
+        if streak > 3 * streaking::HITS_A_LEVEL { // y: #fourth
+            4
+        } else { // y: #below_fourth
+            if streak > 2 * streaking::HITS_A_LEVEL { // y: #third
+                3
+            } else { // y: #below_third
+                if streak > streaking::HITS_A_LEVEL { // y: #second
+                    2
+                } else { // y: #first
+                    1
+                }
+            }
+        }
     }
 
     /// The pieces a broken rock leaves: a large one two medium, a medium one two small, and a small one nothing.
@@ -960,11 +1007,13 @@ mod rules {
         }
     }
 
-    /// Takes the ship out of the field: another comes back 2 s later if one is left, and otherwise the game is over.
+    /// Takes the ship out of the field, ending its streak: another comes back 2 s later if one is left, and otherwise the
+    /// game is over.
     ///
     /// - `game`: the game, which changes.
     fn lose_ship(game) {
         game.flying = false;
+        game.streak = 0;
         if game.spare > 0 { // y: #spare_left
             game.spare -= 1;
             game.coming_back = true;

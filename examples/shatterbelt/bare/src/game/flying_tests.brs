@@ -87,6 +87,46 @@ fn tapping(count) {
     out
 }
 
+/// Small rocks in a line up the middle of the field, each 24 pixels above the last, from just above a ship at the bottom.
+///
+/// - `count`: how many.
+/// - Returns the rocks.
+fn in_a_line(count) {
+    let out = List::new();
+    let y = 700.0;
+    while list::count(&out) < count { // y: #more, else #done
+        let k640_0_f64 = 640.0;
+        out.push(resting_rock(k640_0_f64, y, RockSize::Small));
+        y -= 24.0;
+    }
+    out
+}
+
+/// A game whose ship sits at the bottom of the field, pointing up a line of small rocks.
+///
+/// - `count`: how many rocks.
+/// - Returns the game.
+fn under_a_line(count) {
+    let game = in_flight();
+    let k640_0_f64 = 640.0;
+    let k780_0_f64 = 780.0;
+    game.ship.at = Vector { x: k640_0_f64, y: k780_0_f64 };
+    game.rocks = in_a_line(count);
+    game
+}
+
+/// A frame that presses Space, frames with nothing held, and another that presses Space.
+///
+/// - `gap`: how many frames with nothing held.
+/// - Returns the frames.
+fn firing_twice(gap) {
+    let out = list![Frame { keys: vec![Key::Space], clicks: Vec::new() }];
+    out.extend(holding(List::new(), gap));
+    out.push(Frame { keys: vec![Key::Space], clicks: Vec::new() });
+    out.extend(holding(List::new(), 30));
+    out
+}
+
 /// A frame that presses Down, frames with nothing held, and another that presses Down.
 ///
 /// - `gap`: how many frames with nothing held.
@@ -411,6 +451,41 @@ fn a_blink_recharges_in_three_seconds() {
     let k740_0_f64 = 740.0;
     assert!(game.ship.at == Vector { x: k640_0_f64, y: k740_0_f64 }, "twice");
     assert!(cockpit.window.fills() > 0 && cockpit.window.fills() < 10, "bar_once_ready");
+}
+
+#[test]
+fn quick_hits_keep_a_streak_going() {
+    // y: covers requirement streaks > keeps_going
+    let game = under_a_line(6);
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(holding(list![Key::Space], 100));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.rocks.is_empty(), "all_hit");
+    assert!(game.streak == 6, "one_streak");
+    assert!(game.score == 840, "sixth_doubled");
+}
+
+#[test]
+fn a_long_gap_ends_a_streak() {
+    // y: covers requirement streaks > keeps_going
+    let game = under_a_line(2);
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(firing_twice(120));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.rocks.is_empty(), "both_hit");
+    assert!(game.streak == 1, "a_new_streak");
+}
+
+#[test]
+fn the_multiplier_rises_to_four() {
+    // y: covers requirement streaks > multiplier
+    let game = under_a_line(21);
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(holding(list![Key::Space], 380));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.rocks.is_empty(), "all_hit");
+    assert!(game.streak == 21, "one_streak");
+    assert!(game.score == 6480, "multiplied");
 }
 
 #[test]

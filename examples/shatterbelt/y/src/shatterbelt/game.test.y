@@ -733,6 +733,111 @@ test a_piece_flies_off
         fast_enough = ((length(made.velocity) >= 100.0) and (length(made.velocity) <= 150.0))
 
 
+-- A hit soon after the last goes on the streak, and is worth what the streak has reached.
+test a_quick_hit_goes_on_the_streak
+        covers score_hit > going_on'lt:
+    given:
+        mutable game = flying()
+        game.streak := 5
+        game.since_hit := 30
+    when:
+        score_hit(mutable game, 120)
+    then:
+        sixth = (game.streak == 6)
+        doubled = (game.score == 240)
+        just_now = (game.since_hit == 0)
+
+
+-- A hit exactly 1.6 s after the last still goes on the streak.
+test a_hit_at_the_edge_of_the_window_goes_on
+        covers score_hit > going_on'eq:
+    given:
+        mutable game = flying()
+        game.streak := 2
+        game.since_hit := 96
+    when:
+        score_hit(mutable game, 25)
+    then:
+        third = (game.streak == 3)
+
+
+-- A hit more than 1.6 s after the last starts a new streak.
+test a_slow_hit_starts_a_new_streak
+        covers score_hit > ended:
+    given:
+        mutable game = flying()
+        game.streak := 7
+        game.since_hit := 97
+    when:
+        score_hit(mutable game, 60)
+    then:
+        first = (game.streak == 1)
+        alone = (game.score == 60)
+
+
+-- Sixteen hits and more are worth four times as much.
+test sixteen_hits_quadruple
+        covers multiplier > fourth:
+    when:
+        times = multiplier(16)
+    then:
+        four = (times == 4)
+
+
+-- The fifteenth hit is worth three times as much.
+test fifteen_hits_triple
+        covers multiplier > below_fourth'eq > third:
+    when:
+        times = multiplier(15)
+    then:
+        three = (times == 3)
+
+
+-- The eleventh hit is worth three times as much.
+test eleven_hits_triple
+        covers multiplier > below_fourth'lt > third:
+    when:
+        times = multiplier(11)
+    then:
+        three = (times == 3)
+
+
+-- The tenth hit is worth twice as much.
+test ten_hits_double
+        covers multiplier > below_fourth'lt > below_third'eq > second:
+    when:
+        times = multiplier(10)
+    then:
+        two = (times == 2)
+
+
+-- The sixth hit is worth twice as much.
+test six_hits_double
+        covers multiplier > below_fourth'lt > below_third'lt > second:
+    when:
+        times = multiplier(6)
+    then:
+        two = (times == 2)
+
+
+-- The fifth hit is worth what it is worth alone.
+test five_hits_single
+        covers multiplier > below_fourth'lt > below_third'lt > first'eq:
+    when:
+        times = multiplier(5)
+    then:
+        one = (times == 1)
+
+
+-- The first hit is worth what it is worth alone.
+test one_hit_single
+        covers multiplier > below_fourth'lt > below_third'lt > first'lt:
+    when:
+        times = multiplier(1)
+    then:
+        one = (times == 1)
+
+
 -- Large rock is slow and worth 25.
 test large_rock_is_worth_25
         covers kind_of > sized.large:

@@ -97,6 +97,53 @@ function tapping(count) returns frames:
 
 
 ------------------------------------------------------------------------------------------------------------------------
+Small rocks in a line up the middle of the field, each 24 pixels above the last, from just above a ship at the bottom.
+
+count: How many, as uint32.
+
+rocks: The rocks, as list<element_type=rock>.
+------------------------------------------------------------------------------------------------------------------------
+function in_a_line(count) returns rocks:
+    mutable out = list.new()
+    mutable y = 700.0
+
+    while more = (out.count() < count):
+        out.push(resting_rock(640.0, y, rock_size.small))
+        y := y - 24.0
+    else done
+    return rocks = out
+
+
+------------------------------------------------------------------------------------------------------------------------
+A game whose ship sits at the bottom of the field, pointing up a line of small rocks.
+
+count: How many rocks, as uint32.
+
+started: The game, as game.
+------------------------------------------------------------------------------------------------------------------------
+function under_a_line(count) returns started:
+    mutable game = in_flight()
+    game.ship.at := vector(x: 640.0, y: 780.0)
+    game.rocks := in_a_line(count)
+    return started = game
+
+
+------------------------------------------------------------------------------------------------------------------------
+A frame that presses Space, frames with nothing held, and another that presses Space.
+
+gap: How many frames with nothing held, as uint32.
+
+frames: The frames, as list<element_type=frame>.
+------------------------------------------------------------------------------------------------------------------------
+function firing_twice(gap) returns frames:
+    mutable out = [frame(keys: [key.space])]
+    out.extend(holding([], gap))
+    out.push(frame(keys: [key.space]))
+    out.extend(holding([], 30))
+    return frames = out
+
+
+------------------------------------------------------------------------------------------------------------------------
 A frame that presses Down, frames with nothing held, and another that presses Down.
 
 gap: How many frames with nothing held, as uint32.
@@ -478,6 +525,55 @@ test a_blink_recharges_in_three_seconds
     then:
         twice = (game.ship.at == vector(x: 640.0, y: 740.0))
         bar_once_ready = ((cockpit.window.fills() > 0) and (cockpit.window.fills() < 10))
+
+
+-- Hits a quarter of a second apart keep a streak going: six small rocks shot one after another are six hits in one
+-- streak, and the sixth is worth double.
+test quick_hits_keep_a_streak_going
+        covers requirement streaks > keeps_going:
+    given:
+        mutable game = under_a_line(6)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.space], 100))
+    when:
+        ended = fly(mutable game)
+    then:
+        all_hit = game.rocks.is_empty()
+        one_streak = (game.streak == 6)
+        sixth_doubled = (game.score == 840)
+
+
+-- A hit more than 1.6 s after the last starts a new streak.
+test a_long_gap_ends_a_streak
+        covers requirement streaks > keeps_going:
+    given:
+        mutable game = under_a_line(2)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(firing_twice(120))
+    when:
+        ended = fly(mutable game)
+    then:
+        both_hit = game.rocks.is_empty()
+        a_new_streak = (game.streak == 1)
+
+
+-- Every five hits in a streak raise the multiplier by one, up to four: twenty-one small rocks in a streak are worth
+-- 120 five times, 240 five times, 360 five times, then 480 six times.
+test the_multiplier_rises_to_four
+        covers requirement streaks > multiplier:
+    given:
+        mutable game = under_a_line(21)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.space], 380))
+    when:
+        ended = fly(mutable game)
+    then:
+        all_hit = game.rocks.is_empty()
+        one_streak = (game.streak == 21)
+        multiplied = (game.score == 6480)
 
 
 -- A shot that hits a large rock breaks it into two medium ones, and is used up.

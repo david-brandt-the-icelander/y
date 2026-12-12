@@ -298,6 +298,40 @@
         }
       ],
       "details": "Cites browser_game.how_to_play, browser_engine.blink ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "3ghct4a9",
+      "title": "Streaks",
+      "summary": "Streaks: hits in quick succession multiply what they are worth.",
+      "statement": "Streaks: hits in quick succession multiply what they are worth.",
+      "acceptanceCriteria": [
+        "keeps_going: A hit within 1.6 s of the last adds to the streak; a longer gap ends it.",
+        "multiplier: Every five hits in a streak raise the multiplier by one, up to ×4."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement streaks"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "qzbftpc7",
+          "name": "keeps_going"
+        },
+        {
+          "id": "f4yazrhj",
+          "name": "multiplier"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.streaks ([references](examples/shatterbelt/domains/shatterbelt#references))."
     }
   ]
 }

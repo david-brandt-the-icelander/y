@@ -476,6 +476,15 @@ public facet rules:
         next_delay is float64 = 2.5
 
 
+    -- How hits in quick succession are worth more.
+    constants streaking:
+        -- The most steps between two hits of a streak: 1.6 s.
+        window is uint32 = 96
+
+        -- How many hits raise the multiplier by one.
+        hits_a_level is uint32 = 5
+
+
     -- How a pilot's ships go.
     constants lives:
         -- The ships a game starts with.
@@ -607,6 +616,12 @@ public facet rules:
         shots is list<element_type=shot>
         rocks is list<element_type=rock>
 
+        -- The hits in the current streak: 0 when there is none.
+        streak is uint32
+
+        -- How many steps since the last hit.
+        since_hit is uint32
+
         -- Whether every ship is lost.
         over is boolean
 
@@ -638,6 +653,8 @@ public facet rules:
             blink_held: false,
             shots: [],
             rocks: [],
+            streak: 0,
+            since_hit: 0,
             over: false,
         )
 
@@ -695,6 +712,7 @@ public facet rules:
     ------------------------------------------------------------------------------------------------------------------------
     function advance(mutable game, controls)
             where playing = (not game.over):
+        game.since_hit := game.since_hit + 1
         steer(mutable game, controls)
         fire(mutable game, controls)
         blink(mutable game, controls)
@@ -1016,10 +1034,46 @@ public facet rules:
     rock: The rock broken, as rock.
     ------------------------------------------------------------------------------------------------------------------------
     function break_up(mutable game, rock):
-        game.score := game.score + kind_of(rock.size).worth
+        score_hit(mutable game, kind_of(rock.size).worth)
         award_ships(mutable game)
         pieces = pieces_of(mutable game, rock)
         game.rocks.extend(pieces)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Scores a hit: it goes on the streak if it came within 1.6 s of the last, and starts a new one otherwise, and its
+    worth is multiplied by what the streak has reached.
+
+    game: The game, which changes, as game.
+    worth: What the hit is worth alone, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function score_hit(mutable game, worth):
+        if going_on = (game.since_hit <= streaking.window):
+            game.streak := game.streak + 1
+        else ended:
+            game.streak := 1
+        game.since_hit := 0
+        game.score := game.score + worth * multiplier(game.streak)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What a streak multiplies a hit's worth by: one more for every five hits, up to four.
+
+    streak: The hits in the streak, as uint32.
+
+    times: The multiplier, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function multiplier(streak) returns times:
+        if fourth = (streak > 3 * streaking.hits_a_level):
+            return times = 4
+        else below_fourth:
+            if third = (streak > 2 * streaking.hits_a_level):
+                return times = 3
+            else below_third:
+                if second = (streak > streaking.hits_a_level):
+                    return times = 2
+                else first:
+                    return times = 1
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1115,12 +1169,14 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Takes the ship out of the field: another comes back 2 s later if one is left, and otherwise the game is over.
+    Takes the ship out of the field, ending its streak: another comes back 2 s later if one is left, and otherwise the
+    game is over.
 
     game: The game, which changes, as game.
     ------------------------------------------------------------------------------------------------------------------------
     function lose_ship(mutable game):
         game.flying := false
+        game.streak := 0
 
         if spare_left = (game.spare > 0):
             game.spare := game.spare - 1

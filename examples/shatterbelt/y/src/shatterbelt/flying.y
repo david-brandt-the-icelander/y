@@ -350,7 +350,7 @@ Streaks: hits in quick succession multiply what they are worth.
 why: The browser game's reward for keeping up the pace.
 cites: browser_game.how_to_play, browser_engine.streaks
 -------------------------------------------------------------------------------------------------------
-planned requirement streaks:
+requirement streaks:
     criteria:
         -- A hit within 1.6 s of the last adds to the streak; a longer gap ends it.
         keeps_going

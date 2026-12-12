@@ -62,6 +62,24 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::in_a_line",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "list<element_type=Rock> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::under_a_line",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::firing_twice",
+      "params": [{ "name": "gap", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::blinking_twice",
       "params": [{ "name": "gap", "type": "u32" }],
       "result": { "type": "list<element_type=Frame> as 'List'" }
@@ -211,6 +229,21 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::quick_hits_keep_a_streak_going",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_long_gap_ends_a_streak",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::the_multiplier_rises_to_four",
+      "params": []
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::a_shot_breaks_a_large_rock_in_two",
       "params": []
     },
@@ -334,6 +367,15 @@
       "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64", "k0_5_f64": "f64" }
     },
     "shatterbelt_example::game::flying_tests::tapping": {
+      "locals": { "out": "list<element_type=Frame> as 'List'" }
+    },
+    "shatterbelt_example::game::flying_tests::in_a_line": {
+      "locals": { "out": "list<element_type=Rock> as 'List'", "k640_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::under_a_line": {
+      "locals": { "k640_0_f64": "f64", "k780_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::firing_twice": {
       "locals": { "out": "list<element_type=Frame> as 'List'" }
     },
     "shatterbelt_example::game::flying_tests::blinking_twice": {
