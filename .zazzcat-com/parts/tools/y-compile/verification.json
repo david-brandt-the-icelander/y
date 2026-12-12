@@ -14,6 +14,7 @@
       "criteria": [
         "y-compile's output for each example and test program weaves (with cargo) into Rust that builds and passes the lowered tests.",
         "tools/paths/trace.py finds that each test takes the path it claims.",
+        "tools/paths/route.py finds that each acceptance test of an example takes the route of the use case, alternative or journey it claims.",
         "Y that must not compile fails with the error expected."
       ],
       "checks": [

@@ -3,6 +3,7 @@
 //! - `fix [--renamed old=new]… [--retire name]…`: pins identities, writing `<module>.identities` beside each module.
 //! - `check`: checks the purpose rules; prints each error, and exits 1 if there is any.
 //! - `status`: the planned versions, each with its gap, and the rules not checked.
+//! - `routes`: each acceptance test's claim, the scenario it resolves to and the route it must take, as JSON.
 //! - `zspace --repo <root>`: checks, then writes the example's zspace documents under `<root>/.zazzcat-com/parts`.
 use std::path::PathBuf;
 use std::process::exit;
@@ -11,7 +12,7 @@ use y_purpose::{check, gap, identity, model::Example, zspace};
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let usage = || {
-        eprintln!("usage: y-purpose fix|check|status|zspace <example folder> [--renamed old=new] [--retire name] [--repo <root>]");
+        eprintln!("usage: y-purpose fix|check|status|routes|zspace <example folder> [--renamed old=new] [--retire name] [--repo <root>]");
         exit(2)
     };
     if args.len() < 2 {
@@ -50,6 +51,7 @@ fn main() {
             if cmd == "check" {
                 println!("no errors: {} names, {planned} planned versions", names.len());
                 check::not_applicable(&ex).iter().for_each(|n| println!("not checked: {n}"));
+                check::notes(&ex).iter().chain(&y_purpose::acceptance::notes(&ex)).for_each(|n| println!("accepted: {n}"));
                 return;
             }
             let Some(repo) = flag("--repo").pop() else { usage() };
@@ -60,6 +62,13 @@ fn main() {
             z.run();
             println!("{} documents written", z.written.len() + 1);
         }
+        "routes" => match y_purpose::acceptance::routes(&ex) {
+            Ok(v) => println!("{}", serde_json::to_string_pretty(&v).unwrap()),
+            Err(e) => {
+                eprintln!("error: {e}");
+                exit(1)
+            }
+        },
         "status" => {
             let mut total = 0;
             for d in ex.all().into_iter().filter(|d| d.planned) {
@@ -75,6 +84,7 @@ fn main() {
             }
             println!("{total} steps in all");
             check::not_applicable(&ex).iter().for_each(|n| println!("not checked: {n}"));
+            check::notes(&ex).iter().chain(&y_purpose::acceptance::notes(&ex)).for_each(|n| println!("accepted: {n}"));
         }
         _ => usage(),
     }

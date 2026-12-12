@@ -64,7 +64,7 @@
         "weightPerDay": 10000.0,
         "class": "high"
       },
-      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
+      "details": "Every failure case of each bound operation has exactly one alternative."
     },
     {
       "id": "3pbunr2d",
@@ -91,7 +91,7 @@
           "actor": "Player, as a pilot",
           "participantKind": "actor",
           "actorRef": ".#actor/h9qxyb73",
-          "action": "Turns, thrusts and fires with the keyboard, for as long as the game lasts.",
+          "action": "Turns, thrusts, fires and blinks with the keyboard, for as long as the game lasts.",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
@@ -133,7 +133,7 @@
         "weightPerDay": 10000.0,
         "class": "high"
       },
-      "details": "Declared; operations it binds still end in `fail not_implemented`. Every failure case of each bound operation has exactly one alternative."
+      "details": "Every failure case of each bound operation has exactly one alternative."
     }
   ],
   "relatedViews": [

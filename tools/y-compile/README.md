@@ -1,9 +1,11 @@
 # y-compile
 
-The Y compiler. It reads an example's Y source (`y/src/*.y`: the module, its tests and `main`) and writes what the
-examples' `bare/` folders hold: the bare Rust bodies, the constraint files and `y-facts.json`. `bare-rust weave` makes
-Rust of them, which builds and passes the example's lowered tests. Besides the seven examples, the Y test programs in
-[`tests/programs`](tests/programs/) prove the forms no example uses, through the same chain.
+The Y compiler. It reads an example's Y source (`y/src/*.y`, or a module in a folder under it, `y/src/shatterbelt/
+game.y`, whose purpose modules beside it are left to `y-purpose`: the module, its tests and `main`, and each domain's
+acceptance tests, `<domain>.test.y` beside the domain's file, lowered to a test module of their own, `<domain>_tests`)
+and writes what the examples' `bare/` folders hold: the bare Rust bodies, the constraint files and `y-facts.json`.
+`bare-rust weave` makes Rust of them, which builds and passes the example's lowered tests. Besides the eight examples,
+the Y test programs in [`tests/programs`](tests/programs/) prove the forms no example uses, through the same chain.
 
 ```text
 cargo run --release -- ../../examples/nim --out <dir>            # <dir>/src/*.brs, *.constraints.json, <dir>/y-facts.json
@@ -315,6 +317,11 @@ it said nothing (the pull request lists each edit).
 | `sensitive<value_type=t>` and `reveal(x) because "…"` | `y_runtime::claims::Sensitive<T>`, which writes as `<sensitive>`; `reveal` is a capability, `Reveal`, and `reveal(x)` borrows the value through it |
 | `type t is collection:` with `ordered by`, `unique`, `unordered`, `values many`, `offers` | The y-collections kind those constraints describe (Y § 3.13's table): `ordered by position` with `offers back_add, front_take` is `Queue`, `unique` and `ordered by value` is `SortedSet`, and so on. Its methods are the crate's |
 | A test's `faults:` | `y_runtime::faults::force` before the test's `when`: `conflict at f#txn, times: n` and `expire at f#txn` |
+| `capability c:` with fields and `operation o(me, …)` (proposal § 5) | A structure of public fields, and an `impl` whose methods are the operations, `me` as `&mut self`. An operation that waits for its window is `async`, and its callers await it. It is made with its fields named, `cockpit(window: …, clock: …, forever: …)` |
+| `acting<role=r>`, `system.acting(r)`, `x.turned_into(r)`, `acting.given(r)` in tests | `y_runtime::acting::Acting`, a token naming its role: what `main` makes the starting role from, what a feature turns it into, and what a test is given |
+| `float64` | `f64`, its literals `1.5_f64` wherever a `float64` is wanted; `square_root`, `max`, `min`, `to_int32_nearest`, and `to_float64` from the whole numbers |
+| `12us`, `5ns`, `2d` | `Duration::from_micros`, `from_nanos`, and days in seconds |
+| `fake store(lines: …, saves: failing)`, `record_failure(…)`, `store_error(…)` in tests | A store whose saves fail as a full disk's would; the store's failures as values |
 
 **Decisions where the proposal is open.**
 

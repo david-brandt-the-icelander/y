@@ -15,6 +15,7 @@ that the examples need: they enumerate the paths of a Y module, regenerate the l
 | [`places.py`](places.py) | How `pathfacts.py` finds a fact's lines after an edit: by the fact's own words, not by its old line's text. A place in the Y source is a node of its tree: a claim's is its `forever because "…"` or its region's constraint with that reason; a facet's is its `facet`; a capability's is its function's head; a suspension's is the call. A place in a bare body is found by its line's text: a claim's `// y:` marker gives its reason; a copy's bare line is marked `// y: a copy` and clones what it copies. Facts that share such a key take its lines in order |
 | [`yp.py`](yp.py) | The path enumerator, with its prover of facts. `python3 tools/paths/yp.py examples/nim/y/src/nim.y all` lists the paths of a module; the module docstring states the rules. `tools/bare-rust/tests/y_paths/mod.rs` is a port of it to Rust, which the checks use: change both together, and keep their output the same |
 | [`ylint.py`](ylint.py) | `python3 tools/paths/ylint.py <file.y>…`: the lint `type_argument_name` (Y § 3.1), which `rebare.sh` runs: an argument that takes a type is named `…_type`, and one that takes a value is not, unless `-- lint: allow type_argument_name because "…"` suppresses it. `tools/bare-rust/tests/y_lint/mod.rs` is the same lint in Rust, which the example checks run: change both together |
+| [`route.py`](route.py) | `python3 tools/paths/route.py examples/<example> <module>`: runs the example's acceptance tests with each operation a feature binds wrapped to record how it ended (by [`yroute.rs`](yroute.rs)), and reports a test that did not take the route of the use case, alternative or journey it claims: those operations called in order, each ending as the scenario says. The routes come from `y-purpose routes` |
 | [`trace.py`](trace.py) | `python3 tools/paths/trace.py examples/<example> <module>`: runs the example's tests with every decision of the module instrumented (by [`ytrace.rs`](ytrace.rs)), and reports a test that does not take the path it claims, a path no test takes or claims, and a path taken that the enumerator does not know. The checks in `y_examples.rs` only see what the tests claim; this sees what they do |
 
 So an edit may change or move the lines a fact is about, and the fact follows. Only a fact no key finds (a copy's Y
@@ -24,4 +25,5 @@ declarations it is in (`places.same_node`); in a bare body, the line with the te
 uncommitted edits, as `rebare.sh` does, and commit the result with the edits.
 
 `trace.py` works on a copy of the example in `$YTRACE_WORK` (by default `y-trace` in the system's temporary folder) and
-keeps its cargo target folder there between runs. It exits with status 1 if it reports anything.
+keeps its cargo target folder there between runs. It exits with status 1 if it reports anything. `route.py` does the
+same in `$YROUTE_WORK` (by default `y-route`).

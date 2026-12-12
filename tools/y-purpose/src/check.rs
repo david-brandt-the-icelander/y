@@ -1,7 +1,9 @@
-//! The purpose rules (proposal § 3) as far as an example without tools can break them: names resolve; `P1`–`P5`,
-//! `P7`–`P10`; the roles of each journey in order (`Y0910`); `L1`; alternatives that match each bound operation's
-//! failure cases exactly; rankings; citations; and every declaration's pinned identity. `P6`, `L3` and `L4` are about
-//! tools and code bodies: `not_applicable` says why they were not checked.
+//! The purpose rules (proposal § 3): names resolve; `P1`–`P10`; the roles of each journey in order (`Y0910`), and each
+//! feature that turns one role into another doing so in its code; `L1`, `L3` and `L4`; alternatives that match each
+//! bound operation's failure cases exactly; rankings; citations; and every declaration's pinned identity.
+//!
+//! The program's entry, the `main` module and the code only it reaches, has no place in the chain: it is accepted, and
+//! `notes` lists it, as the proposal does not say what it belongs to.
 use crate::identity::{members, table};
 use crate::model::{Decl, Example, Item};
 use std::collections::{BTreeMap, BTreeSet};
@@ -22,15 +24,98 @@ impl std::fmt::Display for Finding {
 
 /// The rules not checked, and why.
 pub fn not_applicable(ex: &Example) -> Vec<String> {
-    let tools = ex.modules.iter().any(|m| m.kind == "toolbox");
+    let tools = ex.all().iter().any(|d| d.construct == "toolbox");
     let mut out = vec![];
     if !tools {
         out.push("P6, L4: no toolbox is declared, so there is no tool to reach or to hold a capability.".to_string());
+    }
+    let quality: Vec<String> = ex.all().iter().filter(|d| d.construct == "quality requirement" && !d.planned).map(|d| format!("`{}`", d.name)).collect();
+    if !quality.is_empty() {
+        out.push(format!("§ 12: the bounds of {} are measured by nothing; acceptance tests cover criteria, not bounds.", quality.join(", ")));
     }
     if ex.all().iter().all(|d| d.not_implemented || d.returns.is_none() && d.params.is_empty()) {
         out.push("L3: every operation's body is `fail not_implemented`, so no capability's code calls anything.".to_string());
     }
     out
+}
+
+/// What the checks accepted without a rule to hold it to: the code that belongs to the program's entry alone.
+pub fn notes(ex: &Example) -> Vec<String> {
+    let r = reach(ex);
+    let entry: Vec<String> = r.entry.iter().filter(|q| !r.chain.contains(*q)).map(|q| format!("`{q}`")).collect();
+    if entry.is_empty() {
+        return vec![];
+    }
+    vec![format!(
+        "P7: {} declarations belong to the program's entry alone, which the proposal gives no place in the chain: {}.",
+        entry.len(),
+        entry.join(", ")
+    )]
+}
+
+/// What the code reaches: from the features' operations and capabilities (`chain`), and from the program's entry,
+/// `main` (`entry`); and which declarations are tools, by the toolbox whose facets hold them.
+struct Reach {
+    chain: BTreeSet<String>,
+    entry: BTreeSet<String>,
+    tools: BTreeMap<String, String>,
+}
+
+/// The declarations in code: neither purpose, nor a facet, nor a toolbox.
+fn in_code(ex: &Example) -> Vec<&Decl> {
+    ex.all().into_iter().filter(|d| !d.is_purpose() && d.construct != "facet" && d.construct != "toolbox").collect()
+}
+
+fn reach(ex: &Example) -> Reach {
+    let code = in_code(ex);
+    // everything reached from `start`, through the names each declaration's signature and body use: a name of its own
+    // module, or one it imports from another module of the example
+    let from = |start: Vec<&Decl>| -> BTreeSet<String> {
+        let mut reached = BTreeSet::new();
+        let mut todo = start;
+        while let Some(d) = todo.pop() {
+            if !reached.insert(d.q.clone()) {
+                continue;
+            }
+            todo.extend(d.operations.iter());
+            for u in d.uses.iter().chain(&d.calls) {
+                let head = u.split('.').next().unwrap();
+                let module = if code.iter().any(|x| x.module == d.module && x.name == head) {
+                    Some(d.module.clone())
+                } else {
+                    ex.module(&d.module).and_then(|m| m.imported.iter().find(|(_, n)| n.rsplit('.').next() == Some(head)).map(|(f, _)| f.clone()))
+                };
+                if let Some(x) = module.and_then(|m| code.iter().find(|x| x.module == m && x.name == head)) {
+                    todo.push(x);
+                }
+            }
+        }
+        reached
+    };
+    let mut start = vec![];
+    for d in ex.all().into_iter().filter(|d| d.construct == "feature") {
+        for o in d.section("operations").iter().chain(d.section("capabilities")) {
+            if let Some(x) = ex.current(o.key()) {
+                start.push(x);
+            }
+        }
+    }
+    let chain = from(start);
+    let entry = from(code.iter().filter(|d| d.module == "main" && d.name == "main").copied().collect());
+    // a toolbox's `includes:` names facets, `facet a.b.c`, or modules
+    let mut tools = BTreeMap::new();
+    for b in ex.all().into_iter().filter(|d| d.construct == "toolbox") {
+        for i in b.section("includes") {
+            let shelf = i.key().trim_start_matches("facet ").trim_start_matches("area ").trim();
+            for d in &code {
+                let facet = d.facet.as_ref().map(|f| format!("{}.{f}", d.module));
+                if facet.as_deref() == Some(shelf) || d.module == shelf {
+                    tools.insert(d.q.clone(), b.q.clone());
+                }
+            }
+        }
+    }
+    Reach { chain, entry, tools }
 }
 
 struct Ck<'a> {
@@ -335,10 +420,12 @@ pub fn check(ex: &Example) -> Vec<Finding> {
     roles_in_order(&mut c);
     cycles(&mut c);
     belongs(&mut c);
+    turns_in_code(&mut c);
     stewards(&mut c);
     failures(&mut c);
 
     let mut out = c.out;
+    out.extend(crate::acceptance::check(ex));
     out.sort();
     out.dedup();
     out
@@ -505,40 +592,73 @@ fn cycles(c: &mut Ck) {
     }
 }
 
-/// `P7`: every declaration in code belongs to a feature or a capability: it is a feature's operation, a capability or
-/// one of its operations, or a type one of those uses, through any chain of types.
+/// `P7`: every declaration in code belongs to a feature, a capability or a toolbox: it is a feature's operation, a
+/// capability or one of its operations, a tool, or what one of those uses, through any chain of uses. The program's
+/// entry, and what only it reaches, are accepted (`notes`).
+///
+/// `P6`: every tool is reached from a feature or a capability. `L4`: a tool holds no capability: no parameter of it is
+/// injected, and it names no declared capability. `L3`: a capability's code calls no feature's operation, and a tool
+/// calls neither a feature's operation nor a capability's.
 fn belongs(c: &mut Ck) {
     let ex = c.ex;
-    let code: Vec<&Decl> = ex.all().into_iter().filter(|d| !d.is_purpose() && d.construct != "facet").collect();
-    let mut reached: BTreeSet<String> = BTreeSet::new();
-    let mut todo: Vec<&Decl> = vec![];
-    for d in ex.all() {
-        if d.construct == "feature" {
-            for o in d.section("operations").iter().chain(d.section("capabilities")) {
-                if let Some(x) = ex.current(o.key()) {
-                    todo.push(x);
-                }
-            }
-        }
-    }
-    while let Some(d) = todo.pop() {
-        if !reached.insert(d.q.clone()) {
-            continue;
-        }
-        todo.extend(d.operations.iter());
-        for u in &d.uses {
-            let head = u.split('.').next().unwrap();
-            if let Some(x) = code.iter().find(|x| x.module == d.module && x.name == head) {
-                todo.push(x);
-            }
-        }
-    }
-    for d in code {
+    let r = reach(ex);
+    let code = in_code(ex);
+    let features: Vec<&Decl> = ex.all().into_iter().filter(|d| d.construct == "feature").collect();
+    let feature_ops: BTreeSet<String> = features.iter().flat_map(|d| d.section("operations").iter().map(|o| o.key().to_string())).collect();
+    // a name the code calls is a feature's operation when it names one of the module's own
+    let is_feature_op = |d: &Decl, n: &str| feature_ops.contains(&format!("{}.{n}", d.module)) || code.iter().any(|x| x.module == d.module && x.name == n && feature_ops.contains(&x.q));
+    let capabilities: Vec<&Decl> = code.iter().filter(|d| d.construct == "capability").copied().collect();
+    let cap_ops: BTreeSet<&str> = capabilities.iter().flat_map(|d| d.operations.iter().map(|o| o.name.as_str())).collect();
+    for d in &code {
         if d.construct == "operation" {
             continue;
         }
-        if !reached.contains(&d.q) {
-            c.err(d, d.line, "P7", format!("{} `{}` belongs to no feature or capability: no feature's operation or capability uses it", d.construct, d.q));
+        if let Some(b) = r.tools.get(&d.q) {
+            if !r.chain.contains(&d.q) {
+                c.err(d, d.line, "P6", format!("tool `{}` of `{b}` is reached from no feature or capability", d.q));
+            }
+            if d.params.iter().any(|p| p.injected) || d.uses.iter().any(|u| capabilities.iter().any(|k| &k.name == u)) {
+                c.err(d, d.line, "tool_holds_capability", format!("L4: tool `{}` of `{b}` holds a capability", d.q));
+            }
+            for n in d.calls.iter().filter(|n| is_feature_op(d, n)) {
+                c.err(d, d.line, "layer_inverted", format!("L3: tool `{}` calls the feature's operation `{n}`", d.q));
+            }
+            for n in d.member_calls.iter().filter(|n| cap_ops.contains(n.as_str())) {
+                c.err(d, d.line, "layer_inverted", format!("L3: tool `{}` calls the capability's operation `{n}`", d.q));
+            }
+            continue;
+        }
+        if !r.chain.contains(&d.q) && !r.entry.contains(&d.q) {
+            c.err(d, d.line, "P7", format!("{} `{}` belongs to no feature, capability or toolbox: no feature's operation or capability uses it, and it is no tool", d.construct, d.q));
+        }
+    }
+    for k in &capabilities {
+        for o in &k.operations {
+            for n in o.calls.iter().filter(|n| is_feature_op(o, n)) {
+                c.err(o, o.line, "layer_inverted", format!("L3: the code of capability `{}` calls the feature's operation `{n}`", k.q));
+            }
+        }
+    }
+    for b in ex.all().into_iter().filter(|d| d.construct == "toolbox") {
+        if !r.tools.values().any(|x| x == &b.q) {
+            c.err(b, b.line, "P6", format!("toolbox `{}` includes no code", b.q));
+        }
+    }
+}
+
+/// A feature that turns one role into another does so in its code: one of its operations takes a value acting in the
+/// first role (`acting<role=from>`, documented) and turns it into the second, `x.turned_into(to)`.
+fn turns_in_code(c: &mut Ck) {
+    let ex = c.ex;
+    for f in ex.all().into_iter().filter(|d| d.construct == "feature" && !d.planned) {
+        let Some((from, to)) = &f.turns else { continue };
+        let ops: Vec<&Decl> = f.section("operations").iter().filter_map(|o| ex.current(o.key())).collect();
+        if ops.iter().all(|o| o.not_implemented) {
+            continue;
+        }
+        let takes = |o: &Decl| o.doc.entries.iter().any(|(_, v)| v.contains(&format!("acting<role={from}>")));
+        if !ops.iter().any(|o| takes(o) && o.member_calls.iter().any(|m| m == &format!("turned_into {to}"))) {
+            c.err(f, f.line, "role_not_turned", format!("feature `{}` turns `{from}` into `{to}`, and none of its operations takes a value acting as `{from}` and turns it into `{to}`", f.q));
         }
     }
 }
@@ -572,7 +692,8 @@ fn stewards(c: &mut Ck) {
         }
         named.insert(d.q.clone(), have);
     }
-    for m in &ex.modules {
+    // the program's entry is under no domain: it is accepted (`notes`)
+    for m in ex.modules.iter().filter(|m| m.path != "main") {
         let mut p = m.path.clone();
         let covered = loop {
             if named.contains_key(&p) {

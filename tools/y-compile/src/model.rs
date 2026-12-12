@@ -132,6 +132,17 @@ pub const BOUNDS: &[(&str, &[&str])] = &[
     ("shown", &["std::fmt::Display"]),
 ];
 
+/// A capability's operation as the method it lowers to: a function without its `me`, which takes the capability
+/// mutably, as every capability is held.
+pub fn capability_method(op: &Node) -> Node {
+    let mut x = op.clone();
+    x.kind = "function";
+    let params: Vec<y_parse::Value> = op.nodes("params").into_iter().skip(1).map(|p| y_parse::Value::Node(p.clone())).collect();
+    x.set("params", y_parse::Value::List(params));
+    x.set("mutable", y_parse::Value::Bool(true));
+    x
+}
+
 /// The declarations of a file with the facet each is in.
 pub fn declarations(tree: &Node) -> Vec<(Option<String>, &Node)> {
     let mut out = vec![];
@@ -224,6 +235,8 @@ fn eq_in(m: &Module, t: &Ty, depth: usize) -> bool {
     }
     match t {
         Ty::Named(n) if n == "picture" => false,
+        // a `float64` has NaN, which is not equal to itself: it has `==`, but not Rust's `Eq`
+        Ty::F64 => false,
         Ty::List(x) | Ty::Set(x) | Ty::Opt(x) | Ty::Array(x, _) => eq_in(m, x, depth + 1),
         Ty::Named(n) => match m.types.get(n).map(|t| &t.def) {
             Some(TypeDef::Struct { fields, .. }) => fields.iter().all(|(_, f)| eq_in(m, f, depth + 1)),
@@ -274,7 +287,7 @@ impl<'t> Module<'t> {
 
     /// A module that sees the types and constants of another: a test file, which is in the module it tests.
     pub fn new_in(tree: &'t Node, outer: Option<&Module>) -> Module<'t> {
-        let name = tree.nodes("decls").iter().find(|d| d.kind == "module").and_then(|d| d.str("name")).unwrap_or("main").to_string();
+        let name = tree.nodes("decls").iter().find(|d| d.kind == "module").and_then(|d| d.str("name")).unwrap_or("main").rsplit('.').next().unwrap_or("main").to_string();
         let decls = declarations(tree);
         // a constant group is a closed type when its name is used as a type
         let mut used_as_type = BTreeSet::new();
@@ -427,6 +440,12 @@ impl<'t> Module<'t> {
                 "trait" => {
                     m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Trait, line: d.line });
                 }
+                // a declared capability (behaviour in the language § 5): a structure of the capabilities it holds,
+                // whose operations are its methods
+                "capability" => {
+                    let fields = d.nodes("fields").iter().filter(|x| x.kind == "field").map(|f| (f.str("name").unwrap().to_string(), f.node("type").map(Ty::from_node).unwrap_or(Ty::Unknown))).collect();
+                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Struct { fields, derived: vec![], derived_values: vec![], invariants: vec![] }, line: d.line });
+                }
                 "constants" | "service" => {
                     let items: Vec<(String, Option<Ty>, Node)> =
                         d.nodes("items").iter().map(|i| (i.str("name").unwrap().to_string(), i.node("type").map(Ty::from_node), i.node("value").cloned().unwrap_or_else(|| Node::new("literal", i.line)))).collect();
@@ -481,6 +500,16 @@ impl<'t> Module<'t> {
             if d.kind == "trait" {
                 let sigs = d.nodes("decls").iter().filter(|x| x.kind == "function").map(|x| m.function(x, facet.clone())).collect();
                 m.traits.insert(d.str("name").unwrap().to_string(), sigs);
+            }
+            if d.kind == "capability" {
+                let ty = d.str("name").unwrap().to_string();
+                for op in d.nodes("operations") {
+                    let x = capability_method(op);
+                    let mut f = m.function(&x, facet.clone());
+                    f.kind = "method".into();
+                    f.me = Some((ty.clone(), true));
+                    m.methods.entry(ty.clone()).or_default().insert(f.name.clone(), f);
+                }
             }
             if d.kind == "implementation" {
                 let (tr, ty) = (d.str("trait").unwrap().to_string(), d.str("type").unwrap().to_string());
@@ -730,6 +759,14 @@ pub fn suspends_at(call: &Node, suspending: &BTreeSet<String>) -> Option<String>
         "member" => {
             let obj = callee.node("object")?;
             let m = callee.str("name")?;
+            // an operation of a declared capability that may suspend, on whatever holds it: `.show` in the set
+            if suspending.contains(&format!(".{m}")) {
+                // named by what holds it, when that is a name: `cockpit.show`
+                return Some(match obj.str("name").filter(|_| obj.kind == "name") {
+                    Some(o) => format!("{o}.{m}"),
+                    None => format!(".{m}"),
+                });
+            }
             let o = obj.str("name").filter(|_| obj.kind == "name")?;
             ((o == "window" && m == "next_frame") || (o == "site" && m == "get")).then(|| format!("{o}.{m}"))
         }
@@ -742,6 +779,22 @@ fn suspending(decls: &[(Option<String>, &Node)], outer: Option<&BTreeSet<String>
     let mut out: BTreeSet<String> = outer.cloned().unwrap_or_default();
     loop {
         let before = out.len();
+        // a declared capability's operations, as `.name`: what a call on the capability finds
+        for (_, d) in decls.iter().filter(|(_, d)| d.kind == "capability") {
+            for op in d.nodes("operations") {
+                let mut found = false;
+                for b in op.nodes("body") {
+                    b.walk(&mut |n: &Node| {
+                        if n.kind == "call" && suspends_at(n, &out).is_some() {
+                            found = true;
+                        }
+                    });
+                }
+                if found {
+                    out.insert(format!(".{}", op.str("name").unwrap()));
+                }
+            }
+        }
         for (_, d) in decls.iter().filter(|(_, d)| d.kind == "function") {
             let mut found = false;
             for b in d.nodes("body") {

@@ -13,7 +13,7 @@ use crate::tree::Node;
 use crate::Error;
 
 /// The purpose constructs, longest first, so that `journey group` is not read as `journey`.
-const CONSTRUCTS: [&str; 14] = [
+const CONSTRUCTS: [&str; 15] = [
     "journey group",
     "use case",
     "quality requirement",
@@ -28,6 +28,7 @@ const CONSTRUCTS: [&str; 14] = [
     "term",
     "citation",
     "steward",
+    "toolbox",
 ];
 
 /// The kinds of module that hold purpose declarations, as their first line names them.

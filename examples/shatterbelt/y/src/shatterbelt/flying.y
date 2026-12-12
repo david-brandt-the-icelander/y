@@ -73,7 +73,7 @@ use case fly_a_game by player.pilot:
         impact: major
         frequency: regular
     steps:
-        -- Turns, thrusts and fires with the keyboard, for as long as the game lasts.
+        -- Turns, thrusts, fires and blinks with the keyboard, for as long as the game lasts.
         steer by player.pilot
 
         -- Moves the game on in steps of 1/60 s, drawing each, until every ship is lost.
@@ -247,7 +247,7 @@ Crystal rock: worth more, and sometimes leaves a pod.
 why: The browser game's second kind of rock.
 cites: browser_game.how_to_play, browser_engine.rocks
 -------------------------------------------------------------------------------------------------------
-planned requirement crystal_rocks:
+requirement crystal_rocks:
     criteria:
         -- About one rock in six (18%) is crystal, drawn blue.
         how_often
@@ -267,7 +267,7 @@ Iron rock: takes two hits, and is worth triple.
 why: The browser game's third kind of rock, from wave 3.
 cites: browser_game.how_to_play, browser_engine.rocks
 -------------------------------------------------------------------------------------------------------
-planned requirement iron_rocks:
+requirement iron_rocks:
     criteria:
         -- Iron rock appears from wave 3, more of it each wave.
         from_wave_three
@@ -287,7 +287,7 @@ Pods: rapid fire, spread shot, or a shield.
 why: What a broken crystal rock may leave behind.
 cites: browser_game.how_to_play, browser_engine.pods
 -------------------------------------------------------------------------------------------------------
-planned requirement pods:
+requirement pods:
     criteria:
         -- A broken crystal piece leaves a pod one time in four or five (22%); a pod drifts and lasts 9 s.
         dropped_by_crystal
@@ -313,7 +313,7 @@ Drones cross the field and shoot.
 why: The browser game's enemies that shoot back.
 cites: browser_game.how_to_play, browser_engine.drones
 -------------------------------------------------------------------------------------------------------
-planned requirement drones:
+requirement drones:
     criteria:
         -- The large drone crosses the field and fires in any direction, and is worth 250.
         large_drone
@@ -330,7 +330,7 @@ Blink: a jump ahead that nothing can hurt.
 why: The browser game's way out of a tight spot.
 cites: browser_game.how_to_play, browser_engine.blink
 -------------------------------------------------------------------------------------------------------
-planned requirement blink:
+requirement blink:
     criteria:
         -- Down (or S) jumps the ship 230 pixels ahead.
         jumps_ahead
@@ -350,7 +350,7 @@ Streaks: hits in quick succession multiply what they are worth.
 why: The browser game's reward for keeping up the pace.
 cites: browser_game.how_to_play, browser_engine.streaks
 -------------------------------------------------------------------------------------------------------
-planned requirement streaks:
+requirement streaks:
     criteria:
         -- A hit within 1.6 s of the last adds to the streak; a longer gap ends it.
         keeps_going

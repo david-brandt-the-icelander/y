@@ -40,16 +40,33 @@ fn example(name: &str) -> PathBuf {
 #[test]
 fn every_example_names_its_type_arguments_by_the_convention() {
     let mut errors = vec![];
-    for name in ["checkers", "hangman", "memory", "nim", "snake", "tic-tac-toe", "warehouse"] {
+    for name in ["checkers", "hangman", "memory", "nim", "shatterbelt", "snake", "tic-tac-toe", "warehouse"] {
         let dir = example(name).join("y/src");
-        let mut files: Vec<PathBuf> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
-        files.sort();
+        let files = y_files(&dir);
         for f in files {
-            let shown = format!("examples/{name}/y/src/{}", f.file_name().unwrap().to_string_lossy());
+            let shown = format!("examples/{name}/y/src/{}", f.strip_prefix(&dir).unwrap().to_string_lossy());
             errors.extend(y_lint::type_argument_names(&shown, &read(&f)));
         }
     }
     assert!(errors.is_empty(), "{errors:#?}");
+}
+
+/// Every Y file under a folder, in its folders too (a module's path is its folder), in order.
+fn y_files(dir: &Path) -> Vec<PathBuf> {
+    fn go(dir: &Path, out: &mut Vec<PathBuf>) {
+        for e in fs::read_dir(dir).unwrap() {
+            let p = e.unwrap().path();
+            if p.is_dir() {
+                go(&p, out);
+            } else if p.extension().is_some_and(|x| x == "y") {
+                out.push(p);
+            }
+        }
+    }
+    let mut out = vec![];
+    go(dir, &mut out);
+    out.sort();
+    out
 }
 
 /// The bare modules of an example, as paths under `bare/src` and `src` without their extensions.
@@ -103,6 +120,11 @@ fn warehouse_bare_files_weave_to_the_committed_rust_and_strip_back() {
 #[test]
 fn nim_bare_files_weave_to_the_committed_rust_and_strip_back() {
     weaves_and_strips_back("nim", &["lib", "main", "nim", "nim/tests"]);
+}
+
+#[test]
+fn shatterbelt_bare_files_weave_to_the_committed_rust_and_strip_back() {
+    weaves_and_strips_back("shatterbelt", &["game", "game/flying_tests", "game/standing_tests", "game/tests", "lib", "main"]);
 }
 
 #[test]
@@ -188,6 +210,11 @@ fn nim_constraint_files_are_valid() {
 }
 
 #[test]
+fn shatterbelt_constraint_files_are_valid() {
+    constraint_files_are_valid("shatterbelt");
+}
+
+#[test]
 fn snake_constraint_files_are_valid() {
     constraint_files_are_valid("snake");
 }
@@ -237,8 +264,7 @@ fn constraint_files_are_valid(name: &str) {
         .map(|s| (s["name"].as_str().unwrap().to_string(), s["level"].as_str().unwrap().to_string()))
         .collect();
     let y_dir = dir.join("y/src");
-    let mut ys: Vec<PathBuf> = fs::read_dir(&y_dir).unwrap().map(|e| e.unwrap().path()).collect();
-    ys.sort();
+    let ys = y_files(&y_dir);
     let mut checked = 0;
     for y in ys.iter().filter(|p| p.extension().is_some_and(|e| e == "y") && !p.to_string_lossy().ends_with(".test.y")) {
         for (facet, (level, why)) in y_levels::facet_levels(&read(y)) {
@@ -314,6 +340,11 @@ fn warehouse_facts_match_the_y_source_and_the_bare_bodies() {
 #[test]
 fn nim_facts_match_the_y_source_and_the_bare_bodies() {
     facts_match_the_y_source_and_the_bare_bodies("nim");
+}
+
+#[test]
+fn shatterbelt_facts_match_the_y_source_and_the_bare_bodies() {
+    facts_match_the_y_source_and_the_bare_bodies("shatterbelt");
 }
 
 #[test]

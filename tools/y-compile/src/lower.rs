@@ -270,7 +270,7 @@ impl<'a> Lowerer<'a> {
             mark_copies: false,
             copy_line: 0,
             errors: vec![],
-            file: format!("y/src/{}.y", m.name),
+            file: crate::y_path(&m.name, ".y"),
             statics: vec![],
             compile_tests: vec![],
             binding: None,
@@ -496,6 +496,11 @@ impl<'a> Lowerer<'a> {
     }
 
     fn expr_want_inner(&mut self, e: &Node, want: &Ty) -> Ex {
+        // a number as written where a `float64` is wanted: a `float64`
+        if *want == Ty::F64 && crate::ware::is_number_node(e) {
+            let x = self.expr(e);
+            return ex(crate::ware::float_literal(&x.code), Ty::F64, Form::Temp, ATOM);
+        }
         // `list.count()` where a `uint32` or an `int32` is wanted: the runtime's count of that type
         if matches!(want, Ty::U32 | Ty::I32) && e.kind == "call" && e.nodes("args").is_empty() {
             let c = e.node("callee").unwrap();
@@ -815,10 +820,13 @@ impl<'a> Lowerer<'a> {
                 let digits: String = text.chars().take_while(|c| c.is_ascii_digit()).collect();
                 let unit = &text[digits.len()..];
                 let code = match unit {
+                    "ns" => format!("Duration::from_nanos({digits})"),
+                    "us" => format!("Duration::from_micros({digits})"),
                     "ms" => format!("Duration::from_millis({digits})"),
                     "s" => format!("Duration::from_secs({digits})"),
                     "min" => format!("Duration::from_secs({})", digits.parse::<u64>().unwrap_or(0) * 60),
                     "h" => format!("Duration::from_secs({})", digits.parse::<u64>().unwrap_or(0) * 3600),
+                    "d" => format!("Duration::from_secs({})", digits.parse::<u64>().unwrap_or(0) * 86400),
                     _ => format!("Duration::from_millis({digits})"),
                 };
                 ex(code, Ty::Named("duration".into()), Form::Temp, ATOM)
@@ -983,6 +991,19 @@ impl<'a> Lowerer<'a> {
                 let _ = captures;
                 return ex(format!("{n}({})", parts.join(", ")), ty, Form::Temp, ATOM);
             }
+            // the store's failures as values, which a test builds: `record_failure(key:, version:, reason:)` and
+            // `store_error(reason:)`, their texts Rust strings
+            if matches!(n, "record_failure" | "store_error") && !args.is_empty() && args.iter().all(|(an, _)| an.is_some()) {
+                let mut parts = vec![];
+                for (an, a) in &args {
+                    let an = an.unwrap();
+                    let x = self.expr(a);
+                    let code = if an == "version" { x.code } else { format!("{}.to_string()", self.as_str(x)) };
+                    parts.push(format!("{an}: {code}"));
+                }
+                let rust = if n == "record_failure" { "RecordFailure" } else { "StoreError" };
+                return ex(format!("{rust} {{ {} }}", parts.join(", ")), Ty::Named(n.to_string()), Form::Temp, ATOM);
+            }
             // a command's value, `charge(order: o, amount: a)`, where its arguments name its fields
             if let Some(TypeDef::Command { fields, .. }) = self.type_def(n) {
                 let fields = fields.clone();
@@ -1011,8 +1032,13 @@ impl<'a> Lowerer<'a> {
                 let mut keys = "Vec::new()".to_string();
                 let mut clicks = "Vec::new()".to_string();
                 for (k, a) in &args {
-                    let items: Vec<String> = a.nodes("items").iter().map(|i| self.expr(i).code).collect();
-                    let v = format!("vec![{}]", items.join(", "));
+                    // a list written out, `[key.up, key.space]`, or any list of keys or clicks, `keys`
+                    let v = if a.kind == "list" {
+                        let items: Vec<String> = a.nodes("items").iter().map(|i| self.expr(i).code).collect();
+                        format!("vec![{}]", items.join(", "))
+                    } else {
+                        format!("({}).to_vec()", self.expr(a).code)
+                    };
                     if *k == Some("keys") { keys = v } else { clicks = v }
                 }
                 return ex(format!("Frame {{ keys: {keys}, clicks: {clicks} }}"), Ty::Named("frame".into()), Form::Temp, ATOM);
@@ -1044,6 +1070,11 @@ impl<'a> Lowerer<'a> {
         }
         if let Some(o) = name_of(obj).filter(|o| self.var(o).is_none()) {
             match (o, method) {
+                // `acting.given(player.onlooker)`: a role given to a test (behaviour in the language § 12)
+                ("acting", "given") if args.len() == 1 => {
+                    self.use_("y_runtime::acting::Acting");
+                    return ex(format!("Acting::given({:?})", y_text(args[0].1)), Ty::Cap("acting".into()), Form::Temp, ATOM);
+                }
                 ("list", "repeated") => {
                     self.use_("y_runtime::list");
                     let v = self.expr(args[0].1);
@@ -1372,6 +1403,10 @@ impl<'a> Lowerer<'a> {
                 };
                 ex(format!("{r}.next_frame({fv}).await"), Ty::Unit, Form::Temp, ATOM)
             }
+            (Ty::Cap(c), "keys_held") if c == "window" => {
+                self.use_("y_collections::List");
+                ex(format!("List::from({r}.keys_held())"), Ty::List(Box::new(Ty::Named("key".into()))), Form::Temp, ATOM)
+            }
             (Ty::Cap(c), "keys_pressed") if c == "window" => {
                 self.use_("y_collections::List");
                 ex(format!("List::from({r}.keys_pressed())"), Ty::List(Box::new(Ty::Named("key".into()))), Form::Temp, ATOM)
@@ -1433,6 +1468,9 @@ impl<'a> Lowerer<'a> {
                 ex(format!("time::whole_seconds({v})"), Ty::U32, Form::Temp, ATOM)
             }
             (Ty::Cap(c), "now") if c == "clock" => ex(format!("{r}.now()"), Ty::Named("instant".into()), Form::Temp, ATOM),
+            (Ty::Cap(c), "acting") if c == "system" && args.len() == 1 => {
+                ex(format!("{r}.acting({:?})", y_text(args[0].1)), Ty::Cap("acting".into()), Form::Temp, ATOM)
+            }
             (Ty::Cap(c), "store") if c == "system" => {
                 let p = self.arg_str(args, 0);
                 ex(format!("{r}.store({p})"), Ty::Store(Box::new(Ty::Unknown)), Form::Temp, ATOM)
@@ -1602,6 +1640,16 @@ impl<'a> Lowerer<'a> {
                 let s = self.arg_str(args, 0);
                 ex(format!("YString::from_runes({l}, {s})"), Ty::Str, Form::Temp, ATOM)
             }
+            // `system.acting(player.onlooker)`: the actor the program starts with, in its starting role; and
+            // `onlooker.turned_into(player.pilot)`: the same actor in the role a feature turns it into (behaviour in
+            // the language § 6). The role is checked by `y-purpose`; the value carries its name.
+            // `store.save()`: the store written to its file, or why it could not be
+            (Ty::Store(_), "save") if args.is_empty() => ex(format!("{r}.save()"), Ty::Res(Box::new(Ty::Unit), Box::new(Ty::Named("store_error".into()))), Form::Temp, ATOM),
+            (Ty::Cap(c), "turned_into") if c == "acting" && args.len() == 1 => {
+                ex(format!("{r}.turned_into({:?})", y_text(args[0].1)), Ty::Cap("acting".into()), Form::Temp, ATOM)
+            }
+            // `pilot.role()`: the name of the role an actor acts in, `player.pilot`, for an acceptance test to check
+            (Ty::Cap(c), "role") if c == "acting" && args.is_empty() => ex(format!("{r}.role()"), Ty::StrLit, Form::Temp, ATOM),
             (Ty::Cap(c), "index_below") if c == "random" => {
                 let n = self.expr(args[0].1).code;
                 ex(format!("{r}.index_below({n})"), Ty::Count, Form::Temp, ATOM)
@@ -1633,6 +1681,20 @@ impl<'a> Lowerer<'a> {
                 let n = self.expr_want(args[0].1, t).code;
                 ex(format!("{r}.div_ceil({n})"), recv.ty.clone(), Form::Temp, ATOM)
             }
+            // `float64`'s methods (Y § 3.3): the square root, which IEEE 754 rounds correctly on every machine, and the
+            // nearest whole number
+            (Ty::F64, "max" | "min") => {
+                let o = self.expr_want(args[0].1, &Ty::F64);
+                ex(format!("{r}.{name}({})", o.code), Ty::F64, Form::Temp, ATOM)
+            }
+            (Ty::F64, "square_root") => ex(format!("{r}.sqrt()"), Ty::F64, Form::Temp, ATOM),
+            (Ty::F64, "to_int32_nearest") => ex(format!("({r}.round() as i32)"), Ty::I32, Form::Temp, ATOM),
+            // a `uint32` or an `int32` as a `float64`, always exact; a cast, since the level checker cannot resolve
+            // `f64::from`, a trait's function of a primitive, to the standard library
+            (Ty::U32 | Ty::I32, "to_float64") => ex(format!("({r} as f64)"), Ty::F64, Form::Temp, ATOM),
+            // a `uint64` as a `float64`: exact below 2^53, which a game's dice stay under
+            (Ty::U64, "to_float64") => ex(format!("({r} as f64)"), Ty::F64, Form::Temp, ATOM),
+            (Ty::Count, "to_uint64") => ex(format!("({r} as u64)"), Ty::U64, Form::Temp, ATOM),
             (t, "max" | "min") if t.is_int() => {
                 let o = self.expr_want(args[0].1, t);
                 let t = t.clone();
@@ -1737,8 +1799,21 @@ impl<'a> Lowerer<'a> {
             "+" | "-" | "*" | "/" | "mod" | "%" => {
                 let p = if op == "+" || op == "-" { 70 } else { 80 };
                 let rop = if op == "mod" { "%" } else { op };
-                let a = self.expr(l);
-                let b = self.expr_want(r, &a.ty);
+                // a number as written before a `float64`: a `float64` too
+                let (a, b) = if crate::ware::is_number_node(l) {
+                    let b = self.expr(r);
+                    if b.ty == Ty::F64 {
+                        (self.expr_want(l, &Ty::F64), b)
+                    } else {
+                        let a = self.expr(l);
+                        let b = self.expr_want(r, &a.ty);
+                        (a, b)
+                    }
+                } else {
+                    let a = self.expr(l);
+                    let b = self.expr_want(r, &a.ty);
+                    (a, b)
+                };
                 if let Some(x) = self.decimal_binary(rop, a.clone(), b.clone()) {
                     return x;
                 }
@@ -1863,8 +1938,19 @@ impl<'a> Lowerer<'a> {
                 }
             }
             "store" => {
-                let lines: Vec<String> = arg("lines").map(|l| l.nodes("items").iter().map(|i| { let x = self.expr(i); self.as_str(x) }).collect()).unwrap_or_default();
-                return ex(format!("Store::fake(&[{}])", lines.join(", ")), Ty::Store(Box::new(Ty::Unknown)), Form::Temp, ATOM);
+                // the lines as a list written out, or as any expression that gives a list of strings
+                let lines = match arg("lines") {
+                    Some(l) if l.kind == "list" => {
+                        let items: Vec<String> = l.nodes("items").iter().map(|i| { let x = self.expr(i); self.as_str(x) }).collect();
+                        format!("&[{}]", items.join(", "))
+                    }
+                    Some(l) => format!("&{}.iter().map(|l| l.as_str()).collect::<Vec<&str>>()", self.expr(l).code),
+                    None => "&[]".to_string(),
+                };
+                // `saves: failing`: a store whose disk is full
+                let failing = arg("saves").is_some_and(|v| crate::lower::y_text(v) == "failing");
+                let made = if failing { "fake_unsaved" } else { "fake" };
+                return ex(format!("Store::{made}({lines})"), Ty::Store(Box::new(Ty::Unknown)), Form::Temp, ATOM);
             }
             "http" => {
                 let text = arg("text").map(|t| { let x = self.expr(t); self.as_str(x) });
@@ -1922,6 +2008,20 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Whether a name is read by the statements after the current one, or by a loop around it that runs again.
+    /// Whether a place (`game.rocks`) is assigned in the statements after this one.
+    fn replaced_later(&self, place: &Node) -> bool {
+        let text = crate::lower::y_text(place);
+        let mut found = false;
+        for n in &self.rest {
+            n.walk(&mut |x: &Node| {
+                if x.kind == "assign" && x.node("target").is_some_and(|t| crate::lower::y_text(t) == text) {
+                    found = true;
+                }
+            });
+        }
+        found
+    }
+
     pub(crate) fn still_read(&self, name: &str) -> bool {
         let reads = |n: &Node| {
             let mut found = false;
@@ -2058,6 +2158,13 @@ impl<'a> Lowerer<'a> {
                         self.copies.push((st.line, crate::lower::y_text(v), why));
                         (format!("{}.clone()", wrap(&x, ATOM)), Form::Place)
                     }
+                    // `rocks = game.rocks` before `game.rocks := …`: the value as it was, a copy (Y § 3.2)
+                    Form::Borrowed if !self.is_copy(&x.ty) && self.replaced_later(v) => {
+                        let why = format!("`{}` is replaced while `{name}` is read", crate::lower::y_text(v));
+                        marker = format!(" // y: a copy, because {why}");
+                        self.copies.push((st.line, crate::lower::y_text(v), why));
+                        (format!("{}.clone()", wrap(&x, ATOM)), Form::Place)
+                    }
                     Form::Borrowed if !self.is_copy(&x.ty) => (format!("&{}", x.code), Form::Ref),
                     _ => (x.code.clone(), Form::Place),
                 };
@@ -2187,10 +2294,17 @@ impl<'a> Lowerer<'a> {
                 self.line(format!("// y: inject({})", text.join(", ")));
                 self.push_scope();
                 for b in st.nodes("bindings") {
-                    let x = self.expr(b.node("value").unwrap());
+                    let v = b.node("value").unwrap();
+                    let x = self.expr(v);
                     let name = b.str("name").unwrap();
-                    self.line(format!("let {name} = {};", x.code));
-                    self.bind(name, x.ty, Form::Place);
+                    // a capability a declared capability holds (`window = me.window`): lent for the block, not moved
+                    if v.kind == "member" {
+                        self.line(format!("let {name} = &mut {};", x.code));
+                        self.bind(name, x.ty, Form::Mut);
+                    } else {
+                        self.line(format!("let {name} = {};", x.code));
+                        self.bind(name, x.ty, Form::Place);
+                    }
                 }
                 self.block(&st.nodes("body"), false);
                 self.pop_scope();

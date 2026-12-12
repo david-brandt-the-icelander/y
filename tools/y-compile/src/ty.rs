@@ -110,7 +110,7 @@ pub fn range_digits(lo: i128, hi: i128) -> &'static str {
     }
 }
 
-pub const CAPABILITIES: [&str; 8] = ["console", "forever", "random", "system", "clock", "window", "http", "reveal"];
+pub const CAPABILITIES: [&str; 9] = ["console", "forever", "random", "system", "clock", "window", "http", "reveal", "acting"];
 
 /// Types the runtime gives whose values are copied, as numbers are: passed by value.
 pub const COPIED: [&str; 5] = ["colour", "key", "instant", "duration", "point"];
@@ -124,6 +124,7 @@ pub fn external(name: &str) -> Option<(&'static str, &'static str)> {
         "random" => ("Random", "y_runtime"),
         "system" => ("System", "y_runtime"),
         "clock" => ("Clock", "y_runtime"),
+        "acting" => ("Acting", "y_runtime::acting"),
         "constraint_violation" => ("ConstraintViolation", "y_runtime"),
         "window" => ("Window", "y_window"),
         "colour" => ("Colour", "y_window"),

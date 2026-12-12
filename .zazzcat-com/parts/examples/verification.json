@@ -10,7 +10,8 @@
         "The bare files weave to the committed Rust and strip back to themselves.",
         "Every constraint file is valid.",
         "The paths the tests claim to cover equal the paths of the module that need a test.",
-        "Each example's own tests pass with cargo test."
+        "Each example's own tests pass with cargo test.",
+        "An example with acceptance tests has one claiming each scenario of its purpose, and each use case's and journey's test takes its route."
       ],
       "checks": [
         {
@@ -38,6 +39,12 @@
           "path": "tools/paths/trace.py",
           "command": "python3 tools/paths/trace.py examples/<example> <module>",
           "description": "Not in any pipeline: checks that each test takes the path it claims, not only that it claims it."
+        },
+        {
+          "type": "manual",
+          "path": "tools/paths/route.py",
+          "command": "python3 tools/paths/route.py examples/<example> <module>",
+          "description": "For an example with acceptance tests (today Shatterbelt): checks that each test of a use case or a journey takes the route its claim gives. The y-compile end-to-end test runs it, as it runs trace.py."
         }
       ],
       "evidenceStatus": "source-verified",

@@ -1,0 +1,830 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/flying_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::in_flight",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::drifting_rock",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "speed_x", "type": "f64" },
+        { "name": "speed_y", "type": "f64" },
+        { "name": "size", "type": "RockSize" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::resting_rock",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "size", "type": "RockSize" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::resting_shot",
+      "params": [{ "name": "x", "type": "f64" }, { "name": "y", "type": "f64" }],
+      "result": { "type": "Shot" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::holding",
+      "params": [
+        { "name": "keys", "type": "list<element_type=Key> as 'List'" },
+        { "name": "count", "type": "u32" }
+      ],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::flown_then_going_on",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::tapping",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::in_a_line",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "list<element_type=Rock> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::under_a_line",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::firing_twice",
+      "params": [{ "name": "gap", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::resting_crystal",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "size", "type": "RockSize" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::resting_iron",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "size", "type": "RockSize" },
+        { "name": "hits", "type": "u32" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::iron_in",
+      "params": [
+        {
+          "name": "rocks",
+          "type": "ref<target_type=list<element_type=Rock> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "result": { "type": "u32" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::in_wave",
+      "params": [{ "name": "wave", "type": "u32" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_grid_shot_at",
+      "params": [{ "name": "made_of", "type": "Material" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::drifting_pod",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "speed_x", "type": "f64" },
+        { "name": "holds", "type": "PodKind" }
+      ],
+      "result": { "type": "Pod" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::on_a_pod",
+      "params": [{ "name": "holds", "type": "PodKind" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::waiting_then_firing",
+      "params": [{ "name": "waiting", "type": "u32" }, { "name": "firing", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::waiting_then_tapping",
+      "params": [{ "name": "waiting", "type": "u32" }, { "name": "presses", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::holding_pods",
+      "params": [
+        {
+          "name": "pods",
+          "type": "ref<target_type=list<element_type=Pod> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        { "name": "holds", "type": "PodKind" }
+      ],
+      "result": { "type": "u32" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::drone_on_the_way",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::resting_drone",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "hunter", "type": "bool" },
+        { "name": "steps", "type": "u32" }
+      ],
+      "result": { "type": "Drone" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::drones_sent",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        },
+        { "name": "count", "type": "u32" }
+      ],
+      "result": { "type": "list<element_type=Drone> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::hunters_in",
+      "params": [
+        {
+          "name": "crossing",
+          "type": "ref<target_type=list<element_type=Drone> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "result": { "type": "u32" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::crystal_in",
+      "params": [
+        {
+          "name": "rocks",
+          "type": "ref<target_type=list<element_type=Rock> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "result": { "type": "u32" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::waiting_for_wave",
+      "params": [{ "name": "wave", "type": "u32" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::blinking_twice",
+      "params": [{ "name": "gap", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::step_by_step",
+      "params": [{ "name": "frames", "type": "list<element_type=Frame> as 'List'" }],
+      "result": { "type": "Cockpit" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::quarter_by_quarter",
+      "params": [{ "name": "frames", "type": "list<element_type=Frame> as 'List'" }],
+      "result": { "type": "Cockpit" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::replayed",
+      "params": [
+        { "name": "seed", "type": "u64" },
+        {
+          "name": "keys",
+          "type": "ref<target_type=list<element_type=Key> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        { "name": "count", "type": "u32" }
+      ],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::at_the_edges_clear_of",
+      "params": [
+        {
+          "name": "rocks",
+          "type": "ref<target_type=list<element_type=Rock> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        {
+          "name": "from",
+          "type": "ref<target_type=Vector>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "result": { "type": "bool" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_player_launches_a_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_pilot_flies_a_game_to_its_end",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_window_closed_ends_a_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_player_flies_alone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::left_turns_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::d_turns_the_ship_at_its_rate",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::up_thrusts_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::w_thrusts_to_the_top_speed",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_ship_slows_without_thrust",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::space_fires_a_shot",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::space_held_fires_every_quarter_second",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::fresh_presses_fire_sooner_up_to_five",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::at_most_five_shots_fly",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::everything_wraps_at_every_edge",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::down_jumps_the_ship_ahead",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::s_jumps_the_ship_the_way_it_points",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::nothing_hurts_a_ship_just_blinked",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::the_blinks_guard_runs_out",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_blink_does_not_recharge_early",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_blink_recharges_in_three_seconds",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::quick_hits_keep_a_streak_going",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_long_gap_ends_a_streak",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::the_multiplier_rises_to_four",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::about_one_rock_in_six_is_crystal",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::crystal_is_drawn_blue",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_crystal_rock_breaks_in_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::crystal_is_worth_double",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::no_iron_before_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::wave_three_is_about_a_tenth_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::later_waves_are_about_three_tenths_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_first_hit_leaves_iron_whole",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_second_hit_breaks_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_hit_iron_rock_is_drawn_cracked",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::iron_is_worth_triple",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::broken_crystal_leaves_pods",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::broken_stone_leaves_no_pod",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_pod_drifts_for_nine_seconds",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_pod_is_gone_after_nine_seconds",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::flying_into_a_pod_collects_it",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_pod_not_touched_stays",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rapid_fire_fires_every_seventy_five_thousandths",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rapid_fire_has_at_most_eight_in_flight",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rapid_fire_lasts_ten_seconds",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rapid_fire_runs_out",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::spread_shot_fires_three_at_once",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::spread_shot_has_at_most_nine_in_flight",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::spread_shot_runs_out",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_shield_takes_a_rocks_hit",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_shield_takes_one_hit",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_drone_comes_during_a_wave",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_large_drone_fires_anywhere",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_large_drone_crosses_and_is_gone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_drones_shot_destroys_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_large_drone_is_worth_250",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::no_hunter_before_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::hunters_come_from_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_hunter_aims_at_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_hunter_is_worth_700",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_shot_breaks_a_large_rock_in_two",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_shot_breaks_a_medium_rock_in_two",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_shot_destroys_a_small_rock",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_shot_that_hits_is_spent",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::wave_one_comes_after_a_second_and_a_half",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::wave_one_does_not_come_early",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::wave_four_has_seven_rocks",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::wave_twenty_has_fourteen_rocks",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rocks_appear_clear_of_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_cleared_wave_brings_the_next",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::the_next_wave_does_not_come_early",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_game_starts_with_three_ships",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_rock_destroys_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_lost_ship_comes_back_at_the_centre",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_lost_ship_does_not_come_back_early",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_new_ship_is_guarded",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_new_ships_guard_runs_out",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_new_ship_blinks",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::ten_thousand_points_earn_a_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::losing_the_last_ship_ends_the_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::stone_is_worth_25_60_and_120",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::the_same_seed_and_keys_give_the_same_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::the_dice_are_the_minimal_standard",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::flying_tests::in_flight": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::flying_tests::resting_rock": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::resting_shot": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64", "k0_5_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::tapping": {
+      "locals": { "out": "list<element_type=Frame> as 'List'" }
+    },
+    "shatterbelt_example::game::flying_tests::in_a_line": {
+      "locals": { "out": "list<element_type=Rock> as 'List'", "k640_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::under_a_line": {
+      "locals": { "k640_0_f64": "f64", "k780_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::firing_twice": {
+      "locals": { "out": "list<element_type=Frame> as 'List'" }
+    },
+    "shatterbelt_example::game::flying_tests::a_grid_shot_at": {
+      "locals": { "k640_0_f64": "f64", "k780_0_f64": "f64", "k80_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::drifting_pod": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::flying_tests::drone_on_the_way": {
+      "locals": { "k0_01_f64": "f64", "k100_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::resting_drone": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::drones_sent": {
+      "locals": { "out": "list<element_type=Drone> as 'List'" }
+    },
+    "shatterbelt_example::game::flying_tests::waiting_for_wave": { "locals": { "k0_01_f64": "f64" } },
+    "shatterbelt_example::game::flying_tests::blinking_twice": {
+      "locals": { "out": "list<element_type=Frame> as 'List'" }
+    },
+    "shatterbelt_example::game::flying_tests::at_the_edges_clear_of": {
+      "locals": {
+        "k5_0_f64": "f64",
+        "k1275_0_f64": "f64",
+        "k5_0_f64_2": "f64",
+        "k795_0_f64": "f64",
+        "k240_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::flying_tests::a_player_launches_a_game": { "locals": { "k1_5_f64": "f64" } },
+    "shatterbelt_example::game::flying_tests::left_turns_the_ship": {
+      "locals": { "kneg0_0733_f64": "f64", "kneg0_0732_f64": "f64", "kneg0_997_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::d_turns_the_ship_at_its_rate": {
+      "locals": { "k0_890_f64": "f64", "k0_892_f64": "f64", "kneg0_455_f64": "f64", "kneg0_452_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::up_thrusts_the_ship": {
+      "locals": { "kneg340_01_f64": "f64", "kneg339_99_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::w_thrusts_to_the_top_speed": {
+      "locals": { "kneg430_01_f64": "f64", "kneg429_99_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_ship_slows_without_thrust": {
+      "locals": { "k100_0_f64": "f64", "k0_0_f64": "f64", "k54_87_f64": "f64", "k54_89_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::space_fires_a_shot": {
+      "locals": { "k0_0_f64": "f64", "kneg640_0_f64": "f64", "k0_95_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::everything_wraps_at_every_edge": {
+      "locals": {
+        "k1279_0_f64": "f64",
+        "k400_0_f64": "f64",
+        "k120_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k2_0_f64": "f64",
+        "k1277_0_f64": "f64",
+        "k3_0_f64": "f64",
+        "k792_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::flying_tests::down_jumps_the_ship_ahead": {
+      "locals": { "k640_0_f64": "f64", "k170_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::s_jumps_the_ship_the_way_it_points": {
+      "locals": { "k1_0_f64": "f64", "k0_0_f64": "f64", "k870_0_f64": "f64", "k400_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_blink_does_not_recharge_early": {
+      "locals": { "k640_0_f64": "f64", "k170_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_blink_recharges_in_three_seconds": {
+      "locals": { "k640_0_f64": "f64", "k740_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_pod_drifts_for_nine_seconds": {
+      "locals": { "k424_5_f64": "f64", "k424_7_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::spread_shot_fires_three_at_once": {
+      "locals": {
+        "k0_0_f64": "f64",
+        "kneg640_0_f64": "f64",
+        "kneg127_2_f64": "f64",
+        "kneg127_1_f64": "f64",
+        "k127_1_f64": "f64",
+        "k127_2_f64": "f64",
+        "kneg627_3_f64": "f64",
+        "kneg627_2_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::flying_tests::a_shield_takes_a_rocks_hit": {
+      "locals": { "k640_0_f64": "f64", "k330_0_f64": "f64", "k0_0_f64": "f64", "k300_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_shield_takes_one_hit": {
+      "locals": {
+        "k640_0_f64": "f64",
+        "k330_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k300_0_f64": "f64",
+        "k640_0_f64_2": "f64",
+        "k30_0_f64": "f64",
+        "k0_0_f64_2": "f64",
+        "k300_0_f64_2": "f64"
+      }
+    },
+    "shatterbelt_example::game::flying_tests::a_drone_comes_during_a_wave": {
+      "locals": { "kneg30_0_f64": "f64", "kneg26_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_large_drone_fires_anywhere": {
+      "locals": { "k510_0_f64": "f64", "k530_0_f64": "f64", "k329_99_f64": "f64", "k330_01_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_hunter_aims_at_the_ship": {
+      "locals": { "k300_0_f64": "f64", "kneg110_0_f64": "f64", "k110_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_shot_that_hits_is_spent": {
+      "locals": { "k200_0_f64": "f64", "k600_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::wave_four_has_seven_rocks": {
+      "locals": { "k0_01_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::wave_twenty_has_fourteen_rocks": {
+      "locals": { "k0_01_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::rocks_appear_clear_of_the_ship": {
+      "locals": { "k60_0_f64": "f64", "k60_0_f64_2": "f64", "k0_01_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_lost_ship_comes_back_at_the_centre": {
+      "locals": { "k300_0_f64": "f64", "k300_0_f64_2": "f64", "k640_0_f64": "f64", "k400_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::the_dice_are_the_minimal_standard": {
+      "locals": { "k0_0000224_f64": "f64", "k0_0000225_f64": "f64" }
+    }
+  }
+}

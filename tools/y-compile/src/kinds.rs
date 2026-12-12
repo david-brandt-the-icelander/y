@@ -10,6 +10,8 @@ fn duration(text: &str) -> String {
     let digits: String = text.chars().take_while(|c| c.is_ascii_digit()).collect();
     let n: u64 = digits.parse().unwrap_or(0);
     match &text[digits.len()..] {
+        "ns" => format!("Duration::from_nanos({n})"),
+        "us" => format!("Duration::from_micros({n})"),
         "ms" => format!("Duration::from_millis({n})"),
         "s" => format!("Duration::from_secs({n})"),
         "min" => format!("Duration::from_secs({})", n * 60),
@@ -341,6 +343,35 @@ impl<'a> Lowerer<'a> {
             self.function_item(x, &f, "");
         }
         self.impl_generics = vec![];
+        self.ind -= 1;
+        self.line("}");
+    }
+
+    /// A declared capability (behaviour in the language § 5): a structure of the capabilities it holds, and its
+    /// operations as its methods. Only what holds it reaches what it holds.
+    pub fn capability_item(&mut self, d: &Node) {
+        for l in crate::emit::doc_lines_of(d, None) {
+            self.line(l);
+        }
+        let ty = d.str("name").unwrap();
+        self.line(format!("pub struct {} {{", pascal(ty)));
+        for f in d.nodes("fields").into_iter().filter(|x| x.kind == "field") {
+            let t = f.node("type").map(Ty::from_node).unwrap_or(Ty::Unknown);
+            let rt = self.rust_type(&t);
+            self.line(format!("    pub {}: {rt},", f.str("name").unwrap()));
+        }
+        self.line("}");
+        self.line("");
+        self.line(format!("impl {} {{", pascal(ty)));
+        self.ind += 1;
+        for (k, op) in d.nodes("operations").into_iter().enumerate() {
+            if k > 0 {
+                self.line("");
+            }
+            let x = crate::model::capability_method(op);
+            let Some(f) = self.m.methods.get(ty).and_then(|ms| ms.get(x.str("name").unwrap())).cloned() else { continue };
+            self.function_item(&x, &f, "pub ");
+        }
         self.ind -= 1;
         self.line("}");
     }
@@ -706,7 +737,12 @@ impl<'a> Lowerer<'a> {
                 }
                 let ret = f.result.as_ref().map(|r| r.1.clone()).unwrap_or(Ty::Unit);
                 let ty = match &f.fails { Some(e) => Ty::Res(Box::new(ret), Box::new(e.clone())), None => ret };
-                Some(ex(format!("{r}.{name}({})", parts.join(", ")), ty))
+                let call = format!("{r}.{name}({})", parts.join(", "));
+                // a capability's operation that may suspend is awaited; a test runs it to its end
+                if m.suspending.contains(&format!(".{name}")) {
+                    return Some(ex(if self.block_on { format!("block_on({call})") } else { format!("{call}.await") }, ty));
+                }
+                Some(ex(call, ty))
             }
             _ => None,
         }

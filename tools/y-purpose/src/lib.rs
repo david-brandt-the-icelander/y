@@ -1,6 +1,7 @@
 //! The purpose half of Y's prototype toolchain (proposal `behaviour-in-the-language.md`, milestone M1): reads an
 //! example's purpose modules and code with y-parse, pins identities (`fix`), checks the purpose rules (`check`), says
 //! what each planned version still lacks (`status`) and projects it all into the zspace (`zspace`).
+pub mod acceptance;
 pub mod check;
 pub mod identity;
 pub mod model;

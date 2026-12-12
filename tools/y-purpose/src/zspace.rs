@@ -687,10 +687,11 @@ impl<'a> Z<'a> {
             }
             if d.construct == "function" {
                 let feature = features.iter().find(|f| f.section("operations").iter().any(|o| o.key() == d.q)).copied();
+                // only a feature's operation is an operation record; tools and the program's entry are code
                 if let Some(f) = feature {
                     feature_areas.insert(self.area_of(&f.module));
+                    ops.push(self.operation(d, Some(f), None));
                 }
-                ops.push(self.operation(d, feature, None));
             }
         }
         let area = self.area_of(&m.path);

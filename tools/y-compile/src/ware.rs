@@ -580,6 +580,18 @@ pub fn is_literal_number(x: &Ex) -> bool {
     !x.code.is_empty() && x.code.chars().all(|c| c.is_ascii_digit() || c == '.' || c == '-') && matches!(x.ty, Ty::Int | Ty::Unknown | Ty::Decimal(..))
 }
 
+/// A number as written, as a `float64`: `1.5`, or `2` as `2.0` (Y § 3.3: a literal takes the type wanted).
+pub fn float_literal(text: &str) -> String {
+    let t = text.replace('_', "");
+    if t.contains('.') || t.contains('e') { format!("{t}_f64") } else { format!("{t}.0_f64") }
+}
+
+/// Whether a node is a number as written, which takes the type wanted.
+pub fn is_number_node(n: &y_parse::Node) -> bool {
+    n.kind == "literal" && matches!(n.str("type"), Some("integer" | "decimal"))
+        || n.kind == "unary" && n.str("op") == Some("-") && n.node("operand").is_some_and(is_number_node)
+}
+
 /// A decimal literal of a type: `Decimal::<i64, 12, 2>::literal("4.50")`.
 pub fn decimal_literal(text: &str, p: u32, s: u32) -> String {
     format!("Decimal::<{}>::literal(\"{text}\")", decimal_args(p, s))

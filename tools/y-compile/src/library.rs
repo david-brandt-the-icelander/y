@@ -229,6 +229,7 @@ pub fn owner_of(t: &crate::ty::Ty) -> Option<(&'static str, &'static str)> {
             "system" => ("y_runtime::System", "system"),
             "forever" => ("y_runtime::Forever", "forever"),
             "window" => ("y_window::Window", "window"),
+            "acting" => ("y_runtime::acting::Acting", "acting"),
             "http" => ("y_http::Http", "http"),
             _ => return None,
         },

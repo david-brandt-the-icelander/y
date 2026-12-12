@@ -90,6 +90,76 @@ fn p7_code_that_belongs_to_nothing() {
 }
 
 #[test]
+fn p6_a_tool_nothing_reaches() {
+    refused(
+        "p6",
+        &[(
+            "shatterbelt/game.y",
+            "    function either(held, one, other) returns down:",
+            "    function unused_tool(n) returns m:\n        return m = n\n\n\n    function either(held, one, other) returns down:",
+        )],
+        "P6",
+        "unused_tool` of `shatterbelt.game.belt_rules` is reached from no feature",
+    );
+}
+
+#[test]
+fn l4_a_tool_that_holds_a_capability() {
+    refused(
+        "l4",
+        &[(
+            "shatterbelt/game.y",
+            "    function either(held, one, other) returns down:",
+            "    function either(held, one, other, injected cockpit) returns down:",
+        )],
+        "tool_holds_capability",
+        "tool `shatterbelt.game.rules.either`",
+    );
+}
+
+#[test]
+fn l3_a_tool_that_calls_a_capability() {
+    refused(
+        "l3-tool",
+        &[(
+            "shatterbelt/game.y",
+            "    function either(held, one, other) returns down:",
+            "    function peek(window) returns seen:\n        return seen = window.keys_held()\n\n\n    function either(held, one, other) returns down:",
+        )],
+        "layer_inverted",
+        "calls the capability's operation `keys_held`",
+    );
+}
+
+#[test]
+fn l3_a_capability_that_calls_a_feature() {
+    refused(
+        "l3-capability",
+        &[(
+            "shatterbelt/game.y",
+            "            return held = me.window.keys_held()",
+            "            started = launch()\n            return held = me.window.keys_held()",
+        )],
+        "layer_inverted",
+        "calls the feature's operation `launch`",
+    );
+}
+
+#[test]
+fn a_feature_that_does_not_turn_its_role_in_code() {
+    refused(
+        "turns",
+        &[(
+            "shatterbelt/game.y",
+            "onlooker.turned_into(player.pilot)",
+            "onlooker",
+        )],
+        "role_not_turned",
+        "feature `shatterbelt.flying.solo_flight` turns `player.onlooker` into `player.pilot`",
+    );
+}
+
+#[test]
 fn p8_a_topic_with_no_steward() {
     refused("p8", &[(TOP, "example_maintainers for code, security and\n  operations.", "example_maintainers for code and\n  operations.")], "P8", "no steward for `security`");
 }
@@ -225,4 +295,26 @@ fn the_committed_zspace_is_current() {
         assert_eq!(fs::read_to_string(p).unwrap(), committed, "{} is stale: run `y-purpose zspace examples/shatterbelt --repo .`", rel.display());
     }
     let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn acceptance_a_use_case_no_test_covers() {
+    let edit = ("shatterbelt/standing.test.y", "covers use case keep_a_best_score > keep.unwritable", "covers use case keep_a_best_score");
+    refused("untested", &[edit], "scenario_untested", "`use case shatterbelt.standing.keep_a_best_score > keep.unwritable`");
+}
+
+#[test]
+fn acceptance_a_claim_that_names_no_scenario() {
+    let edit = ("shatterbelt/flying.test.y", "covers requirement points > stone", "covers requirement points > crystal");
+    refused("unresolved", &[edit], "claim_unresolved", "`requirement points > crystal`");
+}
+
+#[test]
+fn acceptance_a_role_given_that_the_actor_does_not_start_in() {
+    let edit = (
+        "shatterbelt/flying.test.y",
+        "        covers journey fly_alone:\n    inject:\n            onlooker = acting.given(player.onlooker)",
+        "        covers journey fly_alone:\n    inject:\n            onlooker = acting.given(player.pilot)",
+    );
+    refused("forged", &[edit], "role_forged", "is given `player.pilot`");
 }

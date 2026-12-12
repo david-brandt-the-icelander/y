@@ -37,8 +37,8 @@ fn fn_head(line: &str) -> Option<String> {
 
 #[allow(clippy::too_many_arguments)]
 pub fn facts(dir: &Path, m: &Module, tree: &Node, test_tree: &Node, main_tree: &Node, files: &Files, krate: &str, name: &str, copies: &[(usize, String, String)]) -> Result<Value, String> {
-    let y = format!("y/src/{name}.y");
-    let ty = format!("y/src/{name}.test.y");
+    let y = crate::y_path(name, ".y");
+    let ty = crate::y_path(name, ".test.y");
     let bare = format!("bare/src/{name}.brs");
     let mut f = Map::new();
     f.insert("format".into(), json!("y-facts/0"));
@@ -127,8 +127,25 @@ pub fn facts(dir: &Path, m: &Module, tree: &Node, test_tree: &Node, main_tree: &
     for (yp, t, bp, is_main) in [(&y, tree, &bare, false), (&"y/src/main.y".to_string(), main_tree, &"bare/src/main.brs".to_string(), true)] {
         let awaited: Vec<usize> = lines(files, bp).iter().enumerate().filter(|(_, l)| l.contains(".await")).map(|(k, _)| k + 1).collect();
         let mut points = vec![];
-        for (_, d) in declarations(t).into_iter().filter(|(_, d)| d.kind == "function") {
-            let fname = d.str("name").unwrap();
+        // the functions, and the operations of the declared capabilities, which lower to methods of their type
+        let mut callables: Vec<(String, &Node, Option<String>)> = vec![];
+        for (facet, d) in declarations(t) {
+            if d.kind == "function" {
+                callables.push((d.str("name").unwrap().to_string(), d, None));
+            } else if d.kind == "capability" {
+                for op in d.nodes("operations") {
+                    let owner = crate::ty::pascal(d.str("name").unwrap());
+                    let path = match &facet {
+                        Some(fc) => format!("{krate}::{}::{fc}::{owner}::{}", m.name, op.str("name").unwrap()),
+                        None => format!("{krate}::{}::{owner}::{}", m.name, op.str("name").unwrap()),
+                    };
+                    callables.push((op.str("name").unwrap().to_string(), op, Some(path)));
+                }
+            }
+        }
+        callables.sort_by_key(|(_, d, _)| d.line);
+        for (fname, d, method) in &callables {
+            let fname = fname.as_str();
             for b in d.nodes("body") {
                 b.walk(&mut |n: &Node| {
                     if n.kind != "call" {
@@ -146,7 +163,11 @@ pub fn facts(dir: &Path, m: &Module, tree: &Node, test_tree: &Node, main_tree: &
                         } else {
                             (format!("{at} may suspend"), ".await at the call".to_string())
                         };
-                        let subject = if is_main { format!("{krate}::{fname}") } else { rust_path(krate, m, fname) };
+                        let subject = match method {
+                            Some(path) => path.clone(),
+                            None if is_main => format!("{krate}::{fname}"),
+                            None => rust_path(krate, m, fname),
+                        };
                         points.push((subject, point, because, lowered, n.line));
                     }
                 });

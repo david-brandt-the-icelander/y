@@ -259,6 +259,240 @@
       ],
       "rationale": "A game that can be replayed exactly can be checked by a server, as the browser game's table checks every submitted game.",
       "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "n97qqd7b",
+      "title": "Crystal rocks",
+      "summary": "Crystal rock: worth more, and sometimes leaves a pod.",
+      "statement": "Crystal rock: worth more, and sometimes leaves a pod.",
+      "acceptanceCriteria": [
+        "how_often: About one rock in six (18%) is crystal, drawn blue.",
+        "splits_in_three: A crystal rock breaks into three, not two.",
+        "worth_double: A crystal rock is worth double what stone of its size is worth."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement crystal_rocks"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "qknedp7c",
+          "name": "how_often"
+        },
+        {
+          "id": "4upez84p",
+          "name": "splits_in_three"
+        },
+        {
+          "id": "bpfvqmsh",
+          "name": "worth_double"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.rocks ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "sh77yx7f",
+      "title": "Iron rocks",
+      "summary": "Iron rock: takes two hits, and is worth triple.",
+      "statement": "Iron rock: takes two hits, and is worth triple.",
+      "acceptanceCriteria": [
+        "from_wave_three: Iron rock appears from wave 3, more of it each wave.",
+        "two_hits: An iron rock takes two hits to break.",
+        "worth_triple: An iron rock is worth triple what stone of its size is worth."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement iron_rocks"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "u3v62e4c",
+          "name": "from_wave_three"
+        },
+        {
+          "id": "4c44a4ua",
+          "name": "two_hits"
+        },
+        {
+          "id": "4s27gvnv",
+          "name": "worth_triple"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.rocks ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "breeune9",
+      "title": "Pods",
+      "summary": "Pods: rapid fire, spread shot, or a shield.",
+      "statement": "Pods: rapid fire, spread shot, or a shield.",
+      "acceptanceCriteria": [
+        "dropped_by_crystal: A broken crystal piece leaves a pod one time in four or five (22%); a pod drifts and lasts 9 s.",
+        "collected_by_touch: Flying into a pod collects it.",
+        "rapid_fire: Rapid fire shoots every 0.075 s with up to eight shots in flight, for 10 s.",
+        "spread_shot: Spread shot fires three shots at once, 0.2 radians apart, for 10 s.",
+        "shield: A shield takes one hit in place of the ship."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement pods"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "2hrbmsvx",
+          "name": "dropped_by_crystal"
+        },
+        {
+          "id": "ygu58nu2",
+          "name": "collected_by_touch"
+        },
+        {
+          "id": "t48pfkdp",
+          "name": "rapid_fire"
+        },
+        {
+          "id": "r76kvkc7",
+          "name": "spread_shot"
+        },
+        {
+          "id": "w6q8q7fe",
+          "name": "shield"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.pods ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "vm8ywbjg",
+      "title": "Drones",
+      "summary": "Drones cross the field and shoot.",
+      "statement": "Drones cross the field and shoot.",
+      "acceptanceCriteria": [
+        "large_drone: The large drone crosses the field and fires in any direction, and is worth 250.",
+        "hunter: From wave 3, the small hunter aims at the ship, and is worth 700."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement drones"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "2cu4xyp9",
+          "name": "large_drone"
+        },
+        {
+          "id": "d6p7pysk",
+          "name": "hunter"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.drones ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "sd45rb7h",
+      "title": "Blink",
+      "summary": "Blink: a jump ahead that nothing can hurt.",
+      "statement": "Blink: a jump ahead that nothing can hurt.",
+      "acceptanceCriteria": [
+        "jumps_ahead: Down (or S) jumps the ship 230 pixels ahead.",
+        "guarded: For 0.5 s after a blink, nothing can hurt the ship.",
+        "recharges: A blink recharges in 3 s, and a bar shows when it is ready."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement blink"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "nz5pmx29",
+          "name": "jumps_ahead"
+        },
+        {
+          "id": "ce7khq3c",
+          "name": "guarded"
+        },
+        {
+          "id": "tyn6rntf",
+          "name": "recharges"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.blink ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "3ghct4a9",
+      "title": "Streaks",
+      "summary": "Streaks: hits in quick succession multiply what they are worth.",
+      "statement": "Streaks: hits in quick succession multiply what they are worth.",
+      "acceptanceCriteria": [
+        "keeps_going: A hit within 1.6 s of the last adds to the streak; a longer gap ends it.",
+        "multiplier: Every five hits in a streak raise the multiplier by one, up to ×4."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement streaks"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "qzbftpc7",
+          "name": "keeps_going"
+        },
+        {
+          "id": "f4yazrhj",
+          "name": "multiplier"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.streaks ([references](examples/shatterbelt/domains/shatterbelt#references))."
     }
   ]
 }

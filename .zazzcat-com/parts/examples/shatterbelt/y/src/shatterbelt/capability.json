@@ -12,14 +12,14 @@
     {
       "id": "8sjd4p8r",
       "name": "Cockpit",
-      "description": "The game's window, narrowed to what a game needs: drawing a frame, reading the keys held, and waiting for the next frame.",
+      "description": "The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next frame.",
       "sources": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
           "symbol": "capability cockpit"
         }
       ],
-      "responsibility": "The game's window, narrowed to what a game needs: drawing a frame, reading the keys held, and waiting for the next frame.",
+      "responsibility": "The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next frame.",
       "operations": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
@@ -36,13 +36,21 @@
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
           "symbol": "shatterbelt.game.devices.cockpit.closed"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.title"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "symbol": "shatterbelt.game.devices.cockpit.after"
         }
       ],
       "access": [
         "Held by the feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut), and made once, in `main`, from the system's capabilities."
       ],
       "evidenceStatus": "proposed",
-      "details": "Holds `window is window`, `clock is clock`, `forever is forever`, which its holders cannot reach. Its operations still end in `fail not_implemented`."
+      "details": "Holds `window is window`, `clock is clock`, `forever is forever`, which its holders cannot reach."
     },
     {
       "id": "h6t67c8b",
@@ -69,7 +77,7 @@
         "Held by the feature [best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h), and made once, in `main`, from the system's capabilities."
       ],
       "evidenceStatus": "proposed",
-      "details": "Holds `kept is store<schema_type=kept_score>`, which its holders cannot reach. Its operations still end in `fail not_implemented`."
+      "details": "Holds `kept is store<schema_type=kept_score>`, which its holders cannot reach."
     }
   ],
   "relatedViews": [
