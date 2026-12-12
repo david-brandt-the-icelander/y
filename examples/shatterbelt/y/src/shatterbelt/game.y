@@ -35,6 +35,8 @@ public facet devices:
         rock_core is colour = colour(red: 86, green: 80, blue: 74)
         crystal is colour = colour(red: 110, green: 176, blue: 255)
         crystal_core is colour = colour(red: 64, green: 120, blue: 210)
+        iron is colour = colour(red: 224, green: 112, blue: 74)
+        iron_core is colour = colour(red: 48, green: 22, blue: 16)
         ship is colour = colour(red: 230, green: 236, blue: 245)
         shot is colour = colour(red: 255, green: 214, blue: 120)
         text is colour = colour(red: 220, green: 224, blue: 232)
@@ -277,7 +279,7 @@ facet drawing:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Draws a rock: a disc of its size, with a darker core; crystal is blue.
+    Draws a rock: a disc of its size, with a darker core; crystal is blue, and iron is rust with a crack once hit.
 
     rock: The rock, as rock.
 
@@ -291,9 +293,33 @@ facet drawing:
         if blue = (rock.made_of == material.crystal):
             window.circle(x: x, y: y, radius: radius, colour: palette.crystal)
             window.circle(x: x, y: y, radius: radius - 4, colour: palette.crystal_core)
-        else grey:
-            window.circle(x: x, y: y, radius: radius, colour: palette.rock)
-            window.circle(x: x, y: y, radius: radius - 4, colour: palette.rock_core)
+        else not_blue:
+            if rust = (rock.made_of == material.iron):
+                window.circle(x: x, y: y, radius: radius, colour: palette.iron)
+                window.circle(x: x, y: y, radius: radius - 4, colour: palette.iron_core)
+                draw_crack(rock, x, y, radius)
+            else grey:
+                window.circle(x: x, y: y, radius: radius, colour: palette.rock)
+                window.circle(x: x, y: y, radius: radius - 4, colour: palette.rock_core)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws a crack across an iron rock that has been hit and not yet broken.
+
+    rock: The rock, as rock.
+    x: Its centre across, as int32.
+    y: Its centre down, as int32.
+    radius: Its radius, as int32.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_crack(rock, x, y, radius, injected window):
+        taken = belt.iron_hits - rock.hits_left.min(belt.iron_hits)
+
+        if whole = (taken == 0):
+            return
+        else cracked:
+            window.line(from_x: x - radius, from_y: y - radius / 2, to_x: x + radius / 2, to_y: y + radius, thickness: 2, colour: palette.iron)
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -485,6 +511,21 @@ public facet rules:
         -- The share of a wave's rocks that is crystal.
         crystal_share is float64 = 0.18
 
+        -- The first wave with iron rock in it.
+        iron_from is uint32 = 3
+
+        -- The share of that wave's rocks that is iron, in hundredths.
+        iron_first is uint32 = 10
+
+        -- How many hundredths more of each later wave's rocks is iron.
+        iron_more is uint32 = 4
+
+        -- The most of a wave's rocks that is iron, in hundredths.
+        iron_most is uint32 = 30
+
+        -- The hits that break an iron rock.
+        iron_hits is uint32 = 2
+
 
     -- How hits in quick succession are worth more.
     constants streaking:
@@ -521,6 +562,7 @@ public facet rules:
     constants material:
         stone = "stone"
         crystal = "crystal"
+        iron = "iron"
 
 
     -- A point or a velocity in the field: in pixels, or in pixels a second, x to the right and y down.
@@ -547,6 +589,7 @@ public facet rules:
         velocity is vector
         size is rock_size
         made_of is material
+        hits_left is uint32
 
 
     -- A shot in flight.
@@ -970,7 +1013,7 @@ public facet rules:
         mutable out = list.new()
 
         for one in rocks:
-            out.push(rock(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, size: one.size, made_of: one.made_of))
+            out.push(rock(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, size: one.size, made_of: one.made_of, hits_left: one.hits_left))
         else no_rock
         return moved = out
 
@@ -987,10 +1030,27 @@ public facet rules:
         for one in rocks:
             if struck = touched_by(game.shots, one):
                 game.shots := missing(game.shots, one)
-                break_up(mutable game, one)
+                hit(mutable game, one)
             else missed:
                 game.rocks.push(one)
         else no_rock
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Hits a rock with a shot: it breaks if that was its last hit, and is otherwise left in the field with a hit fewer to go.
+
+    game: The game, which changes, as game.
+    rock: The rock hit, as rock.
+    ------------------------------------------------------------------------------------------------------------------------
+    function hit(mutable game, rock):
+        left = rock.hits_left.max(1) - 1
+
+        if broken = (left == 0):
+            break_up(mutable game, rock)
+        else dented:
+            mutable still = rock
+            still.hits_left := left
+            game.rocks.push(still)
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1131,7 +1191,7 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    What rock's worth is multiplied by for what it is made of: crystal is worth double.
+    What rock's worth is multiplied by for what it is made of: crystal is worth double, and iron triple.
 
     made_of: What the rock is made of, as material.
 
@@ -1140,8 +1200,25 @@ public facet rules:
     function worth_times(made_of) returns times:
         if crystal = (made_of == material.crystal):
             return times = 2
-        else stone:
-            return times = 1
+        else not_crystal:
+            if iron = (made_of == material.iron):
+                return times = 3
+            else stone:
+                return times = 1
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The hits a new rock takes to break, for what it is made of: two for iron, one for anything else.
+
+    made_of: What the rock is made of, as material.
+
+    hits: The hits, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function hits_for(made_of) returns hits:
+        if iron = (made_of == material.iron):
+            return hits = belt.iron_hits
+        else brittle:
+            return hits = 1
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1156,7 +1233,7 @@ public facet rules:
     ------------------------------------------------------------------------------------------------------------------------
     function piece(mutable game, at, size, made_of) returns made:
         speed = kind_of(size).speed * (1.0 + 0.5 * rolled(mutable game))
-        return made = rock(at: at, velocity: scaled(random_direction(mutable game), speed), size: size, made_of: made_of)
+        return made = rock(at: at, velocity: scaled(random_direction(mutable game), speed), size: size, made_of: made_of, hits_left: hits_for(made_of))
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1301,7 +1378,7 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    New large rocks at the edges of the field, of stone or crystal.
+    New large rocks at the edges of the field, of stone, crystal or iron for the wave the game is in.
 
     game: The game, whose dice are rolled, as game.
     count: How many, as uint32.
@@ -1313,24 +1390,45 @@ public facet rules:
 
         for each in range(from: 0, below: count):
             spot = edge_spot(mutable game)
-            made_of = material_of(rolled(mutable game))
+            made_of = material_of(rolled(mutable game), iron_share(game.wave))
             out.push(piece(mutable game, clear_of(spot, game.ship.at), rock_size.large, made_of))
         else none
         return made = out
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    What a wave's rock is made of, from a roll of the dice: crystal for 18 rolls in a hundred, stone otherwise.
+    What a wave's rock is made of, from a roll of the dice: iron for the wave's share of rolls, crystal for the next 18
+    in a hundred, and stone otherwise.
 
     roll: The roll, from 0 up to 1, as float64.
+    iron: The wave's share of iron, from 0 up to 1, as float64.
 
     made_of: What the rock is made of, as material.
     ------------------------------------------------------------------------------------------------------------------------
-    function material_of(roll) returns made_of:
-        if crystal = (roll < belt.crystal_share):
-            return made_of = material.crystal
-        else stone:
-            return made_of = material.stone
+    function material_of(roll, iron) returns made_of:
+        if ferrous = (roll < iron):
+            return made_of = material.iron
+        else not_ferrous:
+            if crystal = (roll < iron + belt.crystal_share):
+                return made_of = material.crystal
+            else stone:
+                return made_of = material.stone
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The share of a wave's rocks that is iron: none before wave 3, a tenth in wave 3, and four hundredths more each wave
+    after, to at most three tenths.
+
+    wave: The wave, from 1, as uint32.
+
+    share: The share, from 0 up to 1, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function iron_share(wave) returns share:
+        if early = (wave < belt.iron_from):
+            return share = 0.0
+        else ferrous:
+            hundredths = (belt.iron_first + belt.iron_more * (wave - belt.iron_from)).min(belt.iron_most)
+            return share = hundredths.to_float64() / 100.0
 
 
     ------------------------------------------------------------------------------------------------------------------------

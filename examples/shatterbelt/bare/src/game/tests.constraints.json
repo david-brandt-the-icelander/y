@@ -328,6 +328,41 @@
     { "kind": "function", "name": "shatterbelt_example::game::tests::stone_splits_in_two", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::crystal_is_worth_double", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::stone_is_worth_its_size", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::iron_is_worth_triple", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::iron_takes_two_hits", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::crystal_takes_one_hit", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_roll_under_the_iron_share_makes_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::crystal_comes_after_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::no_iron_before_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::wave_three_is_a_tenth_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::wave_five_is_eighteen_hundredths_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::iron_stops_at_three_tenths",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_hit_dents_iron", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_last_hit_breaks", "params": [] },
     {
       "kind": "function",
       "name": "shatterbelt_example::game::tests::a_low_roll_makes_crystal",
@@ -541,6 +576,17 @@
       "params": []
     },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_rock_has_a_core", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::an_iron_rock_is_rust", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_whole_iron_rock_has_no_crack",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_hit_iron_rock_is_cracked",
+      "params": []
+    },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_crystal_rock_is_blue", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_ship_is_a_triangle", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::an_edge_is_a_line", "params": [] },
@@ -944,8 +990,30 @@
     "shatterbelt_example::game::tests::stone_splits_in_two": {
       "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
     },
-    "shatterbelt_example::game::tests::a_low_roll_makes_crystal": { "locals": { "k0_17_f64": "f64" } },
-    "shatterbelt_example::game::tests::a_roll_of_018_makes_stone": { "locals": { "k0_18_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_roll_under_the_iron_share_makes_iron": {
+      "locals": { "k0_09_f64": "f64", "k0_1_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::crystal_comes_after_iron": {
+      "locals": { "k0_27_f64": "f64", "k0_1_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::no_iron_before_wave_three": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::tests::wave_three_is_a_tenth_iron": { "locals": { "k0_1_f64": "f64" } },
+    "shatterbelt_example::game::tests::wave_five_is_eighteen_hundredths_iron": {
+      "locals": { "k0_18_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::iron_stops_at_three_tenths": { "locals": { "k0_3_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_hit_dents_iron": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_last_hit_breaks": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_low_roll_makes_crystal": {
+      "locals": { "k0_17_f64": "f64", "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_roll_of_018_makes_stone": {
+      "locals": { "k0_18_f64": "f64", "k0_0_f64": "f64" }
+    },
     "shatterbelt_example::game::tests::a_ship_past_its_guard_is_exposed": {
       "locals": { "kneg1_0_f64": "f64" }
     },
@@ -1061,6 +1129,15 @@
       "locals": { "k0_125_f64": "f64" }
     },
     "shatterbelt_example::game::tests::a_rock_has_a_core": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::an_iron_rock_is_rust": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_whole_iron_rock_has_no_crack": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_hit_iron_rock_is_cracked": {
       "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
     },
     "shatterbelt_example::game::tests::a_crystal_rock_is_blue": {

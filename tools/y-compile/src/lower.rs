@@ -1689,7 +1689,9 @@ impl<'a> Lowerer<'a> {
             }
             (Ty::F64, "square_root") => ex(format!("{r}.sqrt()"), Ty::F64, Form::Temp, ATOM),
             (Ty::F64, "to_int32_nearest") => ex(format!("({r}.round() as i32)"), Ty::I32, Form::Temp, ATOM),
-            (Ty::U32 | Ty::I32, "to_float64") => ex(format!("f64::from({})", recv.code), Ty::F64, Form::Temp, ATOM),
+            // a `uint32` or an `int32` as a `float64`, always exact; a cast, since the level checker cannot resolve
+            // `f64::from`, a trait's function of a primitive, to the standard library
+            (Ty::U32 | Ty::I32, "to_float64") => ex(format!("({r} as f64)"), Ty::F64, Form::Temp, ATOM),
             // a `uint64` as a `float64`: exact below 2^53, which a game's dice stay under
             (Ty::U64, "to_float64") => ex(format!("({r} as f64)"), Ty::F64, Form::Temp, ATOM),
             (Ty::Count, "to_uint64") => ex(format!("({r} as u64)"), Ty::U64, Form::Temp, ATOM),

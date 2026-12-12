@@ -24,7 +24,7 @@ size: Its size, as rock_size.
 made: The rock, as rock.
 ------------------------------------------------------------------------------------------------------------------------
 function drifting_rock(x, y, speed_x, speed_y, size) returns made:
-    return made = rock(at: vector(x: x, y: y), velocity: vector(x: speed_x, y: speed_y), size: size, made_of: material.stone)
+    return made = rock(at: vector(x: x, y: y), velocity: vector(x: speed_x, y: speed_y), size: size, made_of: material.stone, hits_left: 1)
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -37,7 +37,7 @@ size: Its size, as rock_size.
 made: The rock, as rock.
 ------------------------------------------------------------------------------------------------------------------------
 function resting_rock(x, y, size) returns made:
-    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size, made_of: material.stone)
+    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size, made_of: material.stone, hits_left: 1)
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -156,6 +156,55 @@ function resting_crystal(x, y, size) returns made:
     mutable crystal = resting_rock(x, y, size)
     crystal.made_of := material.crystal
     return made = crystal
+
+
+------------------------------------------------------------------------------------------------------------------------
+A rock that stays where it is, of iron, with some of its hits left.
+
+x: Where it is across, as float64.
+y: Where it is down, as float64.
+size: Its size, as rock_size.
+hits: The hits it takes yet, as uint32.
+
+made: The rock, as rock.
+------------------------------------------------------------------------------------------------------------------------
+function resting_iron(x, y, size, hits) returns made:
+    mutable iron = resting_rock(x, y, size)
+    iron.made_of := material.iron
+    iron.hits_left := hits
+    return made = iron
+
+
+------------------------------------------------------------------------------------------------------------------------
+How many of the rocks are iron.
+
+rocks: The rocks, as list<element_type=rock>.
+
+count: How many, as uint32.
+------------------------------------------------------------------------------------------------------------------------
+function iron_in(rocks) returns count:
+    mutable found = 0
+
+    for one in rocks:
+        if iron = (one.made_of == material.iron):
+            found := found + 1
+        else not_iron:
+            continue
+    else no_rock
+    return count = found
+
+
+------------------------------------------------------------------------------------------------------------------------
+A game in flight in a wave.
+
+wave: The wave, from 1, as uint32.
+
+started: The game, as game.
+------------------------------------------------------------------------------------------------------------------------
+function in_wave(wave) returns started:
+    mutable game = in_flight()
+    game.wave := wave
+    return started = game
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -683,6 +732,107 @@ test crystal_is_worth_double
         ended = fly(mutable game)
     then:
         worth = (game.score == 410)
+
+
+-- Waves 1 and 2 have no iron: of 1,400 rocks made for wave 2, none.
+test no_iron_before_wave_three
+        covers requirement iron_rocks > from_wave_three:
+    given:
+        mutable game = in_wave(2)
+    when:
+        made = new_rocks(mutable game, 1400)
+    then:
+        none = (iron_in(made) == 0)
+
+
+-- Wave 3 is about a tenth iron: of 1,400 rocks, between 98 and 182 (7% to 13%).
+test wave_three_is_about_a_tenth_iron
+        covers requirement iron_rocks > from_wave_three:
+    given:
+        mutable game = in_wave(3)
+    when:
+        made = new_rocks(mutable game, 1400)
+    then:
+        about_a_tenth = ((iron_in(made) >= 98) and (iron_in(made) <= 182))
+
+
+-- From wave 8 on, about three tenths are iron: of 1,400 rocks in wave 12, between 350 and 490 (25% to 35%).
+test later_waves_are_about_three_tenths_iron
+        covers requirement iron_rocks > from_wave_three:
+    given:
+        mutable game = in_wave(12)
+    when:
+        made = new_rocks(mutable game, 1400)
+    then:
+        about_three_tenths = ((iron_in(made) >= 350) and (iron_in(made) <= 490))
+
+
+-- A first shot that hits a large iron rock leaves it whole, scores nothing, and is used up.
+test a_first_hit_leaves_iron_whole
+        covers requirement iron_rocks > two_hits:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_iron(640.0, 150.0, rock_size.large, 2)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        whole = ((game.rocks.count() == 1) and (game.rocks.at_number(1).size == rock_size.large))
+        nothing_scored = (game.score == 0)
+        spent = game.shots.is_empty()
+
+
+-- A second shot breaks the large iron rock into two medium ones, of iron, which take two hits each.
+test a_second_hit_breaks_iron
+        covers requirement iron_rocks > two_hits:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_iron(640.0, 150.0, rock_size.large, 1)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        two = (game.rocks.count() == 2)
+        iron = (iron_in(game.rocks) == 2)
+        two_hits_each = ((game.rocks.at_number(1).hits_left == 2) and (game.rocks.at_number(2).hits_left == 2))
+
+
+-- A hit iron rock is drawn cracked: its rust disc and a rust line across it.
+test a_hit_iron_rock_is_drawn_cracked
+        covers requirement iron_rocks > two_hits:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_iron(640.0, 150.0, rock_size.large, 2)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        rust = (cockpit.window.drawn_in(palette.iron) == 2)
+
+
+-- Iron is worth triple: large 75, medium 180 and small 360.
+test iron_is_worth_triple
+        covers requirement iron_rocks > worth_triple:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_iron(200.0, 150.0, rock_size.large, 1), resting_iron(640.0, 150.0, rock_size.medium, 1), resting_iron(1080.0, 150.0, rock_size.small, 1)]
+        game.shots := [resting_shot(200.0, 150.0), resting_shot(640.0, 150.0), resting_shot(1080.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        worth = (game.score == 615)
 
 
 -- A shot that hits a large rock breaks it into two medium ones, and is used up.

@@ -49,6 +49,10 @@ mod devices {
 
         const CRYSTAL_CORE = Colour::rgb(64, 120, 210);
 
+        const IRON = Colour::rgb(224, 112, 74);
+
+        const IRON_CORE = Colour::rgb(48, 22, 16);
+
         const SHIP = Colour::rgb(230, 236, 245);
 
         const SHOT = Colour::rgb(255, 214, 120);
@@ -260,7 +264,7 @@ mod drawing {
         }
     }
 
-    /// Draws a rock: a disc of its size, with a darker core; crystal is blue.
+    /// Draws a rock: a disc of its size, with a darker core; crystal is blue, and iron is rust with a crack once hit.
     ///
     /// - `rock`: the rock.
     /// - `window`: the Y `injected` parameter.
@@ -274,9 +278,30 @@ mod drawing {
         if rock.made_of == Material::Crystal { // y: #blue
             window.circle(x, y, radius, palette::CRYSTAL);
             window.circle(x, y, radius - 4, palette::CRYSTAL_CORE);
-        } else { // y: #grey
-            window.circle(x, y, radius, palette::ROCK);
-            window.circle(x, y, radius - 4, palette::ROCK_CORE);
+        } else { // y: #not_blue
+            if rock.made_of == Material::Iron { // y: #rust
+                window.circle(x, y, radius, palette::IRON);
+                window.circle(x, y, radius - 4, palette::IRON_CORE);
+                draw_crack(rock, x, y, radius, window);
+            } else { // y: #grey
+                window.circle(x, y, radius, palette::ROCK);
+                window.circle(x, y, radius - 4, palette::ROCK_CORE);
+            }
+        }
+    }
+
+    /// Draws a crack across an iron rock that has been hit and not yet broken.
+    ///
+    /// - `rock`: the rock.
+    /// - `x`: its centre across.
+    /// - `y`: its centre down.
+    /// - `radius`: its radius.
+    /// - `window`: the Y `injected` parameter.
+    fn draw_crack(rock, x, y, radius, window) {
+        let taken = belt::IRON_HITS - rock.hits_left.min(belt::IRON_HITS);
+        if taken == 0 { // y: #whole
+        } else { // y: #cracked
+            window.line(x - radius, y - radius / 2, x + radius / 2, y + radius, 2, palette::IRON);
         }
     }
 
@@ -472,6 +497,21 @@ mod rules {
 
         /// The share of a wave's rocks that is crystal.
         const CRYSTAL_SHARE = 0.18;
+
+        /// The first wave with iron rock in it.
+        const IRON_FROM = 3;
+
+        /// The share of that wave's rocks that is iron, in hundredths.
+        const IRON_FIRST = 10;
+
+        /// How many hundredths more of each later wave's rocks is iron.
+        const IRON_MORE = 4;
+
+        /// The most of a wave's rocks that is iron, in hundredths.
+        const IRON_MOST = 30;
+
+        /// The hits that break an iron rock.
+        const IRON_HITS = 2;
     }
 
     /// How hits in quick succession are worth more.
@@ -513,6 +553,7 @@ mod rules {
     enum Material {
         Stone,
         Crystal,
+        Iron,
     }
 
     /// A point or a velocity in the field: in pixels, or in pixels a second, x to the right and y down.
@@ -537,6 +578,7 @@ mod rules {
         velocity,
         size,
         made_of,
+        hits_left,
     }
 
     /// A shot in flight.
@@ -840,7 +882,7 @@ mod rules {
     fn drifted(rocks) {
         let out = List::new();
         for &one in rocks { // y: #one, else #no_rock
-            out.push(Rock { at: wrapped(&plus(&one.at, &scaled(&one.velocity, handling::STEP))), velocity: one.velocity, size: one.size, made_of: one.made_of });
+            out.push(Rock { at: wrapped(&plus(&one.at, &scaled(&one.velocity, handling::STEP))), velocity: one.velocity, size: one.size, made_of: one.made_of, hits_left: one.hits_left });
         }
         out
     }
@@ -854,10 +896,25 @@ mod rules {
         for &one in &rocks { // y: #one, else #no_rock
             if touched_by(&game.shots, &one) { // y: #struck
                 game.shots = missing(&game.shots, &one);
-                break_up(game, &one);
+                hit(game, &one);
             } else { // y: #missed
                 game.rocks.push(one);
             }
+        }
+    }
+
+    /// Hits a rock with a shot: it breaks if that was its last hit, and is otherwise left in the field with a hit fewer to go.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `rock`: the rock hit.
+    fn hit(game, rock) {
+        let left = rock.hits_left.max(1) - 1;
+        if left == 0 { // y: #broken
+            break_up(game, rock);
+        } else { // y: #dented
+            let still = *rock;
+            still.hits_left = left;
+            game.rocks.push(still);
         }
     }
 
@@ -981,14 +1038,30 @@ mod rules {
         }
     }
 
-    /// What rock's worth is multiplied by for what it is made of: crystal is worth double.
+    /// What rock's worth is multiplied by for what it is made of: crystal is worth double, and iron triple.
     ///
     /// - `made_of`: what the rock is made of.
     /// - Returns the multiplier.
     fn worth_times(made_of) {
         if made_of == Material::Crystal { // y: #crystal
             2
-        } else { // y: #stone
+        } else { // y: #not_crystal
+            if made_of == Material::Iron { // y: #iron
+                3
+            } else { // y: #stone
+                1
+            }
+        }
+    }
+
+    /// The hits a new rock takes to break, for what it is made of: two for iron, one for anything else.
+    ///
+    /// - `made_of`: what the rock is made of.
+    /// - Returns the hits.
+    fn hits_for(made_of) {
+        if made_of == Material::Iron { // y: #iron
+            belt::IRON_HITS
+        } else { // y: #brittle
             1
         }
     }
@@ -1004,7 +1077,7 @@ mod rules {
         let k1_0_f64 = 1.0;
         let k0_5_f64 = 0.5;
         let speed = kind_of(size).speed * (k1_0_f64 + k0_5_f64 * rolled(game));
-        Rock { at, velocity: scaled(&random_direction(game), speed), size, made_of }
+        Rock { at, velocity: scaled(&random_direction(game), speed), size, made_of, hits_left: hits_for(made_of) }
     }
 
     /// What a size of rock is like: large rock is slow, and small rock fast and worth the most.
@@ -1126,7 +1199,7 @@ mod rules {
         (belt::FIRST_ROCKS + wave - 1).min(belt::MOST_ROCKS)
     }
 
-    /// New large rocks at the edges of the field, of stone or crystal.
+    /// New large rocks at the edges of the field, of stone, crystal or iron for the wave the game is in.
     ///
     /// - `game`: the game, whose dice are rolled.
     /// - `count`: how many.
@@ -1135,21 +1208,44 @@ mod rules {
         let out = List::new();
         for each in 0..count { // y: #each, else #none
             let spot = edge_spot(game);
-            let made_of = material_of(rolled(game));
+            let made_of = material_of(rolled(game), iron_share(game.wave));
             out.push(piece(game, clear_of(&spot, &game.ship.at), RockSize::Large, made_of));
         }
         out
     }
 
-    /// What a wave's rock is made of, from a roll of the dice: crystal for 18 rolls in a hundred, stone otherwise.
+    /// What a wave's rock is made of, from a roll of the dice: iron for the wave's share of rolls, crystal for the next 18
+    /// in a hundred, and stone otherwise.
     ///
     /// - `roll`: the roll, from 0 up to 1.
+    /// - `iron`: the wave's share of iron, from 0 up to 1.
     /// - Returns what the rock is made of.
-    fn material_of(roll) {
-        if roll < belt::CRYSTAL_SHARE { // y: #crystal
-            Material::Crystal
-        } else { // y: #stone
-            Material::Stone
+    fn material_of(roll, iron) {
+        if roll < iron { // y: #ferrous
+            Material::Iron
+        } else { // y: #not_ferrous
+            if roll < iron + belt::CRYSTAL_SHARE { // y: #crystal
+                Material::Crystal
+            } else { // y: #stone
+                Material::Stone
+            }
+        }
+    }
+
+    /// The share of a wave's rocks that is iron: none before wave 3, a tenth in wave 3, and four hundredths more each wave
+    /// after, to at most three tenths.
+    ///
+    /// - `wave`: the wave, from 1.
+    /// - Returns the share, from 0 up to 1.
+    fn iron_share(wave) {
+        if wave < belt::IRON_FROM { // y: #early
+            let k0_0_f64 = 0.0;
+            k0_0_f64
+        } else { // y: #ferrous
+            let hundredths = (belt::IRON_FIRST + belt::IRON_MORE * (wave - belt::IRON_FROM)).min(belt::IRON_MOST);
+            let hundredths_f64 = hundredths;
+            let k100_0_f64 = 100.0;
+            hundredths_f64 / k100_0_f64
         }
     }
 

@@ -10,50 +10,6 @@
   ],
   "entities": [
     {
-      "id": "sh77yx7f",
-      "title": "planned requirement iron_rocks",
-      "summary": "Iron rock: takes two hits, and is worth triple.",
-      "goal": "The browser game's third kind of rock, from wave 3.",
-      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
-      "steps": [
-        {
-          "id": "sh77yx7f-1",
-          "title": "An acceptance test covers `iron_rocks > from_wave_three`.",
-          "status": "open"
-        },
-        {
-          "id": "sh77yx7f-2",
-          "title": "An acceptance test covers `iron_rocks > two_hits`.",
-          "status": "open"
-        },
-        {
-          "id": "sh77yx7f-3",
-          "title": "An acceptance test covers `iron_rocks > worth_triple`.",
-          "status": "open"
-        },
-        {
-          "id": "sh77yx7f-4",
-          "title": "`solo_flight` realises it, which the acceptance tests show.",
-          "status": "open"
-        }
-      ],
-      "status": "open",
-      "sources": [
-        {
-          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-          "symbol": "planned requirement iron_rocks"
-        }
-      ],
-      "evidenceStatus": "proposed",
-      "x-y-gap": 4,
-      "scope": [
-        {
-          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-          "description": "Adds the requirement shatterbelt.flying.iron_rocks."
-        }
-      ]
-    },
-    {
       "id": "breeune9",
       "title": "planned requirement pods",
       "summary": "Pods: rapid fire, spread shot, or a shield.",

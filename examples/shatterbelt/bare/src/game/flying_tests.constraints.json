@@ -90,6 +90,35 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::resting_iron",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "size", "type": "RockSize" },
+        { "name": "hits", "type": "u32" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::iron_in",
+      "params": [
+        {
+          "name": "rocks",
+          "type": "ref<target_type=list<element_type=Rock> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "result": { "type": "u32" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::in_wave",
+      "params": [{ "name": "wave", "type": "u32" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::crystal_in",
       "params": [
         {
@@ -288,6 +317,41 @@
     {
       "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::crystal_is_worth_double",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::no_iron_before_wave_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::wave_three_is_about_a_tenth_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::later_waves_are_about_three_tenths_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_first_hit_leaves_iron_whole",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_second_hit_breaks_iron",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_hit_iron_rock_is_drawn_cracked",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::iron_is_worth_triple",
       "params": []
     },
     {

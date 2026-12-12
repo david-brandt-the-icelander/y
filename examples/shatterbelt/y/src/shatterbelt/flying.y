@@ -267,7 +267,7 @@ Iron rock: takes two hits, and is worth triple.
 why: The browser game's third kind of rock, from wave 3.
 cites: browser_game.how_to_play, browser_engine.rocks
 -------------------------------------------------------------------------------------------------------
-planned requirement iron_rocks:
+requirement iron_rocks:
     criteria:
         -- Iron rock appears from wave 3, more of it each wave.
         from_wave_three

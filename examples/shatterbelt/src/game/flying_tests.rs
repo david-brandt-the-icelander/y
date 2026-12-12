@@ -26,7 +26,7 @@ fn in_flight() -> Game {
 /// - `size`: its size.
 /// - Returns the rock.
 fn drifting_rock(x: f64, y: f64, speed_x: f64, speed_y: f64, size: RockSize) -> Rock {
-    Rock { at: Vector { x, y }, velocity: Vector { x: speed_x, y: speed_y }, size, made_of: Material::Stone }
+    Rock { at: Vector { x, y }, velocity: Vector { x: speed_x, y: speed_y }, size, made_of: Material::Stone, hits_left: 1 }
 }
 
 /// A rock that stays where it is.
@@ -38,7 +38,7 @@ fn drifting_rock(x: f64, y: f64, speed_x: f64, speed_y: f64, size: RockSize) -> 
 fn resting_rock(x: f64, y: f64, size: RockSize) -> Rock {
     let k0_0_f64: f64 = 0.0;
     let k0_0_f64_2: f64 = 0.0;
-    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size, made_of: Material::Stone }
+    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size, made_of: Material::Stone, hits_left: 1 }
 }
 
 /// A shot that stays where it is, with half a second left.
@@ -137,6 +137,46 @@ fn resting_crystal(x: f64, y: f64, size: RockSize) -> Rock {
     let mut crystal = resting_rock(x, y, size);
     crystal.made_of = Material::Crystal;
     crystal
+}
+
+/// A rock that stays where it is, of iron, with some of its hits left.
+///
+/// - `x`: where it is across.
+/// - `y`: where it is down.
+/// - `size`: its size.
+/// - `hits`: the hits it takes yet.
+/// - Returns the rock.
+fn resting_iron(x: f64, y: f64, size: RockSize, hits: u32) -> Rock {
+    let mut iron = resting_rock(x, y, size);
+    iron.made_of = Material::Iron;
+    iron.hits_left = hits;
+    iron
+}
+
+/// How many of the rocks are iron.
+///
+/// - `rocks`: the rocks.
+/// - Returns how many.
+fn iron_in(rocks: &List<Rock>) -> u32 {
+    let mut found = 0;
+    for &one in rocks { // y: #one, else #no_rock
+        if one.made_of == Material::Iron { // y: #iron
+            found += 1;
+        } else { // y: #not_iron
+            continue;
+        }
+    }
+    found
+}
+
+/// A game in flight in a wave.
+///
+/// - `wave`: the wave, from 1.
+/// - Returns the game.
+fn in_wave(wave: u32) -> Game {
+    let mut game = in_flight();
+    game.wave = wave;
+    game
 }
 
 /// How many of the rocks are crystal.
@@ -571,6 +611,82 @@ fn crystal_is_worth_double() {
     let mut cockpit = step_by_step(holding(List::new(), 1));
     let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
     assert!(game.score == 410, "worth");
+}
+
+#[test]
+fn no_iron_before_wave_three() {
+    // y: covers requirement iron_rocks > from_wave_three
+    let mut game = in_wave(2);
+    let made = new_rocks(&mut game, 1400);
+    assert!(iron_in(&made) == 0, "none");
+}
+
+#[test]
+fn wave_three_is_about_a_tenth_iron() {
+    // y: covers requirement iron_rocks > from_wave_three
+    let mut game = in_wave(3);
+    let made = new_rocks(&mut game, 1400);
+    assert!(iron_in(&made) >= 98 && iron_in(&made) <= 182, "about_a_tenth");
+}
+
+#[test]
+fn later_waves_are_about_three_tenths_iron() {
+    // y: covers requirement iron_rocks > from_wave_three
+    let mut game = in_wave(12);
+    let made = new_rocks(&mut game, 1400);
+    assert!(iron_in(&made) >= 350 && iron_in(&made) <= 490, "about_three_tenths");
+}
+
+#[test]
+fn a_first_hit_leaves_iron_whole() {
+    // y: covers requirement iron_rocks > two_hits
+    let mut game = in_flight();
+    game.rocks = list![resting_iron(640.0_f64, 150.0_f64, RockSize::Large, 2)];
+    game.shots = list![resting_shot(640.0_f64, 150.0_f64)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.rocks.count() == 1 && list::at_number(&game.rocks, 1).size == RockSize::Large, "whole");
+    assert!(game.score == 0, "nothing_scored");
+    assert!(game.shots.is_empty(), "spent");
+}
+
+#[test]
+fn a_second_hit_breaks_iron() {
+    // y: covers requirement iron_rocks > two_hits
+    let mut game = in_flight();
+    game.rocks = list![resting_iron(640.0_f64, 150.0_f64, RockSize::Large, 1)];
+    game.shots = list![resting_shot(640.0_f64, 150.0_f64)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.rocks.count() == 2, "two");
+    assert!(iron_in(&game.rocks) == 2, "iron");
+    assert!(list::at_number(&game.rocks, 1).hits_left == 2 && list::at_number(&game.rocks, 2).hits_left == 2, "two_hits_each");
+}
+
+#[test]
+fn a_hit_iron_rock_is_drawn_cracked() {
+    // y: covers requirement iron_rocks > two_hits
+    let mut game = in_flight();
+    game.rocks = list![resting_iron(640.0_f64, 150.0_f64, RockSize::Large, 2)];
+    game.shots = list![resting_shot(640.0_f64, 150.0_f64)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(cockpit.window.drawn_in(palette::IRON) == 2, "rust");
+}
+
+#[test]
+fn iron_is_worth_triple() {
+    // y: covers requirement iron_rocks > worth_triple
+    let mut game = in_flight();
+    game.rocks = list![resting_iron(200.0_f64, 150.0_f64, RockSize::Large, 1), resting_iron(640.0_f64, 150.0_f64, RockSize::Medium, 1), resting_iron(1080.0_f64, 150.0_f64, RockSize::Small, 1)];
+    game.shots = list![resting_shot(200.0_f64, 150.0_f64), resting_shot(640.0_f64, 150.0_f64), resting_shot(1080.0_f64, 150.0_f64)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.score == 615, "worth");
 }
 
 #[test]

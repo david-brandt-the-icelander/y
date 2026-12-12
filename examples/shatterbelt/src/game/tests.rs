@@ -25,7 +25,7 @@ fn flying() -> Game {
 fn still_rock(x: f64, y: f64, size: RockSize) -> Rock {
     let k0_0_f64: f64 = 0.0;
     let k0_0_f64_2: f64 = 0.0;
-    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size, made_of: Material::Stone }
+    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size, made_of: Material::Stone, hits_left: 1 }
 }
 
 /// A shot that does not move.
@@ -443,7 +443,7 @@ fn drifting_moves_shots_and_rock() {
     // y: covers drift
     let mut game = flying();
     game.shots = list![Shot { at: Vector { x: 100.0_f64, y: 100.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, left: 0.5_f64 }];
-    game.rocks = list![Rock { at: Vector { x: 200.0_f64, y: 200.0_f64 }, velocity: Vector { x: 0.0_f64, y: 60.0_f64 }, size: RockSize::Large, made_of: Material::Stone }];
+    game.rocks = list![Rock { at: Vector { x: 200.0_f64, y: 200.0_f64 }, velocity: Vector { x: 0.0_f64, y: 60.0_f64 }, size: RockSize::Large, made_of: Material::Stone, hits_left: 1 }];
     drift(&mut game);
     let k101_0_f64: f64 = 101.0;
     let k100_0_f64: f64 = 100.0;
@@ -512,7 +512,7 @@ fn no_rock_drifts() {
 #[test]
 fn a_rock_drifts_across_an_edge() {
     // y: covers drifted > one
-    let moved = drifted(&list![Rock { at: Vector { x: 1279.5_f64, y: 10.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, size: RockSize::Small, made_of: Material::Stone }]);
+    let moved = drifted(&list![Rock { at: Vector { x: 1279.5_f64, y: 10.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, size: RockSize::Small, made_of: Material::Stone, hits_left: 1 }]);
     let k0_5_f64: f64 = 0.5;
     let k10_0_f64: f64 = 10.0;
     assert!(moved[0].at == Vector { x: k0_5_f64, y: k10_0_f64 }, "wrapped");
@@ -852,24 +852,123 @@ fn crystal_is_worth_double() {
 
 #[test]
 fn stone_is_worth_its_size() {
-    // y: covers worth_times > stone
+    // y: covers worth_times > not_crystal > stone
     let times = worth_times(Material::Stone);
     assert!(times == 1, "single");
 }
 
 #[test]
+fn iron_is_worth_triple() {
+    // y: covers worth_times > not_crystal > iron
+    let times = worth_times(Material::Iron);
+    assert!(times == 3, "triple");
+}
+
+#[test]
+fn iron_takes_two_hits() {
+    // y: covers hits_for > iron
+    let hits = hits_for(Material::Iron);
+    assert!(hits == 2, "two");
+}
+
+#[test]
+fn crystal_takes_one_hit() {
+    // y: covers hits_for > brittle
+    let hits = hits_for(Material::Crystal);
+    assert!(hits == 1, "one");
+}
+
+#[test]
+fn a_roll_under_the_iron_share_makes_iron() {
+    // y: covers material_of > ferrous
+    let k0_09_f64: f64 = 0.09;
+    let k0_1_f64: f64 = 0.1;
+    let made_of = material_of(k0_09_f64, k0_1_f64);
+    assert!(made_of == Material::Iron, "iron");
+}
+
+#[test]
+fn crystal_comes_after_iron() {
+    // y: covers material_of > not_ferrous > crystal
+    let k0_27_f64: f64 = 0.27;
+    let k0_1_f64: f64 = 0.1;
+    let made_of = material_of(k0_27_f64, k0_1_f64);
+    assert!(made_of == Material::Crystal, "crystal");
+}
+
+#[test]
+fn no_iron_before_wave_three() {
+    // y: covers iron_share > early
+    let share = iron_share(2);
+    let k0_0_f64: f64 = 0.0;
+    assert!(share == k0_0_f64, "none");
+}
+
+#[test]
+fn wave_three_is_a_tenth_iron() {
+    // y: covers iron_share > ferrous'eq
+    let share = iron_share(3);
+    let k0_1_f64: f64 = 0.1;
+    assert!(share == k0_1_f64, "a_tenth");
+}
+
+#[test]
+fn wave_five_is_eighteen_hundredths_iron() {
+    // y: covers iron_share > ferrous'gt
+    let share = iron_share(5);
+    let k0_18_f64: f64 = 0.18;
+    assert!(share == k0_18_f64, "eighteen");
+}
+
+#[test]
+fn iron_stops_at_three_tenths() {
+    // y: covers iron_share > ferrous'gt
+    let share = iron_share(20);
+    let k0_3_f64: f64 = 0.3;
+    assert!(share == k0_3_f64, "three_tenths");
+}
+
+#[test]
+fn a_hit_dents_iron() {
+    // y: covers hit > dented
+    let mut game = flying();
+    let k100_0_f64: f64 = 100.0;
+    let k100_0_f64_2: f64 = 100.0;
+    let mut iron = still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large);
+    iron.made_of = Material::Iron;
+    iron.hits_left = 2;
+    hit(&mut game, &iron);
+    assert!(game.rocks.count() == 1, "still_there");
+    assert!(list::at_number(&game.rocks, 1).hits_left == 1, "one_left");
+    assert!(game.score == 0, "nothing_scored");
+}
+
+#[test]
+fn a_last_hit_breaks() {
+    // y: covers hit > broken
+    let mut game = flying();
+    let k100_0_f64: f64 = 100.0;
+    let k100_0_f64_2: f64 = 100.0;
+    hit(&mut game, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large));
+    assert!(game.rocks.count() == 2, "two_pieces");
+    assert!(game.score == 25, "scored");
+}
+
+#[test]
 fn a_low_roll_makes_crystal() {
-    // y: covers material_of > crystal
+    // y: covers material_of > not_ferrous > crystal
     let k0_17_f64: f64 = 0.17;
-    let made_of = material_of(k0_17_f64);
+    let k0_0_f64: f64 = 0.0;
+    let made_of = material_of(k0_17_f64, k0_0_f64);
     assert!(made_of == Material::Crystal, "crystal");
 }
 
 #[test]
 fn a_roll_of_018_makes_stone() {
-    // y: covers material_of > stone
+    // y: covers material_of > not_ferrous > stone
     let k0_18_f64: f64 = 0.18;
-    let made_of = material_of(k0_18_f64);
+    let k0_0_f64: f64 = 0.0;
+    let made_of = material_of(k0_18_f64, k0_0_f64);
     assert!(made_of == Material::Stone, "stone");
 }
 
@@ -1545,13 +1644,53 @@ fn a_blinked_out_ship_is_not_drawn() {
 
 #[test]
 fn a_rock_has_a_core() {
-    // y: covers draw_rock > grey
+    // y: covers draw_rock > not_blue > grey
     let mut window = Window::fake(&[]);
     let k100_0_f64: f64 = 100.0;
     let k100_0_f64_2: f64 = 100.0;
     draw_rock(&still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium), &mut window);
     assert!(window.circles() == 2, "two_discs");
     assert!(window.drawn_in(palette::ROCK) == 1 && window.drawn_in(palette::ROCK_CORE) == 1, "grey");
+}
+
+#[test]
+fn an_iron_rock_is_rust() {
+    // y: covers draw_rock > not_blue > rust
+    let k100_0_f64: f64 = 100.0;
+    let k100_0_f64_2: f64 = 100.0;
+    let mut iron = still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium);
+    iron.made_of = Material::Iron;
+    iron.hits_left = 2;
+    let mut window = Window::fake(&[]);
+    draw_rock(&iron, &mut window);
+    assert!(window.drawn_in(palette::IRON) == 1 && window.drawn_in(palette::IRON_CORE) == 1, "rust");
+    assert!(window.lines() == 0, "no_crack");
+}
+
+#[test]
+fn a_whole_iron_rock_has_no_crack() {
+    // y: covers draw_crack > whole
+    let k100_0_f64: f64 = 100.0;
+    let k100_0_f64_2: f64 = 100.0;
+    let mut iron = still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium);
+    iron.made_of = Material::Iron;
+    iron.hits_left = 2;
+    let mut window = Window::fake(&[]);
+    draw_crack(&iron, 100, 100, 30, &mut window);
+    assert!(window.lines() == 0, "no_crack");
+}
+
+#[test]
+fn a_hit_iron_rock_is_cracked() {
+    // y: covers draw_crack > cracked
+    let k100_0_f64: f64 = 100.0;
+    let k100_0_f64_2: f64 = 100.0;
+    let mut iron = still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium);
+    iron.made_of = Material::Iron;
+    iron.hits_left = 1;
+    let mut window = Window::fake(&[]);
+    draw_crack(&iron, 100, 100, 30, &mut window);
+    assert!(window.lines() == 1, "crack");
 }
 
 #[test]

@@ -42,7 +42,7 @@
       "facet": "drawing",
       "path": "game.drawing",
       "visible": "private",
-      "y": "y/src/shatterbelt/game.y:196",
+      "y": "y/src/shatterbelt/game.y:198",
       "rust": "shatterbelt_example::game::drawing",
       "members": [
         "pressed_go",
@@ -52,6 +52,7 @@
         "draw_shots",
         "draw_ship_if_shown",
         "draw_rock",
+        "draw_crack",
         "draw_ship",
         "edge",
         "shown_now",
@@ -66,7 +67,7 @@
       "facet": "rules",
       "path": "game.rules",
       "visible": "public",
-      "y": "y/src/shatterbelt/game.y:410",
+      "y": "y/src/shatterbelt/game.y:436",
       "rust": "shatterbelt_example::game::rules",
       "members": [
         "field",
@@ -106,6 +107,7 @@
         "flown",
         "drifted",
         "shoot_rocks",
+        "hit",
         "touched_by",
         "missing",
         "within_reach",
@@ -115,6 +117,7 @@
         "pieces_of",
         "split",
         "worth_times",
+        "hits_for",
         "piece",
         "kind_of",
         "award_ships",
@@ -127,6 +130,7 @@
         "rocks_in_wave",
         "new_rocks",
         "material_of",
+        "iron_share",
         "edge_spot",
         "clear_of",
         "random_direction",
@@ -145,7 +149,7 @@
       "facet": "flight",
       "path": "game.flight",
       "visible": "public",
-      "y": "y/src/shatterbelt/game.y:1486",
+      "y": "y/src/shatterbelt/game.y:1584",
       "rust": "shatterbelt_example::game::flight",
       "members": [
         "summary",
@@ -161,7 +165,7 @@
       "facet": "scores",
       "path": "game.scores",
       "visible": "public",
-      "y": "y/src/shatterbelt/game.y:1571",
+      "y": "y/src/shatterbelt/game.y:1669",
       "rust": "shatterbelt_example::game::scores",
       "members": [
         "kept_score",
@@ -176,7 +180,7 @@
       "facet": "ranking",
       "path": "game.ranking",
       "visible": "public",
-      "y": "y/src/shatterbelt/game.y:1636",
+      "y": "y/src/shatterbelt/game.y:1734",
       "rust": "shatterbelt_example::game::ranking",
       "members": [
         "placed",
@@ -190,7 +194,7 @@
       "facet": "session",
       "path": "game.session",
       "visible": "public",
-      "y": "y/src/shatterbelt/game.y:1717",
+      "y": "y/src/shatterbelt/game.y:1815",
       "rust": "shatterbelt_example::game::session",
       "members": [
         "play",
@@ -216,7 +220,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:216"
+      "y": "y/src/shatterbelt/game.y:218"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_blink_bar",
@@ -224,7 +228,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:232"
+      "y": "y/src/shatterbelt/game.y:234"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_rocks",
@@ -232,7 +236,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:246"
+      "y": "y/src/shatterbelt/game.y:248"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_shots",
@@ -240,7 +244,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:259"
+      "y": "y/src/shatterbelt/game.y:261"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_ship_if_shown",
@@ -248,7 +252,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:272"
+      "y": "y/src/shatterbelt/game.y:274"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_rock",
@@ -256,7 +260,15 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:286"
+      "y": "y/src/shatterbelt/game.y:288"
+    },
+    {
+      "subject": "shatterbelt_example::game::drawing::draw_crack",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/shatterbelt/game.y:316"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_ship",
@@ -264,7 +276,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:306"
+      "y": "y/src/shatterbelt/game.y:332"
     },
     {
       "subject": "shatterbelt_example::game::drawing::edge",
@@ -272,7 +284,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:325"
+      "y": "y/src/shatterbelt/game.y:351"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_title",
@@ -280,7 +292,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:350"
+      "y": "y/src/shatterbelt/game.y:376"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_standing",
@@ -288,7 +300,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:368"
+      "y": "y/src/shatterbelt/game.y:394"
     },
     {
       "subject": "shatterbelt_example::game::drawing::draw_best",
@@ -296,7 +308,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/shatterbelt/game.y:385"
+      "y": "y/src/shatterbelt/game.y:411"
     },
     {
       "subject": "shatterbelt_example::game::flight::launch",
@@ -305,7 +317,7 @@
         "random as random"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1518"
+      "y": "y/src/shatterbelt/game.y:1616"
     },
     {
       "subject": "shatterbelt_example::game::flight::fly",
@@ -314,7 +326,7 @@
         "cockpit as cockpit"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1535"
+      "y": "y/src/shatterbelt/game.y:1633"
     },
     {
       "subject": "shatterbelt_example::game::scores::show_best",
@@ -323,7 +335,7 @@
         "store as store"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1604"
+      "y": "y/src/shatterbelt/game.y:1702"
     },
     {
       "subject": "shatterbelt_example::game::scores::keep_score",
@@ -332,7 +344,7 @@
         "store as store"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1624"
+      "y": "y/src/shatterbelt/game.y:1722"
     },
     {
       "subject": "shatterbelt_example::game::session::play",
@@ -343,7 +355,7 @@
         "random as random"
       ],
       "lowered": "as the last four parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1726"
+      "y": "y/src/shatterbelt/game.y:1824"
     },
     {
       "subject": "shatterbelt_example::game::session::one_round",
@@ -354,7 +366,7 @@
         "random as random"
       ],
       "lowered": "as the last four parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1743"
+      "y": "y/src/shatterbelt/game.y:1841"
     },
     {
       "subject": "shatterbelt_example::game::session::best_or_nothing",
@@ -363,7 +375,7 @@
         "store as store"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1760"
+      "y": "y/src/shatterbelt/game.y:1858"
     },
     {
       "subject": "shatterbelt_example::game::session::one_game",
@@ -374,7 +386,7 @@
         "random as random"
       ],
       "lowered": "as the last four parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1778"
+      "y": "y/src/shatterbelt/game.y:1876"
     },
     {
       "subject": "shatterbelt_example::game::session::afterwards",
@@ -384,7 +396,7 @@
         "store as store"
       ],
       "lowered": "as the last three parameters, in order",
-      "y": "y/src/shatterbelt/game.y:1803"
+      "y": "y/src/shatterbelt/game.y:1901"
     },
     {
       "subject": "shatterbelt_example::main",
@@ -402,88 +414,88 @@
       "point": "window.next_frame()",
       "because": "the window capability may suspend (Y § 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/shatterbelt/game.y:88",
-      "bare": "bare/src/game.brs:93"
+      "y": "y/src/shatterbelt/game.y:90",
+      "bare": "bare/src/game.brs:97"
     },
     {
       "subject": "shatterbelt_example::game::devices::Cockpit::title",
       "point": "window.next_frame()",
       "because": "the window capability may suspend (Y § 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/shatterbelt/game.y:117",
-      "bare": "bare/src/game.brs:119"
+      "y": "y/src/shatterbelt/game.y:119",
+      "bare": "bare/src/game.brs:123"
     },
     {
       "subject": "shatterbelt_example::game::devices::Cockpit::after",
       "point": "window.next_frame()",
       "because": "the window capability may suspend (Y § 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/shatterbelt/game.y:142",
-      "bare": "bare/src/game.brs:144"
+      "y": "y/src/shatterbelt/game.y:144",
+      "bare": "bare/src/game.brs:148"
     },
     {
       "subject": "shatterbelt_example::game::flight::fly",
       "point": "cockpit.show(",
       "because": "the cockpit capability may suspend (Y § 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/shatterbelt/game.y:1544",
-      "bare": "bare/src/game.brs:1337"
+      "y": "y/src/shatterbelt/game.y:1642",
+      "bare": "bare/src/game.brs:1433"
     },
     {
       "subject": "shatterbelt_example::game::session::play",
       "point": "one_round()",
       "because": "one_round may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/shatterbelt/game.y:1730",
-      "bare": "bare/src/game.brs:1532"
+      "y": "y/src/shatterbelt/game.y:1828",
+      "bare": "bare/src/game.brs:1628"
     },
     {
       "subject": "shatterbelt_example::game::session::one_round",
       "point": "cockpit.title(",
       "because": "the cockpit capability may suspend (Y § 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/shatterbelt/game.y:1746",
-      "bare": "bare/src/game.brs:1542"
+      "y": "y/src/shatterbelt/game.y:1844",
+      "bare": "bare/src/game.brs:1638"
     },
     {
       "subject": "shatterbelt_example::game::session::one_round",
       "point": "one_game()",
       "because": "one_game may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/shatterbelt/game.y:1747",
-      "bare": "bare/src/game.brs:1543"
+      "y": "y/src/shatterbelt/game.y:1845",
+      "bare": "bare/src/game.brs:1639"
     },
     {
       "subject": "shatterbelt_example::game::session::one_game",
       "point": "fly(",
       "because": "fly may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/shatterbelt/game.y:1784",
-      "bare": "bare/src/game.brs:1571"
+      "y": "y/src/shatterbelt/game.y:1882",
+      "bare": "bare/src/game.brs:1667"
     },
     {
       "subject": "shatterbelt_example::game::session::one_game",
       "point": "afterwards(",
       "because": "afterwards may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/shatterbelt/game.y:1786",
-      "bare": "bare/src/game.brs:1573"
+      "y": "y/src/shatterbelt/game.y:1884",
+      "bare": "bare/src/game.brs:1669"
     },
     {
       "subject": "shatterbelt_example::game::session::afterwards",
       "point": "cockpit.after(",
       "because": "the cockpit capability may suspend (Y § 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/shatterbelt/game.y:1806",
-      "bare": "bare/src/game.brs:1590"
+      "y": "y/src/shatterbelt/game.y:1904",
+      "bare": "bare/src/game.brs:1686"
     },
     {
       "subject": "shatterbelt_example::game::session::afterwards",
       "point": "cockpit.after(",
       "because": "the cockpit capability may suspend (Y § 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/shatterbelt/game.y:1808",
-      "bare": "bare/src/game.brs:1591"
+      "y": "y/src/shatterbelt/game.y:1906",
+      "bare": "bare/src/game.brs:1687"
     },
     {
       "subject": "shatterbelt_example::main",
@@ -499,14 +511,14 @@
     {
       "what": "game.rocks",
       "why": "`game.rocks` is replaced while `rocks` is read",
-      "y": "y/src/shatterbelt/game.y:984",
-      "bare": "bare/src/game.brs:852"
+      "y": "y/src/shatterbelt/game.y:1027",
+      "bare": "bare/src/game.brs:894"
     },
     {
       "what": "game.rocks",
       "why": "`game.rocks` is replaced while `rocks` is read",
-      "y": "y/src/shatterbelt/game.y:1210",
-      "bare": "bare/src/game.brs:1047"
+      "y": "y/src/shatterbelt/game.y:1287",
+      "bare": "bare/src/game.brs:1120"
     }
   ],
   "decisions": {
@@ -516,13 +528,13 @@
         "branches": [
           {
             "name": "ready",
-            "y": "y/src/shatterbelt/game.y:233",
-            "bare": "bare/src/game.brs:224"
+            "y": "y/src/shatterbelt/game.y:235",
+            "bare": "bare/src/game.brs:228"
           },
           {
             "name": "charging",
-            "y": "y/src/shatterbelt/game.y:235",
-            "bare": "bare/src/game.brs:226"
+            "y": "y/src/shatterbelt/game.y:237",
+            "bare": "bare/src/game.brs:230"
           }
         ]
       }
@@ -533,13 +545,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:247",
-            "bare": "bare/src/game.brs:235"
+            "y": "y/src/shatterbelt/game.y:249",
+            "bare": "bare/src/game.brs:239"
           },
           {
             "name": "no_rock",
-            "y": "y/src/shatterbelt/game.y:249",
-            "bare": "bare/src/game.brs:235"
+            "y": "y/src/shatterbelt/game.y:251",
+            "bare": "bare/src/game.brs:239"
           }
         ]
       }
@@ -550,13 +562,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:260",
-            "bare": "bare/src/game.brs:245"
+            "y": "y/src/shatterbelt/game.y:262",
+            "bare": "bare/src/game.brs:249"
           },
           {
             "name": "no_shots",
-            "y": "y/src/shatterbelt/game.y:262",
-            "bare": "bare/src/game.brs:245"
+            "y": "y/src/shatterbelt/game.y:264",
+            "bare": "bare/src/game.brs:249"
           }
         ]
       }
@@ -567,13 +579,13 @@
         "branches": [
           {
             "name": "aboard",
-            "y": "y/src/shatterbelt/game.y:273",
-            "bare": "bare/src/game.brs:257"
+            "y": "y/src/shatterbelt/game.y:275",
+            "bare": "bare/src/game.brs:261"
           },
           {
             "name": "unseen",
-            "y": "y/src/shatterbelt/game.y:275",
-            "bare": "bare/src/game.brs:259"
+            "y": "y/src/shatterbelt/game.y:277",
+            "bare": "bare/src/game.brs:263"
           }
         ]
       }
@@ -584,13 +596,45 @@
         "branches": [
           {
             "name": "blue",
-            "y": "y/src/shatterbelt/game.y:291",
-            "bare": "bare/src/game.brs:274"
+            "y": "y/src/shatterbelt/game.y:293",
+            "bare": "bare/src/game.brs:278"
+          },
+          {
+            "name": "not_blue",
+            "y": "y/src/shatterbelt/game.y:296",
+            "bare": "bare/src/game.brs:281"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "rust",
+            "y": "y/src/shatterbelt/game.y:297",
+            "bare": "bare/src/game.brs:282"
           },
           {
             "name": "grey",
-            "y": "y/src/shatterbelt/game.y:294",
-            "bare": "bare/src/game.brs:277"
+            "y": "y/src/shatterbelt/game.y:301",
+            "bare": "bare/src/game.brs:286"
+          }
+        ]
+      }
+    ],
+    "game.draw_crack": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "whole",
+            "y": "y/src/shatterbelt/game.y:319",
+            "bare": "bare/src/game.brs:302"
+          },
+          {
+            "name": "cracked",
+            "y": "y/src/shatterbelt/game.y:321",
+            "bare": "bare/src/game.brs:303"
           }
         ]
       }
@@ -601,13 +645,13 @@
         "branches": [
           {
             "name": "guarded",
-            "y": "y/src/shatterbelt/game.y:337",
-            "bare": "bare/src/game.brs:322"
+            "y": "y/src/shatterbelt/game.y:363",
+            "bare": "bare/src/game.brs:347"
           },
           {
             "name": "unguarded",
-            "y": "y/src/shatterbelt/game.y:339",
-            "bare": "bare/src/game.brs:326"
+            "y": "y/src/shatterbelt/game.y:365",
+            "bare": "bare/src/game.brs:351"
           }
         ]
       }
@@ -618,13 +662,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:388",
-            "bare": "bare/src/game.brs:366"
+            "y": "y/src/shatterbelt/game.y:414",
+            "bare": "bare/src/game.brs:391"
           },
           {
             "name": "none_kept",
-            "y": "y/src/shatterbelt/game.y:391",
-            "bare": "bare/src/game.brs:366"
+            "y": "y/src/shatterbelt/game.y:417",
+            "bare": "bare/src/game.brs:391"
           }
         ]
       }
@@ -635,13 +679,13 @@
         "branches": [
           {
             "name": "won",
-            "y": "y/src/shatterbelt/game.y:403",
-            "bare": "bare/src/game.brs:378"
+            "y": "y/src/shatterbelt/game.y:429",
+            "bare": "bare/src/game.brs:403"
           },
           {
             "name": "others",
-            "y": "y/src/shatterbelt/game.y:405",
-            "bare": "bare/src/game.brs:380"
+            "y": "y/src/shatterbelt/game.y:431",
+            "bare": "bare/src/game.brs:405"
           }
         ]
       }
@@ -652,13 +696,13 @@
         "branches": [
           {
             "name": "aboard",
-            "y": "y/src/shatterbelt/game.y:751",
-            "bare": "bare/src/game.brs:667"
+            "y": "y/src/shatterbelt/game.y:794",
+            "bare": "bare/src/game.brs:709"
           },
           {
             "name": "waiting",
-            "y": "y/src/shatterbelt/game.y:753",
-            "bare": "bare/src/game.brs:669"
+            "y": "y/src/shatterbelt/game.y:796",
+            "bare": "bare/src/game.brs:711"
           }
         ]
       }
@@ -669,13 +713,13 @@
         "branches": [
           {
             "name": "left",
-            "y": "y/src/shatterbelt/game.y:785",
-            "bare": "bare/src/game.brs:691"
+            "y": "y/src/shatterbelt/game.y:828",
+            "bare": "bare/src/game.brs:733"
           },
           {
             "name": "straight",
-            "y": "y/src/shatterbelt/game.y:789",
-            "bare": "bare/src/game.brs:695"
+            "y": "y/src/shatterbelt/game.y:832",
+            "bare": "bare/src/game.brs:737"
           }
         ]
       }
@@ -686,13 +730,13 @@
         "branches": [
           {
             "name": "right",
-            "y": "y/src/shatterbelt/game.y:802",
-            "bare": "bare/src/game.brs:706"
+            "y": "y/src/shatterbelt/game.y:845",
+            "bare": "bare/src/game.brs:748"
           },
           {
             "name": "straight",
-            "y": "y/src/shatterbelt/game.y:806",
-            "bare": "bare/src/game.brs:710"
+            "y": "y/src/shatterbelt/game.y:849",
+            "bare": "bare/src/game.brs:752"
           }
         ]
       }
@@ -703,13 +747,13 @@
         "branches": [
           {
             "name": "pushing",
-            "y": "y/src/shatterbelt/game.y:820",
-            "bare": "bare/src/game.brs:722"
+            "y": "y/src/shatterbelt/game.y:863",
+            "bare": "bare/src/game.brs:764"
           },
           {
             "name": "coasting",
-            "y": "y/src/shatterbelt/game.y:822",
-            "bare": "bare/src/game.brs:724"
+            "y": "y/src/shatterbelt/game.y:865",
+            "bare": "bare/src/game.brs:766"
           }
         ]
       }
@@ -720,13 +764,13 @@
         "branches": [
           {
             "name": "too_fast",
-            "y": "y/src/shatterbelt/game.y:836",
-            "bare": "bare/src/game.brs:735"
+            "y": "y/src/shatterbelt/game.y:879",
+            "bare": "bare/src/game.brs:777"
           },
           {
             "name": "within",
-            "y": "y/src/shatterbelt/game.y:838",
-            "bare": "bare/src/game.brs:737"
+            "y": "y/src/shatterbelt/game.y:881",
+            "bare": "bare/src/game.brs:779"
           }
         ]
       }
@@ -737,13 +781,13 @@
         "branches": [
           {
             "name": "shooting",
-            "y": "y/src/shatterbelt/game.y:849",
-            "bare": "bare/src/game.brs:747"
+            "y": "y/src/shatterbelt/game.y:892",
+            "bare": "bare/src/game.brs:789"
           },
           {
             "name": "holding_fire",
-            "y": "y/src/shatterbelt/game.y:852",
-            "bare": "bare/src/game.brs:751"
+            "y": "y/src/shatterbelt/game.y:895",
+            "bare": "bare/src/game.brs:793"
           }
         ]
       }
@@ -754,13 +798,13 @@
         "branches": [
           {
             "name": "blinking",
-            "y": "y/src/shatterbelt/game.y:865",
-            "bare": "bare/src/game.brs:763"
+            "y": "y/src/shatterbelt/game.y:908",
+            "bare": "bare/src/game.brs:805"
           },
           {
             "name": "recharging",
-            "y": "y/src/shatterbelt/game.y:868",
-            "bare": "bare/src/game.brs:766"
+            "y": "y/src/shatterbelt/game.y:911",
+            "bare": "bare/src/game.brs:808"
           }
         ]
       }
@@ -771,13 +815,13 @@
         "branches": [
           {
             "name": "holding",
-            "y": "y/src/shatterbelt/game.y:910",
-            "bare": "bare/src/game.brs:795"
+            "y": "y/src/shatterbelt/game.y:953",
+            "bare": "bare/src/game.brs:837"
           },
           {
             "name": "pressed",
-            "y": "y/src/shatterbelt/game.y:912",
-            "bare": "bare/src/game.brs:797"
+            "y": "y/src/shatterbelt/game.y:955",
+            "bare": "bare/src/game.brs:839"
           }
         ]
       }
@@ -788,13 +832,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:951",
-            "bare": "bare/src/game.brs:824"
+            "y": "y/src/shatterbelt/game.y:994",
+            "bare": "bare/src/game.brs:866"
           },
           {
             "name": "no_shots",
-            "y": "y/src/shatterbelt/game.y:958",
-            "bare": "bare/src/game.brs:824"
+            "y": "y/src/shatterbelt/game.y:1001",
+            "bare": "bare/src/game.brs:866"
           }
         ]
       },
@@ -803,13 +847,13 @@
         "branches": [
           {
             "name": "spent",
-            "y": "y/src/shatterbelt/game.y:954",
-            "bare": "bare/src/game.brs:827"
+            "y": "y/src/shatterbelt/game.y:997",
+            "bare": "bare/src/game.brs:869"
           },
           {
             "name": "lasting",
-            "y": "y/src/shatterbelt/game.y:956",
-            "bare": "bare/src/game.brs:829"
+            "y": "y/src/shatterbelt/game.y:999",
+            "bare": "bare/src/game.brs:871"
           }
         ]
       }
@@ -820,13 +864,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:972",
-            "bare": "bare/src/game.brs:842"
+            "y": "y/src/shatterbelt/game.y:1015",
+            "bare": "bare/src/game.brs:884"
           },
           {
             "name": "no_rock",
-            "y": "y/src/shatterbelt/game.y:974",
-            "bare": "bare/src/game.brs:842"
+            "y": "y/src/shatterbelt/game.y:1017",
+            "bare": "bare/src/game.brs:884"
           }
         ]
       }
@@ -837,13 +881,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:987",
-            "bare": "bare/src/game.brs:854"
+            "y": "y/src/shatterbelt/game.y:1030",
+            "bare": "bare/src/game.brs:896"
           },
           {
             "name": "no_rock",
-            "y": "y/src/shatterbelt/game.y:993",
-            "bare": "bare/src/game.brs:854"
+            "y": "y/src/shatterbelt/game.y:1036",
+            "bare": "bare/src/game.brs:896"
           }
         ]
       },
@@ -852,13 +896,30 @@
         "branches": [
           {
             "name": "struck",
-            "y": "y/src/shatterbelt/game.y:988",
-            "bare": "bare/src/game.brs:855"
+            "y": "y/src/shatterbelt/game.y:1031",
+            "bare": "bare/src/game.brs:897"
           },
           {
             "name": "missed",
-            "y": "y/src/shatterbelt/game.y:991",
-            "bare": "bare/src/game.brs:858"
+            "y": "y/src/shatterbelt/game.y:1034",
+            "bare": "bare/src/game.brs:900"
+          }
+        ]
+      }
+    ],
+    "game.hit": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "broken",
+            "y": "y/src/shatterbelt/game.y:1048",
+            "bare": "bare/src/game.brs:912"
+          },
+          {
+            "name": "dented",
+            "y": "y/src/shatterbelt/game.y:1050",
+            "bare": "bare/src/game.brs:914"
           }
         ]
       }
@@ -869,13 +930,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:1005",
-            "bare": "bare/src/game.brs:870"
+            "y": "y/src/shatterbelt/game.y:1065",
+            "bare": "bare/src/game.brs:927"
           },
           {
             "name": "no_shots",
-            "y": "y/src/shatterbelt/game.y:1010",
-            "bare": "bare/src/game.brs:870"
+            "y": "y/src/shatterbelt/game.y:1070",
+            "bare": "bare/src/game.brs:927"
           }
         ]
       },
@@ -884,13 +945,13 @@
         "branches": [
           {
             "name": "hit",
-            "y": "y/src/shatterbelt/game.y:1006",
-            "bare": "bare/src/game.brs:872"
+            "y": "y/src/shatterbelt/game.y:1066",
+            "bare": "bare/src/game.brs:929"
           },
           {
             "name": "passed",
-            "y": "y/src/shatterbelt/game.y:1008",
-            "bare": "bare/src/game.brs:874"
+            "y": "y/src/shatterbelt/game.y:1068",
+            "bare": "bare/src/game.brs:931"
           }
         ]
       }
@@ -901,13 +962,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:1025",
-            "bare": "bare/src/game.brs:888"
+            "y": "y/src/shatterbelt/game.y:1085",
+            "bare": "bare/src/game.brs:945"
           },
           {
             "name": "no_shots",
-            "y": "y/src/shatterbelt/game.y:1030",
-            "bare": "bare/src/game.brs:888"
+            "y": "y/src/shatterbelt/game.y:1090",
+            "bare": "bare/src/game.brs:945"
           }
         ]
       },
@@ -916,13 +977,13 @@
         "branches": [
           {
             "name": "hit",
-            "y": "y/src/shatterbelt/game.y:1026",
-            "bare": "bare/src/game.brs:890"
+            "y": "y/src/shatterbelt/game.y:1086",
+            "bare": "bare/src/game.brs:947"
           },
           {
             "name": "passed",
-            "y": "y/src/shatterbelt/game.y:1028",
-            "bare": "bare/src/game.brs:892"
+            "y": "y/src/shatterbelt/game.y:1088",
+            "bare": "bare/src/game.brs:949"
           }
         ]
       }
@@ -933,13 +994,13 @@
         "branches": [
           {
             "name": "going_on",
-            "y": "y/src/shatterbelt/game.y:1068",
-            "bare": "bare/src/game.brs:926"
+            "y": "y/src/shatterbelt/game.y:1128",
+            "bare": "bare/src/game.brs:983"
           },
           {
             "name": "ended",
-            "y": "y/src/shatterbelt/game.y:1070",
-            "bare": "bare/src/game.brs:928"
+            "y": "y/src/shatterbelt/game.y:1130",
+            "bare": "bare/src/game.brs:985"
           }
         ]
       }
@@ -950,13 +1011,13 @@
         "branches": [
           {
             "name": "fourth",
-            "y": "y/src/shatterbelt/game.y:1084",
-            "bare": "bare/src/game.brs:940"
+            "y": "y/src/shatterbelt/game.y:1144",
+            "bare": "bare/src/game.brs:997"
           },
           {
             "name": "below_fourth",
-            "y": "y/src/shatterbelt/game.y:1086",
-            "bare": "bare/src/game.brs:942"
+            "y": "y/src/shatterbelt/game.y:1146",
+            "bare": "bare/src/game.brs:999"
           }
         ]
       },
@@ -965,13 +1026,13 @@
         "branches": [
           {
             "name": "third",
-            "y": "y/src/shatterbelt/game.y:1087",
-            "bare": "bare/src/game.brs:943"
+            "y": "y/src/shatterbelt/game.y:1147",
+            "bare": "bare/src/game.brs:1000"
           },
           {
             "name": "below_third",
-            "y": "y/src/shatterbelt/game.y:1089",
-            "bare": "bare/src/game.brs:945"
+            "y": "y/src/shatterbelt/game.y:1149",
+            "bare": "bare/src/game.brs:1002"
           }
         ]
       },
@@ -980,13 +1041,13 @@
         "branches": [
           {
             "name": "second",
-            "y": "y/src/shatterbelt/game.y:1090",
-            "bare": "bare/src/game.brs:946"
+            "y": "y/src/shatterbelt/game.y:1150",
+            "bare": "bare/src/game.brs:1003"
           },
           {
             "name": "first",
-            "y": "y/src/shatterbelt/game.y:1092",
-            "bare": "bare/src/game.brs:948"
+            "y": "y/src/shatterbelt/game.y:1152",
+            "bare": "bare/src/game.brs:1005"
           }
         ]
       }
@@ -995,22 +1056,22 @@
       {
         "kind": "conditional",
         "label": "broken",
-        "y": "y/src/shatterbelt/game.y:1105",
+        "y": "y/src/shatterbelt/game.y:1165",
         "branches": [
           {
             "name": "broken.large",
-            "y": "y/src/shatterbelt/game.y:1106",
-            "bare": "bare/src/game.brs:962"
+            "y": "y/src/shatterbelt/game.y:1166",
+            "bare": "bare/src/game.brs:1019"
           },
           {
             "name": "broken.medium",
-            "y": "y/src/shatterbelt/game.y:1108",
-            "bare": "bare/src/game.brs:963"
+            "y": "y/src/shatterbelt/game.y:1168",
+            "bare": "bare/src/game.brs:1020"
           },
           {
             "name": "broken.small",
-            "y": "y/src/shatterbelt/game.y:1110",
-            "bare": "bare/src/game.brs:964"
+            "y": "y/src/shatterbelt/game.y:1170",
+            "bare": "bare/src/game.brs:1021"
           }
         ]
       }
@@ -1021,13 +1082,13 @@
         "branches": [
           {
             "name": "three",
-            "y": "y/src/shatterbelt/game.y:1127",
-            "bare": "bare/src/game.brs:977"
+            "y": "y/src/shatterbelt/game.y:1187",
+            "bare": "bare/src/game.brs:1034"
           },
           {
             "name": "two",
-            "y": "y/src/shatterbelt/game.y:1129",
-            "bare": "bare/src/game.brs:979"
+            "y": "y/src/shatterbelt/game.y:1189",
+            "bare": "bare/src/game.brs:1036"
           }
         ]
       }
@@ -1038,13 +1099,45 @@
         "branches": [
           {
             "name": "crystal",
-            "y": "y/src/shatterbelt/game.y:1141",
-            "bare": "bare/src/game.brs:989"
+            "y": "y/src/shatterbelt/game.y:1201",
+            "bare": "bare/src/game.brs:1046"
+          },
+          {
+            "name": "not_crystal",
+            "y": "y/src/shatterbelt/game.y:1203",
+            "bare": "bare/src/game.brs:1048"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "iron",
+            "y": "y/src/shatterbelt/game.y:1204",
+            "bare": "bare/src/game.brs:1049"
           },
           {
             "name": "stone",
-            "y": "y/src/shatterbelt/game.y:1143",
-            "bare": "bare/src/game.brs:991"
+            "y": "y/src/shatterbelt/game.y:1206",
+            "bare": "bare/src/game.brs:1051"
+          }
+        ]
+      }
+    ],
+    "game.hits_for": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "iron",
+            "y": "y/src/shatterbelt/game.y:1218",
+            "bare": "bare/src/game.brs:1062"
+          },
+          {
+            "name": "brittle",
+            "y": "y/src/shatterbelt/game.y:1220",
+            "bare": "bare/src/game.brs:1064"
           }
         ]
       }
@@ -1053,22 +1146,22 @@
       {
         "kind": "conditional",
         "label": "sized",
-        "y": "y/src/shatterbelt/game.y:1170",
+        "y": "y/src/shatterbelt/game.y:1247",
         "branches": [
           {
             "name": "sized.large",
-            "y": "y/src/shatterbelt/game.y:1171",
-            "bare": "bare/src/game.brs:1016"
+            "y": "y/src/shatterbelt/game.y:1248",
+            "bare": "bare/src/game.brs:1089"
           },
           {
             "name": "sized.medium",
-            "y": "y/src/shatterbelt/game.y:1173",
-            "bare": "bare/src/game.brs:1017"
+            "y": "y/src/shatterbelt/game.y:1250",
+            "bare": "bare/src/game.brs:1090"
           },
           {
             "name": "sized.small",
-            "y": "y/src/shatterbelt/game.y:1175",
-            "bare": "bare/src/game.brs:1018"
+            "y": "y/src/shatterbelt/game.y:1252",
+            "bare": "bare/src/game.brs:1091"
           }
         ]
       }
@@ -1079,13 +1172,13 @@
         "branches": [
           {
             "name": "earned",
-            "y": "y/src/shatterbelt/game.y:1185",
-            "bare": "bare/src/game.brs:1026"
+            "y": "y/src/shatterbelt/game.y:1262",
+            "bare": "bare/src/game.brs:1099"
           },
           {
             "name": "not_yet",
-            "y": "y/src/shatterbelt/game.y:1188",
-            "bare": "bare/src/game.brs:1029"
+            "y": "y/src/shatterbelt/game.y:1265",
+            "bare": "bare/src/game.brs:1102"
           }
         ]
       }
@@ -1096,13 +1189,13 @@
         "branches": [
           {
             "name": "exposed",
-            "y": "y/src/shatterbelt/game.y:1198",
-            "bare": "bare/src/game.brs:1037"
+            "y": "y/src/shatterbelt/game.y:1275",
+            "bare": "bare/src/game.brs:1110"
           },
           {
             "name": "safe",
-            "y": "y/src/shatterbelt/game.y:1200",
-            "bare": "bare/src/game.brs:1039"
+            "y": "y/src/shatterbelt/game.y:1277",
+            "bare": "bare/src/game.brs:1112"
           }
         ]
       }
@@ -1113,13 +1206,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:1213",
-            "bare": "bare/src/game.brs:1049"
+            "y": "y/src/shatterbelt/game.y:1290",
+            "bare": "bare/src/game.brs:1122"
           },
           {
             "name": "no_rock",
-            "y": "y/src/shatterbelt/game.y:1219",
-            "bare": "bare/src/game.brs:1049"
+            "y": "y/src/shatterbelt/game.y:1296",
+            "bare": "bare/src/game.brs:1122"
           }
         ]
       },
@@ -1128,13 +1221,13 @@
         "branches": [
           {
             "name": "rammed",
-            "y": "y/src/shatterbelt/game.y:1214",
-            "bare": "bare/src/game.brs:1050"
+            "y": "y/src/shatterbelt/game.y:1291",
+            "bare": "bare/src/game.brs:1123"
           },
           {
             "name": "clear",
-            "y": "y/src/shatterbelt/game.y:1217",
-            "bare": "bare/src/game.brs:1053"
+            "y": "y/src/shatterbelt/game.y:1294",
+            "bare": "bare/src/game.brs:1126"
           }
         ]
       }
@@ -1145,13 +1238,13 @@
         "branches": [
           {
             "name": "spare_left",
-            "y": "y/src/shatterbelt/game.y:1232",
-            "bare": "bare/src/game.brs:1066"
+            "y": "y/src/shatterbelt/game.y:1309",
+            "bare": "bare/src/game.brs:1139"
           },
           {
             "name": "last",
-            "y": "y/src/shatterbelt/game.y:1236",
-            "bare": "bare/src/game.brs:1070"
+            "y": "y/src/shatterbelt/game.y:1313",
+            "bare": "bare/src/game.brs:1143"
           }
         ]
       }
@@ -1162,13 +1255,13 @@
         "branches": [
           {
             "name": "returning",
-            "y": "y/src/shatterbelt/game.y:1246",
-            "bare": "bare/src/game.brs:1079"
+            "y": "y/src/shatterbelt/game.y:1323",
+            "bare": "bare/src/game.brs:1152"
           },
           {
             "name": "in_the_field",
-            "y": "y/src/shatterbelt/game.y:1255",
-            "bare": "bare/src/game.brs:1088"
+            "y": "y/src/shatterbelt/game.y:1332",
+            "bare": "bare/src/game.brs:1161"
           }
         ]
       },
@@ -1177,13 +1270,13 @@
         "branches": [
           {
             "name": "due",
-            "y": "y/src/shatterbelt/game.y:1249",
-            "bare": "bare/src/game.brs:1082"
+            "y": "y/src/shatterbelt/game.y:1326",
+            "bare": "bare/src/game.brs:1155"
           },
           {
             "name": "not_yet",
-            "y": "y/src/shatterbelt/game.y:1253",
-            "bare": "bare/src/game.brs:1086"
+            "y": "y/src/shatterbelt/game.y:1330",
+            "bare": "bare/src/game.brs:1159"
           }
         ]
       }
@@ -1194,13 +1287,13 @@
         "branches": [
           {
             "name": "cleared",
-            "y": "y/src/shatterbelt/game.y:1265",
-            "bare": "bare/src/game.brs:1096"
+            "y": "y/src/shatterbelt/game.y:1342",
+            "bare": "bare/src/game.brs:1169"
           },
           {
             "name": "rock_left",
-            "y": "y/src/shatterbelt/game.y:1268",
-            "bare": "bare/src/game.brs:1099"
+            "y": "y/src/shatterbelt/game.y:1345",
+            "bare": "bare/src/game.brs:1172"
           }
         ]
       }
@@ -1211,13 +1304,13 @@
         "branches": [
           {
             "name": "coming",
-            "y": "y/src/shatterbelt/game.y:1278",
-            "bare": "bare/src/game.brs:1107"
+            "y": "y/src/shatterbelt/game.y:1355",
+            "bare": "bare/src/game.brs:1180"
           },
           {
             "name": "none_coming",
-            "y": "y/src/shatterbelt/game.y:1288",
-            "bare": "bare/src/game.brs:1117"
+            "y": "y/src/shatterbelt/game.y:1365",
+            "bare": "bare/src/game.brs:1190"
           }
         ]
       },
@@ -1226,13 +1319,13 @@
         "branches": [
           {
             "name": "due",
-            "y": "y/src/shatterbelt/game.y:1281",
-            "bare": "bare/src/game.brs:1110"
+            "y": "y/src/shatterbelt/game.y:1358",
+            "bare": "bare/src/game.brs:1183"
           },
           {
             "name": "not_yet",
-            "y": "y/src/shatterbelt/game.y:1286",
-            "bare": "bare/src/game.brs:1115"
+            "y": "y/src/shatterbelt/game.y:1363",
+            "bare": "bare/src/game.brs:1188"
           }
         ]
       }
@@ -1243,13 +1336,13 @@
         "branches": [
           {
             "name": "each",
-            "y": "y/src/shatterbelt/game.y:1314",
-            "bare": "bare/src/game.brs:1136"
+            "y": "y/src/shatterbelt/game.y:1391",
+            "bare": "bare/src/game.brs:1209"
           },
           {
             "name": "none",
-            "y": "y/src/shatterbelt/game.y:1318",
-            "bare": "bare/src/game.brs:1136"
+            "y": "y/src/shatterbelt/game.y:1395",
+            "bare": "bare/src/game.brs:1209"
           }
         ]
       }
@@ -1259,14 +1352,46 @@
         "kind": "if",
         "branches": [
           {
+            "name": "ferrous",
+            "y": "y/src/shatterbelt/game.y:1409",
+            "bare": "bare/src/game.brs:1224"
+          },
+          {
+            "name": "not_ferrous",
+            "y": "y/src/shatterbelt/game.y:1411",
+            "bare": "bare/src/game.brs:1226"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
             "name": "crystal",
-            "y": "y/src/shatterbelt/game.y:1330",
-            "bare": "bare/src/game.brs:1149"
+            "y": "y/src/shatterbelt/game.y:1412",
+            "bare": "bare/src/game.brs:1227"
           },
           {
             "name": "stone",
-            "y": "y/src/shatterbelt/game.y:1332",
-            "bare": "bare/src/game.brs:1151"
+            "y": "y/src/shatterbelt/game.y:1414",
+            "bare": "bare/src/game.brs:1229"
+          }
+        ]
+      }
+    ],
+    "game.iron_share": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "early",
+            "y": "y/src/shatterbelt/game.y:1427",
+            "bare": "bare/src/game.brs:1241"
+          },
+          {
+            "name": "ferrous",
+            "y": "y/src/shatterbelt/game.y:1429",
+            "bare": "bare/src/game.brs:1244"
           }
         ]
       }
@@ -1277,13 +1402,13 @@
         "branches": [
           {
             "name": "top",
-            "y": "y/src/shatterbelt/game.y:1346",
-            "bare": "bare/src/game.brs:1163"
+            "y": "y/src/shatterbelt/game.y:1444",
+            "bare": "bare/src/game.brs:1259"
           },
           {
             "name": "left",
-            "y": "y/src/shatterbelt/game.y:1348",
-            "bare": "bare/src/game.brs:1166"
+            "y": "y/src/shatterbelt/game.y:1446",
+            "bare": "bare/src/game.brs:1262"
           }
         ]
       }
@@ -1294,13 +1419,13 @@
         "branches": [
           {
             "name": "too_close",
-            "y": "y/src/shatterbelt/game.y:1362",
-            "bare": "bare/src/game.brs:1179"
+            "y": "y/src/shatterbelt/game.y:1460",
+            "bare": "bare/src/game.brs:1275"
           },
           {
             "name": "far_enough",
-            "y": "y/src/shatterbelt/game.y:1364",
-            "bare": "bare/src/game.brs:1183"
+            "y": "y/src/shatterbelt/game.y:1462",
+            "bare": "bare/src/game.brs:1279"
           }
         ]
       }
@@ -1311,13 +1436,13 @@
         "branches": [
           {
             "name": "upward",
-            "y": "y/src/shatterbelt/game.y:1379",
-            "bare": "bare/src/game.brs:1199"
+            "y": "y/src/shatterbelt/game.y:1477",
+            "bare": "bare/src/game.brs:1295"
           },
           {
             "name": "downward",
-            "y": "y/src/shatterbelt/game.y:1381",
-            "bare": "bare/src/game.brs:1202"
+            "y": "y/src/shatterbelt/game.y:1479",
+            "bare": "bare/src/game.brs:1298"
           }
         ]
       }
@@ -1326,22 +1451,22 @@
       {
         "kind": "conditional",
         "label": "beyond",
-        "y": "y/src/shatterbelt/game.y:1418",
+        "y": "y/src/shatterbelt/game.y:1516",
         "branches": [
           {
             "name": "beyond.before",
-            "y": "y/src/shatterbelt/game.y:1419",
-            "bare": "bare/src/game.brs:1235"
+            "y": "y/src/shatterbelt/game.y:1517",
+            "bare": "bare/src/game.brs:1331"
           },
           {
             "name": "beyond.after",
-            "y": "y/src/shatterbelt/game.y:1421",
-            "bare": "bare/src/game.brs:1237"
+            "y": "y/src/shatterbelt/game.y:1519",
+            "bare": "bare/src/game.brs:1333"
           },
           {
             "name": "beyond.within",
-            "y": "y/src/shatterbelt/game.y:1423",
-            "bare": "bare/src/game.brs:1239"
+            "y": "y/src/shatterbelt/game.y:1521",
+            "bare": "bare/src/game.brs:1335"
           }
         ]
       }
@@ -1352,13 +1477,13 @@
         "branches": [
           {
             "name": "going",
-            "y": "y/src/shatterbelt/game.y:1538",
-            "bare": "bare/src/game.brs:1331"
+            "y": "y/src/shatterbelt/game.y:1636",
+            "bare": "bare/src/game.brs:1427"
           },
           {
             "name": "over_already",
-            "y": "y/src/shatterbelt/game.y:1545",
-            "bare": "bare/src/game.brs:1331"
+            "y": "y/src/shatterbelt/game.y:1643",
+            "bare": "bare/src/game.brs:1427"
           }
         ]
       },
@@ -1367,13 +1492,13 @@
         "branches": [
           {
             "name": "closed",
-            "y": "y/src/shatterbelt/game.y:1539",
-            "bare": "bare/src/game.brs:1332"
+            "y": "y/src/shatterbelt/game.y:1637",
+            "bare": "bare/src/game.brs:1428"
           },
           {
             "name": "open",
-            "y": "y/src/shatterbelt/game.y:1541",
-            "bare": "bare/src/game.brs:1334"
+            "y": "y/src/shatterbelt/game.y:1639",
+            "bare": "bare/src/game.brs:1430"
           }
         ]
       }
@@ -1384,13 +1509,13 @@
         "branches": [
           {
             "name": "due",
-            "y": "y/src/shatterbelt/game.y:1563",
-            "bare": "bare/src/game.brs:1353"
+            "y": "y/src/shatterbelt/game.y:1661",
+            "bare": "bare/src/game.brs:1449"
           },
           {
             "name": "not_due",
-            "y": "y/src/shatterbelt/game.y:1566",
-            "bare": "bare/src/game.brs:1353"
+            "y": "y/src/shatterbelt/game.y:1664",
+            "bare": "bare/src/game.brs:1449"
           }
         ]
       }
@@ -1401,13 +1526,13 @@
         "branches": [
           {
             "name": "improved",
-            "y": "y/src/shatterbelt/game.y:1628",
-            "bare": "bare/src/game.brs:1442"
+            "y": "y/src/shatterbelt/game.y:1726",
+            "bare": "bare/src/game.brs:1538"
           },
           {
             "name": "unchanged",
-            "y": "y/src/shatterbelt/game.y:1631",
-            "bare": "bare/src/game.brs:1445"
+            "y": "y/src/shatterbelt/game.y:1729",
+            "bare": "bare/src/game.brs:1541"
           }
         ]
       }
@@ -1418,13 +1543,13 @@
         "branches": [
           {
             "name": "kept",
-            "y": "y/src/shatterbelt/game.y:1649",
-            "bare": "bare/src/game.brs:1463"
+            "y": "y/src/shatterbelt/game.y:1747",
+            "bare": "bare/src/game.brs:1559"
           },
           {
             "name": "not_kept",
-            "y": "y/src/shatterbelt/game.y:1651",
-            "bare": "bare/src/game.brs:1465"
+            "y": "y/src/shatterbelt/game.y:1749",
+            "bare": "bare/src/game.brs:1561"
           }
         ]
       }
@@ -1435,13 +1560,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:1667",
-            "bare": "bare/src/game.brs:1478"
+            "y": "y/src/shatterbelt/game.y:1765",
+            "bare": "bare/src/game.brs:1574"
           },
           {
             "name": "none_kept",
-            "y": "y/src/shatterbelt/game.y:1672",
-            "bare": "bare/src/game.brs:1478"
+            "y": "y/src/shatterbelt/game.y:1770",
+            "bare": "bare/src/game.brs:1574"
           }
         ]
       },
@@ -1450,13 +1575,13 @@
         "branches": [
           {
             "name": "ahead",
-            "y": "y/src/shatterbelt/game.y:1668",
-            "bare": "bare/src/game.brs:1479"
+            "y": "y/src/shatterbelt/game.y:1766",
+            "bare": "bare/src/game.brs:1575"
           },
           {
             "name": "behind",
-            "y": "y/src/shatterbelt/game.y:1670",
-            "bare": "bare/src/game.brs:1481"
+            "y": "y/src/shatterbelt/game.y:1768",
+            "bare": "bare/src/game.brs:1577"
           }
         ]
       }
@@ -1467,13 +1592,13 @@
         "branches": [
           {
             "name": "one",
-            "y": "y/src/shatterbelt/game.y:1688",
-            "bare": "bare/src/game.brs:1496"
+            "y": "y/src/shatterbelt/game.y:1786",
+            "bare": "bare/src/game.brs:1592"
           },
           {
             "name": "none_kept",
-            "y": "y/src/shatterbelt/game.y:1695",
-            "bare": "bare/src/game.brs:1496"
+            "y": "y/src/shatterbelt/game.y:1793",
+            "bare": "bare/src/game.brs:1592"
           }
         ]
       },
@@ -1482,13 +1607,13 @@
         "branches": [
           {
             "name": "within",
-            "y": "y/src/shatterbelt/game.y:1691",
-            "bare": "bare/src/game.brs:1498"
+            "y": "y/src/shatterbelt/game.y:1789",
+            "bare": "bare/src/game.brs:1594"
           },
           {
             "name": "dropped",
-            "y": "y/src/shatterbelt/game.y:1693",
-            "bare": "bare/src/game.brs:1500"
+            "y": "y/src/shatterbelt/game.y:1791",
+            "bare": "bare/src/game.brs:1596"
           }
         ]
       }
@@ -1499,13 +1624,13 @@
         "branches": [
           {
             "name": "below",
-            "y": "y/src/shatterbelt/game.y:1709",
-            "bare": "bare/src/game.brs:1514"
+            "y": "y/src/shatterbelt/game.y:1807",
+            "bare": "bare/src/game.brs:1610"
           },
           {
             "name": "above",
-            "y": "y/src/shatterbelt/game.y:1711",
-            "bare": "bare/src/game.brs:1516"
+            "y": "y/src/shatterbelt/game.y:1809",
+            "bare": "bare/src/game.brs:1612"
           }
         ]
       }
@@ -1516,8 +1641,8 @@
         "branches": [
           {
             "name": "again",
-            "y": "y/src/shatterbelt/game.y:1729",
-            "bare": "bare/src/game.brs:1531"
+            "y": "y/src/shatterbelt/game.y:1827",
+            "bare": "bare/src/game.brs:1627"
           }
         ]
       }
@@ -1528,13 +1653,13 @@
         "branches": [
           {
             "name": "asked",
-            "y": "y/src/shatterbelt/game.y:1746",
-            "bare": "bare/src/game.brs:1542"
+            "y": "y/src/shatterbelt/game.y:1844",
+            "bare": "bare/src/game.brs:1638"
           },
           {
             "name": "closed",
-            "y": "y/src/shatterbelt/game.y:1748",
-            "bare": "bare/src/game.brs:1544"
+            "y": "y/src/shatterbelt/game.y:1846",
+            "bare": "bare/src/game.brs:1640"
           }
         ]
       }
@@ -1543,17 +1668,17 @@
       {
         "kind": "conditional",
         "label": "read",
-        "y": "y/src/shatterbelt/game.y:1761",
+        "y": "y/src/shatterbelt/game.y:1859",
         "branches": [
           {
             "name": "read.shown",
-            "y": "y/src/shatterbelt/game.y:1762",
-            "bare": "bare/src/game.brs:1555"
+            "y": "y/src/shatterbelt/game.y:1860",
+            "bare": "bare/src/game.brs:1651"
           },
           {
             "name": "read.unreadable",
-            "y": "y/src/shatterbelt/game.y:1764",
-            "bare": "bare/src/game.brs:1556"
+            "y": "y/src/shatterbelt/game.y:1862",
+            "bare": "bare/src/game.brs:1652"
           }
         ]
       }
@@ -1562,17 +1687,17 @@
       {
         "kind": "conditional",
         "label": "flown",
-        "y": "y/src/shatterbelt/game.y:1784",
+        "y": "y/src/shatterbelt/game.y:1882",
         "branches": [
           {
             "name": "flown.over",
-            "y": "y/src/shatterbelt/game.y:1785",
-            "bare": "bare/src/game.brs:1572"
+            "y": "y/src/shatterbelt/game.y:1883",
+            "bare": "bare/src/game.brs:1668"
           },
           {
             "name": "flown.closed",
-            "y": "y/src/shatterbelt/game.y:1787",
-            "bare": "bare/src/game.brs:1575"
+            "y": "y/src/shatterbelt/game.y:1885",
+            "bare": "bare/src/game.brs:1671"
           }
         ]
       }
@@ -1581,17 +1706,17 @@
       {
         "kind": "conditional",
         "label": "kept",
-        "y": "y/src/shatterbelt/game.y:1804",
+        "y": "y/src/shatterbelt/game.y:1902",
         "branches": [
           {
             "name": "kept.done",
-            "y": "y/src/shatterbelt/game.y:1805",
-            "bare": "bare/src/game.brs:1590"
+            "y": "y/src/shatterbelt/game.y:1903",
+            "bare": "bare/src/game.brs:1686"
           },
           {
             "name": "kept.failed",
-            "y": "y/src/shatterbelt/game.y:1807",
-            "bare": "bare/src/game.brs:1591"
+            "y": "y/src/shatterbelt/game.y:1905",
+            "bare": "bare/src/game.brs:1687"
           }
         ]
       }
@@ -1600,17 +1725,17 @@
       {
         "kind": "conditional",
         "label": "why",
-        "y": "y/src/shatterbelt/game.y:1819",
+        "y": "y/src/shatterbelt/game.y:1917",
         "branches": [
           {
             "name": "why.unreadable",
-            "y": "y/src/shatterbelt/game.y:1820",
-            "bare": "bare/src/game.brs:1601"
+            "y": "y/src/shatterbelt/game.y:1918",
+            "bare": "bare/src/game.brs:1697"
           },
           {
             "name": "why.unwritable",
-            "y": "y/src/shatterbelt/game.y:1822",
-            "bare": "bare/src/game.brs:1602"
+            "y": "y/src/shatterbelt/game.y:1920",
+            "bare": "bare/src/game.brs:1698"
           }
         ]
       }
@@ -1814,6 +1939,14 @@
       "ends": "returns"
     },
     {
+      "path": "draw_crack > cracked",
+      "ends": "returns"
+    },
+    {
+      "path": "draw_crack > whole",
+      "ends": "returns"
+    },
+    {
       "path": "draw_game",
       "ends": "returns"
     },
@@ -1822,7 +1955,11 @@
       "ends": "returns"
     },
     {
-      "path": "draw_rock > grey",
+      "path": "draw_rock > not_blue > grey",
+      "ends": "returns"
+    },
+    {
+      "path": "draw_rock > not_blue > rust",
       "ends": "returns"
     },
     {
@@ -1974,6 +2111,22 @@
       "ends": "returns"
     },
     {
+      "path": "hit > broken",
+      "ends": "returns"
+    },
+    {
+      "path": "hit > dented",
+      "ends": "returns"
+    },
+    {
+      "path": "hits_for > brittle",
+      "ends": "returns"
+    },
+    {
+      "path": "hits_for > iron",
+      "ends": "returns"
+    },
+    {
       "path": "inserted > none_kept",
       "ends": "returns"
     },
@@ -1999,6 +2152,18 @@
     },
     {
       "path": "inserted > one'many > within'lt",
+      "ends": "returns"
+    },
+    {
+      "path": "iron_share > early",
+      "ends": "returns"
+    },
+    {
+      "path": "iron_share > ferrous'eq",
+      "ends": "returns"
+    },
+    {
+      "path": "iron_share > ferrous'gt",
       "ends": "returns"
     },
     {
@@ -2046,11 +2211,15 @@
       "ends": "returns"
     },
     {
-      "path": "material_of > crystal",
+      "path": "material_of > ferrous",
       "ends": "returns"
     },
     {
-      "path": "material_of > stone",
+      "path": "material_of > not_ferrous > crystal",
+      "ends": "returns"
+    },
+    {
+      "path": "material_of > not_ferrous > stone",
       "ends": "returns"
     },
     {
@@ -2430,7 +2599,11 @@
       "ends": "returns"
     },
     {
-      "path": "worth_times > stone",
+      "path": "worth_times > not_crystal > iron",
+      "ends": "returns"
+    },
+    {
+      "path": "worth_times > not_crystal > stone",
       "ends": "returns"
     },
     {
@@ -2973,935 +3146,1033 @@
       "y": "y/src/shatterbelt/game.test.y:878",
       "rust": "shatterbelt_example::game::tests::stone_is_worth_its_size",
       "covers": [
-        "worth_times > stone"
+        "worth_times > not_crystal > stone"
+      ]
+    },
+    "iron_is_worth_triple": {
+      "y": "y/src/shatterbelt/game.test.y:887",
+      "rust": "shatterbelt_example::game::tests::iron_is_worth_triple",
+      "covers": [
+        "worth_times > not_crystal > iron"
+      ]
+    },
+    "iron_takes_two_hits": {
+      "y": "y/src/shatterbelt/game.test.y:896",
+      "rust": "shatterbelt_example::game::tests::iron_takes_two_hits",
+      "covers": [
+        "hits_for > iron"
+      ]
+    },
+    "crystal_takes_one_hit": {
+      "y": "y/src/shatterbelt/game.test.y:905",
+      "rust": "shatterbelt_example::game::tests::crystal_takes_one_hit",
+      "covers": [
+        "hits_for > brittle"
+      ]
+    },
+    "a_roll_under_the_iron_share_makes_iron": {
+      "y": "y/src/shatterbelt/game.test.y:914",
+      "rust": "shatterbelt_example::game::tests::a_roll_under_the_iron_share_makes_iron",
+      "covers": [
+        "material_of > ferrous"
+      ]
+    },
+    "crystal_comes_after_iron": {
+      "y": "y/src/shatterbelt/game.test.y:923",
+      "rust": "shatterbelt_example::game::tests::crystal_comes_after_iron",
+      "covers": [
+        "material_of > not_ferrous > crystal"
+      ]
+    },
+    "no_iron_before_wave_three": {
+      "y": "y/src/shatterbelt/game.test.y:932",
+      "rust": "shatterbelt_example::game::tests::no_iron_before_wave_three",
+      "covers": [
+        "iron_share > early"
+      ]
+    },
+    "wave_three_is_a_tenth_iron": {
+      "y": "y/src/shatterbelt/game.test.y:941",
+      "rust": "shatterbelt_example::game::tests::wave_three_is_a_tenth_iron",
+      "covers": [
+        "iron_share > ferrous'eq"
+      ]
+    },
+    "wave_five_is_eighteen_hundredths_iron": {
+      "y": "y/src/shatterbelt/game.test.y:950",
+      "rust": "shatterbelt_example::game::tests::wave_five_is_eighteen_hundredths_iron",
+      "covers": [
+        "iron_share > ferrous'gt"
+      ]
+    },
+    "iron_stops_at_three_tenths": {
+      "y": "y/src/shatterbelt/game.test.y:959",
+      "rust": "shatterbelt_example::game::tests::iron_stops_at_three_tenths",
+      "covers": [
+        "iron_share > ferrous'gt"
+      ]
+    },
+    "a_hit_dents_iron": {
+      "y": "y/src/shatterbelt/game.test.y:968",
+      "rust": "shatterbelt_example::game::tests::a_hit_dents_iron",
+      "covers": [
+        "hit > dented"
+      ]
+    },
+    "a_last_hit_breaks": {
+      "y": "y/src/shatterbelt/game.test.y:984",
+      "rust": "shatterbelt_example::game::tests::a_last_hit_breaks",
+      "covers": [
+        "hit > broken"
       ]
     },
     "a_low_roll_makes_crystal": {
-      "y": "y/src/shatterbelt/game.test.y:887",
+      "y": "y/src/shatterbelt/game.test.y:996",
       "rust": "shatterbelt_example::game::tests::a_low_roll_makes_crystal",
       "covers": [
-        "material_of > crystal"
+        "material_of > not_ferrous > crystal"
       ]
     },
     "a_roll_of_018_makes_stone": {
-      "y": "y/src/shatterbelt/game.test.y:896",
+      "y": "y/src/shatterbelt/game.test.y:1005",
       "rust": "shatterbelt_example::game::tests::a_roll_of_018_makes_stone",
       "covers": [
-        "material_of > stone"
+        "material_of > not_ferrous > stone"
       ]
     },
     "large_rock_is_worth_25": {
-      "y": "y/src/shatterbelt/game.test.y:905",
+      "y": "y/src/shatterbelt/game.test.y:1014",
       "rust": "shatterbelt_example::game::tests::large_rock_is_worth_25",
       "covers": [
         "kind_of > sized.large"
       ]
     },
     "medium_rock_is_worth_60": {
-      "y": "y/src/shatterbelt/game.test.y:914",
+      "y": "y/src/shatterbelt/game.test.y:1023",
       "rust": "shatterbelt_example::game::tests::medium_rock_is_worth_60",
       "covers": [
         "kind_of > sized.medium"
       ]
     },
     "small_rock_is_worth_120": {
-      "y": "y/src/shatterbelt/game.test.y:923",
+      "y": "y/src/shatterbelt/game.test.y:1032",
       "rust": "shatterbelt_example::game::tests::small_rock_is_worth_120",
       "covers": [
         "kind_of > sized.small"
       ]
     },
     "ten_thousand_earns_a_ship": {
-      "y": "y/src/shatterbelt/game.test.y:932",
+      "y": "y/src/shatterbelt/game.test.y:1041",
       "rust": "shatterbelt_example::game::tests::ten_thousand_earns_a_ship",
       "covers": [
         "award_ships > earned'eq"
       ]
     },
     "passing_ten_thousand_earns_a_ship": {
-      "y": "y/src/shatterbelt/game.test.y:945",
+      "y": "y/src/shatterbelt/game.test.y:1054",
       "rust": "shatterbelt_example::game::tests::passing_ten_thousand_earns_a_ship",
       "covers": [
         "award_ships > earned'gt"
       ]
     },
     "below_ten_thousand_no_ship": {
-      "y": "y/src/shatterbelt/game.test.y:957",
+      "y": "y/src/shatterbelt/game.test.y:1066",
       "rust": "shatterbelt_example::game::tests::below_ten_thousand_no_ship",
       "covers": [
         "award_ships > not_yet"
       ]
     },
     "a_rock_destroys_an_unguarded_ship": {
-      "y": "y/src/shatterbelt/game.test.y:969",
+      "y": "y/src/shatterbelt/game.test.y:1078",
       "rust": "shatterbelt_example::game::tests::a_rock_destroys_an_unguarded_ship",
       "covers": [
         "ram_rocks > exposed'2eq"
       ]
     },
     "a_ship_past_its_guard_is_exposed": {
-      "y": "y/src/shatterbelt/game.test.y:984",
+      "y": "y/src/shatterbelt/game.test.y:1093",
       "rust": "shatterbelt_example::game::tests::a_ship_past_its_guard_is_exposed",
       "covers": [
         "ram_rocks > exposed'2lt"
       ]
     },
     "no_rock_hurts_a_ship_not_in_the_field": {
-      "y": "y/src/shatterbelt/game.test.y:997",
+      "y": "y/src/shatterbelt/game.test.y:1106",
       "rust": "shatterbelt_example::game::tests::no_rock_hurts_a_ship_not_in_the_field",
       "covers": [
         "ram_rocks > safe'1"
       ]
     },
     "no_rock_hurts_a_guarded_ship": {
-      "y": "y/src/shatterbelt/game.test.y:1010",
+      "y": "y/src/shatterbelt/game.test.y:1119",
       "rust": "shatterbelt_example::game::tests::no_rock_hurts_a_guarded_ship",
       "covers": [
         "ram_rocks > safe'2"
       ]
     },
     "with_no_rock_nothing_crashes": {
-      "y": "y/src/shatterbelt/game.test.y:1024",
+      "y": "y/src/shatterbelt/game.test.y:1133",
       "rust": "shatterbelt_example::game::tests::with_no_rock_nothing_crashes",
       "covers": [
         "crash > no_rock"
       ]
     },
     "a_rock_stays_whole_without_a_ship": {
-      "y": "y/src/shatterbelt/game.test.y:1035",
+      "y": "y/src/shatterbelt/game.test.y:1144",
       "rust": "shatterbelt_example::game::tests::a_rock_stays_whole_without_a_ship",
       "covers": [
         "crash > one > clear'1"
       ]
     },
     "a_rock_away_from_the_ship_stays_whole": {
-      "y": "y/src/shatterbelt/game.test.y:1048",
+      "y": "y/src/shatterbelt/game.test.y:1157",
       "rust": "shatterbelt_example::game::tests::a_rock_away_from_the_ship_stays_whole",
       "covers": [
         "crash > one > clear'2"
       ]
     },
     "a_rock_on_the_ship_destroys_it": {
-      "y": "y/src/shatterbelt/game.test.y:1061",
+      "y": "y/src/shatterbelt/game.test.y:1170",
       "rust": "shatterbelt_example::game::tests::a_rock_on_the_ship_destroys_it",
       "covers": [
         "crash > one > rammed"
       ]
     },
     "only_the_first_rock_destroys_the_ship": {
-      "y": "y/src/shatterbelt/game.test.y:1074",
+      "y": "y/src/shatterbelt/game.test.y:1183",
       "rust": "shatterbelt_example::game::tests::only_the_first_rock_destroys_the_ship",
       "covers": [
         "crash > one'many > clear'1"
       ]
     },
     "rocks_away_from_the_ship_stay_whole": {
-      "y": "y/src/shatterbelt/game.test.y:1087",
+      "y": "y/src/shatterbelt/game.test.y:1196",
       "rust": "shatterbelt_example::game::tests::rocks_away_from_the_ship_stay_whole",
       "covers": [
         "crash > one'many > clear'2"
       ]
     },
     "the_second_rock_destroys_the_ship": {
-      "y": "y/src/shatterbelt/game.test.y:1099",
+      "y": "y/src/shatterbelt/game.test.y:1208",
       "rust": "shatterbelt_example::game::tests::the_second_rock_destroys_the_ship",
       "covers": [
         "crash > one'many > rammed"
       ]
     },
     "a_lost_ship_comes_back": {
-      "y": "y/src/shatterbelt/game.test.y:1112",
+      "y": "y/src/shatterbelt/game.test.y:1221",
       "rust": "shatterbelt_example::game::tests::a_lost_ship_comes_back",
       "covers": [
         "lose_ship > spare_left"
       ]
     },
     "losing_the_last_ship_ends_the_game": {
-      "y": "y/src/shatterbelt/game.test.y:1125",
+      "y": "y/src/shatterbelt/game.test.y:1234",
       "rust": "shatterbelt_example::game::tests::losing_the_last_ship_ends_the_game",
       "covers": [
         "lose_ship > last"
       ]
     },
     "a_ship_in_the_field_stays": {
-      "y": "y/src/shatterbelt/game.test.y:1137",
+      "y": "y/src/shatterbelt/game.test.y:1246",
       "rust": "shatterbelt_example::game::tests::a_ship_in_the_field_stays",
       "covers": [
         "bring_back > in_the_field"
       ]
     },
     "a_ship_comes_back_on_time": {
-      "y": "y/src/shatterbelt/game.test.y:1148",
+      "y": "y/src/shatterbelt/game.test.y:1257",
       "rust": "shatterbelt_example::game::tests::a_ship_comes_back_on_time",
       "covers": [
         "bring_back > returning > due'eq"
       ]
     },
     "a_late_ship_comes_back": {
-      "y": "y/src/shatterbelt/game.test.y:1165",
+      "y": "y/src/shatterbelt/game.test.y:1274",
       "rust": "shatterbelt_example::game::tests::a_late_ship_comes_back",
       "covers": [
         "bring_back > returning > due'lt"
       ]
     },
     "a_ship_does_not_come_back_early": {
-      "y": "y/src/shatterbelt/game.test.y:1179",
+      "y": "y/src/shatterbelt/game.test.y:1288",
       "rust": "shatterbelt_example::game::tests::a_ship_does_not_come_back_early",
       "covers": [
         "bring_back > returning > not_yet"
       ]
     },
     "a_cleared_wave_brings_the_next": {
-      "y": "y/src/shatterbelt/game.test.y:1194",
+      "y": "y/src/shatterbelt/game.test.y:1303",
       "rust": "shatterbelt_example::game::tests::a_cleared_wave_brings_the_next",
       "covers": [
         "clear_wave > cleared"
       ]
     },
     "rock_left_no_wave_due": {
-      "y": "y/src/shatterbelt/game.test.y:1205",
+      "y": "y/src/shatterbelt/game.test.y:1314",
       "rust": "shatterbelt_example::game::tests::rock_left_no_wave_due",
       "covers": [
         "clear_wave > rock_left'1"
       ]
     },
     "a_wave_on_its_way_is_not_put_off": {
-      "y": "y/src/shatterbelt/game.test.y:1217",
+      "y": "y/src/shatterbelt/game.test.y:1326",
       "rust": "shatterbelt_example::game::tests::a_wave_on_its_way_is_not_put_off",
       "covers": [
         "clear_wave > rock_left'2"
       ]
     },
     "no_wave_comes_while_none_is_due": {
-      "y": "y/src/shatterbelt/game.test.y:1230",
+      "y": "y/src/shatterbelt/game.test.y:1339",
       "rust": "shatterbelt_example::game::tests::no_wave_comes_while_none_is_due",
       "covers": [
         "start_wave_when_due > none_coming"
       ]
     },
     "a_wave_does_not_come_early": {
-      "y": "y/src/shatterbelt/game.test.y:1241",
+      "y": "y/src/shatterbelt/game.test.y:1350",
       "rust": "shatterbelt_example::game::tests::a_wave_does_not_come_early",
       "covers": [
         "start_wave_when_due > coming > not_yet"
       ]
     },
     "wave_one_comes_on_time": {
-      "y": "y/src/shatterbelt/game.test.y:1253",
+      "y": "y/src/shatterbelt/game.test.y:1362",
       "rust": "shatterbelt_example::game::tests::wave_one_comes_on_time",
       "covers": [
         "start_wave_when_due > coming > due'eq"
       ]
     },
     "a_late_wave_comes": {
-      "y": "y/src/shatterbelt/game.test.y:1267",
+      "y": "y/src/shatterbelt/game.test.y:1376",
       "rust": "shatterbelt_example::game::tests::a_late_wave_comes",
       "covers": [
         "start_wave_when_due > coming > due'lt"
       ]
     },
     "each_wave_has_one_more_rock": {
-      "y": "y/src/shatterbelt/game.test.y:1279",
+      "y": "y/src/shatterbelt/game.test.y:1388",
       "rust": "shatterbelt_example::game::tests::each_wave_has_one_more_rock",
       "covers": [
         "rocks_in_wave"
       ]
     },
     "no_new_rocks": {
-      "y": "y/src/shatterbelt/game.test.y:1290",
+      "y": "y/src/shatterbelt/game.test.y:1399",
       "rust": "shatterbelt_example::game::tests::no_new_rocks",
       "covers": [
         "new_rocks > none"
       ]
     },
     "one_new_rock": {
-      "y": "y/src/shatterbelt/game.test.y:1301",
+      "y": "y/src/shatterbelt/game.test.y:1410",
       "rust": "shatterbelt_example::game::tests::one_new_rock",
       "covers": [
         "new_rocks > each"
       ]
     },
     "new_rocks_are_clear_of_the_ship": {
-      "y": "y/src/shatterbelt/game.test.y:1313",
+      "y": "y/src/shatterbelt/game.test.y:1422",
       "rust": "shatterbelt_example::game::tests::new_rocks_are_clear_of_the_ship",
       "covers": [
         "new_rocks > each'many"
       ]
     },
     "a_spot_on_the_top_edge": {
-      "y": "y/src/shatterbelt/game.test.y:1325",
+      "y": "y/src/shatterbelt/game.test.y:1434",
       "rust": "shatterbelt_example::game::tests::a_spot_on_the_top_edge",
       "covers": [
         "edge_spot > top"
       ]
     },
     "a_half_puts_the_spot_on_the_left": {
-      "y": "y/src/shatterbelt/game.test.y:1337",
+      "y": "y/src/shatterbelt/game.test.y:1446",
       "rust": "shatterbelt_example::game::tests::a_half_puts_the_spot_on_the_left",
       "covers": [
         "edge_spot > left'eq"
       ]
     },
     "a_spot_on_the_left_edge": {
-      "y": "y/src/shatterbelt/game.test.y:1349",
+      "y": "y/src/shatterbelt/game.test.y:1458",
       "rust": "shatterbelt_example::game::tests::a_spot_on_the_left_edge",
       "covers": [
         "edge_spot > left'gt"
       ]
     },
     "a_spot_near_the_ship_moves_across": {
-      "y": "y/src/shatterbelt/game.test.y:1361",
+      "y": "y/src/shatterbelt/game.test.y:1470",
       "rust": "shatterbelt_example::game::tests::a_spot_near_the_ship_moves_across",
       "covers": [
         "clear_of > too_close"
       ]
     },
     "a_spot_far_from_the_ship_stays": {
-      "y": "y/src/shatterbelt/game.test.y:1370",
+      "y": "y/src/shatterbelt/game.test.y:1479",
       "rust": "shatterbelt_example::game::tests::a_spot_far_from_the_ship_stays",
       "covers": [
         "clear_of > far_enough"
       ]
     },
     "a_direction_up": {
-      "y": "y/src/shatterbelt/game.test.y:1379",
+      "y": "y/src/shatterbelt/game.test.y:1488",
       "rust": "shatterbelt_example::game::tests::a_direction_up",
       "covers": [
         "random_direction > upward"
       ]
     },
     "a_half_points_down": {
-      "y": "y/src/shatterbelt/game.test.y:1392",
+      "y": "y/src/shatterbelt/game.test.y:1501",
       "rust": "shatterbelt_example::game::tests::a_half_points_down",
       "covers": [
         "random_direction > downward'eq"
       ]
     },
     "a_direction_down": {
-      "y": "y/src/shatterbelt/game.test.y:1404",
+      "y": "y/src/shatterbelt/game.test.y:1513",
       "rust": "shatterbelt_example::game::tests::a_direction_down",
       "covers": [
         "random_direction > downward'gt"
       ]
     },
     "the_dice_roll_the_same": {
-      "y": "y/src/shatterbelt/game.test.y:1416",
+      "y": "y/src/shatterbelt/game.test.y:1525",
       "rust": "shatterbelt_example::game::tests::the_dice_roll_the_same",
       "covers": [
         "rolled"
       ]
     },
     "a_point_wraps": {
-      "y": "y/src/shatterbelt/game.test.y:1429",
+      "y": "y/src/shatterbelt/game.test.y:1538",
       "rust": "shatterbelt_example::game::tests::a_point_wraps",
       "covers": [
         "wrapped"
       ]
     },
     "before_the_start_wraps": {
-      "y": "y/src/shatterbelt/game.test.y:1438",
+      "y": "y/src/shatterbelt/game.test.y:1547",
       "rust": "shatterbelt_example::game::tests::before_the_start_wraps",
       "covers": [
         "wrapped_across > beyond.before"
       ]
     },
     "past_the_end_wraps": {
-      "y": "y/src/shatterbelt/game.test.y:1447",
+      "y": "y/src/shatterbelt/game.test.y:1556",
       "rust": "shatterbelt_example::game::tests::past_the_end_wraps",
       "covers": [
         "wrapped_across > beyond.after"
       ]
     },
     "on_the_side_stays": {
-      "y": "y/src/shatterbelt/game.test.y:1456",
+      "y": "y/src/shatterbelt/game.test.y:1565",
       "rust": "shatterbelt_example::game::tests::on_the_side_stays",
       "covers": [
         "wrapped_across > beyond.within"
       ]
     },
     "vectors_add": {
-      "y": "y/src/shatterbelt/game.test.y:1465",
+      "y": "y/src/shatterbelt/game.test.y:1574",
       "rust": "shatterbelt_example::game::tests::vectors_add",
       "covers": [
         "plus"
       ]
     },
     "a_vector_scales": {
-      "y": "y/src/shatterbelt/game.test.y:1474",
+      "y": "y/src/shatterbelt/game.test.y:1583",
       "rust": "shatterbelt_example::game::tests::a_vector_scales",
       "covers": [
         "scaled"
       ]
     },
     "a_vector_has_a_length": {
-      "y": "y/src/shatterbelt/game.test.y:1483",
+      "y": "y/src/shatterbelt/game.test.y:1592",
       "rust": "shatterbelt_example::game::tests::a_vector_has_a_length",
       "covers": [
         "length"
       ]
     },
     "a_unit_vector": {
-      "y": "y/src/shatterbelt/game.test.y:1492",
+      "y": "y/src/shatterbelt/game.test.y:1601",
       "rust": "shatterbelt_example::game::tests::a_unit_vector",
       "covers": [
         "unit"
       ]
     },
     "the_distance_is_straight": {
-      "y": "y/src/shatterbelt/game.test.y:1501",
+      "y": "y/src/shatterbelt/game.test.y:1610",
       "rust": "shatterbelt_example::game::tests::the_distance_is_straight",
       "covers": [
         "distance"
       ]
     },
     "space_is_go": {
-      "y": "y/src/shatterbelt/game.test.y:1519",
+      "y": "y/src/shatterbelt/game.test.y:1628",
       "rust": "shatterbelt_example::game::tests::space_is_go",
       "covers": [
         "pressed_go"
       ]
     },
     "a_game_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1529",
+      "y": "y/src/shatterbelt/game.test.y:1638",
       "rust": "shatterbelt_example::game::tests::a_game_is_drawn",
       "covers": [
         "draw_game"
       ]
     },
     "the_blink_bar_shows_when_ready": {
-      "y": "y/src/shatterbelt/game.test.y:1547",
+      "y": "y/src/shatterbelt/game.test.y:1656",
       "rust": "shatterbelt_example::game::tests::the_blink_bar_shows_when_ready",
       "covers": [
         "draw_blink_bar > ready"
       ]
     },
     "no_blink_bar_without_a_ship": {
-      "y": "y/src/shatterbelt/game.test.y:1558",
+      "y": "y/src/shatterbelt/game.test.y:1667",
       "rust": "shatterbelt_example::game::tests::no_blink_bar_without_a_ship",
       "covers": [
         "draw_blink_bar > charging'1"
       ]
     },
     "no_blink_bar_while_recharging": {
-      "y": "y/src/shatterbelt/game.test.y:1572",
+      "y": "y/src/shatterbelt/game.test.y:1681",
       "rust": "shatterbelt_example::game::tests::no_blink_bar_while_recharging",
       "covers": [
         "draw_blink_bar > charging'2"
       ]
     },
     "no_rock_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1586",
+      "y": "y/src/shatterbelt/game.test.y:1695",
       "rust": "shatterbelt_example::game::tests::no_rock_is_drawn",
       "covers": [
         "draw_rocks > no_rock"
       ]
     },
     "a_rock_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1597",
+      "y": "y/src/shatterbelt/game.test.y:1706",
       "rust": "shatterbelt_example::game::tests::a_rock_is_drawn",
       "covers": [
         "draw_rocks > one"
       ]
     },
     "every_rock_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1608",
+      "y": "y/src/shatterbelt/game.test.y:1717",
       "rust": "shatterbelt_example::game::tests::every_rock_is_drawn",
       "covers": [
         "draw_rocks > one'many"
       ]
     },
     "no_shot_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1619",
+      "y": "y/src/shatterbelt/game.test.y:1728",
       "rust": "shatterbelt_example::game::tests::no_shot_is_drawn",
       "covers": [
         "draw_shots > no_shots"
       ]
     },
     "a_shot_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1630",
+      "y": "y/src/shatterbelt/game.test.y:1739",
       "rust": "shatterbelt_example::game::tests::a_shot_is_drawn",
       "covers": [
         "draw_shots > one"
       ]
     },
     "every_shot_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1641",
+      "y": "y/src/shatterbelt/game.test.y:1750",
       "rust": "shatterbelt_example::game::tests::every_shot_is_drawn",
       "covers": [
         "draw_shots > one'many"
       ]
     },
     "a_ship_in_the_field_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1652",
+      "y": "y/src/shatterbelt/game.test.y:1761",
       "rust": "shatterbelt_example::game::tests::a_ship_in_the_field_is_drawn",
       "covers": [
         "draw_ship_if_shown > aboard"
       ]
     },
     "a_ship_coming_back_is_not_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1663",
+      "y": "y/src/shatterbelt/game.test.y:1772",
       "rust": "shatterbelt_example::game::tests::a_ship_coming_back_is_not_drawn",
       "covers": [
         "draw_ship_if_shown > unseen'1"
       ]
     },
     "a_blinked_out_ship_is_not_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1677",
+      "y": "y/src/shatterbelt/game.test.y:1786",
       "rust": "shatterbelt_example::game::tests::a_blinked_out_ship_is_not_drawn",
       "covers": [
         "draw_ship_if_shown > unseen'2"
       ]
     },
     "a_rock_has_a_core": {
-      "y": "y/src/shatterbelt/game.test.y:1691",
+      "y": "y/src/shatterbelt/game.test.y:1800",
       "rust": "shatterbelt_example::game::tests::a_rock_has_a_core",
       "covers": [
-        "draw_rock > grey"
+        "draw_rock > not_blue > grey"
+      ]
+    },
+    "an_iron_rock_is_rust": {
+      "y": "y/src/shatterbelt/game.test.y:1812",
+      "rust": "shatterbelt_example::game::tests::an_iron_rock_is_rust",
+      "covers": [
+        "draw_rock > not_blue > rust"
+      ]
+    },
+    "a_whole_iron_rock_has_no_crack": {
+      "y": "y/src/shatterbelt/game.test.y:1828",
+      "rust": "shatterbelt_example::game::tests::a_whole_iron_rock_has_no_crack",
+      "covers": [
+        "draw_crack > whole"
+      ]
+    },
+    "a_hit_iron_rock_is_cracked": {
+      "y": "y/src/shatterbelt/game.test.y:1843",
+      "rust": "shatterbelt_example::game::tests::a_hit_iron_rock_is_cracked",
+      "covers": [
+        "draw_crack > cracked"
       ]
     },
     "a_crystal_rock_is_blue": {
-      "y": "y/src/shatterbelt/game.test.y:1703",
+      "y": "y/src/shatterbelt/game.test.y:1858",
       "rust": "shatterbelt_example::game::tests::a_crystal_rock_is_blue",
       "covers": [
         "draw_rock > blue"
       ]
     },
     "a_ship_is_a_triangle": {
-      "y": "y/src/shatterbelt/game.test.y:1718",
+      "y": "y/src/shatterbelt/game.test.y:1873",
       "rust": "shatterbelt_example::game::tests::a_ship_is_a_triangle",
       "covers": [
         "draw_ship"
       ]
     },
     "an_edge_is_a_line": {
-      "y": "y/src/shatterbelt/game.test.y:1729",
+      "y": "y/src/shatterbelt/game.test.y:1884",
       "rust": "shatterbelt_example::game::tests::an_edge_is_a_line",
       "covers": [
         "edge"
       ]
     },
     "a_guarded_ship_blinks": {
-      "y": "y/src/shatterbelt/game.test.y:1740",
+      "y": "y/src/shatterbelt/game.test.y:1895",
       "rust": "shatterbelt_example::game::tests::a_guarded_ship_blinks",
       "covers": [
         "shown_now > guarded"
       ]
     },
     "a_ship_just_unguarded_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1754",
+      "y": "y/src/shatterbelt/game.test.y:1909",
       "rust": "shatterbelt_example::game::tests::a_ship_just_unguarded_is_drawn",
       "covers": [
         "shown_now > unguarded'eq"
       ]
     },
     "a_ship_past_its_guard_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1766",
+      "y": "y/src/shatterbelt/game.test.y:1921",
       "rust": "shatterbelt_example::game::tests::a_ship_past_its_guard_is_drawn",
       "covers": [
         "shown_now > unguarded'lt"
       ]
     },
     "the_title_screen": {
-      "y": "y/src/shatterbelt/game.test.y:1778",
+      "y": "y/src/shatterbelt/game.test.y:1933",
       "rust": "shatterbelt_example::game::tests::the_title_screen",
       "covers": [
         "draw_title"
       ]
     },
     "the_standing_screen": {
-      "y": "y/src/shatterbelt/game.test.y:1791",
+      "y": "y/src/shatterbelt/game.test.y:1946",
       "rust": "shatterbelt_example::game::tests::the_standing_screen",
       "covers": [
         "draw_standing"
       ]
     },
     "no_best_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1804",
+      "y": "y/src/shatterbelt/game.test.y:1959",
       "rust": "shatterbelt_example::game::tests::no_best_is_drawn",
       "covers": [
         "draw_best > none_kept"
       ]
     },
     "one_best_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1815",
+      "y": "y/src/shatterbelt/game.test.y:1970",
       "rust": "shatterbelt_example::game::tests::one_best_is_drawn",
       "covers": [
         "draw_best > one"
       ]
     },
     "every_best_is_drawn": {
-      "y": "y/src/shatterbelt/game.test.y:1826",
+      "y": "y/src/shatterbelt/game.test.y:1981",
       "rust": "shatterbelt_example::game::tests::every_best_is_drawn",
       "covers": [
         "draw_best > one'many"
       ]
     },
     "the_place_won_stands_out": {
-      "y": "y/src/shatterbelt/game.test.y:1837",
+      "y": "y/src/shatterbelt/game.test.y:1992",
       "rust": "shatterbelt_example::game::tests::the_place_won_stands_out",
       "covers": [
         "shade_of > won"
       ]
     },
     "other_places_are_plain": {
-      "y": "y/src/shatterbelt/game.test.y:1846",
+      "y": "y/src/shatterbelt/game.test.y:2001",
       "rust": "shatterbelt_example::game::tests::other_places_are_plain",
       "covers": [
         "shade_of > others"
       ]
     },
     "a_launch_makes_a_pilot": {
-      "y": "y/src/shatterbelt/game.test.y:1855",
+      "y": "y/src/shatterbelt/game.test.y:2010",
       "rust": "shatterbelt_example::game::tests::a_launch_makes_a_pilot",
       "covers": [
         "launch"
       ]
     },
     "a_game_already_over_ends": {
-      "y": "y/src/shatterbelt/game.test.y:1869",
+      "y": "y/src/shatterbelt/game.test.y:2024",
       "rust": "shatterbelt_example::game::tests::a_game_already_over_ends",
       "covers": [
         "fly > over_already"
       ]
     },
     "a_window_closed_at_once_ends_the_game": {
-      "y": "y/src/shatterbelt/game.test.y:1885",
+      "y": "y/src/shatterbelt/game.test.y:2040",
       "rust": "shatterbelt_example::game::tests::a_window_closed_at_once_ends_the_game",
       "covers": [
         "fly > going > closed"
       ]
     },
     "a_window_closed_later_ends_the_game": {
-      "y": "y/src/shatterbelt/game.test.y:1899",
+      "y": "y/src/shatterbelt/game.test.y:2054",
       "rust": "shatterbelt_example::game::tests::a_window_closed_later_ends_the_game",
       "covers": [
         "fly > going'many > closed"
       ]
     },
     "the_last_ship_lost_at_once": {
-      "y": "y/src/shatterbelt/game.test.y:1914",
+      "y": "y/src/shatterbelt/game.test.y:2069",
       "rust": "shatterbelt_example::game::tests::the_last_ship_lost_at_once",
       "covers": [
         "fly > going > open"
       ]
     },
     "the_last_ship_lost_later": {
-      "y": "y/src/shatterbelt/game.test.y:1931",
+      "y": "y/src/shatterbelt/game.test.y:2086",
       "rust": "shatterbelt_example::game::tests::the_last_ship_lost_later",
       "covers": [
         "fly > going'many > open"
       ]
     },
     "a_step_time_makes_a_step": {
-      "y": "y/src/shatterbelt/game.test.y:1949",
+      "y": "y/src/shatterbelt/game.test.y:2104",
       "rust": "shatterbelt_example::game::tests::a_step_time_makes_a_step",
       "covers": [
         "catch_up > due'2eq"
       ]
     },
     "a_little_more_makes_a_step": {
-      "y": "y/src/shatterbelt/game.test.y:1962",
+      "y": "y/src/shatterbelt/game.test.y:2117",
       "rust": "shatterbelt_example::game::tests::a_little_more_makes_a_step",
       "covers": [
         "catch_up > due'2gt"
       ]
     },
     "two_step_times_make_two_steps": {
-      "y": "y/src/shatterbelt/game.test.y:1975",
+      "y": "y/src/shatterbelt/game.test.y:2130",
       "rust": "shatterbelt_example::game::tests::two_step_times_make_two_steps",
       "covers": [
         "catch_up > due'many'2eq"
       ]
     },
     "a_slow_frame_makes_more_steps": {
-      "y": "y/src/shatterbelt/game.test.y:1988",
+      "y": "y/src/shatterbelt/game.test.y:2143",
       "rust": "shatterbelt_example::game::tests::a_slow_frame_makes_more_steps",
       "covers": [
         "catch_up > due'many'2gt"
       ]
     },
     "a_game_over_makes_no_step": {
-      "y": "y/src/shatterbelt/game.test.y:2001",
+      "y": "y/src/shatterbelt/game.test.y:2156",
       "rust": "shatterbelt_example::game::tests::a_game_over_makes_no_step",
       "covers": [
         "catch_up > not_due'1"
       ]
     },
     "too_soon_makes_no_step": {
-      "y": "y/src/shatterbelt/game.test.y:2016",
+      "y": "y/src/shatterbelt/game.test.y:2171",
       "rust": "shatterbelt_example::game::tests::too_soon_makes_no_step",
       "covers": [
         "catch_up > not_due'2"
       ]
     },
     "the_best_ten_are_read": {
-      "y": "y/src/shatterbelt/game.test.y:2029",
+      "y": "y/src/shatterbelt/game.test.y:2184",
       "rust": "shatterbelt_example::game::tests::the_best_ten_are_read",
       "covers": [
         "show_best"
       ]
     },
     "an_unreadable_best_ten": {
-      "y": "y/src/shatterbelt/game.test.y:2041",
+      "y": "y/src/shatterbelt/game.test.y:2196",
       "rust": "shatterbelt_example::game::tests::an_unreadable_best_ten",
       "covers": [
         "show_best > best'fails"
       ]
     },
     "a_score_is_not_kept_if_the_best_ten_cannot_be_read": {
-      "y": "y/src/shatterbelt/game.test.y:2053",
+      "y": "y/src/shatterbelt/game.test.y:2208",
       "rust": "shatterbelt_example::game::tests::a_score_is_not_kept_if_the_best_ten_cannot_be_read",
       "covers": [
         "keep_score > best'fails"
       ]
     },
     "a_good_score_is_kept": {
-      "y": "y/src/shatterbelt/game.test.y:2065",
+      "y": "y/src/shatterbelt/game.test.y:2220",
       "rust": "shatterbelt_example::game::tests::a_good_score_is_kept",
       "covers": [
         "keep_score > improved"
       ]
     },
     "a_good_score_is_lost_if_the_disk_is_full": {
-      "y": "y/src/shatterbelt/game.test.y:2079",
+      "y": "y/src/shatterbelt/game.test.y:2234",
       "rust": "shatterbelt_example::game::tests::a_good_score_is_lost_if_the_disk_is_full",
       "covers": [
         "keep_score > improved > write'fails"
       ]
     },
     "a_poor_score_is_not_kept": {
-      "y": "y/src/shatterbelt/game.test.y:2091",
+      "y": "y/src/shatterbelt/game.test.y:2246",
       "rust": "shatterbelt_example::game::tests::a_poor_score_is_not_kept",
       "covers": [
         "keep_score > unchanged"
       ]
     },
     "a_score_takes_its_place": {
-      "y": "y/src/shatterbelt/game.test.y:2104",
+      "y": "y/src/shatterbelt/game.test.y:2259",
       "rust": "shatterbelt_example::game::tests::a_score_takes_its_place",
       "covers": [
         "placed > kept'2lt"
       ]
     },
     "a_score_takes_tenth_place": {
-      "y": "y/src/shatterbelt/game.test.y:2114",
+      "y": "y/src/shatterbelt/game.test.y:2269",
       "rust": "shatterbelt_example::game::tests::a_score_takes_tenth_place",
       "covers": [
         "placed > kept'2eq"
       ]
     },
     "nothing_scored_is_not_kept": {
-      "y": "y/src/shatterbelt/game.test.y:2124",
+      "y": "y/src/shatterbelt/game.test.y:2279",
       "rust": "shatterbelt_example::game::tests::nothing_scored_is_not_kept",
       "covers": [
         "placed > not_kept'1"
       ]
     },
     "a_score_below_the_tenth_is_not_kept": {
-      "y": "y/src/shatterbelt/game.test.y:2134",
+      "y": "y/src/shatterbelt/game.test.y:2289",
       "rust": "shatterbelt_example::game::tests::a_score_below_the_tenth_is_not_kept",
       "covers": [
         "placed > not_kept'2"
       ]
     },
     "with_none_kept_a_score_is_first": {
-      "y": "y/src/shatterbelt/game.test.y:2143",
+      "y": "y/src/shatterbelt/game.test.y:2298",
       "rust": "shatterbelt_example::game::tests::with_none_kept_a_score_is_first",
       "covers": [
         "place_among > none_kept"
       ]
     },
     "a_tie_is_placed_below": {
-      "y": "y/src/shatterbelt/game.test.y:2152",
+      "y": "y/src/shatterbelt/game.test.y:2307",
       "rust": "shatterbelt_example::game::tests::a_tie_is_placed_below",
       "covers": [
         "place_among > one > ahead'eq"
       ]
     },
     "a_lower_score_is_placed_below": {
-      "y": "y/src/shatterbelt/game.test.y:2161",
+      "y": "y/src/shatterbelt/game.test.y:2316",
       "rust": "shatterbelt_example::game::tests::a_lower_score_is_placed_below",
       "covers": [
         "place_among > one > ahead'gt"
       ]
     },
     "a_higher_score_is_placed_above": {
-      "y": "y/src/shatterbelt/game.test.y:2170",
+      "y": "y/src/shatterbelt/game.test.y:2325",
       "rust": "shatterbelt_example::game::tests::a_higher_score_is_placed_above",
       "covers": [
         "place_among > one > behind"
       ]
     },
     "a_tie_with_the_last_is_placed_last": {
-      "y": "y/src/shatterbelt/game.test.y:2179",
+      "y": "y/src/shatterbelt/game.test.y:2334",
       "rust": "shatterbelt_example::game::tests::a_tie_with_the_last_is_placed_last",
       "covers": [
         "place_among > one'many > ahead'eq"
       ]
     },
     "a_score_below_two": {
-      "y": "y/src/shatterbelt/game.test.y:2188",
+      "y": "y/src/shatterbelt/game.test.y:2343",
       "rust": "shatterbelt_example::game::tests::a_score_below_two",
       "covers": [
         "place_among > one'many > ahead'gt"
       ]
     },
     "a_score_between_two": {
-      "y": "y/src/shatterbelt/game.test.y:2197",
+      "y": "y/src/shatterbelt/game.test.y:2352",
       "rust": "shatterbelt_example::game::tests::a_score_between_two",
       "covers": [
         "place_among > one'many > behind"
       ]
     },
     "a_score_goes_in_alone": {
-      "y": "y/src/shatterbelt/game.test.y:2206",
+      "y": "y/src/shatterbelt/game.test.y:2361",
       "rust": "shatterbelt_example::game::tests::a_score_goes_in_alone",
       "covers": [
         "inserted > none_kept"
       ]
     },
     "the_tenth_drops_out": {
-      "y": "y/src/shatterbelt/game.test.y:2215",
+      "y": "y/src/shatterbelt/game.test.y:2370",
       "rust": "shatterbelt_example::game::tests::the_tenth_drops_out",
       "covers": [
         "inserted > one > dropped"
       ]
     },
     "the_ninth_becomes_tenth": {
-      "y": "y/src/shatterbelt/game.test.y:2224",
+      "y": "y/src/shatterbelt/game.test.y:2379",
       "rust": "shatterbelt_example::game::tests::the_ninth_becomes_tenth",
       "covers": [
         "inserted > one > within'eq"
       ]
     },
     "a_score_above_keeps_its_place": {
-      "y": "y/src/shatterbelt/game.test.y:2233",
+      "y": "y/src/shatterbelt/game.test.y:2388",
       "rust": "shatterbelt_example::game::tests::a_score_above_keeps_its_place",
       "covers": [
         "inserted > one > within'lt"
       ]
     },
     "of_ten_the_last_drops_out": {
-      "y": "y/src/shatterbelt/game.test.y:2242",
+      "y": "y/src/shatterbelt/game.test.y:2397",
       "rust": "shatterbelt_example::game::tests::of_ten_the_last_drops_out",
       "covers": [
         "inserted > one'many > dropped"
       ]
     },
     "of_two_the_second_becomes_tenth": {
-      "y": "y/src/shatterbelt/game.test.y:2252",
+      "y": "y/src/shatterbelt/game.test.y:2407",
       "rust": "shatterbelt_example::game::tests::of_two_the_second_becomes_tenth",
       "covers": [
         "inserted > one'many > within'eq"
       ]
     },
     "of_two_above_both_stay": {
-      "y": "y/src/shatterbelt/game.test.y:2261",
+      "y": "y/src/shatterbelt/game.test.y:2416",
       "rust": "shatterbelt_example::game::tests::of_two_above_both_stay",
       "covers": [
         "inserted > one'many > within'lt"
       ]
     },
     "a_place_above_stays": {
-      "y": "y/src/shatterbelt/game.test.y:2271",
+      "y": "y/src/shatterbelt/game.test.y:2426",
       "rust": "shatterbelt_example::game::tests::a_place_above_stays",
       "covers": [
         "moved_down > above"
       ]
     },
     "the_place_taken_moves_down": {
-      "y": "y/src/shatterbelt/game.test.y:2280",
+      "y": "y/src/shatterbelt/game.test.y:2435",
       "rust": "shatterbelt_example::game::tests::the_place_taken_moves_down",
       "covers": [
         "moved_down > below'eq"
       ]
     },
     "a_place_below_moves_down": {
-      "y": "y/src/shatterbelt/game.test.y:2289",
+      "y": "y/src/shatterbelt/game.test.y:2444",
       "rust": "shatterbelt_example::game::tests::a_place_below_moves_down",
       "covers": [
         "moved_down > below'gt"
       ]
     },
     "the_title_shows_the_best_ten": {
-      "y": "y/src/shatterbelt/game.test.y:2336",
+      "y": "y/src/shatterbelt/game.test.y:2491",
       "rust": "shatterbelt_example::game::tests::the_title_shows_the_best_ten",
       "covers": [
         "best_or_nothing > read.shown"
       ]
     },
     "an_unreadable_best_ten_is_not_shown": {
-      "y": "y/src/shatterbelt/game.test.y:2348",
+      "y": "y/src/shatterbelt/game.test.y:2503",
       "rust": "shatterbelt_example::game::tests::an_unreadable_best_ten_is_not_shown",
       "covers": [
         "best_or_nothing > read.unreadable"
       ]
     },
     "a_window_closed_at_the_title": {
-      "y": "y/src/shatterbelt/game.test.y:2360",
+      "y": "y/src/shatterbelt/game.test.y:2515",
       "rust": "shatterbelt_example::game::tests::a_window_closed_at_the_title",
       "covers": [
         "one_round > closed"
       ]
     },
     "space_at_the_title_launches_a_game": {
-      "y": "y/src/shatterbelt/game.test.y:2374",
+      "y": "y/src/shatterbelt/game.test.y:2529",
       "rust": "shatterbelt_example::game::tests::space_at_the_title_launches_a_game",
       "covers": [
         "one_round > asked"
       ]
     },
     "a_game_is_flown_to_its_end": {
-      "y": "y/src/shatterbelt/game.test.y:2389",
+      "y": "y/src/shatterbelt/game.test.y:2544",
       "rust": "shatterbelt_example::game::tests::a_game_is_flown_to_its_end",
       "covers": [
         "one_game > flown.over"
       ]
     },
     "a_window_closed_during_a_game": {
-      "y": "y/src/shatterbelt/game.test.y:2405",
+      "y": "y/src/shatterbelt/game.test.y:2560",
       "rust": "shatterbelt_example::game::tests::a_window_closed_during_a_game",
       "covers": [
         "one_game > flown.closed"
       ]
     },
     "after_a_game_the_score_is_shown": {
-      "y": "y/src/shatterbelt/game.test.y:2420",
+      "y": "y/src/shatterbelt/game.test.y:2575",
       "rust": "shatterbelt_example::game::tests::after_a_game_the_score_is_shown",
       "covers": [
         "afterwards > kept.done"
       ]
     },
     "after_a_game_a_score_not_kept_is_shown_alone": {
-      "y": "y/src/shatterbelt/game.test.y:2435",
+      "y": "y/src/shatterbelt/game.test.y:2590",
       "rust": "shatterbelt_example::game::tests::after_a_game_a_score_not_kept_is_shown_alone",
       "covers": [
         "afterwards > kept.failed"
       ]
     },
     "the_pilot_is_told_the_best_ten_could_not_be_read": {
-      "y": "y/src/shatterbelt/game.test.y:2450",
+      "y": "y/src/shatterbelt/game.test.y:2605",
       "rust": "shatterbelt_example::game::tests::the_pilot_is_told_the_best_ten_could_not_be_read",
       "covers": [
         "complaint > why.unreadable"
       ]
     },
     "the_pilot_is_told_the_best_ten_could_not_be_saved": {
-      "y": "y/src/shatterbelt/game.test.y:2459",
+      "y": "y/src/shatterbelt/game.test.y:2614",
       "rust": "shatterbelt_example::game::tests::the_pilot_is_told_the_best_ten_could_not_be_saved",
       "covers": [
         "complaint > why.unwritable"
       ]
     },
     "play_ends_at_the_first_title": {
-      "y": "y/src/shatterbelt/game.test.y:2468",
+      "y": "y/src/shatterbelt/game.test.y:2623",
       "rust": "shatterbelt_example::game::tests::play_ends_at_the_first_title",
       "covers": [
         "play > again"
       ]
     },
     "play_goes_on_game_after_game": {
-      "y": "y/src/shatterbelt/game.test.y:2482",
+      "y": "y/src/shatterbelt/game.test.y:2637",
       "rust": "shatterbelt_example::game::tests::play_goes_on_game_after_game",
       "covers": [
         "play > again'many"

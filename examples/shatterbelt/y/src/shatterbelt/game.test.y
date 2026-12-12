@@ -21,7 +21,7 @@ size: Its size, as rock_size.
 made: The rock, as rock.
 ------------------------------------------------------------------------------------------------------------------------
 function still_rock(x, y, size) returns made:
-    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size, made_of: material.stone)
+    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size, made_of: material.stone, hits_left: 1)
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -411,7 +411,7 @@ test drifting_moves_shots_and_rock
     given:
         mutable game = flying()
         game.shots := [shot(at: vector(x: 100.0, y: 100.0), velocity: vector(x: 60.0, y: 0.0), left: 0.5)]
-        game.rocks := [rock(at: vector(x: 200.0, y: 200.0), velocity: vector(x: 0.0, y: 60.0), size: rock_size.large, made_of: material.stone)]
+        game.rocks := [rock(at: vector(x: 200.0, y: 200.0), velocity: vector(x: 0.0, y: 60.0), size: rock_size.large, made_of: material.stone, hits_left: 1)]
     when:
         drift(mutable game)
     then:
@@ -495,7 +495,7 @@ test no_rock_drifts
 test a_rock_drifts_across_an_edge
         covers drifted > one:
     when:
-        moved = drifted([rock(at: vector(x: 1279.5, y: 10.0), velocity: vector(x: 60.0, y: 0.0), size: rock_size.small, made_of: material.stone)])
+        moved = drifted([rock(at: vector(x: 1279.5, y: 10.0), velocity: vector(x: 60.0, y: 0.0), size: rock_size.small, made_of: material.stone, hits_left: 1)])
     then:
         wrapped = (moved[0].at == vector(x: 0.5, y: 10.0))
 
@@ -876,27 +876,136 @@ test crystal_is_worth_double
 
 -- Stone is worth what its size is worth.
 test stone_is_worth_its_size
-        covers worth_times > stone:
+        covers worth_times > not_crystal > stone:
     when:
         times = worth_times(material.stone)
     then:
         single = (times == 1)
 
 
+-- Iron is worth triple.
+test iron_is_worth_triple
+        covers worth_times > not_crystal > iron:
+    when:
+        times = worth_times(material.iron)
+    then:
+        triple = (times == 3)
+
+
+-- A new iron rock takes two hits.
+test iron_takes_two_hits
+        covers hits_for > iron:
+    when:
+        hits = hits_for(material.iron)
+    then:
+        two = (hits == 2)
+
+
+-- A new rock of anything else breaks at the first hit.
+test crystal_takes_one_hit
+        covers hits_for > brittle:
+    when:
+        hits = hits_for(material.crystal)
+    then:
+        one = (hits == 1)
+
+
+-- A roll under the wave's share of iron makes iron.
+test a_roll_under_the_iron_share_makes_iron
+        covers material_of > ferrous:
+    when:
+        made_of = material_of(0.09, 0.1)
+    then:
+        iron = (made_of == material.iron)
+
+
+-- Crystal comes after iron: with a tenth iron, a roll of 0.27 makes crystal.
+test crystal_comes_after_iron
+        covers material_of > not_ferrous > crystal:
+    when:
+        made_of = material_of(0.27, 0.1)
+    then:
+        crystal = (made_of == material.crystal)
+
+
+-- Waves 1 and 2 have no iron.
+test no_iron_before_wave_three
+        covers iron_share > early:
+    when:
+        share = iron_share(2)
+    then:
+        none = (share == 0.0)
+
+
+-- Wave 3 is a tenth iron.
+test wave_three_is_a_tenth_iron
+        covers iron_share > ferrous'eq:
+    when:
+        share = iron_share(3)
+    then:
+        a_tenth = (share == 0.1)
+
+
+-- Each wave after 3 has four hundredths more iron.
+test wave_five_is_eighteen_hundredths_iron
+        covers iron_share > ferrous'gt:
+    when:
+        share = iron_share(5)
+    then:
+        eighteen = (share == 0.18)
+
+
+-- From wave 8 on, three tenths of the rocks are iron.
+test iron_stops_at_three_tenths
+        covers iron_share > ferrous'gt:
+    when:
+        share = iron_share(20)
+    then:
+        three_tenths = (share == 0.3)
+
+
+-- A shot that hits an iron rock with two hits left leaves it in the field with one, and scores nothing.
+test a_hit_dents_iron
+        covers hit > dented:
+    given:
+        mutable game = flying()
+        mutable iron = still_rock(100.0, 100.0, rock_size.large)
+        iron.made_of := material.iron
+        iron.hits_left := 2
+    when:
+        hit(mutable game, iron)
+    then:
+        still_there = (game.rocks.count() == 1)
+        one_left = (game.rocks.at_number(1).hits_left == 1)
+        nothing_scored = (game.score == 0)
+
+
+-- A shot that hits a rock with one hit left breaks it.
+test a_last_hit_breaks
+        covers hit > broken:
+    given:
+        mutable game = flying()
+    when:
+        hit(mutable game, still_rock(100.0, 100.0, rock_size.large))
+    then:
+        two_pieces = (game.rocks.count() == 2)
+        scored = (game.score == 25)
+
+
 -- A roll under 0.18 makes crystal.
 test a_low_roll_makes_crystal
-        covers material_of > crystal:
+        covers material_of > not_ferrous > crystal:
     when:
-        made_of = material_of(0.17)
+        made_of = material_of(0.17, 0.0)
     then:
         crystal = (made_of == material.crystal)
 
 
 -- A roll of 0.18 or more makes stone.
 test a_roll_of_018_makes_stone
-        covers material_of > stone:
+        covers material_of > not_ferrous > stone:
     when:
-        made_of = material_of(0.18)
+        made_of = material_of(0.18, 0.0)
     then:
         stone = (made_of == material.stone)
 
@@ -1689,7 +1798,7 @@ test a_blinked_out_ship_is_not_drawn
 
 -- A stone rock is a grey disc with a darker core.
 test a_rock_has_a_core
-        covers draw_rock > grey:
+        covers draw_rock > not_blue > grey:
     inject:
             window = fake window(frames: [])
     when:
@@ -1697,6 +1806,52 @@ test a_rock_has_a_core
     then:
         two_discs = (window.circles() == 2)
         grey = ((window.drawn_in(palette.rock) == 1) and (window.drawn_in(palette.rock_core) == 1))
+
+
+-- An iron rock is rust, with no crack while it has both its hits.
+test an_iron_rock_is_rust
+        covers draw_rock > not_blue > rust:
+    given:
+        mutable iron = still_rock(100.0, 100.0, rock_size.medium)
+        iron.made_of := material.iron
+        iron.hits_left := 2
+    inject:
+            window = fake window(frames: [])
+    when:
+        draw_rock(iron)
+    then:
+        rust = ((window.drawn_in(palette.iron) == 1) and (window.drawn_in(palette.iron_core) == 1))
+        no_crack = (window.lines() == 0)
+
+
+-- An iron rock with both its hits is drawn with no crack.
+test a_whole_iron_rock_has_no_crack
+        covers draw_crack > whole:
+    given:
+        mutable iron = still_rock(100.0, 100.0, rock_size.medium)
+        iron.made_of := material.iron
+        iron.hits_left := 2
+    inject:
+            window = fake window(frames: [])
+    when:
+        draw_crack(iron, 100, 100, 30)
+    then:
+        no_crack = (window.lines() == 0)
+
+
+-- An iron rock that has been hit is drawn cracked.
+test a_hit_iron_rock_is_cracked
+        covers draw_crack > cracked:
+    given:
+        mutable iron = still_rock(100.0, 100.0, rock_size.medium)
+        iron.made_of := material.iron
+        iron.hits_left := 1
+    inject:
+            window = fake window(frames: [])
+    when:
+        draw_crack(iron, 100, 100, 30)
+    then:
+        crack = (window.lines() == 1)
 
 
 -- A crystal rock is blue.

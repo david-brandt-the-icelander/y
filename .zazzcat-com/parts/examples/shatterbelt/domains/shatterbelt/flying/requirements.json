@@ -300,6 +300,45 @@
       "details": "Cites browser_game.how_to_play, browser_engine.rocks ([references](examples/shatterbelt/domains/shatterbelt#references))."
     },
     {
+      "id": "sh77yx7f",
+      "title": "Iron rocks",
+      "summary": "Iron rock: takes two hits, and is worth triple.",
+      "statement": "Iron rock: takes two hits, and is worth triple.",
+      "acceptanceCriteria": [
+        "from_wave_three: Iron rock appears from wave 3, more of it each wave.",
+        "two_hits: An iron rock takes two hits to break.",
+        "worth_triple: An iron rock is worth triple what stone of its size is worth."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement iron_rocks"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "u3v62e4c",
+          "name": "from_wave_three"
+        },
+        {
+          "id": "4c44a4ua",
+          "name": "two_hits"
+        },
+        {
+          "id": "4s27gvnv",
+          "name": "worth_triple"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.rocks ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
       "id": "sd45rb7h",
       "title": "Blink",
       "summary": "Blink: a jump ahead that nothing can hurt.",
