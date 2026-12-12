@@ -119,6 +119,54 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_grid_shot_at",
+      "params": [{ "name": "made_of", "type": "Material" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::drifting_pod",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "speed_x", "type": "f64" },
+        { "name": "holds", "type": "PodKind" }
+      ],
+      "result": { "type": "Pod" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::on_a_pod",
+      "params": [{ "name": "holds", "type": "PodKind" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::waiting_then_firing",
+      "params": [{ "name": "waiting", "type": "u32" }, { "name": "firing", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::waiting_then_tapping",
+      "params": [{ "name": "waiting", "type": "u32" }, { "name": "presses", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::holding_pods",
+      "params": [
+        {
+          "name": "pods",
+          "type": "ref<target_type=list<element_type=Pod> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        { "name": "holds", "type": "PodKind" }
+      ],
+      "result": { "type": "u32" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::crystal_in",
       "params": [
         {
@@ -356,6 +404,81 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::broken_crystal_leaves_pods",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::broken_stone_leaves_no_pod",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_pod_drifts_for_nine_seconds",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_pod_is_gone_after_nine_seconds",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::flying_into_a_pod_collects_it",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_pod_not_touched_stays",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rapid_fire_fires_every_seventy_five_thousandths",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rapid_fire_has_at_most_eight_in_flight",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rapid_fire_lasts_ten_seconds",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::rapid_fire_runs_out",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::spread_shot_fires_three_at_once",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::spread_shot_has_at_most_nine_in_flight",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::spread_shot_runs_out",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_shield_takes_a_rocks_hit",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_shield_takes_one_hit",
+      "params": []
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::a_shot_breaks_a_large_rock_in_two",
       "params": []
     },
@@ -490,6 +613,10 @@
     "shatterbelt_example::game::flying_tests::firing_twice": {
       "locals": { "out": "list<element_type=Frame> as 'List'" }
     },
+    "shatterbelt_example::game::flying_tests::a_grid_shot_at": {
+      "locals": { "k640_0_f64": "f64", "k780_0_f64": "f64", "k80_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::drifting_pod": { "locals": { "k0_0_f64": "f64" } },
     "shatterbelt_example::game::flying_tests::waiting_for_wave": { "locals": { "k0_01_f64": "f64" } },
     "shatterbelt_example::game::flying_tests::blinking_twice": {
       "locals": { "out": "list<element_type=Frame> as 'List'" }
@@ -545,6 +672,36 @@
     },
     "shatterbelt_example::game::flying_tests::a_blink_recharges_in_three_seconds": {
       "locals": { "k640_0_f64": "f64", "k740_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_pod_drifts_for_nine_seconds": {
+      "locals": { "k424_5_f64": "f64", "k424_7_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::spread_shot_fires_three_at_once": {
+      "locals": {
+        "k0_0_f64": "f64",
+        "kneg640_0_f64": "f64",
+        "kneg127_2_f64": "f64",
+        "kneg127_1_f64": "f64",
+        "k127_1_f64": "f64",
+        "k127_2_f64": "f64",
+        "kneg627_3_f64": "f64",
+        "kneg627_2_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::flying_tests::a_shield_takes_a_rocks_hit": {
+      "locals": { "k640_0_f64": "f64", "k330_0_f64": "f64", "k0_0_f64": "f64", "k300_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::flying_tests::a_shield_takes_one_hit": {
+      "locals": {
+        "k640_0_f64": "f64",
+        "k330_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k300_0_f64": "f64",
+        "k640_0_f64_2": "f64",
+        "k30_0_f64": "f64",
+        "k0_0_f64_2": "f64",
+        "k300_0_f64_2": "f64"
+      }
     },
     "shatterbelt_example::game::flying_tests::a_shot_that_hits_is_spent": {
       "locals": { "k200_0_f64": "f64", "k600_0_f64": "f64" }

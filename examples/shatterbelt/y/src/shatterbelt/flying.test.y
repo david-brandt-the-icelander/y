@@ -208,6 +208,114 @@ function in_wave(wave) returns started:
 
 
 ------------------------------------------------------------------------------------------------------------------------
+A game with two hundred small rocks of one material in a grid, 60 pixels apart, with a shot resting on each, and the
+ship at the bottom, clear of them.
+
+made_of: What the rocks are made of, as material.
+
+started: The game, as game.
+------------------------------------------------------------------------------------------------------------------------
+function a_grid_shot_at(made_of) returns started:
+    mutable game = in_flight()
+    game.ship.at := vector(x: 640.0, y: 780.0)
+    mutable rocks = list.new()
+    mutable shots = list.new()
+    mutable y = 100.0
+
+    while rows = (rocks.count() < 200):
+        mutable x = 40.0
+
+        while columns = (x < field.width - 80.0):
+            mutable one = resting_rock(x, y, rock_size.small)
+            one.made_of := made_of
+            rocks.push(one)
+            shots.push(resting_shot(x, y))
+            x := x + 60.0
+        else row_done
+        y := y + 60.0
+    else grid_done
+    game.rocks := rocks
+    game.shots := shots
+    return started = game
+
+
+------------------------------------------------------------------------------------------------------------------------
+A pod that drifts across.
+
+x: Where it is across, as float64.
+y: Where it is down, as float64.
+speed_x: How fast it drifts across, in pixels a second, as float64.
+holds: What it holds, as pod_kind.
+
+made: The pod, as pod.
+------------------------------------------------------------------------------------------------------------------------
+function drifting_pod(x, y, speed_x, holds) returns made:
+    return made = pod(at: vector(x: x, y: y), velocity: vector(x: speed_x, y: 0.0), holds: holds, steps_left: pods.lasts)
+
+
+------------------------------------------------------------------------------------------------------------------------
+A game whose ship sits at the centre on a pod, with one rock resting in a far corner, so that no wave comes.
+
+holds: What the pod holds, as pod_kind.
+
+started: The game, as game.
+------------------------------------------------------------------------------------------------------------------------
+function on_a_pod(holds) returns started:
+    mutable game = in_flight()
+    game.rocks := [resting_rock(1200.0, 740.0, rock_size.small)]
+    game.pods := [drifting_pod(640.0, 400.0, 0.0, holds)]
+    return started = game
+
+
+------------------------------------------------------------------------------------------------------------------------
+Frames with nothing held, then frames that hold Space.
+
+waiting: How many frames with nothing held, as uint32.
+firing: How many frames that hold Space, as uint32.
+
+frames: The frames, as list<element_type=frame>.
+------------------------------------------------------------------------------------------------------------------------
+function waiting_then_firing(waiting, firing) returns frames:
+    mutable out = holding([], waiting)
+    out.extend(holding([key.space], firing))
+    return frames = out
+
+
+------------------------------------------------------------------------------------------------------------------------
+Frames with nothing held, then frames that press Space and let it go, one frame each, over and over.
+
+waiting: How many frames with nothing held, as uint32.
+presses: How many presses, as uint32.
+
+frames: The frames, as list<element_type=frame>.
+------------------------------------------------------------------------------------------------------------------------
+function waiting_then_tapping(waiting, presses) returns frames:
+    mutable out = holding([], waiting)
+    out.extend(tapping(presses))
+    return frames = out
+
+
+------------------------------------------------------------------------------------------------------------------------
+How many pods hold what.
+
+pods: The pods, as list<element_type=pod>.
+holds: What they hold, as pod_kind.
+
+count: How many, as uint32.
+------------------------------------------------------------------------------------------------------------------------
+function holding_pods(pods, holds) returns count:
+    mutable found = 0
+
+    for one in pods:
+        if same = (one.holds == holds):
+            found := found + 1
+        else other:
+            continue
+    else no_pod
+    return count = found
+
+
+------------------------------------------------------------------------------------------------------------------------
 How many of the rocks are crystal.
 
 rocks: The rocks, as list<element_type=rock>.
@@ -833,6 +941,239 @@ test iron_is_worth_triple
         ended = fly(mutable game)
     then:
         worth = (game.score == 615)
+
+
+-- About one broken crystal rock in four or five leaves a pod: of two hundred small crystal rocks shot at once, between
+-- 26 and 62 (13% to 31%), of every kind.
+test broken_crystal_leaves_pods
+        covers requirement pods > dropped_by_crystal:
+    given:
+        mutable game = a_grid_shot_at(material.crystal)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        all_broken = game.rocks.is_empty()
+        about_a_fifth = ((game.pods.count() >= 26) and (game.pods.count() <= 62))
+        every_kind = ((holding_pods(game.pods, pod_kind.rapid) > 0) and (holding_pods(game.pods, pod_kind.spread) > 0) and (holding_pods(game.pods, pod_kind.shield) > 0))
+
+
+-- Broken stone leaves no pod: of two hundred small stone rocks shot at once, none.
+test broken_stone_leaves_no_pod
+        covers requirement pods > dropped_by_crystal:
+    given:
+        mutable game = a_grid_shot_at(material.stone)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        all_broken = game.rocks.is_empty()
+        none = game.pods.is_empty()
+
+
+-- A pod drifts, and is still there a step short of 9 s: at 25 pixels a second, 539 steps take it 224.6 pixels.
+test a_pod_drifts_for_nine_seconds
+        covers requirement pods > dropped_by_crystal:
+    given:
+        mutable game = on_a_pod(pod_kind.shield)
+        game.pods := [drifting_pod(200.0, 200.0, 25.0, pod_kind.shield)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 539))
+    when:
+        ended = fly(mutable game)
+    then:
+        there = (game.pods.count() == 1)
+        drifted = ((game.pods.at_number(1).at.x > 424.5) and (game.pods.at_number(1).at.x < 424.7))
+
+
+-- After 9 s a pod is gone.
+test a_pod_is_gone_after_nine_seconds
+        covers requirement pods > dropped_by_crystal:
+    given:
+        mutable game = on_a_pod(pod_kind.shield)
+        game.pods := [drifting_pod(200.0, 200.0, 25.0, pod_kind.shield)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 540))
+    when:
+        ended = fly(mutable game)
+    then:
+        gone = game.pods.is_empty()
+
+
+-- Flying into a pod collects it: the pod is gone and the ship has what it held.
+test flying_into_a_pod_collects_it
+        covers requirement pods > collected_by_touch:
+    given:
+        mutable game = on_a_pod(pod_kind.shield)
+        game.pods := [drifting_pod(640.0, 330.0, 0.0, pod_kind.shield)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.up], 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        collected = game.pods.is_empty()
+        shield = game.shielded
+
+
+-- A pod the ship does not touch stays where it is.
+test a_pod_not_touched_stays
+        covers requirement pods > collected_by_touch:
+    given:
+        mutable game = on_a_pod(pod_kind.shield)
+        game.pods := [drifting_pod(640.0, 330.0, 0.0, pod_kind.shield)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        there = (game.pods.count() == 1)
+        no_shield = (not game.shielded)
+
+
+-- With rapid fire, Space held fires every 0.075 s: in half a second, six times, where a plain gun fires twice.
+test rapid_fire_fires_every_seventy_five_thousandths
+        covers requirement pods > rapid_fire:
+    given:
+        mutable game = on_a_pod(pod_kind.rapid)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.space], 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        six = (game.shots.count() == 6)
+
+
+-- With rapid fire, no more than eight shots fly at once.
+test rapid_fire_has_at_most_eight_in_flight
+        covers requirement pods > rapid_fire:
+    given:
+        mutable game = on_a_pod(pod_kind.rapid)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.space], 120))
+    when:
+        ended = fly(mutable game)
+    then:
+        eight = (game.shots.count() == 8)
+
+
+-- Rapid fire lasts 10 s: half a second before its end, Space held still fires six times in half a second.
+test rapid_fire_lasts_ten_seconds
+        covers requirement pods > rapid_fire:
+    given:
+        mutable game = on_a_pod(pod_kind.rapid)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(waiting_then_firing(570, 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        six = (game.shots.count() == 6)
+
+
+-- After 10 s rapid fire is gone: Space held fires twice in half a second, as a plain gun does.
+test rapid_fire_runs_out
+        covers requirement pods > rapid_fire:
+    given:
+        mutable game = on_a_pod(pod_kind.rapid)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(waiting_then_firing(600, 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        twice = (game.shots.count() == 2)
+        plain = (game.gun == gun.plain)
+
+
+-- With spread shot, Space fires three shots at once: one straight ahead, and one 0.2 radians to each side.
+test spread_shot_fires_three_at_once
+        covers requirement pods > spread_shot:
+    given:
+        mutable game = on_a_pod(pod_kind.spread)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(waiting_then_firing(1, 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        three = (game.shots.count() == 3)
+        straight = (game.shots.at_number(2).velocity == vector(x: 0.0, y: -640.0))
+        left = ((game.shots.at_number(1).velocity.x > -127.2) and (game.shots.at_number(1).velocity.x < -127.1))
+        right = ((game.shots.at_number(3).velocity.x > 127.1) and (game.shots.at_number(3).velocity.x < 127.2))
+        tilted = ((game.shots.at_number(1).velocity.y > -627.3) and (game.shots.at_number(1).velocity.y < -627.2))
+
+
+-- With spread shot, no more than nine shots fly at once: three volleys, and no fourth.
+test spread_shot_has_at_most_nine_in_flight
+        covers requirement pods > spread_shot:
+    given:
+        mutable game = on_a_pod(pod_kind.spread)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(waiting_then_tapping(1, 12))
+    when:
+        ended = fly(mutable game)
+    then:
+        nine = (game.shots.count() == 9)
+
+
+-- After 10 s spread shot is gone: Space fires one shot.
+test spread_shot_runs_out
+        covers requirement pods > spread_shot:
+    given:
+        mutable game = on_a_pod(pod_kind.spread)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(waiting_then_firing(600, 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        one = (game.shots.count() == 1)
+
+
+-- A shield takes a rock's hit in place of the ship: the ship flies on with every ship it had, the shield is gone, and
+-- the rock breaks.
+test a_shield_takes_a_rocks_hit
+        covers requirement pods > shield:
+    given:
+        mutable game = on_a_pod(pod_kind.shield)
+        game.rocks.push(drifting_rock(640.0, 330.0, 0.0, 300.0, rock_size.small))
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        flying = game.flying
+        every_ship = (game.spare == 2)
+        spent = (not game.shielded)
+        broken = (game.score == 120)
+
+
+-- A shield takes one hit only: a second rock, after the shield's 1 s guard, destroys the ship.
+test a_shield_takes_one_hit
+        covers requirement pods > shield:
+    given:
+        mutable game = on_a_pod(pod_kind.shield)
+        game.rocks.push(drifting_rock(640.0, 330.0, 0.0, 300.0, rock_size.small))
+        game.rocks.push(drifting_rock(640.0, 30.0, 0.0, 300.0, rock_size.small))
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 120))
+    when:
+        ended = fly(mutable game)
+    then:
+        lost = (game.spare == 1)
 
 
 -- A shot that hits a large rock breaks it into two medium ones, and is used up.

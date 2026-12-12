@@ -41,6 +41,9 @@ public facet devices:
         shot is colour = colour(red: 255, green: 214, blue: 120)
         text is colour = colour(red: 220, green: 224, blue: 232)
         marked is colour = colour(red: 255, green: 214, blue: 120)
+        rapid is colour = colour(red: 255, green: 120, blue: 90)
+        spread is colour = colour(red: 120, green: 230, blue: 140)
+        shield is colour = colour(red: 120, green: 200, blue: 255)
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -218,6 +221,7 @@ facet drawing:
     function draw_game(game, injected window):
         window.clear(palette.space)
         draw_rocks(game.rocks)
+        draw_pods(game.pods)
         draw_shots(game.shots)
         window.write(text: "Score {game.score}   Wave {game.wave}   Ships {game.spare}", x: 16, y: 32, size: 28, colour: palette.text)
         draw_blink_bar(game)
@@ -274,8 +278,55 @@ facet drawing:
     function draw_ship_if_shown(game, injected window):
         if aboard = (game.flying and shown_now(game.ship)):
             draw_ship(game.ship)
+            draw_shield(game)
         else unseen:
             return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws a line under the ship, in the shield's colour, while it has a shield.
+
+    game: The game, as game.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_shield(game, injected window):
+        if ringed = game.shielded:
+            x = game.ship.at.x.to_int32_nearest()
+            y = game.ship.at.y.to_int32_nearest()
+            window.line(from_x: x - 20, from_y: y + 20, to_x: x + 20, to_y: y + 20, thickness: 2, colour: palette.shield)
+        else bare:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws every pod: a disc in the colour of what it holds.
+
+    pods: The pods, as list<element_type=pod>.
+
+    window: Where they are drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_pods(pods, injected window):
+        for one in pods:
+            window.circle(x: one.at.x.to_int32_nearest(), y: one.at.y.to_int32_nearest(), radius: 9, colour: pod_colour(one.holds))
+        else no_pod
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The colour of a pod, by what it holds.
+
+    holds: What it holds, as pod_kind.
+
+    colour: Its colour, as colour.
+    ------------------------------------------------------------------------------------------------------------------------
+    function pod_colour(holds) returns colour:
+        if rapid = (holds == pod_kind.rapid):
+            return colour = palette.rapid
+        else not_rapid:
+            if spread = (holds == pod_kind.spread):
+                return colour = palette.spread
+            else shield:
+                return colour = palette.shield
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -478,6 +529,21 @@ public facet rules:
         -- The most shots of one ship in flight.
         most_shots is uint32 = 5
 
+        -- The time between two shots while Space is held, with rapid fire, in seconds.
+        rapid_fire is float64 = 0.075
+
+        -- The most shots in flight with rapid fire.
+        most_rapid_shots is uint32 = 8
+
+        -- The most shots in flight with spread shot.
+        most_spread_shots is uint32 = 9
+
+        -- The cosine of the angle between a spread's shots: 0.2 radians.
+        spread_cosine is float64 = 0.9800665778412416
+
+        -- The sine of that angle.
+        spread_sine is float64 = 0.19866933079506122
+
 
     -- How a ship blinks.
     constants jumping:
@@ -489,6 +555,27 @@ public facet rules:
 
         -- How long nothing can hurt the ship after a blink, in seconds.
         guard is float64 = 0.5
+
+
+    -- What broken crystal leaves behind.
+    constants pods:
+        -- The share of broken crystal rocks that leaves a pod.
+        drop_share is float64 = 0.22
+
+        -- How far from its centre a pod is collected, in pixels.
+        radius is float64 = 13.0
+
+        -- How fast a pod drifts, in pixels a second.
+        speed is float64 = 25.0
+
+        -- How many steps a pod lasts: 9 s.
+        lasts is uint32 = 540
+
+        -- How many steps rapid fire or spread shot lasts: 10 s.
+        power_lasts is uint32 = 600
+
+        -- How long nothing can hurt a ship after its shield takes a hit, in seconds.
+        shield_guard is float64 = 1.0
 
 
     -- How the belt comes.
@@ -558,6 +645,20 @@ public facet rules:
         small = "small"
 
 
+    -- What a pod holds.
+    constants pod_kind:
+        rapid = "rapid"
+        spread = "spread"
+        shield = "shield"
+
+
+    -- How the ship's gun fires.
+    constants gun:
+        plain = "plain"
+        rapid = "rapid"
+        spread = "spread"
+
+
     -- What rock is made of.
     constants material:
         stone = "stone"
@@ -599,6 +700,16 @@ public facet rules:
 
         -- How long it has left, in seconds.
         left is float64
+
+
+    -- A pod drifting in the field.
+    structure pod:
+        at is vector
+        velocity is vector
+        holds is pod_kind
+
+        -- How many steps it lasts yet.
+        steps_left is uint32
 
 
     -- A ship.
@@ -675,6 +786,14 @@ public facet rules:
 
         shots is list<element_type=shot>
         rocks is list<element_type=rock>
+        pods is list<element_type=pod>
+
+        -- How the ship's gun fires, and for how many steps yet when it is not plain.
+        gun is gun
+        power_steps is uint32
+
+        -- Whether the ship has a shield.
+        shielded is boolean
 
         -- The hits in the current streak: 0 when there is none.
         streak is uint32
@@ -713,6 +832,10 @@ public facet rules:
             blink_held: false,
             shots: [],
             rocks: [],
+            pods: [],
+            gun: gun.plain,
+            power_steps: 0,
+            shielded: false,
             streak: 0,
             since_hit: 0,
             over: false,
@@ -779,6 +902,8 @@ public facet rules:
         drift(mutable game)
         shoot_rocks(mutable game)
         ram_rocks(mutable game)
+        collect_pods(mutable game)
+        wear_off(mutable game)
         bring_back(mutable game)
         clear_wave(mutable game)
         start_wave_when_due(mutable game)
@@ -890,7 +1015,7 @@ public facet rules:
     ------------------------------------------------------------------------------------------------------------------------
     function fire(mutable game, controls):
         if shooting = (controls.fire and may_shoot(game)):
-            game.shots.push(shot_from(game.ship))
+            game.shots.extend(volley(game.ship, game.gun))
             game.since_shot := 0.0
         else holding_fire:
             game.since_shot := game.since_shot + handling.step
@@ -930,8 +1055,8 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Whether the ship may fire in this step: it is in the field, has fewer than five shots in flight, and has waited
-    long enough since its last.
+    Whether the ship may fire in this step: it is in the field, its next volley keeps it within the most shots its gun
+    has in flight, and it has waited long enough since its last.
 
     game: The game, as game.
 
@@ -939,19 +1064,87 @@ public facet rules:
     ------------------------------------------------------------------------------------------------------------------------
     function may_shoot(game) returns ready:
         waited = game.since_shot + handling.step
-        return ready = (game.flying and (waited >= reload_time(game.trigger_held)) and (game.shots.count() < handling.most_shots))
+        room = (game.shots.count() <= most_in_flight(game.gun) - volley_size(game.gun))
+        return ready = (game.flying and (waited >= reload_time(game.trigger_held, game.gun)) and room)
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    How long a ship waits between two shots: less for a fresh press than while Space is held.
+    How many shots a gun fires at once: three with spread shot, and one otherwise.
+
+    firing: The gun, as gun.
+
+    size: The shots, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function volley_size(firing) returns size:
+        if three = (firing == gun.spread):
+            return size = 3
+        else one:
+            return size = 1
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The most shots a gun has in flight: eight with rapid fire, nine with spread shot, and five otherwise.
+
+    firing: The gun, as gun.
+
+    most: The shots, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function most_in_flight(firing) returns most:
+        if rapid = (firing == gun.rapid):
+            return most = handling.most_rapid_shots
+        else not_rapid:
+            if spread = (firing == gun.spread):
+                return most = handling.most_spread_shots
+            else plain:
+                return most = handling.most_shots
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The shots a ship fires at once: with spread shot one straight ahead and one 0.2 radians to each side, and
+    otherwise one straight ahead.
+
+    ship: The ship, as ship.
+    firing: The gun, as gun.
+
+    fired: The shots, as list<element_type=shot>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function volley(ship, firing) returns fired:
+        if spread = (firing == gun.spread):
+            left = turned_by(ship, handling.spread_cosine, 0.0 - handling.spread_sine)
+            right = turned_by(ship, handling.spread_cosine, handling.spread_sine)
+            return fired = [shot_from(left), shot_from(ship), shot_from(right)]
+        else straight:
+            return fired = [shot_from(ship)]
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A ship turned by an angle, clockwise on the screen for a positive sine.
+
+    before: The ship, as ship.
+    cosine: The angle's cosine, as float64.
+    sine: The angle's sine, as float64.
+
+    turned: The ship, pointing the new way, as ship.
+    ------------------------------------------------------------------------------------------------------------------------
+    function turned_by(before, cosine, sine) returns turned:
+        h = before.heading
+        return turned = ship(at: before.at, velocity: before.velocity, heading: vector(x: h.x * cosine - h.y * sine, y: h.y * cosine + h.x * sine), guarded: before.guarded)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    How long a ship waits between two shots: less for a fresh press than while Space is held, unless it has rapid fire.
 
     held: Whether Space was held in the step before, as boolean.
+    firing: The gun, as gun.
 
     wait: The time between shots, in seconds, as float64.
     ------------------------------------------------------------------------------------------------------------------------
-    function reload_time(held) returns wait:
+    function reload_time(held, firing) returns wait:
         if holding = held:
-            return wait = handling.held_fire
+            if rapid = (firing == gun.rapid):
+                return wait = handling.rapid_fire
+            else steady:
+                return wait = handling.held_fire
         else pressed:
             return wait = handling.fresh_fire
 
@@ -979,6 +1172,28 @@ public facet rules:
     function drift(mutable game):
         game.shots := flown(game.shots)
         game.rocks := drifted(game.rocks)
+        game.pods := pods_on(game.pods)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Pods a step on, across edges that wrap, without those whose time is up.
+
+    pods: The pods, as list<element_type=pod>.
+
+    lasting: The pods still in the field, as list<element_type=pod>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function pods_on(pods) returns lasting:
+        mutable kept = list.new()
+
+        for one in pods:
+            left = one.steps_left.max(1) - 1
+
+            if gone = (left == 0):
+                continue
+            else drifting:
+                kept.push(pod(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, holds: one.holds, steps_left: left))
+        else no_pod
+        return lasting = kept
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1115,6 +1330,45 @@ public facet rules:
         award_ships(mutable game)
         pieces = pieces_of(mutable game, rock)
         game.rocks.extend(pieces)
+        drop_pod(mutable game, rock)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Leaves a pod where a broken crystal rock was, for 22 rolls of the dice in a hundred; other rock leaves none and rolls
+    nothing.
+
+    game: The game, which changes, as game.
+    rock: The rock broken, as rock.
+    ------------------------------------------------------------------------------------------------------------------------
+    function drop_pod(mutable game, rock):
+        if crystal = (rock.made_of == material.crystal):
+            if dropped = (rolled(mutable game) < pods.drop_share):
+                velocity = scaled(random_direction(mutable game), pods.speed)
+                holds = pod_kind_of(rolled(mutable game))
+                game.pods.push(pod(at: rock.at, velocity: velocity, holds: holds, steps_left: pods.lasts))
+            else kept:
+                return
+        else not_crystal:
+            return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What a pod holds, from a roll of the dice: rapid fire, spread shot or a shield, a third of the rolls each.
+
+    roll: The roll, from 0 up to 1, as float64.
+
+    holds: What it holds, as pod_kind.
+    ------------------------------------------------------------------------------------------------------------------------
+    function pod_kind_of(roll) returns holds:
+        thirds = roll * 3.0
+
+        if first = (thirds < 1.0):
+            return holds = pod_kind.rapid
+        else not_first:
+            if second = (thirds < 2.0):
+                return holds = pod_kind.spread
+            else third:
+                return holds = pod_kind.shield
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1279,7 +1533,8 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Loses the ship to the first rock that touches it, which breaks as if shot.
+    Hurts the ship with the first rock that touches it, which breaks as if shot; a ship its shield has just guarded is
+    hurt by no other rock in the same step.
 
     game: The game, which changes, as game.
     ------------------------------------------------------------------------------------------------------------------------
@@ -1288,12 +1543,86 @@ public facet rules:
         game.rocks := list.new()
 
         for one in rocks:
-            if rammed = (game.flying and within_reach(game.ship.at, one, handling.ship_radius)):
-                lose_ship(mutable game)
+            if rammed = (exposed(game) and within_reach(game.ship.at, one, handling.ship_radius)):
+                hurt(mutable game)
                 break_up(mutable game, one)
             else clear:
                 game.rocks.push(one)
         else no_rock
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether something can hurt the ship: it is in the field and no longer guarded.
+
+    game: The game, as game.
+
+    open: Whether it can, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function exposed(game) returns open:
+        return open = (game.flying and (game.ship.guarded <= 0.0))
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Hurts the ship: a shield takes the hit and is gone, and nothing hurts the ship for 1 s; without one, the ship is
+    lost.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function hurt(mutable game):
+        if shielded = game.shielded:
+            game.shielded := false
+            game.ship.guarded := pods.shield_guard
+        else bare:
+            lose_ship(mutable game)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Collects every pod the ship touches.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function collect_pods(mutable game):
+        drifting = game.pods
+        game.pods := list.new()
+
+        for one in drifting:
+            if touched = (game.flying and (distance(game.ship.at, one.at) < pods.radius + handling.ship_radius)):
+                take(mutable game, one.holds)
+            else missed:
+                game.pods.push(one)
+        else no_pod
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Gives the ship what a pod holds: a shield, or rapid fire or spread shot for 10 s in place of any power it had.
+
+    game: The game, which changes, as game.
+    holds: What the pod holds, as pod_kind.
+    ------------------------------------------------------------------------------------------------------------------------
+    function take(mutable game, holds):
+        if shield = (holds == pod_kind.shield):
+            game.shielded := true
+        else power:
+            game.power_steps := pods.power_lasts
+
+            if rapid = (holds == pod_kind.rapid):
+                game.gun := gun.rapid
+            else spread:
+                game.gun := gun.spread
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Wears a power down a step: when its 10 s are up, the gun is plain again.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function wear_off(mutable game):
+        game.power_steps := game.power_steps.max(1) - 1
+
+        if worn = (game.power_steps == 0):
+            game.gun := gun.plain
+        else lasting:
+            return
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1305,6 +1634,9 @@ public facet rules:
     function lose_ship(mutable game):
         game.flying := false
         game.streak := 0
+        game.gun := gun.plain
+        game.power_steps := 0
+        game.shielded := false
 
         if spare_left = (game.spare > 0):
             game.spare := game.spare - 1

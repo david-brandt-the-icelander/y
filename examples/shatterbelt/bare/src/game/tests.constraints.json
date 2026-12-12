@@ -87,6 +87,23 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::tests::still_pod",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "holds", "type": "PodKind" },
+        { "name": "steps", "type": "u32" }
+      ],
+      "result": { "type": "Pod" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::still_crystal",
+      "params": [{ "name": "x", "type": "f64" }, { "name": "y", "type": "f64" }],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::tests::a_new_game_waits_for_wave_one",
       "params": []
     },
@@ -810,12 +827,110 @@
       "kind": "function",
       "name": "shatterbelt_example::game::tests::play_goes_on_game_after_game",
       "params": []
-    }
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_pod_to_collect", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_ship_collects_no_pod", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_pod_away_stays", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_touched_pod_is_collected",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::only_the_touched_pod_is_collected",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::pods_away_stay", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::no_ship_collects_no_pods",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_pod_is_drawn", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_pod_is_drawn", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::pods_are_drawn", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_shield_no_line", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_shield_is_drawn", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::crystal_drops_a_pod", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::crystal_keeps_its_pod", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::stone_drops_nothing", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::an_unguarded_ship_is_exposed",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_bare_ship_is_lost", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_shield_takes_the_hit", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::rapid_fire_has_eight", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::spread_shot_has_nine", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_plain_gun_has_five", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_rapid_pod_is_red", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_spread_pod_is_green", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_shield_pod_is_blue", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_low_roll_gives_rapid_fire",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_third_gives_spread_shot",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_middle_roll_gives_spread_shot",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::two_thirds_gives_a_shield",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_high_roll_gives_a_shield",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::no_pod_moves", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_pod_drifts", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_pod_runs_out", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::pods_run_out_one_by_one", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::pods_drift", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::rapid_fire_waits_less", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_shield_pod_gives_a_shield",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_rapid_pod_gives_rapid_fire",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_spread_pod_replaces_rapid_fire",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_quarter_turn_clockwise",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::spread_shot_fires_three", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_plain_gun_fires_one", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::spread_shot_is_three", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::rapid_fire_is_one", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_power_lasts", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_power_wears_off", "params": [] }
   ],
   "holes": {
     "shatterbelt_example::game::tests::flying": { "locals": { "k0_0_f64": "f64" } },
     "shatterbelt_example::game::tests::still_rock": { "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" } },
     "shatterbelt_example::game::tests::still_shot": { "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" } },
+    "shatterbelt_example::game::tests::still_pod": { "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" } },
     "shatterbelt_example::game::tests::a_new_game_waits_for_wave_one": { "locals": { "k1_5_f64": "f64" } },
     "shatterbelt_example::game::tests::a_new_ship_is_guarded_at_the_centre": {
       "locals": {
@@ -1159,6 +1274,42 @@
     "shatterbelt_example::game::tests::two_step_times_make_two_steps": { "locals": { "k1_5_f64": "f64" } },
     "shatterbelt_example::game::tests::a_slow_frame_makes_more_steps": { "locals": { "k1_5_f64": "f64" } },
     "shatterbelt_example::game::tests::a_game_over_makes_no_step": { "locals": { "k1_5_f64": "f64" } },
-    "shatterbelt_example::game::tests::too_soon_makes_no_step": { "locals": { "k1_5_f64": "f64" } }
+    "shatterbelt_example::game::tests::too_soon_makes_no_step": { "locals": { "k1_5_f64": "f64" } },
+    "shatterbelt_example::game::tests::crystal_drops_a_pod": {
+      "locals": {
+        "k300_0_f64": "f64",
+        "k200_0_f64": "f64",
+        "k300_0_f64_2": "f64",
+        "k200_0_f64_2": "f64",
+        "k24_999_f64": "f64",
+        "k25_001_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::tests::crystal_keeps_its_pod": {
+      "locals": { "k300_0_f64": "f64", "k200_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::stone_drops_nothing": {
+      "locals": { "k300_0_f64": "f64", "k200_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_shield_takes_the_hit": { "locals": { "k1_0_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_low_roll_gives_rapid_fire": { "locals": { "k0_2_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_third_gives_spread_shot": {
+      "locals": { "k0_3333333333333333_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_middle_roll_gives_spread_shot": { "locals": { "k0_5_f64": "f64" } },
+    "shatterbelt_example::game::tests::two_thirds_gives_a_shield": {
+      "locals": { "k0_6666666666666666_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_high_roll_gives_a_shield": { "locals": { "k0_9_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_pod_drifts": {
+      "locals": { "k101_0_f64": "f64", "k100_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::rapid_fire_waits_less": { "locals": { "k0_075_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_quarter_turn_clockwise": {
+      "locals": { "k0_0_f64": "f64", "k1_0_f64": "f64", "k1_0_f64_2": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::spread_shot_fires_three": {
+      "locals": { "k0_0_f64": "f64", "kneg640_0_f64": "f64", "kneg127_0_f64": "f64", "k127_0_f64": "f64" }
+    }
   }
 }

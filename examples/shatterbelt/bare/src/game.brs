@@ -60,6 +60,12 @@ mod devices {
         const TEXT = Colour::rgb(220, 224, 232);
 
         const MARKED = Colour::rgb(255, 214, 120);
+
+        const RAPID = Colour::rgb(255, 120, 90);
+
+        const SPREAD = Colour::rgb(120, 230, 140);
+
+        const SHIELD = Colour::rgb(120, 200, 255);
     }
 
     /// The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next
@@ -214,6 +220,7 @@ mod drawing {
     fn draw_game(game, window) {
         window.clear(palette::SPACE);
         draw_rocks(&game.rocks, window);
+        draw_pods(&game.pods, window);
         draw_shots(&game.shots, window);
         window.write(&format!("Score {}   Wave {}   Ships {}", game.score, game.wave, game.spare), 16, 32, 28, palette::TEXT);
         draw_blink_bar(game, window);
@@ -260,7 +267,51 @@ mod drawing {
     fn draw_ship_if_shown(game, window) {
         if game.flying && shown_now(&game.ship) { // y: #aboard
             draw_ship(&game.ship, window);
+            draw_shield(game, window);
         } else { // y: #unseen
+        }
+    }
+
+    /// Draws a line under the ship, in the shield's colour, while it has a shield.
+    ///
+    /// - `game`: the game.
+    /// - `window`: the Y `injected` parameter.
+    fn draw_shield(game, window) {
+        if game.shielded { // y: #ringed
+            let round_i32 = game.ship.at.x.round();
+            let x = round_i32;
+            let round_i32_2 = game.ship.at.y.round();
+            let y = round_i32_2;
+            window.line(x - 20, y + 20, x + 20, y + 20, 2, palette::SHIELD);
+        } else { // y: #bare
+        }
+    }
+
+    /// Draws every pod: a disc in the colour of what it holds.
+    ///
+    /// - `pods`: the pods.
+    /// - `window`: the Y `injected` parameter.
+    fn draw_pods(pods, window) {
+        for &one in pods { // y: #one, else #no_pod
+            let round_i32 = one.at.x.round();
+            let round_i32_2 = one.at.y.round();
+            window.circle(round_i32, round_i32_2, 9, pod_colour(one.holds));
+        }
+    }
+
+    /// The colour of a pod, by what it holds.
+    ///
+    /// - `holds`: what it holds.
+    /// - Returns its colour.
+    fn pod_colour(holds) {
+        if holds == PodKind::Rapid { // y: #rapid
+            palette::RAPID
+        } else { // y: #not_rapid
+            if holds == PodKind::Spread { // y: #spread
+                palette::SPREAD
+            } else { // y: #shield
+                palette::SHIELD
+            }
         }
     }
 
@@ -460,6 +511,21 @@ mod rules {
 
         /// The most shots of one ship in flight.
         const MOST_SHOTS = 5;
+
+        /// The time between two shots while Space is held, with rapid fire, in seconds.
+        const RAPID_FIRE = 0.075;
+
+        /// The most shots in flight with rapid fire.
+        const MOST_RAPID_SHOTS = 8;
+
+        /// The most shots in flight with spread shot.
+        const MOST_SPREAD_SHOTS = 9;
+
+        /// The cosine of the angle between a spread's shots: 0.2 radians.
+        const SPREAD_COSINE = 0.9800665778412416;
+
+        /// The sine of that angle.
+        const SPREAD_SINE = 0.19866933079506122;
     }
 
     /// How a ship blinks.
@@ -474,6 +540,29 @@ mod rules {
 
         /// How long nothing can hurt the ship after a blink, in seconds.
         const GUARD = 0.5;
+    }
+
+    /// What broken crystal leaves behind.
+    mod pods {
+        use super::*;
+
+        /// The share of broken crystal rocks that leaves a pod.
+        const DROP_SHARE = 0.22;
+
+        /// How far from its centre a pod is collected, in pixels.
+        const RADIUS = 13.0;
+
+        /// How fast a pod drifts, in pixels a second.
+        const SPEED = 25.0;
+
+        /// How many steps a pod lasts: 9 s.
+        const LASTS = 540;
+
+        /// How many steps rapid fire or spread shot lasts: 10 s.
+        const POWER_LASTS = 600;
+
+        /// How long nothing can hurt a ship after its shield takes a hit, in seconds.
+        const SHIELD_GUARD = 1.0;
     }
 
     /// How the belt comes.
@@ -548,6 +637,22 @@ mod rules {
         Small,
     }
 
+    /// What a pod holds.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum PodKind {
+        Rapid,
+        Spread,
+        Shield,
+    }
+
+    /// How the ship's gun fires.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Gun {
+        Plain,
+        Rapid,
+        Spread,
+    }
+
     /// What rock is made of.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     enum Material {
@@ -587,6 +692,15 @@ mod rules {
         at,
         velocity,
         left,
+    }
+
+    /// A pod drifting in the field.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    struct Pod {
+        at,
+        velocity,
+        holds,
+        steps_left,
     }
 
     /// A ship.
@@ -636,6 +750,10 @@ mod rules {
         blink_held,
         shots,
         rocks,
+        pods,
+        gun,
+        power_steps,
+        shielded,
         streak,
         since_hit,
         over,
@@ -648,7 +766,7 @@ mod rules {
     fn new_game(seed) {
         let k0_0_f64 = 0.0;
         let k1_0_f64 = 1.0;
-        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, blink_steps: 0, blink_held: false, shots: List::new(), rocks: List::new(), streak: 0, since_hit: 0, over: false }
+        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, blink_steps: 0, blink_held: false, shots: List::new(), rocks: List::new(), pods: List::new(), gun: Gun::Plain, power_steps: 0, shielded: false, streak: 0, since_hit: 0, over: false }
     }
 
     /// A new ship: at the centre, still, pointing up, and guarded.
@@ -696,6 +814,8 @@ mod rules {
         drift(game);
         shoot_rocks(game);
         ram_rocks(game);
+        collect_pods(game);
+        wear_off(game);
         bring_back(game);
         clear_wave(game);
         start_wave_when_due(game);
@@ -787,7 +907,7 @@ mod rules {
     /// - `controls`: what the pilot holds down.
     fn fire(game, controls) {
         if controls.fire && may_shoot(game) { // y: #shooting
-            game.shots.push(shot_from(&game.ship));
+            game.shots.extend(volley(&game.ship, game.gun));
             let k0_0_f64 = 0.0;
             game.since_shot = k0_0_f64;
         } else { // y: #holding_fire
@@ -819,23 +939,85 @@ mod rules {
         Ship { at: wrapped(&plus(&before.at, &scaled(&before.heading, jumping::DISTANCE))), velocity: before.velocity, heading: before.heading, guarded: before.guarded.max(jumping::GUARD) }
     }
 
-    /// Whether the ship may fire in this step: it is in the field, has fewer than five shots in flight, and has waited
-    /// long enough since its last.
+    /// Whether the ship may fire in this step: it is in the field, its next volley keeps it within the most shots its gun
+    /// has in flight, and it has waited long enough since its last.
     ///
     /// - `game`: the game.
     /// - Returns whether it may.
     fn may_shoot(game) {
         let waited = game.since_shot + handling::STEP;
-        game.flying && waited >= reload_time(game.trigger_held) && list::count(&game.shots) < handling::MOST_SHOTS
+        let room = list::count(&game.shots) <= most_in_flight(game.gun) - volley_size(game.gun);
+        game.flying && waited >= reload_time(game.trigger_held, game.gun) && room
     }
 
-    /// How long a ship waits between two shots: less for a fresh press than while Space is held.
+    /// How many shots a gun fires at once: three with spread shot, and one otherwise.
+    ///
+    /// - `firing`: the gun.
+    /// - Returns the shots.
+    fn volley_size(firing) {
+        if firing == Gun::Spread { // y: #three
+            3
+        } else { // y: #one
+            1
+        }
+    }
+
+    /// The most shots a gun has in flight: eight with rapid fire, nine with spread shot, and five otherwise.
+    ///
+    /// - `firing`: the gun.
+    /// - Returns the shots.
+    fn most_in_flight(firing) {
+        if firing == Gun::Rapid { // y: #rapid
+            handling::MOST_RAPID_SHOTS
+        } else { // y: #not_rapid
+            if firing == Gun::Spread { // y: #spread
+                handling::MOST_SPREAD_SHOTS
+            } else { // y: #plain
+                handling::MOST_SHOTS
+            }
+        }
+    }
+
+    /// The shots a ship fires at once: with spread shot one straight ahead and one 0.2 radians to each side, and
+    /// otherwise one straight ahead.
+    ///
+    /// - `ship`: the ship.
+    /// - `firing`: the gun.
+    /// - Returns the shots.
+    fn volley(ship, firing) {
+        if firing == Gun::Spread { // y: #spread
+            let k0_0_f64 = 0.0;
+            let left = turned_by(ship, handling::SPREAD_COSINE, k0_0_f64 - handling::SPREAD_SINE);
+            let right = turned_by(ship, handling::SPREAD_COSINE, handling::SPREAD_SINE);
+            list![shot_from(&left), shot_from(ship), shot_from(&right)]
+        } else { // y: #straight
+            list![shot_from(ship)]
+        }
+    }
+
+    /// A ship turned by an angle, clockwise on the screen for a positive sine.
+    ///
+    /// - `before`: the ship.
+    /// - `cosine`: the angle's cosine.
+    /// - `sine`: the angle's sine.
+    /// - Returns the ship, pointing the new way.
+    fn turned_by(before, cosine, sine) {
+        let h = before.heading;
+        Ship { at: before.at, velocity: before.velocity, heading: Vector { x: h.x * cosine - h.y * sine, y: h.y * cosine + h.x * sine }, guarded: before.guarded }
+    }
+
+    /// How long a ship waits between two shots: less for a fresh press than while Space is held, unless it has rapid fire.
     ///
     /// - `held`: whether Space was held in the step before.
+    /// - `firing`: the gun.
     /// - Returns the time between shots, in seconds.
-    fn reload_time(held) {
+    fn reload_time(held, firing) {
         if held { // y: #holding
-            handling::HELD_FIRE
+            if firing == Gun::Rapid { // y: #rapid
+                handling::RAPID_FIRE
+            } else { // y: #steady
+                handling::HELD_FIRE
+            }
         } else { // y: #pressed
             handling::FRESH_FIRE
         }
@@ -855,6 +1037,24 @@ mod rules {
     fn drift(game) {
         game.shots = flown(&game.shots);
         game.rocks = drifted(&game.rocks);
+        game.pods = pods_on(&game.pods);
+    }
+
+    /// Pods a step on, across edges that wrap, without those whose time is up.
+    ///
+    /// - `pods`: the pods.
+    /// - Returns the pods still in the field.
+    fn pods_on(pods) {
+        let kept = List::new();
+        for &one in pods { // y: #one, else #no_pod
+            let left = one.steps_left.max(1) - 1;
+            if left == 0 { // y: #gone
+                continue;
+            } else { // y: #drifting
+                kept.push(Pod { at: wrapped(&plus(&one.at, &scaled(&one.velocity, handling::STEP))), velocity: one.velocity, holds: one.holds, steps_left: left });
+            }
+        }
+        kept
     }
 
     /// Shots a step on, without those whose time is up.
@@ -972,6 +1172,44 @@ mod rules {
         award_ships(game);
         let pieces = pieces_of(game, rock);
         game.rocks.extend(pieces);
+        drop_pod(game, rock);
+    }
+
+    /// Leaves a pod where a broken crystal rock was, for 22 rolls of the dice in a hundred; other rock leaves none and rolls
+    /// nothing.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `rock`: the rock broken.
+    fn drop_pod(game, rock) {
+        if rock.made_of == Material::Crystal { // y: #crystal
+            if rolled(game) < pods::DROP_SHARE { // y: #dropped
+                let velocity = scaled(&random_direction(game), pods::SPEED);
+                let holds = pod_kind_of(rolled(game));
+                game.pods.push(Pod { at: rock.at, velocity, holds, steps_left: pods::LASTS });
+            } else { // y: #kept
+            }
+        } else { // y: #not_crystal
+        }
+    }
+
+    /// What a pod holds, from a roll of the dice: rapid fire, spread shot or a shield, a third of the rolls each.
+    ///
+    /// - `roll`: the roll, from 0 up to 1.
+    /// - Returns what it holds.
+    fn pod_kind_of(roll) {
+        let k3_0_f64 = 3.0;
+        let thirds = roll * k3_0_f64;
+        let k1_0_f64 = 1.0;
+        if thirds < k1_0_f64 { // y: #first
+            PodKind::Rapid
+        } else { // y: #not_first
+            let k2_0_f64 = 2.0;
+            if thirds < k2_0_f64 { // y: #second
+                PodKind::Spread
+            } else { // y: #third
+                PodKind::Shield
+            }
+        }
     }
 
     /// Scores a hit: it goes on the streak if it came within 1.6 s of the last, and starts a new one otherwise, and its
@@ -1113,19 +1351,84 @@ mod rules {
         }
     }
 
-    /// Loses the ship to the first rock that touches it, which breaks as if shot.
+    /// Hurts the ship with the first rock that touches it, which breaks as if shot; a ship its shield has just guarded is
+    /// hurt by no other rock in the same step.
     ///
     /// - `game`: the game, which changes.
     fn crash(game) {
         let rocks = game.rocks.clone(); // y: a copy, because `game.rocks` is replaced while `rocks` is read
         game.rocks = List::new();
         for &one in &rocks { // y: #one, else #no_rock
-            if game.flying && within_reach(&game.ship.at, &one, handling::SHIP_RADIUS) { // y: #rammed
-                lose_ship(game);
+            if exposed(game) && within_reach(&game.ship.at, &one, handling::SHIP_RADIUS) { // y: #rammed
+                hurt(game);
                 break_up(game, &one);
             } else { // y: #clear
                 game.rocks.push(one);
             }
+        }
+    }
+
+    /// Whether something can hurt the ship: it is in the field and no longer guarded.
+    ///
+    /// - `game`: the game.
+    /// - Returns whether it can.
+    fn exposed(game) {
+        game.flying && { let k0_0_f64 = 0.0; game.ship.guarded <= k0_0_f64 }
+    }
+
+    /// Hurts the ship: a shield takes the hit and is gone, and nothing hurts the ship for 1 s; without one, the ship is
+    /// lost.
+    ///
+    /// - `game`: the game, which changes.
+    fn hurt(game) {
+        if game.shielded { // y: #shielded
+            game.shielded = false;
+            game.ship.guarded = pods::SHIELD_GUARD;
+        } else { // y: #bare
+            lose_ship(game);
+        }
+    }
+
+    /// Collects every pod the ship touches.
+    ///
+    /// - `game`: the game, which changes.
+    fn collect_pods(game) {
+        let drifting = game.pods.clone(); // y: a copy, because `game.pods` is replaced while `drifting` is read
+        game.pods = List::new();
+        for &one in &drifting { // y: #one, else #no_pod
+            if game.flying && distance(&game.ship.at, &one.at) < pods::RADIUS + handling::SHIP_RADIUS { // y: #touched
+                take(game, one.holds);
+            } else { // y: #missed
+                game.pods.push(one);
+            }
+        }
+    }
+
+    /// Gives the ship what a pod holds: a shield, or rapid fire or spread shot for 10 s in place of any power it had.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `holds`: what the pod holds.
+    fn take(game, holds) {
+        if holds == PodKind::Shield { // y: #shield
+            game.shielded = true;
+        } else { // y: #power
+            game.power_steps = pods::POWER_LASTS;
+            if holds == PodKind::Rapid { // y: #rapid
+                game.gun = Gun::Rapid;
+            } else { // y: #spread
+                game.gun = Gun::Spread;
+            }
+        }
+    }
+
+    /// Wears a power down a step: when its 10 s are up, the gun is plain again.
+    ///
+    /// - `game`: the game, which changes.
+    fn wear_off(game) {
+        game.power_steps = game.power_steps.max(1) - 1;
+        if game.power_steps == 0 { // y: #worn
+            game.gun = Gun::Plain;
+        } else { // y: #lasting
         }
     }
 
@@ -1136,6 +1439,9 @@ mod rules {
     fn lose_ship(game) {
         game.flying = false;
         game.streak = 0;
+        game.gun = Gun::Plain;
+        game.power_steps = 0;
+        game.shielded = false;
         if game.spare > 0 { // y: #spare_left
             game.spare -= 1;
             game.coming_back = true;

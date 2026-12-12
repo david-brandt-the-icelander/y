@@ -113,6 +113,30 @@ fn thrusting_then_going_on(count) {
     out
 }
 
+/// A pod that does not move.
+///
+/// - `x`: where it is across.
+/// - `y`: where it is down.
+/// - `holds`: what it holds.
+/// - `steps`: how many steps it lasts yet.
+/// - Returns the pod.
+fn still_pod(x, y, holds, steps) {
+    let k0_0_f64 = 0.0;
+    let k0_0_f64_2 = 0.0;
+    Pod { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, holds, steps_left: steps }
+}
+
+/// A crystal rock that does not move.
+///
+/// - `x`: where it is across.
+/// - `y`: where it is down.
+/// - Returns the rock.
+fn still_crystal(x, y) {
+    let crystal = still_rock(x, y, RockSize::Small);
+    crystal.made_of = Material::Crystal;
+    crystal
+}
+
 #[test]
 fn a_new_game_waits_for_wave_one() {
     // y: covers new_game
@@ -410,8 +434,8 @@ fn a_ship_may_fire() {
 
 #[test]
 fn holding_fires_slowly() {
-    // y: covers reload_time > holding
-    let wait = reload_time(true);
+    // y: covers reload_time > holding > steady
+    let wait = reload_time(true, Gun::Plain);
     let k0_24_f64 = 0.24;
     assert!(wait == k0_24_f64, "slow");
 }
@@ -419,7 +443,7 @@ fn holding_fires_slowly() {
 #[test]
 fn pressing_fires_quickly() {
     // y: covers reload_time > pressed
-    let wait = reload_time(false);
+    let wait = reload_time(false, Gun::Plain);
     let k0_1_f64 = 0.1;
     assert!(wait == k0_1_f64, "quick");
 }
@@ -2285,4 +2309,403 @@ fn play_goes_on_game_after_game() {
     block_on(play(&mut onlooker, &mut cockpit, &mut store, &mut random));
     assert!(cockpit.window.frames_shown() == 202, "every_frame");
     assert!(store.read() == Ok(list![KeptScore { place: 1, score: 340, wave: 1 }]), "first_game_kept");
+}
+
+#[test]
+fn no_pod_to_collect() {
+    // y: covers collect_pods > no_pod
+    let game = flying();
+    collect_pods(&mut game);
+    assert!(game.pods.is_empty(), "none");
+}
+
+#[test]
+fn no_ship_collects_no_pod() {
+    // y: covers collect_pods > one > missed'1
+    let game = flying();
+    game.flying = false;
+    game.pods = rust! { list![still_pod(640.0_f64, 400.0_f64, PodKind::Shield, 100)] };
+    collect_pods(&mut game);
+    assert!(game.pods.count() == 1, "left");
+    assert!(!game.shielded, "no_shield");
+}
+
+#[test]
+fn a_pod_away_stays() {
+    // y: covers collect_pods > one > missed'2
+    let game = flying();
+    game.pods = rust! { list![still_pod(100.0_f64, 100.0_f64, PodKind::Shield, 100)] };
+    collect_pods(&mut game);
+    assert!(game.pods.count() == 1, "left");
+}
+
+#[test]
+fn a_touched_pod_is_collected() {
+    // y: covers collect_pods > one > touched
+    let game = flying();
+    game.pods = rust! { list![still_pod(660.0_f64, 400.0_f64, PodKind::Shield, 100)] };
+    collect_pods(&mut game);
+    assert!(game.pods.is_empty(), "gone");
+    assert!(game.shielded, "shield");
+}
+
+#[test]
+fn only_the_touched_pod_is_collected() {
+    // y: covers collect_pods > one'many > touched
+    let game = flying();
+    game.pods = rust! { list![still_pod(100.0_f64, 100.0_f64, PodKind::Spread, 100), still_pod(640.0_f64, 400.0_f64, PodKind::Rapid, 100)] };
+    collect_pods(&mut game);
+    assert!(game.pods.count() == 1 && list::at_number(&game.pods, 1).holds == PodKind::Spread, "one_left");
+    assert!(game.gun == Gun::Rapid, "rapid");
+}
+
+#[test]
+fn pods_away_stay() {
+    // y: covers collect_pods > one'many > missed'2
+    let game = flying();
+    game.pods = rust! { list![still_pod(100.0_f64, 100.0_f64, PodKind::Spread, 100), still_pod(1100.0_f64, 100.0_f64, PodKind::Rapid, 100)] };
+    collect_pods(&mut game);
+    assert!(game.pods.count() == 2, "both");
+}
+
+#[test]
+fn no_ship_collects_no_pods() {
+    // y: covers collect_pods > one'many > missed'1
+    let game = flying();
+    game.flying = false;
+    game.pods = rust! { list![still_pod(640.0_f64, 400.0_f64, PodKind::Spread, 100), still_pod(640.0_f64, 400.0_f64, PodKind::Rapid, 100)] };
+    collect_pods(&mut game);
+    assert!(game.pods.count() == 2, "both");
+}
+
+#[test]
+fn no_pod_is_drawn() {
+    // y: covers draw_pods > no_pod
+    let window = Window::fake(&[]);
+    draw_pods(&List::new(), &mut window);
+    assert!(window.circles() == 0, "nothing");
+}
+
+#[test]
+fn a_pod_is_drawn() {
+    // y: covers draw_pods > one
+    let window = Window::fake(&[]);
+    draw_pods(&rust! { list![still_pod(100.0_f64, 100.0_f64, PodKind::Rapid, 100)] }, &mut window);
+    assert!(window.drawn_in(palette::RAPID) == 1, "rapid");
+}
+
+#[test]
+fn pods_are_drawn() {
+    // y: covers draw_pods > one'many
+    let window = Window::fake(&[]);
+    draw_pods(&rust! { list![still_pod(100.0_f64, 100.0_f64, PodKind::Rapid, 100), still_pod(200.0_f64, 100.0_f64, PodKind::Shield, 100)] }, &mut window);
+    assert!(window.circles() == 2, "two");
+}
+
+#[test]
+fn no_shield_no_line() {
+    // y: covers draw_shield > bare
+    let window = Window::fake(&[]);
+    draw_shield(&flying(), &mut window);
+    assert!(window.lines() == 0, "nothing");
+}
+
+#[test]
+fn a_shield_is_drawn() {
+    // y: covers draw_shield > ringed
+    let game = flying();
+    game.shielded = true;
+    let window = Window::fake(&[]);
+    draw_shield(&game, &mut window);
+    assert!(window.drawn_in(palette::SHIELD) == 1, "line");
+}
+
+#[test]
+fn crystal_drops_a_pod() {
+    // y: covers drop_pod > crystal > dropped
+    let game = flying();
+    let k300_0_f64 = 300.0;
+    let k200_0_f64 = 200.0;
+    drop_pod(&mut game, &still_crystal(k300_0_f64, k200_0_f64));
+    assert!(game.pods.count() == 1, "one");
+    let k300_0_f64_2 = 300.0;
+    let k200_0_f64_2 = 200.0;
+    assert!(list::at_number(&game.pods, 1).at == Vector { x: k300_0_f64_2, y: k200_0_f64_2 }, "where_it_was");
+    assert!(list::at_number(&game.pods, 1).steps_left == 540, "lasting");
+    let k24_999_f64 = 24.999;
+    let value_v = length(&list::at_number(&game.pods, 1).velocity) > k24_999_f64 && { let k25_001_f64 = 25.001; length(&list::at_number(&game.pods, 1).velocity) < k25_001_f64 };
+    assert!(value_v, "drifting");
+}
+
+#[test]
+fn crystal_keeps_its_pod() {
+    // y: covers drop_pod > crystal > kept
+    let game = flying();
+    game.dice = Dice { state: 22246 };
+    let k300_0_f64 = 300.0;
+    let k200_0_f64 = 200.0;
+    drop_pod(&mut game, &still_crystal(k300_0_f64, k200_0_f64));
+    assert!(game.pods.is_empty(), "none");
+}
+
+#[test]
+fn stone_drops_nothing() {
+    // y: covers drop_pod > not_crystal
+    let game = flying();
+    let k300_0_f64 = 300.0;
+    let k200_0_f64 = 200.0;
+    drop_pod(&mut game, &still_rock(k300_0_f64, k200_0_f64, RockSize::Small));
+    assert!(game.pods.is_empty(), "none");
+    assert!(game.dice.state == 7, "unrolled");
+}
+
+#[test]
+fn an_unguarded_ship_is_exposed() {
+    // y: covers exposed
+    let open = exposed(&flying());
+    assert!(open, "exposed");
+}
+
+#[test]
+fn a_bare_ship_is_lost() {
+    // y: covers hurt > bare
+    let game = flying();
+    hurt(&mut game);
+    assert!(!game.flying, "lost");
+}
+
+#[test]
+fn a_shield_takes_the_hit() {
+    // y: covers hurt > shielded
+    let game = flying();
+    game.shielded = true;
+    hurt(&mut game);
+    assert!(game.flying, "stays");
+    assert!(!game.shielded, "spent");
+    let k1_0_f64 = 1.0;
+    assert!(game.ship.guarded == k1_0_f64, "guarded");
+}
+
+#[test]
+fn rapid_fire_has_eight() {
+    // y: covers most_in_flight > rapid
+    let most = most_in_flight(Gun::Rapid);
+    assert!(most == 8, "eight");
+}
+
+#[test]
+fn spread_shot_has_nine() {
+    // y: covers most_in_flight > not_rapid > spread
+    let most = most_in_flight(Gun::Spread);
+    assert!(most == 9, "nine");
+}
+
+#[test]
+fn a_plain_gun_has_five() {
+    // y: covers most_in_flight > not_rapid > plain
+    let most = most_in_flight(Gun::Plain);
+    assert!(most == 5, "five");
+}
+
+#[test]
+fn a_rapid_pod_is_red() {
+    // y: covers pod_colour > rapid
+    let colour = pod_colour(PodKind::Rapid);
+    assert!(colour == palette::RAPID, "red");
+}
+
+#[test]
+fn a_spread_pod_is_green() {
+    // y: covers pod_colour > not_rapid > spread
+    let colour = pod_colour(PodKind::Spread);
+    assert!(colour == palette::SPREAD, "green");
+}
+
+#[test]
+fn a_shield_pod_is_blue() {
+    // y: covers pod_colour > not_rapid > shield
+    let colour = pod_colour(PodKind::Shield);
+    assert!(colour == palette::SHIELD, "blue");
+}
+
+#[test]
+fn a_low_roll_gives_rapid_fire() {
+    // y: covers pod_kind_of > first
+    let k0_2_f64 = 0.2;
+    let holds = pod_kind_of(k0_2_f64);
+    assert!(holds == PodKind::Rapid, "rapid");
+}
+
+#[test]
+fn a_third_gives_spread_shot() {
+    // y: covers pod_kind_of > not_first'eq > second
+    let k0_3333333333333333_f64 = 0.3333333333333333;
+    let holds = pod_kind_of(k0_3333333333333333_f64);
+    assert!(holds == PodKind::Spread, "spread");
+}
+
+#[test]
+fn a_middle_roll_gives_spread_shot() {
+    // y: covers pod_kind_of > not_first'gt > second
+    let k0_5_f64 = 0.5;
+    let holds = pod_kind_of(k0_5_f64);
+    assert!(holds == PodKind::Spread, "spread");
+}
+
+#[test]
+fn two_thirds_gives_a_shield() {
+    // y: covers pod_kind_of > not_first'gt > third'eq
+    let k0_6666666666666666_f64 = 0.6666666666666666;
+    let holds = pod_kind_of(k0_6666666666666666_f64);
+    assert!(holds == PodKind::Shield, "shield");
+}
+
+#[test]
+fn a_high_roll_gives_a_shield() {
+    // y: covers pod_kind_of > not_first'gt > third'gt
+    let k0_9_f64 = 0.9;
+    let holds = pod_kind_of(k0_9_f64);
+    assert!(holds == PodKind::Shield, "shield");
+}
+
+#[test]
+fn no_pod_moves() {
+    // y: covers pods_on > no_pod
+    let lasting = pods_on(&List::new());
+    assert!(lasting.is_empty(), "none");
+}
+
+#[test]
+fn a_pod_drifts() {
+    // y: covers pods_on > one > drifting
+    let lasting = pods_on(&rust! { list![Pod { at: Vector { x: 100.0_f64, y: 100.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, holds: PodKind::Rapid, steps_left: 540 }] });
+    let k101_0_f64 = 101.0;
+    let k100_0_f64 = 100.0;
+    assert!(list::at_number(&lasting, 1).at == Vector { x: k101_0_f64, y: k100_0_f64 }, "moved");
+    assert!(list::at_number(&lasting, 1).steps_left == 539, "older");
+}
+
+#[test]
+fn a_pod_runs_out() {
+    // y: covers pods_on > one > gone
+    let lasting = pods_on(&rust! { list![still_pod(100.0_f64, 100.0_f64, PodKind::Rapid, 1)] });
+    assert!(lasting.is_empty(), "gone");
+}
+
+#[test]
+fn pods_run_out_one_by_one() {
+    // y: covers pods_on > one'many > gone
+    let lasting = pods_on(&rust! { list![still_pod(100.0_f64, 100.0_f64, PodKind::Rapid, 5), still_pod(200.0_f64, 100.0_f64, PodKind::Shield, 1)] });
+    assert!(lasting.count() == 1 && list::at_number(&lasting, 1).holds == PodKind::Rapid, "one_left");
+}
+
+#[test]
+fn pods_drift() {
+    // y: covers pods_on > one'many > drifting
+    let lasting = pods_on(&rust! { list![still_pod(100.0_f64, 100.0_f64, PodKind::Rapid, 5), still_pod(200.0_f64, 100.0_f64, PodKind::Shield, 5)] });
+    assert!(lasting.count() == 2, "both");
+}
+
+#[test]
+fn rapid_fire_waits_less() {
+    // y: covers reload_time > holding > rapid
+    let wait = reload_time(true, Gun::Rapid);
+    let k0_075_f64 = 0.075;
+    assert!(wait == k0_075_f64, "rapid");
+}
+
+#[test]
+fn a_shield_pod_gives_a_shield() {
+    // y: covers take > shield
+    let game = flying();
+    take(&mut game, PodKind::Shield);
+    assert!(game.shielded, "shield");
+    assert!(game.gun == Gun::Plain, "plain");
+}
+
+#[test]
+fn a_rapid_pod_gives_rapid_fire() {
+    // y: covers take > power > rapid
+    let game = flying();
+    take(&mut game, PodKind::Rapid);
+    assert!(game.gun == Gun::Rapid, "rapid");
+    assert!(game.power_steps == 600, "ten_seconds");
+}
+
+#[test]
+fn a_spread_pod_replaces_rapid_fire() {
+    // y: covers take > power > spread
+    let game = flying();
+    game.gun = Gun::Rapid;
+    game.power_steps = 20;
+    take(&mut game, PodKind::Spread);
+    assert!(game.gun == Gun::Spread, "spread");
+    assert!(game.power_steps == 600, "ten_seconds");
+}
+
+#[test]
+fn a_quarter_turn_clockwise() {
+    // y: covers turned_by
+    let k0_0_f64 = 0.0;
+    let k1_0_f64 = 1.0;
+    let turned = turned_by(&new_ship(), k0_0_f64, k1_0_f64);
+    let k1_0_f64_2 = 1.0;
+    let k0_0_f64_2 = 0.0;
+    assert!(turned.heading == Vector { x: k1_0_f64_2, y: k0_0_f64_2 }, "right");
+}
+
+#[test]
+fn spread_shot_fires_three() {
+    // y: covers volley > spread
+    let fired = volley(&new_ship(), Gun::Spread);
+    assert!(fired.count() == 3, "three");
+    let k0_0_f64 = 0.0;
+    let kneg640_0_f64 = -640.0;
+    assert!(list::at_number(&fired, 2).velocity == Vector { x: k0_0_f64, y: kneg640_0_f64 }, "straight");
+    let kneg127_0_f64 = -127.0;
+    assert!(list::at_number(&fired, 1).velocity.x < kneg127_0_f64, "left");
+    let k127_0_f64 = 127.0;
+    assert!(list::at_number(&fired, 3).velocity.x > k127_0_f64, "right");
+}
+
+#[test]
+fn a_plain_gun_fires_one() {
+    // y: covers volley > straight
+    let fired = volley(&new_ship(), Gun::Plain);
+    assert!(fired.count() == 1, "one");
+}
+
+#[test]
+fn spread_shot_is_three() {
+    // y: covers volley_size > three
+    let size = volley_size(Gun::Spread);
+    assert!(size == 3, "three");
+}
+
+#[test]
+fn rapid_fire_is_one() {
+    // y: covers volley_size > one
+    let size = volley_size(Gun::Rapid);
+    assert!(size == 1, "one");
+}
+
+#[test]
+fn a_power_lasts() {
+    // y: covers wear_off > lasting
+    let game = flying();
+    game.gun = Gun::Rapid;
+    game.power_steps = 10;
+    wear_off(&mut game);
+    assert!(game.gun == Gun::Rapid, "still_rapid");
+    assert!(game.power_steps == 9, "nine");
+}
+
+#[test]
+fn a_power_wears_off() {
+    // y: covers wear_off > worn
+    let game = flying();
+    game.gun = Gun::Spread;
+    game.power_steps = 1;
+    wear_off(&mut game);
+    assert!(game.gun == Gun::Plain, "plain");
 }

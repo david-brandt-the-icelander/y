@@ -287,7 +287,7 @@ Pods: rapid fire, spread shot, or a shield.
 why: What a broken crystal rock may leave behind.
 cites: browser_game.how_to_play, browser_engine.pods
 -------------------------------------------------------------------------------------------------------
-planned requirement pods:
+requirement pods:
     criteria:
         -- A broken crystal piece leaves a pod one time in four or five (22%); a pod drifts and lasts 9 s.
         dropped_by_crystal

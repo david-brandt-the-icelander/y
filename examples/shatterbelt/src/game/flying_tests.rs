@@ -179,6 +179,97 @@ fn in_wave(wave: u32) -> Game {
     game
 }
 
+/// A game with two hundred small rocks of one material in a grid, 60 pixels apart, with a shot resting on each, and the
+/// ship at the bottom, clear of them.
+///
+/// - `made_of`: what the rocks are made of.
+/// - Returns the game.
+fn a_grid_shot_at(made_of: Material) -> Game {
+    let mut game = in_flight();
+    let k640_0_f64: f64 = 640.0;
+    let k780_0_f64: f64 = 780.0;
+    game.ship.at = Vector { x: k640_0_f64, y: k780_0_f64 };
+    let mut rocks = List::new();
+    let mut shots = List::new();
+    let mut y = 100.0;
+    while rocks.count() < 200 { // y: #rows, else #grid_done
+        let mut x = 40.0;
+        while { let k80_0_f64: f64 = 80.0; x < field::WIDTH - k80_0_f64 } { // y: #columns, else #row_done
+            let mut one = resting_rock(x, y, RockSize::Small);
+            one.made_of = made_of;
+            rocks.push(one);
+            shots.push(resting_shot(x, y));
+            x += 60.0;
+        }
+        y += 60.0;
+    }
+    game.rocks = rocks;
+    game.shots = shots;
+    game
+}
+
+/// A pod that drifts across.
+///
+/// - `x`: where it is across.
+/// - `y`: where it is down.
+/// - `speed_x`: how fast it drifts across, in pixels a second.
+/// - `holds`: what it holds.
+/// - Returns the pod.
+fn drifting_pod(x: f64, y: f64, speed_x: f64, holds: PodKind) -> Pod {
+    let k0_0_f64: f64 = 0.0;
+    Pod { at: Vector { x, y }, velocity: Vector { x: speed_x, y: k0_0_f64 }, holds, steps_left: pods::LASTS }
+}
+
+/// A game whose ship sits at the centre on a pod, with one rock resting in a far corner, so that no wave comes.
+///
+/// - `holds`: what the pod holds.
+/// - Returns the game.
+fn on_a_pod(holds: PodKind) -> Game {
+    let mut game = in_flight();
+    game.rocks = list![resting_rock(1200.0_f64, 740.0_f64, RockSize::Small)];
+    game.pods = list![drifting_pod(640.0_f64, 400.0_f64, 0.0_f64, holds)];
+    game
+}
+
+/// Frames with nothing held, then frames that hold Space.
+///
+/// - `waiting`: how many frames with nothing held.
+/// - `firing`: how many frames that hold Space.
+/// - Returns the frames.
+fn waiting_then_firing(waiting: u32, firing: u32) -> List<Frame> {
+    let mut out = holding(List::new(), waiting);
+    out.extend(holding(list![Key::Space], firing));
+    out
+}
+
+/// Frames with nothing held, then frames that press Space and let it go, one frame each, over and over.
+///
+/// - `waiting`: how many frames with nothing held.
+/// - `presses`: how many presses.
+/// - Returns the frames.
+fn waiting_then_tapping(waiting: u32, presses: u32) -> List<Frame> {
+    let mut out = holding(List::new(), waiting);
+    out.extend(tapping(presses));
+    out
+}
+
+/// How many pods hold what.
+///
+/// - `pods`: the pods.
+/// - `holds`: what they hold.
+/// - Returns how many.
+fn holding_pods(pods: &List<Pod>, holds: PodKind) -> u32 {
+    let mut found = 0;
+    for &one in pods { // y: #one, else #no_pod
+        if one.holds == holds { // y: #same
+            found += 1;
+        } else { // y: #other
+            continue;
+        }
+    }
+    found
+}
+
 /// How many of the rocks are crystal.
 ///
 /// - `rocks`: the rocks.
@@ -687,6 +778,199 @@ fn iron_is_worth_triple() {
     let mut cockpit = step_by_step(holding(List::new(), 1));
     let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
     assert!(game.score == 615, "worth");
+}
+
+#[test]
+fn broken_crystal_leaves_pods() {
+    // y: covers requirement pods > dropped_by_crystal
+    let mut game = a_grid_shot_at(Material::Crystal);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.rocks.is_empty(), "all_broken");
+    assert!(game.pods.count() >= 26 && game.pods.count() <= 62, "about_a_fifth");
+    assert!(holding_pods(&game.pods, PodKind::Rapid) > 0 && holding_pods(&game.pods, PodKind::Spread) > 0 && holding_pods(&game.pods, PodKind::Shield) > 0, "every_kind");
+}
+
+#[test]
+fn broken_stone_leaves_no_pod() {
+    // y: covers requirement pods > dropped_by_crystal
+    let mut game = a_grid_shot_at(Material::Stone);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.rocks.is_empty(), "all_broken");
+    assert!(game.pods.is_empty(), "none");
+}
+
+#[test]
+fn a_pod_drifts_for_nine_seconds() {
+    // y: covers requirement pods > dropped_by_crystal
+    let mut game = on_a_pod(PodKind::Shield);
+    game.pods = list![drifting_pod(200.0_f64, 200.0_f64, 25.0_f64, PodKind::Shield)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 539));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.pods.count() == 1, "there");
+    let k424_5_f64: f64 = 424.5;
+    let value_v = list::at_number(&game.pods, 1).at.x > k424_5_f64 && { let k424_7_f64: f64 = 424.7; list::at_number(&game.pods, 1).at.x < k424_7_f64 };
+    assert!(value_v, "drifted");
+}
+
+#[test]
+fn a_pod_is_gone_after_nine_seconds() {
+    // y: covers requirement pods > dropped_by_crystal
+    let mut game = on_a_pod(PodKind::Shield);
+    game.pods = list![drifting_pod(200.0_f64, 200.0_f64, 25.0_f64, PodKind::Shield)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 540));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.pods.is_empty(), "gone");
+}
+
+#[test]
+fn flying_into_a_pod_collects_it() {
+    // y: covers requirement pods > collected_by_touch
+    let mut game = on_a_pod(PodKind::Shield);
+    game.pods = list![drifting_pod(640.0_f64, 330.0_f64, 0.0_f64, PodKind::Shield)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(list![Key::Up], 30));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.pods.is_empty(), "collected");
+    assert!(game.shielded, "shield");
+}
+
+#[test]
+fn a_pod_not_touched_stays() {
+    // y: covers requirement pods > collected_by_touch
+    let mut game = on_a_pod(PodKind::Shield);
+    game.pods = list![drifting_pod(640.0_f64, 330.0_f64, 0.0_f64, PodKind::Shield)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 30));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.pods.count() == 1, "there");
+    assert!(!game.shielded, "no_shield");
+}
+
+#[test]
+fn rapid_fire_fires_every_seventy_five_thousandths() {
+    // y: covers requirement pods > rapid_fire
+    let mut game = on_a_pod(PodKind::Rapid);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(list![Key::Space], 30));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.shots.count() == 6, "six");
+}
+
+#[test]
+fn rapid_fire_has_at_most_eight_in_flight() {
+    // y: covers requirement pods > rapid_fire
+    let mut game = on_a_pod(PodKind::Rapid);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(list![Key::Space], 120));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.shots.count() == 8, "eight");
+}
+
+#[test]
+fn rapid_fire_lasts_ten_seconds() {
+    // y: covers requirement pods > rapid_fire
+    let mut game = on_a_pod(PodKind::Rapid);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(waiting_then_firing(570, 30));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.shots.count() == 6, "six");
+}
+
+#[test]
+fn rapid_fire_runs_out() {
+    // y: covers requirement pods > rapid_fire
+    let mut game = on_a_pod(PodKind::Rapid);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(waiting_then_firing(600, 30));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.shots.count() == 2, "twice");
+    assert!(game.gun == Gun::Plain, "plain");
+}
+
+#[test]
+fn spread_shot_fires_three_at_once() {
+    // y: covers requirement pods > spread_shot
+    let mut game = on_a_pod(PodKind::Spread);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(waiting_then_firing(1, 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.shots.count() == 3, "three");
+    let k0_0_f64: f64 = 0.0;
+    let kneg640_0_f64: f64 = -640.0;
+    assert!(list::at_number(&game.shots, 2).velocity == Vector { x: k0_0_f64, y: kneg640_0_f64 }, "straight");
+    let kneg127_2_f64: f64 = -127.2;
+    let value_v = list::at_number(&game.shots, 1).velocity.x > kneg127_2_f64 && { let kneg127_1_f64: f64 = -127.1; list::at_number(&game.shots, 1).velocity.x < kneg127_1_f64 };
+    assert!(value_v, "left");
+    let k127_1_f64: f64 = 127.1;
+    let value_v_2 = list::at_number(&game.shots, 3).velocity.x > k127_1_f64 && { let k127_2_f64: f64 = 127.2; list::at_number(&game.shots, 3).velocity.x < k127_2_f64 };
+    assert!(value_v_2, "right");
+    let kneg627_3_f64: f64 = -627.3;
+    let value_v_3 = list::at_number(&game.shots, 1).velocity.y > kneg627_3_f64 && { let kneg627_2_f64: f64 = -627.2; list::at_number(&game.shots, 1).velocity.y < kneg627_2_f64 };
+    assert!(value_v_3, "tilted");
+}
+
+#[test]
+fn spread_shot_has_at_most_nine_in_flight() {
+    // y: covers requirement pods > spread_shot
+    let mut game = on_a_pod(PodKind::Spread);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(waiting_then_tapping(1, 12));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.shots.count() == 9, "nine");
+}
+
+#[test]
+fn spread_shot_runs_out() {
+    // y: covers requirement pods > spread_shot
+    let mut game = on_a_pod(PodKind::Spread);
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(waiting_then_firing(600, 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.shots.count() == 1, "one");
+}
+
+#[test]
+fn a_shield_takes_a_rocks_hit() {
+    // y: covers requirement pods > shield
+    let mut game = on_a_pod(PodKind::Shield);
+    let k640_0_f64: f64 = 640.0;
+    let k330_0_f64: f64 = 330.0;
+    let k0_0_f64: f64 = 0.0;
+    let k300_0_f64: f64 = 300.0;
+    game.rocks.push(drifting_rock(k640_0_f64, k330_0_f64, k0_0_f64, k300_0_f64, RockSize::Small));
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 30));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.flying, "flying");
+    assert!(game.spare == 2, "every_ship");
+    assert!(!game.shielded, "spent");
+    assert!(game.score == 120, "broken");
+}
+
+#[test]
+fn a_shield_takes_one_hit() {
+    // y: covers requirement pods > shield
+    let mut game = on_a_pod(PodKind::Shield);
+    let k640_0_f64: f64 = 640.0;
+    let k330_0_f64: f64 = 330.0;
+    let k0_0_f64: f64 = 0.0;
+    let k300_0_f64: f64 = 300.0;
+    game.rocks.push(drifting_rock(k640_0_f64, k330_0_f64, k0_0_f64, k300_0_f64, RockSize::Small));
+    let k640_0_f64_2: f64 = 640.0;
+    let k30_0_f64: f64 = 30.0;
+    let k0_0_f64_2: f64 = 0.0;
+    let k300_0_f64_2: f64 = 300.0;
+    game.rocks.push(drifting_rock(k640_0_f64_2, k30_0_f64, k0_0_f64_2, k300_0_f64_2, RockSize::Small));
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 120));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.spare == 1, "lost");
 }
 
 #[test]

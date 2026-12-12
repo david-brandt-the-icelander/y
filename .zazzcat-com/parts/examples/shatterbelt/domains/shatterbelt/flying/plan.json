@@ -10,60 +10,6 @@
   ],
   "entities": [
     {
-      "id": "breeune9",
-      "title": "planned requirement pods",
-      "summary": "Pods: rapid fire, spread shot, or a shield.",
-      "goal": "What a broken crystal rock may leave behind.",
-      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
-      "steps": [
-        {
-          "id": "breeune9-1",
-          "title": "An acceptance test covers `pods > dropped_by_crystal`.",
-          "status": "open"
-        },
-        {
-          "id": "breeune9-2",
-          "title": "An acceptance test covers `pods > collected_by_touch`.",
-          "status": "open"
-        },
-        {
-          "id": "breeune9-3",
-          "title": "An acceptance test covers `pods > rapid_fire`.",
-          "status": "open"
-        },
-        {
-          "id": "breeune9-4",
-          "title": "An acceptance test covers `pods > spread_shot`.",
-          "status": "open"
-        },
-        {
-          "id": "breeune9-5",
-          "title": "An acceptance test covers `pods > shield`.",
-          "status": "open"
-        },
-        {
-          "id": "breeune9-6",
-          "title": "`solo_flight` realises it, which the acceptance tests show.",
-          "status": "open"
-        }
-      ],
-      "status": "open",
-      "sources": [
-        {
-          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-          "symbol": "planned requirement pods"
-        }
-      ],
-      "evidenceStatus": "proposed",
-      "x-y-gap": 6,
-      "scope": [
-        {
-          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-          "description": "Adds the requirement shatterbelt.flying.pods."
-        }
-      ]
-    },
-    {
       "id": "vm8ywbjg",
       "title": "planned requirement drones",
       "summary": "Drones cross the field and shoot.",
