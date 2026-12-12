@@ -57,6 +57,34 @@
       ]
     },
     {
+      "id": "route",
+      "name": "route.py",
+      "description": "Runs an example's acceptance tests with each operation a feature binds wrapped to record how it ended, and reports a test whose claimed use case, alternative or journey was not taken in order: each bound operation called, and ending as the scenario says.",
+      "sources": [
+        {
+          "path": "tools/paths/route.py",
+          "symbol": "main"
+        },
+        {
+          "path": "tools/paths/yroute.rs",
+          "symbol": "record"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/paths/route.py",
+        "symbol": "main"
+      },
+      "action": "query",
+      "transport": "Command line: python3 tools/paths/route.py examples/<example> <module>",
+      "authorization": "None: a local script; nothing is checked.",
+      "result": "The count of routes checked and taken, and each route not taken.",
+      "failures": [
+        "An acceptance test fails, or does not build: status 1.",
+        "A route not taken, or a claim that names no scenario: status 1.",
+        "y-purpose routes fails: status 1."
+      ]
+    },
+    {
       "id": "yp",
       "name": "yp.py",
       "description": "The path enumerator: lists the paths of a Y module.",

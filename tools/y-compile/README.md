@@ -1,10 +1,11 @@
 # y-compile
 
 The Y compiler. It reads an example's Y source (`y/src/*.y`, or a module in a folder under it, `y/src/shatterbelt/
-game.y`, whose purpose modules beside it are left to `y-purpose`: the module, its tests and `main`) and writes what the
-examples' `bare/` folders hold: the bare Rust bodies, the constraint files and `y-facts.json`. `bare-rust weave` makes
-Rust of them, which builds and passes the example's lowered tests. Besides the eight examples, the Y test programs in
-[`tests/programs`](tests/programs/) prove the forms no example uses, through the same chain.
+game.y`, whose purpose modules beside it are left to `y-purpose`: the module, its tests and `main`, and each domain's
+acceptance tests, `<domain>.test.y` beside the domain's file, lowered to a test module of their own, `<domain>_tests`)
+and writes what the examples' `bare/` folders hold: the bare Rust bodies, the constraint files and `y-facts.json`.
+`bare-rust weave` makes Rust of them, which builds and passes the example's lowered tests. Besides the eight examples,
+the Y test programs in [`tests/programs`](tests/programs/) prove the forms no example uses, through the same chain.
 
 ```text
 cargo run --release -- ../../examples/nim --out <dir>            # <dir>/src/*.brs, *.constraints.json, <dir>/y-facts.json

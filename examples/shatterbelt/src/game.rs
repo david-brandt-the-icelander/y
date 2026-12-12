@@ -11,6 +11,10 @@ use self::{devices::*, drawing::*, flight::*, ranking::*, rules::*, scores::*, s
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod flying_tests;
+#[cfg(test)]
+mod standing_tests;
 
 
 /// The Y facet `devices`: the window a pilot flies in, and the best ten as this computer keeps them.

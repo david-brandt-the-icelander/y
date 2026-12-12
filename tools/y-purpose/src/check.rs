@@ -29,6 +29,10 @@ pub fn not_applicable(ex: &Example) -> Vec<String> {
     if !tools {
         out.push("P6, L4: no toolbox is declared, so there is no tool to reach or to hold a capability.".to_string());
     }
+    let quality: Vec<String> = ex.all().iter().filter(|d| d.construct == "quality requirement" && !d.planned).map(|d| format!("`{}`", d.name)).collect();
+    if !quality.is_empty() {
+        out.push(format!("§ 12: the bounds of {} are measured by nothing; acceptance tests cover criteria, not bounds.", quality.join(", ")));
+    }
     if ex.all().iter().all(|d| d.not_implemented || d.returns.is_none() && d.params.is_empty()) {
         out.push("L3: every operation's body is `fail not_implemented`, so no capability's code calls anything.".to_string());
     }
@@ -421,6 +425,7 @@ pub fn check(ex: &Example) -> Vec<Finding> {
     failures(&mut c);
 
     let mut out = c.out;
+    out.extend(crate::acceptance::check(ex));
     out.sort();
     out.dedup();
     out

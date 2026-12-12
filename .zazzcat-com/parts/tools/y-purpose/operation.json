@@ -41,7 +41,7 @@
     {
       "id": "check",
       "name": "Check the purpose rules",
-      "description": "Checks the example against the purpose rules and prints each error.",
+      "description": "Checks the example against the purpose rules, and that its acceptance tests cover every current use case's main flow and alternatives, every journey and every requirement's criteria, name only scenarios that exist, and give only the roles their scenario starts in; prints each error.",
       "sources": [
         {
           "path": "tools/y-purpose/src/main.rs",
@@ -88,6 +88,33 @@
       "transport": "Command line: y-purpose status <example>",
       "authorization": "None: a local command; nothing is checked.",
       "result": "Each planned version and its steps, and the total, on standard output.",
+      "failures": [
+        "Too few arguments, or an unknown command: prints the usage and exits with status 2.",
+        "A Y file does not parse: prints the file, the line and the message, and exits with status 1."
+      ]
+    },
+    {
+      "id": "routes",
+      "name": "Give the acceptance tests' routes",
+      "description": "Prints, as JSON, each acceptance test of the example with the scenario its claim resolves to and that scenario's route: the operations its use cases bind, in order, each with how it must end; and each bound operation by its facet and name. tools/paths/route.py reads it.",
+      "sources": [
+        {
+          "path": "tools/y-purpose/src/main.rs",
+          "symbol": "main"
+        },
+        {
+          "path": "tools/y-purpose/src/acceptance.rs",
+          "symbol": "routes"
+        }
+      ],
+      "entrypoint": {
+        "path": "tools/y-purpose/src/main.rs",
+        "symbol": "main"
+      },
+      "action": "query",
+      "transport": "Command line: y-purpose routes <example>",
+      "authorization": "None: a local command; nothing is checked.",
+      "result": "A JSON object with operations and tests, on standard output.",
       "failures": [
         "Too few arguments, or an unknown command: prints the usage and exits with status 2.",
         "A Y file does not parse: prints the file, the line and the message, and exits with status 1."

@@ -12,7 +12,7 @@ used as they are.
 
 ## Where it stands
 
-Step 3 of 6: **the slice is playable, and every path of its code is tested.**
+Step 4 of 6: **the slice is playable, every path of its code is tested, and every scenario of its purpose is accepted.**
 
 1. **Purpose first** (done). The domain modules, the actors, the journeys, use cases, features and requirements of the
    slice, the planned rest, the terms, citations and stewards, and a code skeleton whose operations end in
@@ -23,8 +23,11 @@ Step 3 of 6: **the slice is playable, and every path of its code is tested.**
 3. **The slice's code** (done). The rules as the toolbox `belt_rules` in `float64`, the declared capabilities, the
    features' operations and `main`; `y-window` gains lines and keys held; a Cargo crate, lowered like the other
    examples. 182 tests, one for each path of the module.
-4. **Acceptance tests.** A scenario for every use case's main flow and every alternative, a test along every journey,
-   and one for every requirement criterion, with the route checked.
+4. **Acceptance tests** (done). A test for every use case's main flow and every alternative, a test along every
+   journey, and at least one for every requirement criterion: 49 in all, in
+   [`flying.test.y`](y/src/shatterbelt/flying.test.y) and [`standing.test.y`](y/src/shatterbelt/standing.test.y).
+   `y-purpose` checks that every scenario is claimed and no role is forged; `tools/paths/route.py` checks that each
+   use case and journey test takes its route.
 5. **Widening through planned changes.** The planned requirements land one at a time, each gap counted down to zero.
 6. **The findings,** written up for the proposal.
 
@@ -46,6 +49,7 @@ open decisions: a desktop program cannot sign in to icelander.net, and Y's stand
 | [`y/src/shatterbelt/stewards.y`](y/src/shatterbelt/stewards.y) | `stewards` | Who answers for meaning, and who for code; one review rule |
 | [`y/src/shatterbelt/game.y`](y/src/shatterbelt/game.y) | `module shatterbelt.game` | The code: the toolbox `belt_rules` (the facets `rules` and `ranking`), the declared capabilities `cockpit` and `best_ten_store` (facet `devices`) and what the cockpit draws (`drawing`), the features' operations (`flight`, `scores`), and the program's round of title, game and scores (`session`) |
 | [`y/src/shatterbelt/game.test.y`](y/src/shatterbelt/game.test.y) | tests | A test for each path of `game.y` |
+| [`y/src/shatterbelt/flying.test.y`](y/src/shatterbelt/flying.test.y), [`standing.test.y`](y/src/shatterbelt/standing.test.y) | acceptance tests | Each domain's scenarios: its use cases' main flows and alternatives, its journeys, its requirements' criteria (proposal § 12) |
 | [`y/src/main.y`](y/src/main.y) | `module main` | The entry: makes the capabilities from the system's, the player an onlooker, and plays |
 | `bare/`, `src/`, [`Cargo.toml`](Cargo.toml) | generated | What `y-compile` lowers the Y to, and the Rust `bare-rust weave` makes of it |
 | `y/src/**/*.identities` | generated | The pinned identities, one line per declaration (proposal § 2.2), written by `y-purpose fix` |
@@ -70,8 +74,9 @@ tools/y-compile/target/release/y-compile examples/shatterbelt --out examples/.y-
 tools/bare-rust/target/release/bare-rust weave examples/.y-compile/shatterbelt/bare --out examples/.y-compile-shatterbelt --crate examples/shatterbelt
 ```
 
-The test `shatterbelt` in `tools/y-compile/tests/examples.rs` does both, runs the tests, and checks with
-`tools/paths/trace.py` that every path is claimed by one test and taken by it.
+The test `shatterbelt` in `tools/y-compile/tests/examples.rs` does both, runs the tests, checks with
+`tools/paths/trace.py` that every path is claimed by one test and taken by it, and with `tools/paths/route.py` that
+each acceptance test of a use case or a journey takes its route.
 
 The zspace is written, never edited: change the `.y` files and run, from the repository root,
 
@@ -127,6 +132,15 @@ writes. It accepts the program's entry, which no rule places (see below), and sa
 
 The code is checked as every example's is: `y-compile` lowers it, `bare-rust` weaves it and checks its levels and
 regions, the tests run, and every path of `game.y` is claimed by exactly one test that takes it.
+
+The purpose is held to the code by the acceptance tests, each claiming one scenario: `covers use case fly_a_game`,
+`covers use case fly_a_game > play.closed`, `covers journey beat_my_best` or `covers requirement waves > first_wave`.
+`y-purpose check` fails when a current scenario has no test (`scenario_untested`), when a claim names none
+(`claim_unresolved`), or when a test is given a role its scenario does not start in (`role_forged`). `y-purpose
+routes` gives each use case's and journey's route, the features' operations in order with how each must end, and
+`route.py` runs the tests with those operations wrapped to record their calls, and fails when one is not taken. The
+tests fake the window and its keys, the clock, the source of seeds, the store's medium and the right to wait; § 12
+allows only some of these, and `check` lists the rest as accepted (see what step 4 found).
 
 Step 1 was checked by Python stopgap scripts, now removed; step 2 kept every identity they pinned.
 
@@ -221,3 +235,42 @@ And what is not a question, but worth knowing. From step 1:
   `when:` holds one call, so reading the store afterwards goes in `then:`. The layout lint takes each field of a
   capability's documentation for a role of its own, and wants blank lines between them. The zspace listed every
   function as an operation; it now lists only features' and capabilities' operations.
+
+## What step 4 found
+
+- **The window was faked wrong, and the tests had accepted it.** The fake window took a key held over many frames as
+  pressed in every frame; the real one reports a press once. A journey test that held Space from the title to the end
+  of a game never saw the scores screen, which a player holding Space would. Fixed in `y-window`: a fake key is
+  pressed in the frame it goes down. Two of the module's tests, and the journey tests, now let go of Space and press
+  it again, as a player does. The code tests had all passed with the wrong fake: only a test that follows a person
+  through the screens noticed.
+- **A compiler bug the code tests never reached.** `frame(keys: keys)` lowered to a frame with no keys when the keys
+  were a variable rather than a list written out, so every frame of a helper was empty. Fixed. And an `acting` value
+  can now say its role (`pilot.role()`), so a test can check that `launch` makes a pilot.
+- **What § 12 forbids, the tests needed.** Only `clock`, `random` and outside systems may be faked, and every store
+  and declared capability must be real. The tests fake the window and keyboard (the player's touchpoint, which no
+  actor stands for), the store under `best_ten_store` (`keep.unwritable` needs one whose saves fail), and `forever`.
+  `y-purpose` lists them as accepted, for the open decision `faking-at-the-touchpoint`.
+- **A journey is tested through the session.** A test's `when:` makes one call, and the journey's stages are several
+  use cases, so a journey test needs code that strings them together: `one_game` for *fly alone*, `one_round` for
+  *beat my best*. That is the touchpoint code the chain has no place for (open decision `code-at-the-touchpoint`),
+  and it calls more than the route: `one_game` also keeps the score. A route is checked as a subsequence of the calls,
+  as § 12's rules allow.
+- **Criteria are tested by setting the game up by hand.** A rule such as "a medium rock breaks into two small ones"
+  needs a medium rock with a shot on it; reaching that by flying from a seed would depend on every other rule. So
+  each criterion's test builds a game in `given:` (a rock here, a shot there) and flies it through the fake window, a
+  step a frame, until the window closes; `then:` reads the game. The tests go through `fly`, the feature's operation,
+  but their state is made by the test, which § 12 does not discuss.
+- **One criterion is about the code's form, and no test can cover it.** `replayable > portable_arithmetic` says the
+  rules use only the operations every machine computes alike, and only the game's own generator. Its test pins the
+  generator to Park and Miller's minimal standard (multiplier 48,271, the 1993 revision: the requirement's wording
+  did not say which); the arithmetic half needs a lint over the toolbox. `same_seed_same_game` is tested by flying a
+  game through the window and stepping the same seed and keys with the rules alone: the two must be equal.
+- **A quality requirement is measured by nothing.** `steady_steps` (each step within 4 ms) has bounds, not criteria;
+  `check` now says it was not checked.
+- **The route needs the failure's case at run time.** `route.py` wraps each feature operation in the woven Rust and
+  records how it ended, taking the case's name from the Rust enum's variant. It works because the lowering keeps the
+  names; a runner built into the language would know them from the Y.
+- **The use case that step 3 changed is now held.** The alternatives of `keep_a_best_score` are tested for the failure
+  each gives back. What the pilot is then shown (the score alone, and why) is drawn by the session, outside the use
+  case's bound operation, so only the module's tests see it.

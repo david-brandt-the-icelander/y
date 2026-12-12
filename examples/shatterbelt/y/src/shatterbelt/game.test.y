@@ -2005,6 +2005,21 @@ function thrusting_and_firing(count) returns frames:
     return frames = list.repeated(frame(keys: [key.up, key.space]), count)
 
 
+------------------------------------------------------------------------------------------------------------------------
+Frames in which the player holds Up and Space, then lets go, then presses Space: the scores after a game are shown
+until that press.
+
+count: How many frames hold Up and Space, as uint32.
+
+frames: The frames, as list<element_type=frame>.
+------------------------------------------------------------------------------------------------------------------------
+function thrusting_then_going_on(count) returns frames:
+    mutable out = thrusting_and_firing(count)
+    out.push(frame())
+    out.push(frame(keys: [key.space]))
+    return frames = out
+
+
 -- The best ten, read, are shown on the title screen.
 test the_title_shows_the_best_ten
         covers best_or_nothing > read.shown:
@@ -2058,19 +2073,19 @@ test space_at_the_title_launches_a_game
         then_closed = (not open)
 
 
--- A game flown until its last ship is lost keeps its score, and the scores are shown until Space.
+-- A game flown until its last ship is lost keeps its score, and the scores are shown until Space is pressed again.
 test a_game_is_flown_to_its_end
         covers one_game > flown.over:
     inject:
             onlooker = acting.given(player.onlooker)
-            cockpit = fake_cockpit(thrusting_and_firing(200))
+            cockpit = fake_cockpit(thrusting_then_going_on(200))
             store = best_ten_store(kept: fake store(lines: []))
             random = fake random(seed: 7)
     when:
         open = one_game()
     then:
         still_open = open
-        ended_in_177_frames = (cockpit.window.frames_shown() == 177)
+        scores_shown_until_space_again = (cockpit.window.frames_shown() == 201)
         kept_first = (store.read() == result.ok([kept_score(place: 1, score: 315, wave: 1)]))
 
 
@@ -2156,11 +2171,11 @@ test play_goes_on_game_after_game
         covers play > again'many:
     inject:
             onlooker = acting.given(player.onlooker)
-            cockpit = fake_cockpit(thrusting_and_firing(200))
+            cockpit = fake_cockpit(thrusting_then_going_on(200))
             store = best_ten_store(kept: fake store(lines: []))
             random = fake random(seed: 7)
     when:
         play()
     then:
-        every_frame = (cockpit.window.frames_shown() == 200)
+        every_frame = (cockpit.window.frames_shown() == 202)
         first_game_kept = (store.read() == result.ok([kept_score(place: 1, score: 315, wave: 1)]))

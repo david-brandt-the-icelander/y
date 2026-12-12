@@ -1,6 +1,7 @@
 //! Each example, end to end: `y-compile` lowers its Y source to bare files, `bare-rust weave` (with cargo) makes Rust
 //! of them, the Rust builds and passes the example's lowered tests, and `tools/paths/trace.py` finds that each test
-//! takes the path it claims.
+//! takes the path it claims; for an example with acceptance tests, `tools/paths/route.py` finds that each takes the route
+//! its claim gives.
 //!
 //! The Y test programs of `tests/programs` go through the same chain: each proves constructs no example uses.
 //!
@@ -57,6 +58,15 @@ fn end_to_end_in(example: &std::path::Path, name: &str, module: &str) {
         &format!("{name}: trace.py"),
     );
     println!("{name}: {}", trace.lines().last().unwrap_or(""));
+    // an example with acceptance tests: each takes the route its claim gives (behaviour in the language § 12)
+    let accepted = std::fs::read_dir(woven.join("src").join(module)).map(|d| d.filter_map(|e| e.ok()).any(|e| e.file_name().to_string_lossy().ends_with("_tests.rs"))).unwrap_or(false);
+    if accepted {
+        let routes = run(
+            Command::new("python3").arg(repo.join("tools/paths/route.py")).arg(&woven).arg(module).env("YROUTE_WORK", work.join("route")).current_dir(&repo),
+            &format!("{name}: route.py"),
+        );
+        println!("{name}: {}", routes.lines().last().unwrap_or(""));
+    }
     let _ = std::fs::remove_dir_all(&woven);
 }
 

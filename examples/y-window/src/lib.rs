@@ -251,14 +251,19 @@ impl Window {
         }
     }
 
-    /// The keys pressed since the last frame.
+    /// The keys pressed since the last frame. In a fake window, a key of the frame that the frame before did not
+    /// hold: one held for many frames is pressed once, as on the screen.
     pub fn keys_pressed(&self) -> Vec<Key> {
         match &self.fake {
             None => {
                 let pressed = macroquad::input::get_keys_pressed();
                 Key::ALL.iter().filter(|(_, code)| pressed.contains(code)).map(|(key, _)| *key).collect()
             }
-            Some(fake) => fake.frames.get(fake.shown).map(|frame| frame.keys.clone()).unwrap_or_default(),
+            Some(fake) => {
+                let before = fake.shown.checked_sub(1).and_then(|k| fake.frames.get(k)).map(|frame| frame.keys.clone()).unwrap_or_default();
+                let now = fake.frames.get(fake.shown).map(|frame| frame.keys.clone()).unwrap_or_default();
+                now.into_iter().filter(|key| !before.contains(key)).collect()
+            }
         }
     }
 

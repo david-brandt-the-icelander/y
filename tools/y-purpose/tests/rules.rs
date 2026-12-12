@@ -296,3 +296,25 @@ fn the_committed_zspace_is_current() {
     }
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn acceptance_a_use_case_no_test_covers() {
+    let edit = ("shatterbelt/standing.test.y", "covers use case keep_a_best_score > keep.unwritable", "covers use case keep_a_best_score");
+    refused("untested", &[edit], "scenario_untested", "`use case shatterbelt.standing.keep_a_best_score > keep.unwritable`");
+}
+
+#[test]
+fn acceptance_a_claim_that_names_no_scenario() {
+    let edit = ("shatterbelt/flying.test.y", "covers requirement points > stone", "covers requirement points > crystal");
+    refused("unresolved", &[edit], "claim_unresolved", "`requirement points > crystal`");
+}
+
+#[test]
+fn acceptance_a_role_given_that_the_actor_does_not_start_in() {
+    let edit = (
+        "shatterbelt/flying.test.y",
+        "        covers journey fly_alone:\n    inject:\n            onlooker = acting.given(player.onlooker)",
+        "        covers journey fly_alone:\n    inject:\n            onlooker = acting.given(player.pilot)",
+    );
+    refused("forged", &[edit], "role_forged", "is given `player.pilot`");
+}

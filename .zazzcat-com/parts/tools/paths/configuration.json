@@ -19,6 +19,24 @@
           "symbol": "Path tools"
         }
       ]
+    },
+    {
+      "id": "yroute-work",
+      "title": "route.py's work folder",
+      "summary": "Where route.py copies the example and keeps its cargo target folder between runs.",
+      "key": "YROUTE_WORK",
+      "type": "path",
+      "sensitive": false,
+      "default": "y-route in the system's temporary folder",
+      "scope": "One run of route.py",
+      "takesEffect": "At each run",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "tools/paths/route.py",
+          "symbol": "SCRATCH"
+        }
+      ]
     }
   ]
 }

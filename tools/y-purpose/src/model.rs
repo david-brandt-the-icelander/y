@@ -481,7 +481,7 @@ pub fn sentence(s: &str) -> String {
 }
 
 /// The text of a small expression, `player.pilot`: names joined by their members.
-fn y_text(n: &Node) -> String {
+pub fn y_text(n: &Node) -> String {
     let n = n.node("value").filter(|_| n.kind == "arg").unwrap_or(n);
     match n.kind {
         "name" => n.str("name").unwrap_or("").to_string(),

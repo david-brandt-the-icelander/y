@@ -271,7 +271,7 @@
       "title": "What the code at a touchpoint belongs to",
       "summary": "The program's entry, and the code that strings use cases together where the player acts, belong to no feature, capability or toolbox.",
       "status": "open",
-      "context": "P7 says every declaration in code belongs to a feature, a capability or a toolbox. Shatterbelt's `main` and its `session` facet (the title screen, a game, the scores, round after round) belong to none: they call the features' operations in the order the journeys give, and hold the cockpit to show the title and scores screens, which L2 reserves for the features that declare it. y-purpose accepts what only `main` reaches, and lists it.",
+      "context": "P7 says every declaration in code belongs to a feature, a capability or a toolbox. Shatterbelt's `main` and its `session` facet (the title screen, a game, the scores, round after round) belong to none: they call the features' operations in the order the journeys give, and hold the cockpit to show the title and scores screens, which L2 reserves for the features that declare it. y-purpose accepts what only `main` reaches, and lists it. Step 4 adds a reason to answer it: a test's `when:` makes one call, so a journey can only be tested through code that strings its use cases together, and that is the session. `fly_alone` is accepted through `one_game` and `beat_my_best` through `one_round`; the journeys' acceptance rests on code the chain does not place.",
       "options": [
         {
           "title": "A touchpoint construct: the code a person acts through, which drives use cases and may hold the capabilities its screens need"
@@ -293,6 +293,10 @@
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
           "symbol": "facet session"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/standing.test.y",
+          "symbol": "a_player_beats_their_best"
         }
       ]
     },
@@ -320,6 +324,41 @@
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
           "symbol": "capability cockpit"
+        }
+      ]
+    },
+    {
+      "id": "faking-at-the-touchpoint",
+      "title": "Whether an acceptance test may fake the window, the store and the right to wait",
+      "summary": "§ 12 lets an acceptance test fake only clock, random and outside systems, and keeps every store and declared capability real; Shatterbelt's tests fake the window and keyboard (the player's touchpoint), the store under the best ten, and forever.",
+      "status": "open",
+      "context": "Every acceptance test of Shatterbelt plays through a fake window: its frames are the keys the player holds, and what it records is what the player would see. Without it no test can stand in for the player. The window is not an outside system in the proposal's sense, an actor the program talks to; it is the touchpoint the journeys name. The declared capability best_ten_store is real, but the store it holds is a fake store in memory, and the alternative keep.unwritable can only be reached through one whose saves fail: a real store would need a full disk. `forever` is faked because a fake window never waits. A fake that differs from the real device also changes what the tests accept: the fake window took a key held for many frames as pressed in each, so a test holding Space skipped the scores screen a player would see. Step 4 made the fake report a press once. y-purpose lists these fakes as accepted.",
+      "options": [
+        {
+          "title": "The devices of a touchpoint, and a store's medium, count as outside: a test may fake them, and each fake is held to the real thing by tests of its own"
+        },
+        {
+          "title": "Only actors' systems, clock and random may be faked; a touchpoint is driven through a harness the language defines, and a store's failures through fault injection"
+        }
+      ],
+      "waitingOn": "the language owner",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "proposal/behaviour-in-the-language.md",
+          "symbol": "12 Acceptance tests"
+        },
+        {
+          "path": "examples/y-window/src/lib.rs",
+          "symbol": "keys_pressed"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.test.y",
+          "symbol": "step_by_step"
+        },
+        {
+          "path": "tools/y-purpose/src/acceptance.rs",
+          "symbol": "notes"
         }
       ]
     }

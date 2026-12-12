@@ -1,0 +1,753 @@
+------------------------------------------------------------------------------------------------------------------------
+A game in wave 1 with no rock in it yet: its ship at the centre, still and pointing up, no longer guarded, and two more
+ships waiting.
+
+started: The game, as game.
+------------------------------------------------------------------------------------------------------------------------
+function in_flight() returns started:
+    mutable game = new_game(7)
+    game.ship.guarded := 0.0
+    game.wave := 1
+    game.wave_due := false
+    return started = game
+
+
+------------------------------------------------------------------------------------------------------------------------
+A rock that drifts.
+
+x: Where it is across, as float64.
+y: Where it is down, as float64.
+speed_x: How fast it drifts across, in pixels a second, as float64.
+speed_y: How fast it drifts down, in pixels a second, as float64.
+size: Its size, as rock_size.
+
+made: The rock, as rock.
+------------------------------------------------------------------------------------------------------------------------
+function drifting_rock(x, y, speed_x, speed_y, size) returns made:
+    return made = rock(at: vector(x: x, y: y), velocity: vector(x: speed_x, y: speed_y), size: size)
+
+
+------------------------------------------------------------------------------------------------------------------------
+A rock that stays where it is.
+
+x: Where it is across, as float64.
+y: Where it is down, as float64.
+size: Its size, as rock_size.
+
+made: The rock, as rock.
+------------------------------------------------------------------------------------------------------------------------
+function resting_rock(x, y, size) returns made:
+    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size)
+
+
+------------------------------------------------------------------------------------------------------------------------
+A shot that stays where it is, with half a second left.
+
+x: Where it is across, as float64.
+y: Where it is down, as float64.
+
+made: The shot, as shot.
+------------------------------------------------------------------------------------------------------------------------
+function resting_shot(x, y) returns made:
+    return made = shot(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), left: 0.5)
+
+
+------------------------------------------------------------------------------------------------------------------------
+Frames that each hold the same keys down.
+
+keys: The keys held, as list<element_type=key>.
+count: How many frames, as uint32.
+
+frames: The frames, as list<element_type=frame>.
+------------------------------------------------------------------------------------------------------------------------
+function holding(keys, count) returns frames:
+    return frames = list.repeated(frame(keys: keys), count)
+
+
+------------------------------------------------------------------------------------------------------------------------
+Frames that hold Up and Space, then a frame with nothing held, then one that presses Space: a game flown, then the
+scores shown until the player goes on.
+
+count: How many frames hold Up and Space, as uint32.
+
+frames: The frames, as list<element_type=frame>.
+------------------------------------------------------------------------------------------------------------------------
+function flown_then_going_on(count) returns frames:
+    mutable out = holding([key.up, key.space], count)
+    out.push(frame())
+    out.push(frame(keys: [key.space]))
+    return frames = out
+
+
+------------------------------------------------------------------------------------------------------------------------
+Frames that press Space and let it go, one frame each, over and over.
+
+count: How many presses, as uint32.
+
+frames: The frames, as list<element_type=frame>.
+------------------------------------------------------------------------------------------------------------------------
+function tapping(count) returns frames:
+    mutable out = list.new()
+
+    while more = (out.count() < count * 2):
+        out.push(frame(keys: [key.space]))
+        out.push(frame())
+    else done
+    return frames = out
+
+
+------------------------------------------------------------------------------------------------------------------------
+A cockpit whose window shows these frames and is then closed, and whose clock moves on one step, 1/60 s, each frame.
+
+frames: The keys held in each frame, as list<element_type=frame>.
+
+made: The cockpit, as cockpit.
+------------------------------------------------------------------------------------------------------------------------
+function step_by_step(frames) returns made:
+    return made = cockpit(window: fake window(frames: frames), clock: fake clock(tick: 16667us), forever: fake forever)
+
+
+------------------------------------------------------------------------------------------------------------------------
+A cockpit whose window shows these frames and is then closed, and whose clock moves on a quarter of a second, 15 steps,
+each frame.
+
+frames: The keys held in each frame, as list<element_type=frame>.
+
+made: The cockpit, as cockpit.
+------------------------------------------------------------------------------------------------------------------------
+function quarter_by_quarter(frames) returns made:
+    return made = cockpit(window: fake window(frames: frames), clock: fake clock(tick: 250ms), forever: fake forever)
+
+
+------------------------------------------------------------------------------------------------------------------------
+A game from a seed, moved on a step at a time with the same keys held, without a window: the rules alone.
+
+seed: The seed, as uint64.
+keys: The keys held at every step, as list<element_type=key>.
+count: The most steps, as uint32.
+
+again: The game, as game.
+------------------------------------------------------------------------------------------------------------------------
+function replayed(seed, keys, count) returns again:
+    mutable game = new_game(seed)
+    mutable steps = 0
+
+    while going = ((not game.over) and (steps < count)):
+        advance(mutable game, controls_from(keys))
+        steps := steps + 1
+    else over
+    return again = game
+
+
+------------------------------------------------------------------------------------------------------------------------
+Whether every rock is at an edge of the field, and at least 240 pixels from a point.
+
+rocks: The rocks, as list<element_type=rock>.
+from: The point, as vector.
+
+clear: Whether they are, as boolean.
+------------------------------------------------------------------------------------------------------------------------
+function at_the_edges_clear_of(rocks, from) returns clear:
+    mutable all = true
+
+    for one in rocks:
+        at_an_edge = ((one.at.x < 5.0) or (one.at.x > 1275.0) or (one.at.y < 5.0) or (one.at.y > 795.0))
+
+        if wrong = ((not at_an_edge) or (distance(one.at, from) < 240.0)):
+            all := false
+        else right:
+            continue
+    else no_rock
+    return clear = all
+
+
+-- A player who asks for a game gets one: wave 1 is 1.5 s away, with three ships and no score, and the player flies it.
+test a_player_launches_a_game
+        covers use case launch_a_game:
+    inject:
+            onlooker = acting.given(player.onlooker)
+            random = fake random(seed: 7)
+    when:
+        started = launch()
+    then:
+        wave_one_coming = (started.game.wave_due and (started.game.wave == 0) and (started.game.wave_in == 1.5))
+        three_ships = (started.game.flying and (started.game.spare == 2))
+        no_score = (started.game.score == 0)
+        piloted = (started.pilot.role() == "player.pilot")
+
+
+-- A pilot flies a game, thrusting and firing, until the last ship is lost; it ends with its score and wave.
+test a_pilot_flies_a_game_to_its_end
+        covers use case fly_a_game:
+    given:
+        mutable game = new_game(7)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = quarter_by_quarter(holding([key.up, key.space], 400))
+    when:
+        ended = fly(mutable game) or fail
+    then:
+        over = game.over
+        scored = (ended == summary(score: game.score, wave: game.wave))
+        something_scored = (ended.score > 0)
+        drawn_before_the_window_closed = (cockpit.window.frames_shown() < 400)
+
+
+-- A window closed during a game ends it there, with no score.
+test a_window_closed_ends_a_game
+        covers use case fly_a_game > play.closed:
+    given:
+        mutable game = new_game(7)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.up, key.space], 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        closed = (ended == result.err(flight_end.window_closed))
+        not_over = (not game.over)
+        every_frame_drawn = (cockpit.window.frames_shown() == 30)
+
+
+-- A player launches a game and flies it until the last ship is lost; then they are shown their score.
+test a_player_flies_alone
+        covers journey fly_alone:
+    inject:
+            onlooker = acting.given(player.onlooker)
+            cockpit = quarter_by_quarter(flown_then_going_on(200))
+            store = best_ten_store(kept: fake store(lines: []))
+            random = fake random(seed: 7)
+    when:
+        open = one_game()
+    then:
+        still_open = open
+        ended_with_a_score = cockpit.window.written().contains("Score 315   Wave 1   Ships 0")
+
+
+-- Left turns the ship left, a step's turn at a time.
+test left_turns_the_ship
+        covers requirement ship_handling > turns:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.left], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        one_step_left = ((game.ship.heading.x > -0.0733) and (game.ship.heading.x < -0.0732))
+        still_up = (game.ship.heading.y < -0.997)
+
+
+-- D turns the ship right: a quarter of a second turns it 1.1 radians, at 4.4 radians a second.
+test d_turns_the_ship_at_its_rate
+        covers requirement ship_handling > turns:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.d], 15))
+    when:
+        ended = fly(mutable game)
+    then:
+        across = ((game.ship.heading.x > 0.890) and (game.ship.heading.x < 0.892))
+        up = ((game.ship.heading.y > -0.455) and (game.ship.heading.y < -0.452))
+
+
+-- Up held for a second takes a still ship to 340 pixels a second.
+test up_thrusts_the_ship
+        covers requirement ship_handling > thrusts:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.up], 60))
+    when:
+        ended = fly(mutable game)
+    then:
+        speed = ((game.ship.velocity.y > -340.01) and (game.ship.velocity.y < -339.99))
+
+
+-- W held for two seconds takes the ship no faster than 430 pixels a second.
+test w_thrusts_to_the_top_speed
+        covers requirement ship_handling > thrusts:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.w], 120))
+    when:
+        ended = fly(mutable game)
+    then:
+        top_speed = ((game.ship.velocity.y > -430.01) and (game.ship.velocity.y < -429.99))
+
+
+-- Without thrust a ship slows: in a second, to e^(-0.6) of its speed.
+test a_ship_slows_without_thrust
+        covers requirement ship_handling > thrusts:
+    given:
+        mutable game = in_flight()
+        game.ship.velocity := vector(x: 100.0, y: 0.0)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 60))
+    when:
+        ended = fly(mutable game)
+    then:
+        slowed = ((game.ship.velocity.x > 54.87) and (game.ship.velocity.x < 54.89))
+
+
+-- Space fires a shot forward at 640 pixels a second, with 0.95 s to fly.
+test space_fires_a_shot
+        covers requirement ship_handling > fires:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.space], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        one_shot = (game.shots.count() == 1)
+        forward = (game.shots.at_number(1).velocity == vector(x: 0.0, y: -640.0))
+        lasting = (game.shots.at_number(1).left < 0.95)
+
+
+-- Space held fires every 0.24 s: in half a second, twice.
+test space_held_fires_every_quarter_second
+        covers requirement ship_handling > fires:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.space], 30))
+    when:
+        ended = fly(mutable game)
+    then:
+        twice = (game.shots.count() == 2)
+
+
+-- Space pressed afresh fires sooner than held, and a ship has at most five shots in flight.
+test fresh_presses_fire_sooner_up_to_five
+        covers requirement ship_handling > fires:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(tapping(12))
+    when:
+        ended = fly(mutable game)
+    then:
+        three_in_under_half_a_second = (game.shots.count() >= 3)
+
+
+-- Pressed afresh for most of a second, no more than five shots fly at once.
+test at_most_five_shots_fly
+        covers requirement ship_handling > fires:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(tapping(25))
+    when:
+        ended = fly(mutable game)
+    then:
+        five = (game.shots.count() == 5)
+
+
+-- A ship that leaves on the right comes back on the left, a rock that leaves on the left comes back on the right, a
+-- shot that leaves at the top comes back at the bottom, and a rock that leaves at the bottom comes back at the top.
+test everything_wraps_at_every_edge
+        covers requirement ship_handling > wraps_at_every_edge:
+    given:
+        mutable game = in_flight()
+        game.ship.at := vector(x: 1279.0, y: 400.0)
+        game.ship.velocity := vector(x: 120.0, y: 0.0)
+        game.rocks := [drifting_rock(2.0, 100.0, -240.0, 0.0, rock_size.small), drifting_rock(100.0, 798.0, 0.0, 240.0, rock_size.small)]
+        game.shots := [shot(at: vector(x: 900.0, y: 3.0), velocity: vector(x: 0.0, y: -640.0), left: 0.5)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        ship_on_the_left = (game.ship.at.x < 2.0)
+        rock_on_the_right = (game.rocks.at_number(1).at.x > 1277.0)
+        rock_at_the_top = (game.rocks.at_number(2).at.y < 3.0)
+        shot_at_the_bottom = (game.shots.at_number(1).at.y > 792.0)
+
+
+-- A shot that hits a large rock breaks it into two medium ones, and is used up.
+test a_shot_breaks_a_large_rock_in_two
+        covers requirement breaking_rock > large_into_two_medium:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 150.0, rock_size.large)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        two = (game.rocks.count() == 2)
+        medium = ((game.rocks.at_number(1).size == rock_size.medium) and (game.rocks.at_number(2).size == rock_size.medium))
+        spent = game.shots.is_empty()
+
+
+-- A shot that hits a medium rock breaks it into two small ones.
+test a_shot_breaks_a_medium_rock_in_two
+        covers requirement breaking_rock > medium_into_two_small:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 150.0, rock_size.medium)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        two = (game.rocks.count() == 2)
+        small = ((game.rocks.at_number(1).size == rock_size.small) and (game.rocks.at_number(2).size == rock_size.small))
+
+
+-- A shot that hits a small rock destroys it.
+test a_shot_destroys_a_small_rock
+        covers requirement breaking_rock > small_is_destroyed:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 150.0, rock_size.small)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        none_left = game.rocks.is_empty()
+
+
+-- Of two shots, the one that hits a rock is used up, and the other flies on.
+test a_shot_that_hits_is_spent
+        covers requirement breaking_rock > shot_is_spent:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 150.0, rock_size.large)]
+        game.shots := [resting_shot(640.0, 150.0), resting_shot(200.0, 600.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        one_left = (game.shots.count() == 1)
+        the_miss = (game.shots.at_number(1).at == vector(x: 200.0, y: 600.0))
+
+
+-- Wave 1 comes 1.5 s after launch, with four large rocks.
+test wave_one_comes_after_a_second_and_a_half
+        covers requirement waves > first_wave:
+    given:
+        mutable game = new_game(7)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 91))
+    when:
+        ended = fly(mutable game)
+    then:
+        wave_one = (game.wave == 1)
+        four = (game.rocks.count() == 4)
+        large = ((game.rocks.at_number(1).size == rock_size.large) and (game.rocks.at_number(4).size == rock_size.large))
+
+
+-- Wave 1 does not come before 1.5 s.
+test wave_one_does_not_come_early
+        covers requirement waves > first_wave:
+    given:
+        mutable game = new_game(7)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 85))
+    when:
+        ended = fly(mutable game)
+    then:
+        no_wave = (game.wave == 0)
+        no_rock = game.rocks.is_empty()
+
+
+-- Wave 4 has seven large rocks: one more than wave 3.
+test wave_four_has_seven_rocks
+        covers requirement waves > one_more_each_wave:
+    given:
+        mutable game = in_flight()
+        game.wave := 3
+        game.wave_due := true
+        game.wave_in := 0.01
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        wave_four = (game.wave == 4)
+        seven = (game.rocks.count() == 7)
+
+
+-- No wave has more than fourteen large rocks.
+test wave_twenty_has_fourteen_rocks
+        covers requirement waves > one_more_each_wave:
+    given:
+        mutable game = in_flight()
+        game.wave := 19
+        game.wave_due := true
+        game.wave_in := 0.01
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        fourteen = (game.rocks.count() == 14)
+
+
+-- A wave's rocks appear at the edges, none within 240 pixels of the ship, even a ship near a corner.
+test rocks_appear_clear_of_the_ship
+        covers requirement waves > clear_of_the_ship:
+    given:
+        mutable game = in_flight()
+        game.ship.at := vector(x: 60.0, y: 60.0)
+        game.wave := 13
+        game.wave_due := true
+        game.wave_in := 0.01
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        fourteen = (game.rocks.count() == 14)
+        clear = at_the_edges_clear_of(game.rocks, game.ship.at)
+
+
+-- When the last rock is destroyed, the next wave comes 2.5 s later, with one more rock.
+test a_cleared_wave_brings_the_next
+        covers requirement waves > cleared_wave_brings_the_next:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 150.0, rock_size.small)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 152))
+    when:
+        ended = fly(mutable game)
+    then:
+        wave_two = (game.wave == 2)
+        five = (game.rocks.count() == 5)
+
+
+-- The next wave does not come before 2.5 s.
+test the_next_wave_does_not_come_early
+        covers requirement waves > cleared_wave_brings_the_next:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 150.0, rock_size.small)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 145))
+    when:
+        ended = fly(mutable game)
+    then:
+        still_wave_one = (game.wave == 1)
+        coming = game.wave_due
+
+
+-- A game starts with three ships: one in the field, two waiting.
+test a_game_starts_with_three_ships
+        covers requirement ships_and_lives > three_ships:
+    inject:
+            onlooker = acting.given(player.onlooker)
+            random = fake random(seed: 11)
+    when:
+        started = launch()
+    then:
+        one_flying = started.game.flying
+        two_waiting = (started.game.spare == 2)
+
+
+-- A rock that touches an unguarded ship destroys it, and breaks as if shot.
+test a_rock_destroys_the_ship
+        covers requirement ships_and_lives > rock_destroys_the_ship:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 400.0, rock_size.large)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        lost = (not game.flying)
+        one_less = (game.spare == 1)
+        broken = (game.rocks.count() == 2)
+        scored = (game.score == 25)
+
+
+-- A lost ship comes back 2 s later, at the centre, still.
+test a_lost_ship_comes_back_at_the_centre
+        covers requirement ships_and_lives > comes_back:
+    given:
+        mutable game = in_flight()
+        game.ship.at := vector(x: 300.0, y: 300.0)
+        game.rocks := [resting_rock(300.0, 300.0, rock_size.small)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 122))
+    when:
+        ended = fly(mutable game)
+    then:
+        back = game.flying
+        at_the_centre = (game.ship.at == vector(x: 640.0, y: 400.0))
+        one_waiting = (game.spare == 1)
+
+
+-- A lost ship does not come back before 2 s.
+test a_lost_ship_does_not_come_back_early
+        covers requirement ships_and_lives > comes_back:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 400.0, rock_size.small)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 115))
+    when:
+        ended = fly(mutable game)
+    then:
+        not_yet = (not game.flying)
+
+
+-- A new ship sitting on a rock is not hurt for nearly 3 s.
+test a_new_ship_is_guarded
+        covers requirement ships_and_lives > new_ship_is_guarded:
+    given:
+        mutable game = new_game(7)
+        game.wave_due := false
+        game.rocks := [resting_rock(640.0, 400.0, rock_size.large)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 175))
+    when:
+        ended = fly(mutable game)
+    then:
+        unhurt = (game.flying and (game.spare == 2))
+
+
+-- A new ship's guard runs out after 3 s, and then a rock destroys it.
+test a_new_ships_guard_runs_out
+        covers requirement ships_and_lives > new_ship_is_guarded:
+    given:
+        mutable game = new_game(7)
+        game.wave_due := false
+        game.rocks := [resting_rock(640.0, 400.0, rock_size.large)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 185))
+    when:
+        ended = fly(mutable game)
+    then:
+        lost = (not game.flying)
+
+
+-- A new ship blinks: in its first second it is drawn in only some frames, and an unguarded ship in every one.
+test a_new_ship_blinks
+        covers requirement ships_and_lives > new_ship_is_guarded:
+    given:
+        mutable game = new_game(7)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 60))
+    when:
+        ended = fly(mutable game)
+    then:
+        sometimes = ((cockpit.window.lines() > 30) and (cockpit.window.lines() < 150))
+
+
+-- Reaching 10,000 points earns another ship.
+test ten_thousand_points_earn_a_ship
+        covers requirement ships_and_lives > another_ship_every_ten_thousand:
+    given:
+        mutable game = in_flight()
+        game.score := 9990
+        game.rocks := [resting_rock(640.0, 150.0, rock_size.small)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        three_waiting = (game.spare == 3)
+        next_at_twenty_thousand = (game.next_extra == 20000)
+
+
+-- The game is over when the last ship is lost: flying it ends there, with its score.
+test losing_the_last_ship_ends_the_game
+        covers requirement ships_and_lives > over_when_out_of_ships:
+    given:
+        mutable game = in_flight()
+        game.spare := 0
+        game.rocks := [resting_rock(640.0, 400.0, rock_size.small)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 10))
+    when:
+        ended = fly(mutable game)
+    then:
+        over = (ended == result.ok(summary(score: 120, wave: 1)))
+        at_once = (cockpit.window.frames_shown() == 1)
+
+
+-- A large stone rock is worth 25 points, a medium one 60 and a small one 120.
+test stone_is_worth_25_60_and_120
+        covers requirement points > stone:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(200.0, 150.0, rock_size.large), resting_rock(640.0, 150.0, rock_size.medium), resting_rock(1080.0, 150.0, rock_size.small)]
+        game.shots := [resting_shot(200.0, 150.0), resting_shot(640.0, 150.0), resting_shot(1080.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        worth = (game.score == 205)
+
+
+-- A game flown through the window is the game its seed and keys give, step by step, with no window at all.
+test the_same_seed_and_keys_give_the_same_game
+        covers requirement replayable > same_seed_same_game:
+    given:
+        mutable game = new_game(41)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.up, key.left, key.space], 600))
+    when:
+        ended = fly(mutable game)
+    then:
+        the_same = (game == replayed(41, [key.up, key.left, key.space], 600))
+        not_the_same_as_another_seed = (game != replayed(42, [key.up, key.left, key.space], 600))
+
+
+-- The game's own generator gives the numbers Park and Miller's minimal standard gives (its multiplier of 48,271), from
+-- the seed alone.
+test the_dice_are_the_minimal_standard
+        covers requirement replayable > portable_arithmetic:
+    given:
+        mutable game = new_game(1)
+    when:
+        first = rolled(mutable game)
+    then:
+        state = (game.dice.state == 48271)
+        value = ((first > 0.0000224) and (first < 0.0000225))

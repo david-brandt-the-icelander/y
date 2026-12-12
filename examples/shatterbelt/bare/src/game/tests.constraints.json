@@ -75,6 +75,12 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::tests::thrusting_then_going_on",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::tests::a_new_game_waits_for_wave_one",
       "params": []
     },

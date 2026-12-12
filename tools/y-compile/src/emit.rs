@@ -89,7 +89,18 @@ pub struct Emitted {
     pub lib: String,
     pub module: String,
     pub tests: String,
+    /// The acceptance tests of each domain (proposal § 12): the module's name in Rust, `flying_tests`, and its text.
+    pub acceptance: Vec<(String, String)>,
     pub main: String,
+}
+
+/// A domain's acceptance tests, `<domain>.test.y` beside the domain's file: the name of the Rust module they lower to,
+/// their tree and model, and their file as written in what is generated.
+pub struct Acceptance<'a> {
+    pub module: String,
+    pub tree: &'a Node,
+    pub model: &'a Module<'a>,
+    pub y: String,
 }
 
 /// The code of a file without its comments and the text of its string literals.
@@ -1365,9 +1376,12 @@ pub fn lib_file(module: &str) -> String {
     format!("//! Lowered from the Y package in `y/`: its one library module, `{module}`. The entry point is `src/main.rs`.\n\npub mod {module};\n")
 }
 
-pub fn emit(m: &Module, test_tree: &Node, test_module: &Module, main: &Module, lib_crate: &str) -> Emitted {
+pub fn emit(m: &Module, test_tree: &Node, test_module: &Module, main: &Module, lib_crate: &str, acceptance: &[Acceptance]) -> Emitted {
     let name = m.name.clone();
-    let (module, copies, invariant_sites, regions) = module_out(m, &crate::y_path(&name, ".y"));
+    let (mut module, copies, invariant_sites, regions) = module_out(m, &crate::y_path(&name, ".y"));
+    // each domain's acceptance tests are a test module of their own, beside the module's tests
+    let modules: String = acceptance.iter().map(|a| format!("#[cfg(test)]\nmod {};\n", a.module)).collect();
+    module = module.replacen("#[cfg(test)]\nmod tests;\n", &format!("#[cfg(test)]\nmod tests;\n{modules}"), 1);
     let (main_text, main_regions) = main_out(main, m, lib_crate, "y/src/main.y");
     Emitted {
         regions,
@@ -1377,6 +1391,7 @@ pub fn emit(m: &Module, test_tree: &Node, test_module: &Module, main: &Module, l
         lib: lib_file(&name),
         module,
         tests: tests_file(m, test_tree, test_module, &crate::y_path(&name, ".test.y")),
+        acceptance: acceptance.iter().map(|a| (a.module.clone(), tests_file(m, a.tree, a.model, &a.y))).collect(),
         main: main_text,
         main_regions,
     }

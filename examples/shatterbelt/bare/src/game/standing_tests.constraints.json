@@ -1,0 +1,104 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/standing_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::in_wave_two",
+      "params": [{ "name": "place", "type": "u32" }, { "name": "score", "type": "u32" }],
+      "result": { "type": "KeptScore" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::ten_kept",
+      "params": [],
+      "result": { "type": "list<element_type=string as 'YString'> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::the_ten",
+      "params": [],
+      "result": { "type": "list<element_type=KeptScore> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::a_cockpit",
+      "params": [{ "name": "frames", "type": "list<element_type=Frame> as 'List'" }],
+      "result": { "type": "Cockpit" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::looked_then_flown",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::a_player_looks_up_the_best_ten",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::an_unreadable_best_ten_is_not_shown",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::a_pilot_keeps_a_best_score",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::a_score_is_not_kept_when_the_best_ten_cannot_be_read",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::a_score_is_lost_when_the_best_ten_cannot_be_written",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::a_player_beats_their_best",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::with_room_a_score_is_kept",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::beating_the_tenth_is_kept",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::tying_the_tenth_is_not_kept",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::nothing_is_never_kept",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::ten_are_kept_best_first",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::standing_tests::a_kept_score_lasts_to_the_next_run",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::standing_tests::looked_then_flown": {
+      "locals": { "out": "list<element_type=Frame> as 'List'" }
+    }
+  }
+}

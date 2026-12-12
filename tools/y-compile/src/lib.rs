@@ -39,6 +39,29 @@ fn holds_code(p: &Path) -> bool {
     read(p).map(|t| t.lines().find(|l| !l.trim().is_empty()).is_some_and(|l| l.starts_with("module "))).unwrap_or(false)
 }
 
+/// The acceptance tests under `y/src`: each `<domain>.test.y` whose `<domain>.y` declares a `domain` module, as a path
+/// relative to `y/src`, with the name of the Rust test module it lowers to, `<domain>_tests`.
+fn acceptance_files(src: &Path) -> Result<Vec<(String, String)>, String> {
+    let mut found = vec![];
+    let mut dirs = vec![PathBuf::new()];
+    while let Some(rel) = dirs.pop() {
+        for e in fs::read_dir(src.join(&rel)).map_err(|e| format!("{}: {e}", src.join(&rel).display()))?.filter_map(|e| e.ok()) {
+            let f = e.file_name().to_string_lossy().to_string();
+            if e.path().is_dir() {
+                dirs.push(rel.join(&f));
+            } else if let Some(stem) = f.strip_suffix(".test.y") {
+                let first = fs::read_to_string(src.join(&rel).join(format!("{stem}.y"))).unwrap_or_default();
+                let domain = first.lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with("--")).is_some_and(|l| l.starts_with("domain ") || l.starts_with("planned domain "));
+                if domain {
+                    found.push((rel.join(&f).to_string_lossy().replace('\\', "/"), format!("{stem}_tests")));
+                }
+            }
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
 /// The example's code module under `y/src`: the one file of code that is neither `main.y` nor a test, in `y/src` or
 /// a folder below it. Its folder, relative to `y/src`, and its file's name.
 fn code_module(src: &Path) -> Result<(PathBuf, String), String> {
@@ -110,6 +133,12 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
     let tree = parse(&module_y)?;
     let test_tree = parse(&format!("{dir_text}{name}.test.y"))?;
     let main_tree = parse("main.y")?;
+    // each domain's acceptance tests: `<domain>.test.y` beside a `domain` module's file (proposal § 12)
+    let acceptance_files = acceptance_files(&src)?;
+    let mut acceptance_trees = vec![];
+    for (f, module) in &acceptance_files {
+        acceptance_trees.push((f.clone(), module.clone(), parse(f)?));
+    }
     // the lints (Y § 3.15): an error stops the build, a warning is reported with it
     let mut lint_errors = vec![];
     let mut warnings = vec![];
@@ -126,7 +155,11 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
         }
     }
     let words = lint::Words { glossary, units, unit_names };
-    for (f, t) in [(&module_y, &tree), (&format!("{dir_text}{name}.test.y"), &test_tree), (&"main.y".to_string(), &main_tree)] {
+    let test_y = format!("{dir_text}{name}.test.y");
+    let main_y = "main.y".to_string();
+    let mut linted: Vec<(&String, &y_parse::Node)> = vec![(&module_y, &tree), (&test_y, &test_tree), (&main_y, &main_tree)];
+    linted.extend(acceptance_trees.iter().map(|(f, _, t)| (f, t)));
+    for (f, t) in linted {
         let (e, w) = lint::lint(&format!("y/src/{f}"), &read(&src.join(f))?, t, f == &module_y, &words);
         lint_errors.extend(e);
         warnings.extend(w);
@@ -147,13 +180,19 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
         }
     }
     let tm = model::Module::new_in(&test_tree, Some(&m));
+    let acceptance_models: Vec<model::Module> = acceptance_trees.iter().map(|(_, _, t)| model::Module::new_in(t, Some(&m))).collect();
+    let acceptance: Vec<emit::Acceptance> = acceptance_trees
+        .iter()
+        .zip(&acceptance_models)
+        .map(|((f, module, t), am)| emit::Acceptance { module: module.clone(), tree: t, model: am, y: format!("y/src/{f}") })
+        .collect();
     let mm = model::Module::new(&main_tree);
     let (pkg, version) = package(dir)?;
     let lib_crate = pkg.replace('-', "_");
     lower::ERRORS.with(|es| es.borrow_mut().clear());
     lower::SITES.with(|s| s.borrow_mut().clear());
     lower::COMPILED.with(|c| *c.borrow_mut() = None);
-    let mut e = emit::emit(&m, &test_tree, &tm, &mm, &lib_crate);
+    let mut e = emit::emit(&m, &test_tree, &tm, &mm, &lib_crate, &acceptance);
     let errors = lower::ERRORS.with(|es| std::mem::take(&mut *es.borrow_mut()));
     if !errors.is_empty() {
         return Err(errors.join("\n"));
@@ -173,10 +212,11 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
             (PathBuf::from(format!("src/{name}/tests.rs")), e.tests.clone()),
             (PathBuf::from("src/main.rs"), e.main.clone()),
         ];
+        let files: Vec<_> = files.into_iter().chain(e.acceptance.iter().map(|(a, t)| (PathBuf::from(format!("src/{name}/{a}.rs")), t.clone()))).collect();
         let roles = failure_roles(&tree, &sites);
         let values = evaluate::run(dir, &files, &evaluate::evaluator(&m, &main_sites), !module_sites.is_empty(), &lib_crate, &name, &sites, &roles)?;
         lower::COMPILED.with(|c| *c.borrow_mut() = Some(values));
-        e = emit::emit(&m, &test_tree, &tm, &mm, &lib_crate);
+        e = emit::emit(&m, &test_tree, &tm, &mm, &lib_crate, &acceptance);
         lower::COMPILED.with(|c| *c.borrow_mut() = None);
         lower::SITES.with(|s| s.borrow_mut().clear());
         let errors = lower::ERRORS.with(|es| std::mem::take(&mut *es.borrow_mut()));
@@ -190,6 +230,7 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
         (PathBuf::from(format!("src/{name}/tests.rs")), e.tests.clone()),
         (PathBuf::from("src/main.rs"), e.main.clone()),
     ];
+    let files: Vec<_> = files.into_iter().chain(e.acceptance.iter().map(|(a, t)| (PathBuf::from(format!("src/{name}/{a}.rs")), t.clone()))).collect();
     if let Some(r) = &opts.rust {
         for (p, s) in &files {
             write(&r.join(p), s)?;

@@ -94,6 +94,18 @@ fn thrusting_and_firing(count) {
     List::from(list::repeated(Frame { keys: vec![Key::Up, Key::Space], clicks: Vec::new() }, count))
 }
 
+/// Frames in which the player holds Up and Space, then lets go, then presses Space: the scores after a game are shown
+/// until that press.
+///
+/// - `count`: how many frames hold Up and Space.
+/// - Returns the frames.
+fn thrusting_then_going_on(count) {
+    let out = thrusting_and_firing(count);
+    out.push(Frame::default());
+    out.push(Frame { keys: vec![Key::Space], clicks: Vec::new() });
+    out
+}
+
 #[test]
 fn a_new_game_waits_for_wave_one() {
     // y: covers new_game
@@ -1792,12 +1804,12 @@ fn space_at_the_title_launches_a_game() {
 fn a_game_is_flown_to_its_end() {
     // y: covers one_game > flown.over
     let onlooker = Acting::given("player.onlooker");
-    let cockpit = fake_cockpit(thrusting_and_firing(200));
+    let cockpit = fake_cockpit(thrusting_then_going_on(200));
     let store = BestTenStore { kept: Store::fake(&[]) };
     let random = Random::seeded(7);
     let open = block_on(one_game(&mut onlooker, &mut cockpit, &mut store, &mut random));
     assert!(open, "still_open");
-    assert!(cockpit.window.frames_shown() == 177, "ended_in_177_frames");
+    assert!(cockpit.window.frames_shown() == 201, "scores_shown_until_space_again");
     assert!(store.read() == Ok(list![KeptScore { place: 1, score: 315, wave: 1 }]), "kept_first");
 }
 
@@ -1866,10 +1878,10 @@ fn play_ends_at_the_first_title() {
 fn play_goes_on_game_after_game() {
     // y: covers play > again'many
     let onlooker = Acting::given("player.onlooker");
-    let cockpit = fake_cockpit(thrusting_and_firing(200));
+    let cockpit = fake_cockpit(thrusting_then_going_on(200));
     let store = BestTenStore { kept: Store::fake(&[]) };
     let random = Random::seeded(7);
     block_on(play(&mut onlooker, &mut cockpit, &mut store, &mut random));
-    assert!(cockpit.window.frames_shown() == 200, "every_frame");
+    assert!(cockpit.window.frames_shown() == 202, "every_frame");
     assert!(store.read() == Ok(list![KeptScore { place: 1, score: 315, wave: 1 }]), "first_game_kept");
 }

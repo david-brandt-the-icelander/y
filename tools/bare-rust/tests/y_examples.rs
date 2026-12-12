@@ -124,7 +124,7 @@ fn nim_bare_files_weave_to_the_committed_rust_and_strip_back() {
 
 #[test]
 fn shatterbelt_bare_files_weave_to_the_committed_rust_and_strip_back() {
-    weaves_and_strips_back("shatterbelt", &["game", "game/tests", "lib", "main"]);
+    weaves_and_strips_back("shatterbelt", &["game", "game/flying_tests", "game/standing_tests", "game/tests", "lib", "main"]);
 }
 
 #[test]

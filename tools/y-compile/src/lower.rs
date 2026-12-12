@@ -1032,8 +1032,13 @@ impl<'a> Lowerer<'a> {
                 let mut keys = "Vec::new()".to_string();
                 let mut clicks = "Vec::new()".to_string();
                 for (k, a) in &args {
-                    let items: Vec<String> = a.nodes("items").iter().map(|i| self.expr(i).code).collect();
-                    let v = format!("vec![{}]", items.join(", "));
+                    // a list written out, `[key.up, key.space]`, or any list of keys or clicks, `keys`
+                    let v = if a.kind == "list" {
+                        let items: Vec<String> = a.nodes("items").iter().map(|i| self.expr(i).code).collect();
+                        format!("vec![{}]", items.join(", "))
+                    } else {
+                        format!("({}).to_vec()", self.expr(a).code)
+                    };
                     if *k == Some("keys") { keys = v } else { clicks = v }
                 }
                 return ex(format!("Frame {{ keys: {keys}, clicks: {clicks} }}"), Ty::Named("frame".into()), Form::Temp, ATOM);
@@ -1643,6 +1648,8 @@ impl<'a> Lowerer<'a> {
             (Ty::Cap(c), "turned_into") if c == "acting" && args.len() == 1 => {
                 ex(format!("{r}.turned_into({:?})", y_text(args[0].1)), Ty::Cap("acting".into()), Form::Temp, ATOM)
             }
+            // `pilot.role()`: the name of the role an actor acts in, `player.pilot`, for an acceptance test to check
+            (Ty::Cap(c), "role") if c == "acting" && args.is_empty() => ex(format!("{r}.role()"), Ty::StrLit, Form::Temp, ATOM),
             (Ty::Cap(c), "index_below") if c == "random" => {
                 let n = self.expr(args[0].1).code;
                 ex(format!("{r}.index_below({n})"), Ty::Count, Form::Temp, ATOM)
