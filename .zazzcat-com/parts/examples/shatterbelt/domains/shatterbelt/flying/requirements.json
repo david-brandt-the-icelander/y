@@ -261,6 +261,45 @@
       "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references))."
     },
     {
+      "id": "n97qqd7b",
+      "title": "Crystal rocks",
+      "summary": "Crystal rock: worth more, and sometimes leaves a pod.",
+      "statement": "Crystal rock: worth more, and sometimes leaves a pod.",
+      "acceptanceCriteria": [
+        "how_often: About one rock in six (18%) is crystal, drawn blue.",
+        "splits_in_three: A crystal rock breaks into three, not two.",
+        "worth_double: A crystal rock is worth double what stone of its size is worth."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement crystal_rocks"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "qknedp7c",
+          "name": "how_often"
+        },
+        {
+          "id": "4upez84p",
+          "name": "splits_in_three"
+        },
+        {
+          "id": "bpfvqmsh",
+          "name": "worth_double"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.rocks ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
       "id": "sd45rb7h",
       "title": "Blink",
       "summary": "Blink: a jump ahead that nothing can hurt.",

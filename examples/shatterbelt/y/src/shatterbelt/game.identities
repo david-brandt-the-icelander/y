@@ -73,6 +73,8 @@ m25sgbyg function shatterbelt.game.rules.kind_of
 fszy9pme function shatterbelt.game.rules.length
 hx78uujw constants shatterbelt.game.rules.lives
 jwfwj5cp function shatterbelt.game.rules.lose_ship
+wqtrrk44 constants shatterbelt.game.rules.material
+u7vghb48 function shatterbelt.game.rules.material_of
 hgbxp99g function shatterbelt.game.rules.may_shoot
 pd522jds function shatterbelt.game.rules.missing
 3tdm598k function shatterbelt.game.rules.multiplier
@@ -96,6 +98,7 @@ afnp5gmj function shatterbelt.game.rules.score_hit
 cj5nbd54 function shatterbelt.game.rules.shoot_rocks
 54chyh4t structure shatterbelt.game.rules.shot
 fd2cpb7j function shatterbelt.game.rules.shot_from
+yx7u6a5p function shatterbelt.game.rules.split
 m8gpqfq5 function shatterbelt.game.rules.start_wave_when_due
 zvb7e8mm function shatterbelt.game.rules.steer
 9t25w2fc constants shatterbelt.game.rules.streaking
@@ -106,6 +109,7 @@ a4dpa9wp function shatterbelt.game.rules.turned_left
 cza4jm2t function shatterbelt.game.rules.unit
 j9559r3u structure shatterbelt.game.rules.vector
 xft6j6ve function shatterbelt.game.rules.within_reach
+j5y34xpk function shatterbelt.game.rules.worth_times
 eyg5bkyu function shatterbelt.game.rules.wrapped
 5txebwj4 function shatterbelt.game.rules.wrapped_across
 52z3vqaz facet shatterbelt.game.scores

@@ -62,6 +62,18 @@
     },
     {
       "kind": "const",
+      "name": "shatterbelt_example::game::devices::palette::CRYSTAL",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::devices::palette::CRYSTAL_CORE",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
       "name": "shatterbelt_example::game::devices::palette::SHIP",
       "visible": "public",
       "type": "Colour"
@@ -144,7 +156,7 @@
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the game waits until it is shown\"",
-          "source": "y/src/shatterbelt/game.y:85"
+          "source": "y/src/shatterbelt/game.y:87"
         }
       ]
     },
@@ -186,7 +198,7 @@
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the title waits until it is shown\"",
-          "source": "y/src/shatterbelt/game.y:114"
+          "source": "y/src/shatterbelt/game.y:116"
         }
       ]
     },
@@ -226,7 +238,7 @@
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the scores wait until they are shown\"",
-          "source": "y/src/shatterbelt/game.y:139"
+          "source": "y/src/shatterbelt/game.y:141"
         }
       ]
     },
@@ -287,7 +299,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:202" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:204" }]
     },
     {
       "kind": "function",
@@ -307,10 +319,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:214" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:214" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:214" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:214" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:216" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:216" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:216" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:216" }
       ]
     },
     {
@@ -331,10 +343,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:230" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:230" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:230" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:230" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:232" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:232" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:232" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:232" }
       ]
     },
     {
@@ -355,10 +367,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:244" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:244" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:244" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:244" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:246" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:246" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:246" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:246" }
       ]
     },
     {
@@ -379,10 +391,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:257" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:257" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:257" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:257" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:259" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:259" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:259" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:259" }
       ]
     },
     {
@@ -403,10 +415,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:270" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:270" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:270" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:270" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:272" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:272" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:272" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:272" }
       ]
     },
     {
@@ -427,10 +439,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:284" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:284" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:284" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:284" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:286" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:286" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:286" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:286" }
       ]
     },
     {
@@ -451,10 +463,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:299" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:299" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:299" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:299" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:306" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:306" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:306" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:306" }
       ]
     },
     {
@@ -480,10 +492,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:318" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:318" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:318" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:318" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:325" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:325" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:325" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:325" }
       ]
     },
     {
@@ -498,7 +510,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:329" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:336" }]
     },
     {
       "kind": "function",
@@ -518,10 +530,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:343" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:343" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:343" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:343" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:350" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:350" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:350" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:350" }
       ]
     },
     {
@@ -553,10 +565,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:361" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:361" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:361" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:361" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:368" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:368" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:368" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:368" }
       ]
     },
     {
@@ -579,10 +591,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:378" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:378" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:378" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:378" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game.y:385" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:385" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:385" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:385" }
       ]
     },
     {
@@ -598,7 +610,7 @@
         { "name": "place", "type": "u32?" }
       ],
       "result": { "type": "Colour" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:395" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:402" }]
     },
     {
       "kind": "module",
@@ -763,6 +775,12 @@
       "type": "f64"
     },
     {
+      "kind": "const",
+      "name": "shatterbelt_example::game::rules::belt::CRYSTAL_SHARE",
+      "visible": "public",
+      "type": "f64"
+    },
+    {
       "kind": "module",
       "name": "shatterbelt_example::game::rules::streaking",
       "visible": "public",
@@ -815,6 +833,12 @@
       "name": "shatterbelt_example::game::rules::RockSize",
       "visible": "public",
       "variants": [{ "name": "Large" }, { "name": "Medium" }, { "name": "Small" }]
+    },
+    {
+      "kind": "type",
+      "name": "shatterbelt_example::game::rules::Material",
+      "visible": "public",
+      "variants": [{ "name": "Stone" }, { "name": "Crystal" }]
     },
     {
       "kind": "type",
@@ -889,6 +913,13 @@
           "visible": "path",
           "visible_path": "super",
           "type": "RockSize",
+          "hold": { "kind": "owns" }
+        },
+        {
+          "name": "made_of",
+          "visible": "path",
+          "visible_path": "super",
+          "type": "Material",
           "hold": { "kind": "owns" }
         }
       ]
@@ -1172,7 +1203,7 @@
       "visible": "public",
       "params": [{ "name": "seed", "type": "u64" }],
       "result": { "type": "Game" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:636" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:653" }]
     },
     {
       "kind": "function",
@@ -1180,7 +1211,7 @@
       "visible": "public",
       "params": [],
       "result": { "type": "Ship" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:667" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:684" }]
     },
     {
       "kind": "function",
@@ -1194,7 +1225,7 @@
         }
       ],
       "result": { "type": "Controls" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:683" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:700" }]
     },
     {
       "kind": "function",
@@ -1210,7 +1241,7 @@
         { "name": "other", "type": "Key" }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:702" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:719" }]
     },
     {
       "kind": "function",
@@ -1232,17 +1263,17 @@
         {
           "kind": "require",
           "text": "require playing : not game.over",
-          "source": "y/src/shatterbelt/game.y:714",
+          "source": "y/src/shatterbelt/game.y:731",
           "status": { "lifted": "src/game.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:713" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:713" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:713" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:713" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:730" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:730" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:730" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:730" },
         {
           "kind": "access",
           "text": "mutates only game, game.back_in, game.blink_held, game.blink_steps, game.coming_back, game.dice, game.flying, game.next_extra, game.over, game.rocks, game.score, game.ship, game.shots, game.since_hit, game.since_shot, game.spare, game.streak, game.trigger_held, game.wave, game.wave_due, game.wave_in",
-          "source": "y/src/shatterbelt/game.y:713"
+          "source": "y/src/shatterbelt/game.y:730"
         }
       ]
     },
@@ -1263,11 +1294,11 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:733" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:733" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:733" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:733" },
-        { "kind": "access", "text": "mutates only game.ship", "source": "y/src/shatterbelt/game.y:733" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:750" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:750" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:750" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:750" },
+        { "kind": "access", "text": "mutates only game.ship", "source": "y/src/shatterbelt/game.y:750" }
       ]
     },
     {
@@ -1287,7 +1318,7 @@
         }
       ],
       "result": { "type": "Ship" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:748" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:765" }]
     },
     {
       "kind": "function",
@@ -1302,7 +1333,7 @@
         { "name": "turning", "type": "bool" }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:767" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:784" }]
     },
     {
       "kind": "function",
@@ -1317,7 +1348,7 @@
         { "name": "turning", "type": "bool" }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:784" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:801" }]
     },
     {
       "kind": "function",
@@ -1337,7 +1368,7 @@
         { "name": "thrusting", "type": "bool" }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:802" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:819" }]
     },
     {
       "kind": "function",
@@ -1351,7 +1382,7 @@
         }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:816" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:833" }]
     },
     {
       "kind": "function",
@@ -1370,14 +1401,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:831" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:831" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:831" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:831" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:848" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:848" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:848" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:848" },
         {
           "kind": "access",
           "text": "mutates only game.shots, game.since_shot, game.trigger_held",
-          "source": "y/src/shatterbelt/game.y:831"
+          "source": "y/src/shatterbelt/game.y:848"
         }
       ]
     },
@@ -1398,14 +1429,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:847" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:847" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:847" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:847" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:864" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:864" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:864" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:864" },
         {
           "kind": "access",
           "text": "mutates only game.blink_held, game.blink_steps, game.ship",
-          "source": "y/src/shatterbelt/game.y:847"
+          "source": "y/src/shatterbelt/game.y:864"
         }
       ]
     },
@@ -1421,7 +1452,7 @@
         }
       ],
       "result": { "type": "Ship" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:863" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:880" }]
     },
     {
       "kind": "function",
@@ -1435,7 +1466,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:880" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:897" }]
     },
     {
       "kind": "function",
@@ -1443,7 +1474,7 @@
       "visible": "public",
       "params": [{ "name": "held", "type": "bool" }],
       "result": { "type": "f64" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:892" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:909" }]
     },
     {
       "kind": "function",
@@ -1457,7 +1488,7 @@
         }
       ],
       "result": { "type": "Shot" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:906" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:923" }]
     },
     {
       "kind": "function",
@@ -1471,14 +1502,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:919" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:919" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:919" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:919" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:936" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:936" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:936" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:936" },
         {
           "kind": "access",
           "text": "mutates only game.rocks, game.shots",
-          "source": "y/src/shatterbelt/game.y:919"
+          "source": "y/src/shatterbelt/game.y:936"
         }
       ]
     },
@@ -1494,7 +1525,7 @@
         }
       ],
       "result": { "type": "list<element_type=Shot> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:931" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:948" }]
     },
     {
       "kind": "function",
@@ -1508,7 +1539,7 @@
         }
       ],
       "result": { "type": "list<element_type=Rock> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:952" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:969" }]
     },
     {
       "kind": "function",
@@ -1522,14 +1553,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:966" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:966" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:966" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:966" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:983" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:983" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:983" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:983" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.next_extra, game.rocks, game.score, game.shots, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game.y:966"
+          "source": "y/src/shatterbelt/game.y:983"
         }
       ]
     },
@@ -1550,7 +1581,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:987" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1004" }]
     },
     {
       "kind": "function",
@@ -1569,7 +1600,7 @@
         }
       ],
       "result": { "type": "list<element_type=Shot> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1005" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1022" }]
     },
     {
       "kind": "function",
@@ -1589,7 +1620,7 @@
         { "name": "margin", "type": "f64" }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1026" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1043" }]
     },
     {
       "kind": "function",
@@ -1608,14 +1639,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1036" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1036" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1036" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1036" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1053" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1053" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1053" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1053" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.next_extra, game.score, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game.y:1036"
+          "source": "y/src/shatterbelt/game.y:1053"
         }
       ]
     },
@@ -1632,14 +1663,14 @@
         { "name": "worth", "type": "u32" }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1050" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1050" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1050" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1050" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1067" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1067" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1067" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1067" },
         {
           "kind": "access",
           "text": "mutates only game.score, game.since_hit, game.streak",
-          "source": "y/src/shatterbelt/game.y:1050"
+          "source": "y/src/shatterbelt/game.y:1067"
         }
       ]
     },
@@ -1649,7 +1680,7 @@
       "visible": "public",
       "params": [{ "name": "streak", "type": "u32" }],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1066" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1083" }]
     },
     {
       "kind": "function",
@@ -1669,12 +1700,46 @@
       ],
       "result": { "type": "list<element_type=Rock> as 'List'" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1087" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1087" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1087" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1087" },
-        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1087" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1104" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1104" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1104" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1104" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1104" }
       ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rules::split",
+      "visible": "public",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        },
+        {
+          "name": "rock",
+          "type": "ref<target_type=Rock>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        { "name": "size", "type": "RockSize" }
+      ],
+      "result": { "type": "list<element_type=Rock> as 'List'" },
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1123" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1123" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1123" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1123" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1123" }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rules::worth_times",
+      "visible": "public",
+      "params": [{ "name": "made_of", "type": "Material" }],
+      "result": { "type": "u32" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1140" }]
     },
     {
       "kind": "function",
@@ -1687,15 +1752,16 @@
           "access": { "rights": "write", "guarantee": "exclusive" }
         },
         { "name": "at", "type": "Vector" },
-        { "name": "size", "type": "RockSize" }
+        { "name": "size", "type": "RockSize" },
+        { "name": "made_of", "type": "Material" }
       ],
       "result": { "type": "Rock" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1106" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1106" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1106" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1106" },
-        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1106" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1157" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1157" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1157" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1157" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1157" }
       ]
     },
     {
@@ -1704,7 +1770,7 @@
       "visible": "public",
       "params": [{ "name": "size", "type": "RockSize" }],
       "result": { "type": "RockKind" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1118" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1169" }]
     },
     {
       "kind": "function",
@@ -1718,14 +1784,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1133" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1133" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1133" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1133" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1184" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1184" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1184" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1184" },
         {
           "kind": "access",
           "text": "mutates only game.next_extra, game.spare",
-          "source": "y/src/shatterbelt/game.y:1133"
+          "source": "y/src/shatterbelt/game.y:1184"
         }
       ]
     },
@@ -1741,14 +1807,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1146" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1146" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1146" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1146" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1197" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1197" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1197" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1197" },
         {
           "kind": "access",
-          "text": "mutates only game.back_in, game.coming_back, game.dice, game.flying, game.next_extra, game.over, game.rocks, game.score, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game.y:1146"
+          "text": "mutates only game, game.back_in, game.coming_back, game.dice, game.flying, game.next_extra, game.over, game.rocks, game.score, game.since_hit, game.spare, game.streak",
+          "source": "y/src/shatterbelt/game.y:1197"
         }
       ]
     },
@@ -1764,14 +1830,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1158" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1158" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1158" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1158" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1209" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1209" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1209" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1209" },
         {
           "kind": "access",
           "text": "mutates only game.back_in, game.coming_back, game.dice, game.flying, game.next_extra, game.over, game.rocks, game.score, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game.y:1158"
+          "source": "y/src/shatterbelt/game.y:1209"
         }
       ]
     },
@@ -1787,14 +1853,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1177" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1177" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1177" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1177" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1228" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1228" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1228" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1228" },
         {
           "kind": "access",
           "text": "mutates only game.back_in, game.coming_back, game.flying, game.over, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game.y:1177"
+          "source": "y/src/shatterbelt/game.y:1228"
         }
       ]
     },
@@ -1810,14 +1876,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1194" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1194" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1194" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1194" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1245" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1245" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1245" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1245" },
         {
           "kind": "access",
           "text": "mutates only game.back_in, game.coming_back, game.flying, game.ship",
-          "source": "y/src/shatterbelt/game.y:1194"
+          "source": "y/src/shatterbelt/game.y:1245"
         }
       ]
     },
@@ -1833,14 +1899,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1213" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1213" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1213" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1213" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1264" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1264" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1264" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1264" },
         {
           "kind": "access",
           "text": "mutates only game.wave_due, game.wave_in",
-          "source": "y/src/shatterbelt/game.y:1213"
+          "source": "y/src/shatterbelt/game.y:1264"
         }
       ]
     },
@@ -1856,14 +1922,14 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1226" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1226" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1226" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1226" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1277" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1277" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1277" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1277" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.wave, game.wave_due, game.wave_in",
-          "source": "y/src/shatterbelt/game.y:1226"
+          "source": "y/src/shatterbelt/game.y:1277"
         }
       ]
     },
@@ -1873,7 +1939,7 @@
       "visible": "public",
       "params": [{ "name": "wave", "type": "u32" }],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1248" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1299" }]
     },
     {
       "kind": "function",
@@ -1889,12 +1955,20 @@
       ],
       "result": { "type": "list<element_type=Rock> as 'List'" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1260" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1260" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1260" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1260" },
-        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1260" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1311" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1311" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1311" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1311" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1311" }
       ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rules::material_of",
+      "visible": "public",
+      "params": [{ "name": "roll", "type": "f64" }],
+      "result": { "type": "Material" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1329" }]
     },
     {
       "kind": "function",
@@ -1909,11 +1983,11 @@
       ],
       "result": { "type": "Vector" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1277" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1277" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1277" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1277" },
-        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1277" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1343" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1343" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1343" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1343" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1343" }
       ]
     },
     {
@@ -1933,7 +2007,7 @@
         }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1295" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1361" }]
     },
     {
       "kind": "function",
@@ -1948,11 +2022,11 @@
       ],
       "result": { "type": "Vector" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1309" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1309" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1309" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1309" },
-        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1309" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1375" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1375" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1375" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1375" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1375" }
       ]
     },
     {
@@ -1968,11 +2042,11 @@
       ],
       "result": { "type": "f64" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1326" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1326" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1326" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1326" },
-        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1326" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1392" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1392" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1392" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1392" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game.y:1392" }
       ]
     },
     {
@@ -1987,7 +2061,7 @@
         }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1339" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1405" }]
     },
     {
       "kind": "function",
@@ -1995,7 +2069,7 @@
       "visible": "public",
       "params": [{ "name": "value", "type": "f64" }, { "name": "size", "type": "f64" }],
       "result": { "type": "f64" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1351" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1417" }]
     },
     {
       "kind": "function",
@@ -2014,7 +2088,7 @@
         }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1369" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1435" }]
     },
     {
       "kind": "function",
@@ -2029,7 +2103,7 @@
         { "name": "by", "type": "f64" }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1381" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1447" }]
     },
     {
       "kind": "function",
@@ -2043,7 +2117,7 @@
         }
       ],
       "result": { "type": "f64" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1392" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1458" }]
     },
     {
       "kind": "function",
@@ -2057,7 +2131,7 @@
         }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1403" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1469" }]
     },
     {
       "kind": "function",
@@ -2076,7 +2150,7 @@
         }
       ],
       "result": { "type": "f64" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1415" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1481" }]
     },
     {
       "kind": "module",
@@ -2155,11 +2229,11 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, random",
-          "source": "y/src/shatterbelt/game.y:1452"
+          "source": "y/src/shatterbelt/game.y:1518"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1452" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1452" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1452" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1518" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1518" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1518" }
       ]
     },
     {
@@ -2190,15 +2264,15 @@
         {
           "kind": "effects",
           "text": "effects only pilot, cockpit",
-          "source": "y/src/shatterbelt/game.y:1469"
+          "source": "y/src/shatterbelt/game.y:1535"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1469" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1469" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1469" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1535" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1535" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1535" },
         {
           "kind": "access",
           "text": "mutates only game, game.back_in, game.blink_held, game.blink_steps, game.coming_back, game.dice, game.flying, game.next_extra, game.over, game.rocks, game.score, game.ship, game.shots, game.since_hit, game.since_shot, game.spare, game.streak, game.trigger_held, game.wave, game.wave_due, game.wave_in",
-          "source": "y/src/shatterbelt/game.y:1469"
+          "source": "y/src/shatterbelt/game.y:1535"
         }
       ]
     },
@@ -2222,14 +2296,14 @@
       ],
       "result": { "type": "Instant" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1494" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1494" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1494" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1494" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1560" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1560" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1560" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1560" },
         {
           "kind": "access",
           "text": "mutates only game, game.back_in, game.blink_held, game.blink_steps, game.coming_back, game.dice, game.flying, game.next_extra, game.over, game.rocks, game.score, game.ship, game.shots, game.since_hit, game.since_shot, game.spare, game.streak, game.trigger_held, game.wave, game.wave_due, game.wave_in",
-          "source": "y/src/shatterbelt/game.y:1494"
+          "source": "y/src/shatterbelt/game.y:1560"
         }
       ]
     },
@@ -2396,12 +2470,12 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, store",
-          "source": "y/src/shatterbelt/game.y:1538"
+          "source": "y/src/shatterbelt/game.y:1604"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1538" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1538" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1538" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1538" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1604" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1604" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1604" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1604" }
       ]
     },
     {
@@ -2429,11 +2503,11 @@
       ],
       "result": { "type": "Standing", "fails": "BestTenError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only pilot, store", "source": "y/src/shatterbelt/game.y:1558" },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1558" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1558" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1558" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1558" }
+        { "kind": "effects", "text": "effects only pilot, store", "source": "y/src/shatterbelt/game.y:1624" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1624" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1624" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1624" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1624" }
       ]
     },
     {
@@ -2455,7 +2529,7 @@
         }
       ],
       "result": { "type": "Standing" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1580" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1646" }]
     },
     {
       "kind": "function",
@@ -2470,7 +2544,7 @@
         { "name": "score", "type": "u32" }
       ],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1598" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1664" }]
     },
     {
       "kind": "function",
@@ -2490,7 +2564,7 @@
         }
       ],
       "result": { "type": "list<element_type=KeptScore> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1619" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1685" }]
     },
     {
       "kind": "function",
@@ -2498,7 +2572,7 @@
       "visible": "public",
       "params": [{ "name": "place", "type": "u32" }, { "name": "position", "type": "u32" }],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1642" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1708" }]
     },
     {
       "kind": "module",
@@ -2540,10 +2614,10 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, cockpit, store, random",
-          "source": "y/src/shatterbelt/game.y:1660"
+          "source": "y/src/shatterbelt/game.y:1726"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1660" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1660" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1726" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1726" }
       ]
     },
     {
@@ -2581,10 +2655,10 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, cockpit, store, random",
-          "source": "y/src/shatterbelt/game.y:1677"
+          "source": "y/src/shatterbelt/game.y:1743"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1677" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1677" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1743" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1743" }
       ]
     },
     {
@@ -2610,12 +2684,12 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, store",
-          "source": "y/src/shatterbelt/game.y:1694"
+          "source": "y/src/shatterbelt/game.y:1760"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1694" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1694" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1694" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1694" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1760" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1760" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1760" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game.y:1760" }
       ]
     },
     {
@@ -2653,10 +2727,10 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, cockpit, store, random",
-          "source": "y/src/shatterbelt/game.y:1712"
+          "source": "y/src/shatterbelt/game.y:1778"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1712" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1712" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1778" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1778" }
       ]
     },
     {
@@ -2693,11 +2767,11 @@
         {
           "kind": "effects",
           "text": "effects only pilot, cockpit, store",
-          "source": "y/src/shatterbelt/game.y:1737"
+          "source": "y/src/shatterbelt/game.y:1803"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1737" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1737" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1737" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game.y:1803" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game.y:1803" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game.y:1803" }
       ]
     },
     {
@@ -2712,7 +2786,7 @@
         }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1752" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game.y:1818" }]
     }
   ],
   "holes": {

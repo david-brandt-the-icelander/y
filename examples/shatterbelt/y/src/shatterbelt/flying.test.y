@@ -24,7 +24,7 @@ size: Its size, as rock_size.
 made: The rock, as rock.
 ------------------------------------------------------------------------------------------------------------------------
 function drifting_rock(x, y, speed_x, speed_y, size) returns made:
-    return made = rock(at: vector(x: x, y: y), velocity: vector(x: speed_x, y: speed_y), size: size)
+    return made = rock(at: vector(x: x, y: y), velocity: vector(x: speed_x, y: speed_y), size: size, made_of: material.stone)
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -37,7 +37,7 @@ size: Its size, as rock_size.
 made: The rock, as rock.
 ------------------------------------------------------------------------------------------------------------------------
 function resting_rock(x, y, size) returns made:
-    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size)
+    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size, made_of: material.stone)
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -141,6 +141,55 @@ function firing_twice(gap) returns frames:
     out.push(frame(keys: [key.space]))
     out.extend(holding([], 30))
     return frames = out
+
+
+------------------------------------------------------------------------------------------------------------------------
+A rock that stays where it is, of crystal.
+
+x: Where it is across, as float64.
+y: Where it is down, as float64.
+size: Its size, as rock_size.
+
+made: The rock, as rock.
+------------------------------------------------------------------------------------------------------------------------
+function resting_crystal(x, y, size) returns made:
+    mutable crystal = resting_rock(x, y, size)
+    crystal.made_of := material.crystal
+    return made = crystal
+
+
+------------------------------------------------------------------------------------------------------------------------
+How many of the rocks are crystal.
+
+rocks: The rocks, as list<element_type=rock>.
+
+count: How many, as uint32.
+------------------------------------------------------------------------------------------------------------------------
+function crystal_in(rocks) returns count:
+    mutable found = 0
+
+    for one in rocks:
+        if crystal = (one.made_of == material.crystal):
+            found := found + 1
+        else stone:
+            continue
+    else no_rock
+    return count = found
+
+
+------------------------------------------------------------------------------------------------------------------------
+A game that waits for a wave of fourteen large rocks, due in the next step.
+
+wave: The wave before it, from 13, as uint32.
+
+started: The game, as game.
+------------------------------------------------------------------------------------------------------------------------
+function waiting_for_wave(wave) returns started:
+    mutable game = in_flight()
+    game.wave := wave
+    game.wave_due := true
+    game.wave_in := 0.01
+    return started = game
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -282,7 +331,7 @@ test a_player_flies_alone
         open = one_game()
     then:
         still_open = open
-        ended_with_a_score = cockpit.window.written().contains("Score 315   Wave 1   Ships 0")
+        ended_with_a_score = cockpit.window.written().contains("Score 340   Wave 1   Ships 0")
 
 
 -- Left turns the ship left, a step's turn at a time.
@@ -574,6 +623,66 @@ test the_multiplier_rises_to_four
         all_hit = game.rocks.is_empty()
         one_streak = (game.streak == 21)
         multiplied = (game.score == 6480)
+
+
+-- About one wave rock in six is crystal: of 1,400 large rocks, a hundred waves of fourteen, between 210 and 322 (15%
+-- to 23%).
+test about_one_rock_in_six_is_crystal
+        covers requirement crystal_rocks > how_often:
+    given:
+        mutable game = waiting_for_wave(13)
+    when:
+        made = new_rocks(mutable game, 1400)
+    then:
+        about_a_sixth = ((crystal_in(made) >= 210) and (crystal_in(made) <= 322))
+
+
+-- A crystal rock in the field is drawn blue.
+test crystal_is_drawn_blue
+        covers requirement crystal_rocks > how_often:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_crystal(200.0, 150.0, rock_size.large)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        blue = (cockpit.window.drawn_in(palette.crystal) == 1)
+
+
+-- A shot that hits a large crystal rock breaks it into three medium ones, of crystal.
+test a_crystal_rock_breaks_in_three
+        covers requirement crystal_rocks > splits_in_three:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_crystal(640.0, 150.0, rock_size.large)]
+        game.shots := [resting_shot(640.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        three = (game.rocks.count() == 3)
+        crystal = (crystal_in(game.rocks) == 3)
+
+
+-- Crystal is worth double: large 50, medium 120 and small 240.
+test crystal_is_worth_double
+        covers requirement crystal_rocks > worth_double:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_crystal(200.0, 150.0, rock_size.large), resting_crystal(640.0, 150.0, rock_size.medium), resting_crystal(1080.0, 150.0, rock_size.small)]
+        game.shots := [resting_shot(200.0, 150.0), resting_shot(640.0, 150.0), resting_shot(1080.0, 150.0)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        worth = (game.score == 410)
 
 
 -- A shot that hits a large rock breaks it into two medium ones, and is used up.

@@ -107,7 +107,7 @@ fn a_player_beats_their_best() {
     let open = block_on(one_round(&mut onlooker, &mut cockpit, &mut store, &mut random));
     assert!(open, "still_open");
     assert!(cockpit.window.written().iter().any(|line| line == "1.  200   wave 1"), "best_shown");
-    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 315, wave: 1 }, KeptScore { place: 2, score: 200, wave: 1 }]), "beaten");
+    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 340, wave: 1 }, KeptScore { place: 2, score: 200, wave: 1 }]), "beaten");
 }
 
 #[test]

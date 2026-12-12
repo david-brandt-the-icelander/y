@@ -247,7 +247,7 @@ Crystal rock: worth more, and sometimes leaves a pod.
 why: The browser game's second kind of rock.
 cites: browser_game.how_to_play, browser_engine.rocks
 -------------------------------------------------------------------------------------------------------
-planned requirement crystal_rocks:
+requirement crystal_rocks:
     criteria:
         -- About one rock in six (18%) is crystal, drawn blue.
         how_often

@@ -132,7 +132,7 @@ test a_player_beats_their_best
     then:
         still_open = open
         best_shown = cockpit.window.written().contains("1.  200   wave 1")
-        beaten = (store.read() == result.ok([kept_score(place: 1, score: 315, wave: 1), kept_score(place: 2, score: 200, wave: 1)]))
+        beaten = (store.read() == result.ok([kept_score(place: 1, score: 340, wave: 1), kept_score(place: 2, score: 200, wave: 1)]))
 
 
 -- A score above zero is kept when fewer than ten are kept.

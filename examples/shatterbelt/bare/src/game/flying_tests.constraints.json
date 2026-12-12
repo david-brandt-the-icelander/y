@@ -80,6 +80,34 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::resting_crystal",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "size", "type": "RockSize" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::crystal_in",
+      "params": [
+        {
+          "name": "rocks",
+          "type": "ref<target_type=list<element_type=Rock> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "result": { "type": "u32" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::waiting_for_wave",
+      "params": [{ "name": "wave", "type": "u32" }],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::blinking_twice",
       "params": [{ "name": "gap", "type": "u32" }],
       "result": { "type": "list<element_type=Frame> as 'List'" }
@@ -244,6 +272,26 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::about_one_rock_in_six_is_crystal",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::crystal_is_drawn_blue",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::a_crystal_rock_breaks_in_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flying_tests::crystal_is_worth_double",
+      "params": []
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::flying_tests::a_shot_breaks_a_large_rock_in_two",
       "params": []
     },
@@ -378,6 +426,7 @@
     "shatterbelt_example::game::flying_tests::firing_twice": {
       "locals": { "out": "list<element_type=Frame> as 'List'" }
     },
+    "shatterbelt_example::game::flying_tests::waiting_for_wave": { "locals": { "k0_01_f64": "f64" } },
     "shatterbelt_example::game::flying_tests::blinking_twice": {
       "locals": { "out": "list<element_type=Frame> as 'List'" }
     },

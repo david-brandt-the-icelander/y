@@ -152,6 +152,8 @@ struct Fake {
     circles: u32,
     /// How many lines have been drawn.
     lines: u32,
+    /// The colour of each rectangle, circle and line drawn, in order.
+    colours: Vec<Colour>,
 }
 
 /// A window on the screen, or a fake of it for tests: it draws, and reads the keys pressed.
@@ -182,7 +184,7 @@ impl Window {
     /// A fake window for a test, in whose frames the player presses keys and clicks: Y's `fake window(frames: …)` with
     /// `frame(keys: …, clicks: …)`. After the last frame, the player asks to close the window.
     pub fn fake_frames(frames: Vec<Frame>) -> Window {
-        Window { fake: Some(Fake { frames, shown: 0, written: Vec::new(), pictures: 0, fills: 0, circles: 0, lines: 0 }) }
+        Window { fake: Some(Fake { frames, shown: 0, written: Vec::new(), pictures: 0, fills: 0, circles: 0, lines: 0, colours: Vec::new() }) }
     }
 
     /// Fills the whole window with a colour.
@@ -195,7 +197,10 @@ impl Window {
     /// Fills a rectangle, in pixels from the top left.
     pub fn fill(&mut self, x: i32, y: i32, width: i32, height: i32, colour: Colour) {
         match &mut self.fake {
-            Some(fake) => fake.fills += 1,
+            Some(fake) => {
+                fake.fills += 1;
+                fake.colours.push(colour);
+            }
             None => macroquad::shapes::draw_rectangle(x as f32, y as f32, width as f32, height as f32, colour.drawn()),
         }
     }
@@ -203,7 +208,10 @@ impl Window {
     /// Fills a circle around its centre, in pixels from the top left.
     pub fn circle(&mut self, x: i32, y: i32, radius: i32, colour: Colour) {
         match &mut self.fake {
-            Some(fake) => fake.circles += 1,
+            Some(fake) => {
+                fake.circles += 1;
+                fake.colours.push(colour);
+            }
             None => macroquad::shapes::draw_circle(x as f32, y as f32, radius as f32, colour.drawn()),
         }
     }
@@ -211,7 +219,10 @@ impl Window {
     /// Draws a straight line between two points, in pixels from the top left, `thickness` pixels wide.
     pub fn line(&mut self, from_x: i32, from_y: i32, to_x: i32, to_y: i32, thickness: i32, colour: Colour) {
         match &mut self.fake {
-            Some(fake) => fake.lines += 1,
+            Some(fake) => {
+                fake.lines += 1;
+                fake.colours.push(colour);
+            }
             None => macroquad::shapes::draw_line(from_x as f32, from_y as f32, to_x as f32, to_y as f32, thickness as f32, colour.drawn()),
         }
     }
@@ -315,6 +326,11 @@ impl Window {
     /// How many pictures a fake window has been given to draw.
     pub fn pictures_drawn(&self) -> u32 {
         self.fake.as_ref().map_or(0, |fake| fake.pictures)
+    }
+
+    /// How many rectangles, circles and lines a fake window has been given to draw in a colour.
+    pub fn drawn_in(&self, colour: Colour) -> u32 {
+        self.fake.as_ref().map_or(0, |fake| fake.colours.iter().filter(|c| **c == colour).count() as u32)
     }
 
     /// The text a fake window has been given to write, one entry per call. Empty for a window on the screen.

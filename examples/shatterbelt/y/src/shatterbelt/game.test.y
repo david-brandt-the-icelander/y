@@ -21,7 +21,7 @@ size: Its size, as rock_size.
 made: The rock, as rock.
 ------------------------------------------------------------------------------------------------------------------------
 function still_rock(x, y, size) returns made:
-    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size)
+    return made = rock(at: vector(x: x, y: y), velocity: vector(x: 0.0, y: 0.0), size: size, made_of: material.stone)
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -411,7 +411,7 @@ test drifting_moves_shots_and_rock
     given:
         mutable game = flying()
         game.shots := [shot(at: vector(x: 100.0, y: 100.0), velocity: vector(x: 60.0, y: 0.0), left: 0.5)]
-        game.rocks := [rock(at: vector(x: 200.0, y: 200.0), velocity: vector(x: 0.0, y: 60.0), size: rock_size.large)]
+        game.rocks := [rock(at: vector(x: 200.0, y: 200.0), velocity: vector(x: 0.0, y: 60.0), size: rock_size.large, made_of: material.stone)]
     when:
         drift(mutable game)
     then:
@@ -495,7 +495,7 @@ test no_rock_drifts
 test a_rock_drifts_across_an_edge
         covers drifted > one:
     when:
-        moved = drifted([rock(at: vector(x: 1279.5, y: 10.0), velocity: vector(x: 60.0, y: 0.0), size: rock_size.small)])
+        moved = drifted([rock(at: vector(x: 1279.5, y: 10.0), velocity: vector(x: 60.0, y: 0.0), size: rock_size.small, made_of: material.stone)])
     then:
         wrapped = (moved[0].at == vector(x: 0.5, y: 10.0))
 
@@ -727,7 +727,7 @@ test a_piece_flies_off
     given:
         mutable game = flying()
     when:
-        made = piece(mutable game, vector(x: 10.0, y: 20.0), rock_size.small)
+        made = piece(mutable game, vector(x: 10.0, y: 20.0), rock_size.small, material.stone)
     then:
         where_it_broke = (made.at == vector(x: 10.0, y: 20.0))
         fast_enough = ((length(made.velocity) >= 100.0) and (length(made.velocity) <= 150.0))
@@ -836,6 +836,69 @@ test one_hit_single
         times = multiplier(1)
     then:
         one = (times == 1)
+
+
+-- A crystal rock breaks into three pieces of crystal.
+test crystal_splits_in_three
+        covers split > three:
+    given:
+        mutable game = flying()
+        mutable crystal = still_rock(100.0, 100.0, rock_size.large)
+        crystal.made_of := material.crystal
+    when:
+        pieces = split(mutable game, crystal, rock_size.medium)
+    then:
+        three = (pieces.count() == 3)
+        crystal_still = (pieces.at_number(3).made_of == material.crystal)
+        medium = (pieces.at_number(3).size == rock_size.medium)
+
+
+-- A stone rock breaks into two pieces of stone.
+test stone_splits_in_two
+        covers split > two:
+    given:
+        mutable game = flying()
+    when:
+        pieces = split(mutable game, still_rock(100.0, 100.0, rock_size.medium), rock_size.small)
+    then:
+        two = (pieces.count() == 2)
+        stone_still = (pieces.at_number(2).made_of == material.stone)
+
+
+-- Crystal is worth double.
+test crystal_is_worth_double
+        covers worth_times > crystal:
+    when:
+        times = worth_times(material.crystal)
+    then:
+        double = (times == 2)
+
+
+-- Stone is worth what its size is worth.
+test stone_is_worth_its_size
+        covers worth_times > stone:
+    when:
+        times = worth_times(material.stone)
+    then:
+        single = (times == 1)
+
+
+-- A roll under 0.18 makes crystal.
+test a_low_roll_makes_crystal
+        covers material_of > crystal:
+    when:
+        made_of = material_of(0.17)
+    then:
+        crystal = (made_of == material.crystal)
+
+
+-- A roll of 0.18 or more makes stone.
+test a_roll_of_018_makes_stone
+        covers material_of > stone:
+    when:
+        made_of = material_of(0.18)
+    then:
+        stone = (made_of == material.stone)
 
 
 -- Large rock is slow and worth 25.
@@ -1624,15 +1687,31 @@ test a_blinked_out_ship_is_not_drawn
         not_drawn = (window.lines() == 0)
 
 
--- A rock is a disc with a darker core.
+-- A stone rock is a grey disc with a darker core.
 test a_rock_has_a_core
-        covers draw_rock:
+        covers draw_rock > grey:
     inject:
             window = fake window(frames: [])
     when:
         draw_rock(still_rock(100.0, 100.0, rock_size.medium))
     then:
         two_discs = (window.circles() == 2)
+        grey = ((window.drawn_in(palette.rock) == 1) and (window.drawn_in(palette.rock_core) == 1))
+
+
+-- A crystal rock is blue.
+test a_crystal_rock_is_blue
+        covers draw_rock > blue:
+    given:
+        mutable crystal = still_rock(100.0, 100.0, rock_size.medium)
+        crystal.made_of := material.crystal
+    inject:
+            window = fake window(frames: [])
+    when:
+        draw_rock(crystal)
+    then:
+        blue = ((window.drawn_in(palette.crystal) == 1) and (window.drawn_in(palette.crystal_core) == 1))
+        not_grey = (window.drawn_in(palette.rock) == 0)
 
 
 -- A ship is a triangle.
@@ -2319,7 +2398,7 @@ test a_game_is_flown_to_its_end
     then:
         still_open = open
         scores_shown_until_space_again = (cockpit.window.frames_shown() == 201)
-        kept_first = (store.read() == result.ok([kept_score(place: 1, score: 315, wave: 1)]))
+        kept_first = (store.read() == result.ok([kept_score(place: 1, score: 340, wave: 1)]))
 
 
 -- A window closed during a game ends it, and its score is not kept.
@@ -2411,4 +2490,4 @@ test play_goes_on_game_after_game
         play()
     then:
         every_frame = (cockpit.window.frames_shown() == 202)
-        first_game_kept = (store.read() == result.ok([kept_score(place: 1, score: 315, wave: 1)]))
+        first_game_kept = (store.read() == result.ok([kept_score(place: 1, score: 340, wave: 1)]))

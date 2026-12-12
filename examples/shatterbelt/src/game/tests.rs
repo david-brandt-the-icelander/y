@@ -25,7 +25,7 @@ fn flying() -> Game {
 fn still_rock(x: f64, y: f64, size: RockSize) -> Rock {
     let k0_0_f64: f64 = 0.0;
     let k0_0_f64_2: f64 = 0.0;
-    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size }
+    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size, made_of: Material::Stone }
 }
 
 /// A shot that does not move.
@@ -443,7 +443,7 @@ fn drifting_moves_shots_and_rock() {
     // y: covers drift
     let mut game = flying();
     game.shots = list![Shot { at: Vector { x: 100.0_f64, y: 100.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, left: 0.5_f64 }];
-    game.rocks = list![Rock { at: Vector { x: 200.0_f64, y: 200.0_f64 }, velocity: Vector { x: 0.0_f64, y: 60.0_f64 }, size: RockSize::Large }];
+    game.rocks = list![Rock { at: Vector { x: 200.0_f64, y: 200.0_f64 }, velocity: Vector { x: 0.0_f64, y: 60.0_f64 }, size: RockSize::Large, made_of: Material::Stone }];
     drift(&mut game);
     let k101_0_f64: f64 = 101.0;
     let k100_0_f64: f64 = 100.0;
@@ -512,7 +512,7 @@ fn no_rock_drifts() {
 #[test]
 fn a_rock_drifts_across_an_edge() {
     // y: covers drifted > one
-    let moved = drifted(&list![Rock { at: Vector { x: 1279.5_f64, y: 10.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, size: RockSize::Small }]);
+    let moved = drifted(&list![Rock { at: Vector { x: 1279.5_f64, y: 10.0_f64 }, velocity: Vector { x: 60.0_f64, y: 0.0_f64 }, size: RockSize::Small, made_of: Material::Stone }]);
     let k0_5_f64: f64 = 0.5;
     let k10_0_f64: f64 = 10.0;
     assert!(moved[0].at == Vector { x: k0_5_f64, y: k10_0_f64 }, "wrapped");
@@ -727,7 +727,7 @@ fn a_piece_flies_off() {
     let mut game = flying();
     let k10_0_f64: f64 = 10.0;
     let k20_0_f64: f64 = 20.0;
-    let made = piece(&mut game, Vector { x: k10_0_f64, y: k20_0_f64 }, RockSize::Small);
+    let made = piece(&mut game, Vector { x: k10_0_f64, y: k20_0_f64 }, RockSize::Small, Material::Stone);
     let k10_0_f64_2: f64 = 10.0;
     let k20_0_f64_2: f64 = 20.0;
     assert!(made.at == Vector { x: k10_0_f64_2, y: k20_0_f64_2 }, "where_it_broke");
@@ -816,6 +816,61 @@ fn one_hit_single() {
     // y: covers multiplier > below_fourth'lt > below_third'lt > first'lt
     let times = multiplier(1);
     assert!(times == 1, "one");
+}
+
+#[test]
+fn crystal_splits_in_three() {
+    // y: covers split > three
+    let mut game = flying();
+    let k100_0_f64: f64 = 100.0;
+    let k100_0_f64_2: f64 = 100.0;
+    let mut crystal = still_rock(k100_0_f64, k100_0_f64_2, RockSize::Large);
+    crystal.made_of = Material::Crystal;
+    let pieces = split(&mut game, &crystal, RockSize::Medium);
+    assert!(pieces.count() == 3, "three");
+    assert!(list::at_number(&pieces, 3).made_of == Material::Crystal, "crystal_still");
+    assert!(list::at_number(&pieces, 3).size == RockSize::Medium, "medium");
+}
+
+#[test]
+fn stone_splits_in_two() {
+    // y: covers split > two
+    let mut game = flying();
+    let k100_0_f64: f64 = 100.0;
+    let k100_0_f64_2: f64 = 100.0;
+    let pieces = split(&mut game, &still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium), RockSize::Small);
+    assert!(pieces.count() == 2, "two");
+    assert!(list::at_number(&pieces, 2).made_of == Material::Stone, "stone_still");
+}
+
+#[test]
+fn crystal_is_worth_double() {
+    // y: covers worth_times > crystal
+    let times = worth_times(Material::Crystal);
+    assert!(times == 2, "double");
+}
+
+#[test]
+fn stone_is_worth_its_size() {
+    // y: covers worth_times > stone
+    let times = worth_times(Material::Stone);
+    assert!(times == 1, "single");
+}
+
+#[test]
+fn a_low_roll_makes_crystal() {
+    // y: covers material_of > crystal
+    let k0_17_f64: f64 = 0.17;
+    let made_of = material_of(k0_17_f64);
+    assert!(made_of == Material::Crystal, "crystal");
+}
+
+#[test]
+fn a_roll_of_018_makes_stone() {
+    // y: covers material_of > stone
+    let k0_18_f64: f64 = 0.18;
+    let made_of = material_of(k0_18_f64);
+    assert!(made_of == Material::Stone, "stone");
 }
 
 #[test]
@@ -1490,12 +1545,26 @@ fn a_blinked_out_ship_is_not_drawn() {
 
 #[test]
 fn a_rock_has_a_core() {
-    // y: covers draw_rock
+    // y: covers draw_rock > grey
     let mut window = Window::fake(&[]);
     let k100_0_f64: f64 = 100.0;
     let k100_0_f64_2: f64 = 100.0;
     draw_rock(&still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium), &mut window);
     assert!(window.circles() == 2, "two_discs");
+    assert!(window.drawn_in(palette::ROCK) == 1 && window.drawn_in(palette::ROCK_CORE) == 1, "grey");
+}
+
+#[test]
+fn a_crystal_rock_is_blue() {
+    // y: covers draw_rock > blue
+    let k100_0_f64: f64 = 100.0;
+    let k100_0_f64_2: f64 = 100.0;
+    let mut crystal = still_rock(k100_0_f64, k100_0_f64_2, RockSize::Medium);
+    crystal.made_of = Material::Crystal;
+    let mut window = Window::fake(&[]);
+    draw_rock(&crystal, &mut window);
+    assert!(window.drawn_in(palette::CRYSTAL) == 1 && window.drawn_in(palette::CRYSTAL_CORE) == 1, "blue");
+    assert!(window.drawn_in(palette::ROCK) == 0, "not_grey");
 }
 
 #[test]
@@ -2003,7 +2072,7 @@ fn a_game_is_flown_to_its_end() {
     let open = block_on(one_game(&mut onlooker, &mut cockpit, &mut store, &mut random));
     assert!(open, "still_open");
     assert!(cockpit.window.frames_shown() == 201, "scores_shown_until_space_again");
-    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 315, wave: 1 }]), "kept_first");
+    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 340, wave: 1 }]), "kept_first");
 }
 
 #[test]
@@ -2076,5 +2145,5 @@ fn play_goes_on_game_after_game() {
     let mut random = Random::seeded(7);
     block_on(play(&mut onlooker, &mut cockpit, &mut store, &mut random));
     assert!(cockpit.window.frames_shown() == 202, "every_frame");
-    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 315, wave: 1 }]), "first_game_kept");
+    assert!(store.read() == Ok(list![KeptScore { place: 1, score: 340, wave: 1 }]), "first_game_kept");
 }

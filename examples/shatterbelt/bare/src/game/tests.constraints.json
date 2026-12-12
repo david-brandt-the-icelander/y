@@ -324,6 +324,20 @@
     { "kind": "function", "name": "shatterbelt_example::game::tests::six_hits_double", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::five_hits_single", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::one_hit_single", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::crystal_splits_in_three", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::stone_splits_in_two", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::crystal_is_worth_double", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::stone_is_worth_its_size", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_low_roll_makes_crystal",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_roll_of_018_makes_stone",
+      "params": []
+    },
     { "kind": "function", "name": "shatterbelt_example::game::tests::large_rock_is_worth_25", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::medium_rock_is_worth_60", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::small_rock_is_worth_120", "params": [] },
@@ -527,6 +541,7 @@
       "params": []
     },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_rock_has_a_core", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_crystal_rock_is_blue", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_ship_is_a_triangle", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::an_edge_is_a_line", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_guarded_ship_blinks", "params": [] },
@@ -923,6 +938,14 @@
         "k150_0_f64": "f64"
       }
     },
+    "shatterbelt_example::game::tests::crystal_splits_in_three": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::stone_splits_in_two": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_low_roll_makes_crystal": { "locals": { "k0_17_f64": "f64" } },
+    "shatterbelt_example::game::tests::a_roll_of_018_makes_stone": { "locals": { "k0_18_f64": "f64" } },
     "shatterbelt_example::game::tests::a_ship_past_its_guard_is_exposed": {
       "locals": { "kneg1_0_f64": "f64" }
     },
@@ -1038,6 +1061,9 @@
       "locals": { "k0_125_f64": "f64" }
     },
     "shatterbelt_example::game::tests::a_rock_has_a_core": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_crystal_rock_is_blue": {
       "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
     },
     "shatterbelt_example::game::tests::an_edge_is_a_line": {

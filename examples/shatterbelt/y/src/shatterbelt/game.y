@@ -33,6 +33,8 @@ public facet devices:
         space is colour = colour(red: 8, green: 10, blue: 20)
         rock is colour = colour(red: 120, green: 112, blue: 102)
         rock_core is colour = colour(red: 86, green: 80, blue: 74)
+        crystal is colour = colour(red: 110, green: 176, blue: 255)
+        crystal_core is colour = colour(red: 64, green: 120, blue: 210)
         ship is colour = colour(red: 230, green: 236, blue: 245)
         shot is colour = colour(red: 255, green: 214, blue: 120)
         text is colour = colour(red: 220, green: 224, blue: 232)
@@ -275,7 +277,7 @@ facet drawing:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Draws a rock: a disc of its size, with a darker core.
+    Draws a rock: a disc of its size, with a darker core; crystal is blue.
 
     rock: The rock, as rock.
 
@@ -285,8 +287,13 @@ facet drawing:
         radius = kind_of(rock.size).radius.to_int32_nearest()
         x = rock.at.x.to_int32_nearest()
         y = rock.at.y.to_int32_nearest()
-        window.circle(x: x, y: y, radius: radius, colour: palette.rock)
-        window.circle(x: x, y: y, radius: radius - 4, colour: palette.rock_core)
+
+        if blue = (rock.made_of == material.crystal):
+            window.circle(x: x, y: y, radius: radius, colour: palette.crystal)
+            window.circle(x: x, y: y, radius: radius - 4, colour: palette.crystal_core)
+        else grey:
+            window.circle(x: x, y: y, radius: radius, colour: palette.rock)
+            window.circle(x: x, y: y, radius: radius - 4, colour: palette.rock_core)
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -475,6 +482,9 @@ public facet rules:
         -- How long after a wave is cleared the next comes, in seconds.
         next_delay is float64 = 2.5
 
+        -- The share of a wave's rocks that is crystal.
+        crystal_share is float64 = 0.18
+
 
     -- How hits in quick succession are worth more.
     constants streaking:
@@ -507,6 +517,12 @@ public facet rules:
         small = "small"
 
 
+    -- What rock is made of.
+    constants material:
+        stone = "stone"
+        crystal = "crystal"
+
+
     -- A point or a velocity in the field: in pixels, or in pixels a second, x to the right and y down.
     structure vector:
         x is float64
@@ -530,6 +546,7 @@ public facet rules:
         at is vector
         velocity is vector
         size is rock_size
+        made_of is material
 
 
     -- A shot in flight.
@@ -953,7 +970,7 @@ public facet rules:
         mutable out = list.new()
 
         for one in rocks:
-            out.push(rock(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, size: one.size))
+            out.push(rock(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, size: one.size, made_of: one.made_of))
         else no_rock
         return moved = out
 
@@ -1034,7 +1051,7 @@ public facet rules:
     rock: The rock broken, as rock.
     ------------------------------------------------------------------------------------------------------------------------
     function break_up(mutable game, rock):
-        score_hit(mutable game, kind_of(rock.size).worth)
+        score_hit(mutable game, kind_of(rock.size).worth * worth_times(rock.made_of))
         award_ships(mutable game)
         pieces = pieces_of(mutable game, rock)
         game.rocks.extend(pieces)
@@ -1077,7 +1094,7 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    The pieces a broken rock leaves: a large one two medium, a medium one two small, and a small one nothing.
+    The pieces a broken rock leaves: a large one medium pieces, a medium one small pieces, and a small one nothing.
 
     game: The game, whose dice are rolled, as game.
     rock: The rock broken, as rock.
@@ -1087,11 +1104,44 @@ public facet rules:
     function pieces_of(mutable game, rock) returns pieces:
         conditional broken = rock.size:
             condition broken.large = (broken == rock_size.large):
-                return pieces = [piece(mutable game, rock.at, rock_size.medium), piece(mutable game, rock.at, rock_size.medium)]
+                return pieces = split(mutable game, rock, rock_size.medium)
             condition broken.medium = (broken == rock_size.medium):
-                return pieces = [piece(mutable game, rock.at, rock_size.small), piece(mutable game, rock.at, rock_size.small)]
+                return pieces = split(mutable game, rock, rock_size.small)
             else broken.small:
                 return pieces = []
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    The pieces of a broken rock, a size smaller and of what it was made of: three of crystal, two of anything else.
+
+    game: The game, whose dice are rolled, as game.
+    rock: The rock broken, as rock.
+    size: The pieces' size, as rock_size.
+
+    pieces: The pieces, as list<element_type=rock>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function split(mutable game, rock, size) returns pieces:
+        first = piece(mutable game, rock.at, size, rock.made_of)
+        second = piece(mutable game, rock.at, size, rock.made_of)
+
+        if three = (rock.made_of == material.crystal):
+            return pieces = [first, second, piece(mutable game, rock.at, size, rock.made_of)]
+        else two:
+            return pieces = [first, second]
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What rock's worth is multiplied by for what it is made of: crystal is worth double.
+
+    made_of: What the rock is made of, as material.
+
+    times: The multiplier, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function worth_times(made_of) returns times:
+        if crystal = (made_of == material.crystal):
+            return times = 2
+        else stone:
+            return times = 1
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1100,12 +1150,13 @@ public facet rules:
     game: The game, whose dice are rolled, as game.
     at: Where the rock is, as vector.
     size: Its size, as rock_size.
+    made_of: What it is made of, as material.
 
     made: The rock, as rock.
     ------------------------------------------------------------------------------------------------------------------------
-    function piece(mutable game, at, size) returns made:
+    function piece(mutable game, at, size, made_of) returns made:
         speed = kind_of(size).speed * (1.0 + 0.5 * rolled(mutable game))
-        return made = rock(at: at, velocity: scaled(random_direction(mutable game), speed), size: size)
+        return made = rock(at: at, velocity: scaled(random_direction(mutable game), speed), size: size, made_of: made_of)
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -1250,7 +1301,7 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    New large rocks at the edges of the field.
+    New large rocks at the edges of the field, of stone or crystal.
 
     game: The game, whose dice are rolled, as game.
     count: How many, as uint32.
@@ -1262,9 +1313,24 @@ public facet rules:
 
         for each in range(from: 0, below: count):
             spot = edge_spot(mutable game)
-            out.push(piece(mutable game, clear_of(spot, game.ship.at), rock_size.large))
+            made_of = material_of(rolled(mutable game))
+            out.push(piece(mutable game, clear_of(spot, game.ship.at), rock_size.large, made_of))
         else none
         return made = out
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What a wave's rock is made of, from a roll of the dice: crystal for 18 rolls in a hundred, stone otherwise.
+
+    roll: The roll, from 0 up to 1, as float64.
+
+    made_of: What the rock is made of, as material.
+    ------------------------------------------------------------------------------------------------------------------------
+    function material_of(roll) returns made_of:
+        if crystal = (roll < belt.crystal_share):
+            return made_of = material.crystal
+        else stone:
+            return made_of = material.stone
 
 
     ------------------------------------------------------------------------------------------------------------------------

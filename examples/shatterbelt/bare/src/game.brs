@@ -45,6 +45,10 @@ mod devices {
 
         const ROCK_CORE = Colour::rgb(86, 80, 74);
 
+        const CRYSTAL = Colour::rgb(110, 176, 255);
+
+        const CRYSTAL_CORE = Colour::rgb(64, 120, 210);
+
         const SHIP = Colour::rgb(230, 236, 245);
 
         const SHOT = Colour::rgb(255, 214, 120);
@@ -256,7 +260,7 @@ mod drawing {
         }
     }
 
-    /// Draws a rock: a disc of its size, with a darker core.
+    /// Draws a rock: a disc of its size, with a darker core; crystal is blue.
     ///
     /// - `rock`: the rock.
     /// - `window`: the Y `injected` parameter.
@@ -267,8 +271,13 @@ mod drawing {
         let x = round_i32_2;
         let round_i32_3 = rock.at.y.round();
         let y = round_i32_3;
-        window.circle(x, y, radius, palette::ROCK);
-        window.circle(x, y, radius - 4, palette::ROCK_CORE);
+        if rock.made_of == Material::Crystal { // y: #blue
+            window.circle(x, y, radius, palette::CRYSTAL);
+            window.circle(x, y, radius - 4, palette::CRYSTAL_CORE);
+        } else { // y: #grey
+            window.circle(x, y, radius, palette::ROCK);
+            window.circle(x, y, radius - 4, palette::ROCK_CORE);
+        }
     }
 
     /// Draws the ship: a triangle pointing the way it heads.
@@ -460,6 +469,9 @@ mod rules {
 
         /// How long after a wave is cleared the next comes, in seconds.
         const NEXT_DELAY = 2.5;
+
+        /// The share of a wave's rocks that is crystal.
+        const CRYSTAL_SHARE = 0.18;
     }
 
     /// How hits in quick succession are worth more.
@@ -496,6 +508,13 @@ mod rules {
         Small,
     }
 
+    /// What rock is made of.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Material {
+        Stone,
+        Crystal,
+    }
+
     /// A point or a velocity in the field: in pixels, or in pixels a second, x to the right and y down.
     #[derive(Clone, Copy, Debug, PartialEq)]
     struct Vector {
@@ -517,6 +536,7 @@ mod rules {
         at,
         velocity,
         size,
+        made_of,
     }
 
     /// A shot in flight.
@@ -820,7 +840,7 @@ mod rules {
     fn drifted(rocks) {
         let out = List::new();
         for &one in rocks { // y: #one, else #no_rock
-            out.push(Rock { at: wrapped(&plus(&one.at, &scaled(&one.velocity, handling::STEP))), velocity: one.velocity, size: one.size });
+            out.push(Rock { at: wrapped(&plus(&one.at, &scaled(&one.velocity, handling::STEP))), velocity: one.velocity, size: one.size, made_of: one.made_of });
         }
         out
     }
@@ -891,7 +911,7 @@ mod rules {
     /// - `game`: the game, which changes.
     /// - `rock`: the rock broken.
     fn break_up(game, rock) {
-        score_hit(game, kind_of(rock.size).worth);
+        score_hit(game, kind_of(rock.size).worth * worth_times(rock.made_of));
         award_ships(game);
         let pieces = pieces_of(game, rock);
         game.rocks.extend(pieces);
@@ -932,16 +952,44 @@ mod rules {
         }
     }
 
-    /// The pieces a broken rock leaves: a large one two medium, a medium one two small, and a small one nothing.
+    /// The pieces a broken rock leaves: a large one medium pieces, a medium one small pieces, and a small one nothing.
     ///
     /// - `game`: the game, whose dice are rolled.
     /// - `rock`: the rock broken.
     /// - Returns the pieces, flying off in random directions.
     fn pieces_of(game, rock) {
         match rock.size {
-            RockSize::Large => list![piece(game, rock.at, RockSize::Medium), piece(game, rock.at, RockSize::Medium)], // y: #broken.large
-            RockSize::Medium => list![piece(game, rock.at, RockSize::Small), piece(game, rock.at, RockSize::Small)], // y: #broken.medium
+            RockSize::Large => split(game, rock, RockSize::Medium), // y: #broken.large
+            RockSize::Medium => split(game, rock, RockSize::Small), // y: #broken.medium
             _ => List::new(), // y: #broken.small
+        }
+    }
+
+    /// The pieces of a broken rock, a size smaller and of what it was made of: three of crystal, two of anything else.
+    ///
+    /// - `game`: the game, whose dice are rolled.
+    /// - `rock`: the rock broken.
+    /// - `size`: the pieces' size.
+    /// - Returns the pieces.
+    fn split(game, rock, size) {
+        let first = piece(game, rock.at, size, rock.made_of);
+        let second = piece(game, rock.at, size, rock.made_of);
+        if rock.made_of == Material::Crystal { // y: #three
+            list![first, second, piece(game, rock.at, size, rock.made_of)]
+        } else { // y: #two
+            list![first, second]
+        }
+    }
+
+    /// What rock's worth is multiplied by for what it is made of: crystal is worth double.
+    ///
+    /// - `made_of`: what the rock is made of.
+    /// - Returns the multiplier.
+    fn worth_times(made_of) {
+        if made_of == Material::Crystal { // y: #crystal
+            2
+        } else { // y: #stone
+            1
         }
     }
 
@@ -950,12 +998,13 @@ mod rules {
     /// - `game`: the game, whose dice are rolled.
     /// - `at`: where the rock is.
     /// - `size`: its size.
+    /// - `made_of`: what it is made of.
     /// - Returns the rock.
-    fn piece(game, at, size) {
+    fn piece(game, at, size, made_of) {
         let k1_0_f64 = 1.0;
         let k0_5_f64 = 0.5;
         let speed = kind_of(size).speed * (k1_0_f64 + k0_5_f64 * rolled(game));
-        Rock { at, velocity: scaled(&random_direction(game), speed), size }
+        Rock { at, velocity: scaled(&random_direction(game), speed), size, made_of }
     }
 
     /// What a size of rock is like: large rock is slow, and small rock fast and worth the most.
@@ -1077,7 +1126,7 @@ mod rules {
         (belt::FIRST_ROCKS + wave - 1).min(belt::MOST_ROCKS)
     }
 
-    /// New large rocks at the edges of the field.
+    /// New large rocks at the edges of the field, of stone or crystal.
     ///
     /// - `game`: the game, whose dice are rolled.
     /// - `count`: how many.
@@ -1086,9 +1135,22 @@ mod rules {
         let out = List::new();
         for each in 0..count { // y: #each, else #none
             let spot = edge_spot(game);
-            out.push(piece(game, clear_of(&spot, &game.ship.at), RockSize::Large));
+            let made_of = material_of(rolled(game));
+            out.push(piece(game, clear_of(&spot, &game.ship.at), RockSize::Large, made_of));
         }
         out
+    }
+
+    /// What a wave's rock is made of, from a roll of the dice: crystal for 18 rolls in a hundred, stone otherwise.
+    ///
+    /// - `roll`: the roll, from 0 up to 1.
+    /// - Returns what the rock is made of.
+    fn material_of(roll) {
+        if roll < belt::CRYSTAL_SHARE { // y: #crystal
+            Material::Crystal
+        } else { // y: #stone
+            Material::Stone
+        }
     }
 
     /// A random point on the top or the left edge of the field.

@@ -26,7 +26,7 @@ fn in_flight() -> Game {
 /// - `size`: its size.
 /// - Returns the rock.
 fn drifting_rock(x: f64, y: f64, speed_x: f64, speed_y: f64, size: RockSize) -> Rock {
-    Rock { at: Vector { x, y }, velocity: Vector { x: speed_x, y: speed_y }, size }
+    Rock { at: Vector { x, y }, velocity: Vector { x: speed_x, y: speed_y }, size, made_of: Material::Stone }
 }
 
 /// A rock that stays where it is.
@@ -38,7 +38,7 @@ fn drifting_rock(x: f64, y: f64, speed_x: f64, speed_y: f64, size: RockSize) -> 
 fn resting_rock(x: f64, y: f64, size: RockSize) -> Rock {
     let k0_0_f64: f64 = 0.0;
     let k0_0_f64_2: f64 = 0.0;
-    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size }
+    Rock { at: Vector { x, y }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, size, made_of: Material::Stone }
 }
 
 /// A shot that stays where it is, with half a second left.
@@ -125,6 +125,47 @@ fn firing_twice(gap: u32) -> List<Frame> {
     out.push(Frame { keys: vec![Key::Space], clicks: Vec::new() });
     out.extend(holding(List::new(), 30));
     out
+}
+
+/// A rock that stays where it is, of crystal.
+///
+/// - `x`: where it is across.
+/// - `y`: where it is down.
+/// - `size`: its size.
+/// - Returns the rock.
+fn resting_crystal(x: f64, y: f64, size: RockSize) -> Rock {
+    let mut crystal = resting_rock(x, y, size);
+    crystal.made_of = Material::Crystal;
+    crystal
+}
+
+/// How many of the rocks are crystal.
+///
+/// - `rocks`: the rocks.
+/// - Returns how many.
+fn crystal_in(rocks: &List<Rock>) -> u32 {
+    let mut found = 0;
+    for &one in rocks { // y: #one, else #no_rock
+        if one.made_of == Material::Crystal { // y: #crystal
+            found += 1;
+        } else { // y: #stone
+            continue;
+        }
+    }
+    found
+}
+
+/// A game that waits for a wave of fourteen large rocks, due in the next step.
+///
+/// - `wave`: the wave before it, from 13.
+/// - Returns the game.
+fn waiting_for_wave(wave: u32) -> Game {
+    let mut game = in_flight();
+    game.wave = wave;
+    game.wave_due = true;
+    let k0_01_f64: f64 = 0.01;
+    game.wave_in = k0_01_f64;
+    game
 }
 
 /// A frame that presses Down, frames with nothing held, and another that presses Down.
@@ -237,7 +278,7 @@ fn a_player_flies_alone() {
     let mut random = Random::seeded(7);
     let open = block_on(one_game(&mut onlooker, &mut cockpit, &mut store, &mut random));
     assert!(open, "still_open");
-    assert!(cockpit.window.written().iter().any(|line| line == "Score 315   Wave 1   Ships 0"), "ended_with_a_score");
+    assert!(cockpit.window.written().iter().any(|line| line == "Score 340   Wave 1   Ships 0"), "ended_with_a_score");
 }
 
 #[test]
@@ -486,6 +527,50 @@ fn the_multiplier_rises_to_four() {
     assert!(game.rocks.is_empty(), "all_hit");
     assert!(game.streak == 21, "one_streak");
     assert!(game.score == 6480, "multiplied");
+}
+
+#[test]
+fn about_one_rock_in_six_is_crystal() {
+    // y: covers requirement crystal_rocks > how_often
+    let mut game = waiting_for_wave(13);
+    let made = new_rocks(&mut game, 1400);
+    assert!(crystal_in(&made) >= 210 && crystal_in(&made) <= 322, "about_a_sixth");
+}
+
+#[test]
+fn crystal_is_drawn_blue() {
+    // y: covers requirement crystal_rocks > how_often
+    let mut game = in_flight();
+    game.rocks = list![resting_crystal(200.0_f64, 150.0_f64, RockSize::Large)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(cockpit.window.drawn_in(palette::CRYSTAL) == 1, "blue");
+}
+
+#[test]
+fn a_crystal_rock_breaks_in_three() {
+    // y: covers requirement crystal_rocks > splits_in_three
+    let mut game = in_flight();
+    game.rocks = list![resting_crystal(640.0_f64, 150.0_f64, RockSize::Large)];
+    game.shots = list![resting_shot(640.0_f64, 150.0_f64)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.rocks.count() == 3, "three");
+    assert!(crystal_in(&game.rocks) == 3, "crystal");
+}
+
+#[test]
+fn crystal_is_worth_double() {
+    // y: covers requirement crystal_rocks > worth_double
+    let mut game = in_flight();
+    game.rocks = list![resting_crystal(200.0_f64, 150.0_f64, RockSize::Large), resting_crystal(640.0_f64, 150.0_f64, RockSize::Medium), resting_crystal(1080.0_f64, 150.0_f64, RockSize::Small)];
+    game.shots = list![resting_shot(200.0_f64, 150.0_f64), resting_shot(640.0_f64, 150.0_f64), resting_shot(1080.0_f64, 150.0_f64)];
+    let mut pilot = Acting::given("player.pilot");
+    let mut cockpit = step_by_step(holding(List::new(), 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.score == 410, "worth");
 }
 
 #[test]
