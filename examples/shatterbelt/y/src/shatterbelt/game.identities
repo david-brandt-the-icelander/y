@@ -17,6 +17,7 @@ yx8fqeex constants shatterbelt.game.devices.palette
 8sg9s85g constants shatterbelt.game.devices.screen
 mmnsn5vf facet shatterbelt.game.drawing
 wf6c6jcj function shatterbelt.game.drawing.draw_best
+nt6ud2ax function shatterbelt.game.drawing.draw_blink_bar
 qw48kqdc function shatterbelt.game.drawing.draw_game
 tzd33mfu function shatterbelt.game.drawing.draw_rock
 3m5g9wt9 function shatterbelt.game.drawing.draw_rocks
@@ -45,6 +46,8 @@ ngrfbddm facet shatterbelt.game.rules
 fzgne5tr function shatterbelt.game.rules.advance
 phgpzevw function shatterbelt.game.rules.award_ships
 sut7zam8 constants shatterbelt.game.rules.belt
+rcsbye2y function shatterbelt.game.rules.blink
+jaejnskm function shatterbelt.game.rules.blinked
 mf8ze7ff function shatterbelt.game.rules.break_up
 b53a3dtk function shatterbelt.game.rules.bring_back
 ju5xx3dz function shatterbelt.game.rules.capped
@@ -65,6 +68,7 @@ badkz5ht function shatterbelt.game.rules.flown
 d4qrvupx structure shatterbelt.game.rules.game
 tw6vtwa9 function shatterbelt.game.rules.handled
 hhvfpf5m constants shatterbelt.game.rules.handling
+xm9q6nfm constants shatterbelt.game.rules.jumping
 m25sgbyg function shatterbelt.game.rules.kind_of
 fszy9pme function shatterbelt.game.rules.length
 hx78uujw constants shatterbelt.game.rules.lives

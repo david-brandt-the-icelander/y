@@ -87,6 +87,17 @@ fn tapping(count) {
     out
 }
 
+/// A frame that presses Down, frames with nothing held, and another that presses Down.
+///
+/// - `gap`: how many frames with nothing held.
+/// - Returns the frames.
+fn blinking_twice(gap) {
+    let out = list![Frame { keys: vec![Key::Down], clicks: Vec::new() }];
+    out.extend(holding(List::new(), gap));
+    out.push(Frame { keys: vec![Key::Down], clicks: Vec::new() });
+    out
+}
+
 /// A cockpit whose window shows these frames and is then closed, and whose clock moves on one step, 1/60 s, each frame.
 ///
 /// - `frames`: the keys held in each frame.
@@ -325,6 +336,81 @@ fn everything_wraps_at_every_edge() {
     assert!(list::at_number(&game.rocks, 2).at.y < k3_0_f64, "rock_at_the_top");
     let k792_0_f64 = 792.0;
     assert!(list::at_number(&game.shots, 1).at.y > k792_0_f64, "shot_at_the_bottom");
+}
+
+#[test]
+fn down_jumps_the_ship_ahead() {
+    // y: covers requirement blink > jumps_ahead
+    let game = in_flight();
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(holding(list![Key::Down], 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    let k640_0_f64 = 640.0;
+    let k170_0_f64 = 170.0;
+    assert!(game.ship.at == Vector { x: k640_0_f64, y: k170_0_f64 }, "ahead");
+}
+
+#[test]
+fn s_jumps_the_ship_the_way_it_points() {
+    // y: covers requirement blink > jumps_ahead
+    let game = in_flight();
+    let k1_0_f64 = 1.0;
+    let k0_0_f64 = 0.0;
+    game.ship.heading = Vector { x: k1_0_f64, y: k0_0_f64 };
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(holding(list![Key::S], 1));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    let k870_0_f64 = 870.0;
+    let k400_0_f64 = 400.0;
+    assert!(game.ship.at == Vector { x: k870_0_f64, y: k400_0_f64 }, "ahead");
+}
+
+#[test]
+fn nothing_hurts_a_ship_just_blinked() {
+    // y: covers requirement blink > guarded
+    let game = in_flight();
+    game.rocks = rust! { list![resting_rock(640.0_f64, 170.0_f64, RockSize::Large)] };
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(holding(list![Key::Down], 20));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(game.flying, "unhurt");
+}
+
+#[test]
+fn the_blinks_guard_runs_out() {
+    // y: covers requirement blink > guarded
+    let game = in_flight();
+    game.rocks = rust! { list![resting_rock(640.0_f64, 170.0_f64, RockSize::Large)] };
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(holding(list![Key::Down], 40));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    assert!(!game.flying, "lost");
+}
+
+#[test]
+fn a_blink_does_not_recharge_early() {
+    // y: covers requirement blink > recharges
+    let game = in_flight();
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(blinking_twice(100));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    let k640_0_f64 = 640.0;
+    let k170_0_f64 = 170.0;
+    assert!(game.ship.at == Vector { x: k640_0_f64, y: k170_0_f64 }, "once");
+    assert!(cockpit.window.fills() == 0, "no_bar");
+}
+
+#[test]
+fn a_blink_recharges_in_three_seconds() {
+    // y: covers requirement blink > recharges
+    let game = in_flight();
+    let pilot = Acting::given("player.pilot");
+    let cockpit = step_by_step(blinking_twice(185));
+    let ended = block_on(fly(&mut game, &mut pilot, &mut cockpit));
+    let k640_0_f64 = 640.0;
+    let k740_0_f64 = 740.0;
+    assert!(game.ship.at == Vector { x: k640_0_f64, y: k740_0_f64 }, "twice");
+    assert!(cockpit.window.fills() > 0 && cockpit.window.fills() < 10, "bar_once_ready");
 }
 
 #[test]

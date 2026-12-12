@@ -44,14 +44,21 @@ fn still_shot(x, y, left) {
 ///
 /// - Returns the controls.
 fn nothing_held() {
-    Controls { left: false, right: false, thrust: false, fire: false }
+    Controls { left: false, right: false, thrust: false, fire: false, blink: false }
 }
 
 /// Space held down, and nothing else.
 ///
 /// - Returns the controls.
 fn firing() {
-    Controls { left: false, right: false, thrust: false, fire: true }
+    Controls { left: false, right: false, thrust: false, fire: true, blink: false }
+}
+
+/// Down held down, and nothing else.
+///
+/// - Returns the controls.
+fn blinking() {
+    Controls { left: false, right: false, thrust: false, fire: false, blink: true }
 }
 
 /// A kept score from wave 1.
@@ -143,6 +150,7 @@ fn the_letters_and_space_are_controls() {
     assert!(!read.right, "not_right");
     assert!(read.thrust, "thrust");
     assert!(read.fire, "fire");
+    assert!(!read.blink, "no_blink");
 }
 
 #[test]
@@ -166,7 +174,7 @@ fn a_step_moves_the_game_on() {
 fn a_ship_in_the_field_turns() {
     // y: covers steer > aboard
     let game = flying();
-    steer(&mut game, &Controls { left: true, right: false, thrust: false, fire: false });
+    steer(&mut game, &Controls { left: true, right: false, thrust: false, fire: false, blink: false });
     let k0_0_f64 = 0.0;
     assert!(game.ship.heading.x < k0_0_f64, "turned");
 }
@@ -176,7 +184,7 @@ fn a_ship_coming_back_does_not_turn() {
     // y: covers steer > waiting
     let game = flying();
     game.flying = false;
-    steer(&mut game, &Controls { left: true, right: false, thrust: false, fire: false });
+    steer(&mut game, &Controls { left: true, right: false, thrust: false, fire: false, blink: false });
     let k0_0_f64 = 0.0;
     let kneg1_0_f64 = -1.0;
     assert!(game.ship.heading == Vector { x: k0_0_f64, y: kneg1_0_f64 }, "not_turned");
@@ -185,7 +193,7 @@ fn a_ship_coming_back_does_not_turn() {
 #[test]
 fn a_handled_ship_moves_and_its_guard_runs_down() {
     // y: covers handled
-    let moved = handled(&new_ship(), &Controls { left: false, right: false, thrust: true, fire: false });
+    let moved = handled(&new_ship(), &Controls { left: false, right: false, thrust: true, fire: false, blink: false });
     let k0_0_f64 = 0.0;
     assert!(moved.velocity.y < k0_0_f64, "faster");
     let k400_0_f64 = 400.0;
@@ -317,6 +325,80 @@ fn space_does_not_fire_too_soon() {
     game.since_shot = k0_0_f64;
     fire(&mut game, &firing());
     assert!(game.shots.is_empty(), "no_shot");
+}
+
+#[test]
+fn down_blinks_the_ship() {
+    // y: covers blink > blinking
+    let game = flying();
+    blink(&mut game, &blinking());
+    let k640_0_f64 = 640.0;
+    let k170_0_f64 = 170.0;
+    assert!(game.ship.at == Vector { x: k640_0_f64, y: k170_0_f64 }, "ahead");
+    assert!(game.blink_steps == 180, "recharging");
+    assert!(game.blink_held, "held");
+}
+
+#[test]
+fn without_down_the_blink_recharges() {
+    // y: covers blink > recharging'1
+    let game = flying();
+    game.blink_steps = 60;
+    blink(&mut game, &nothing_held());
+    let k640_0_f64 = 640.0;
+    let k400_0_f64 = 400.0;
+    assert!(game.ship.at == Vector { x: k640_0_f64, y: k400_0_f64 }, "stays");
+    assert!(game.blink_steps == 59, "a_step_nearer");
+    assert!(!game.blink_held, "released");
+}
+
+#[test]
+fn down_held_does_not_blink_again() {
+    // y: covers blink > recharging'2
+    let game = flying();
+    game.blink_held = true;
+    blink(&mut game, &blinking());
+    let k640_0_f64 = 640.0;
+    let k400_0_f64 = 400.0;
+    assert!(game.ship.at == Vector { x: k640_0_f64, y: k400_0_f64 }, "stays");
+}
+
+#[test]
+fn a_lost_ship_does_not_blink() {
+    // y: covers blink > recharging'3
+    let game = flying();
+    game.flying = false;
+    blink(&mut game, &blinking());
+    assert!(game.blink_steps == 0, "not_charged");
+}
+
+#[test]
+fn a_blink_must_recharge() {
+    // y: covers blink > recharging'4
+    let game = flying();
+    game.blink_steps = 120;
+    blink(&mut game, &blinking());
+    let k640_0_f64 = 640.0;
+    let k400_0_f64 = 400.0;
+    assert!(game.ship.at == Vector { x: k640_0_f64, y: k400_0_f64 }, "stays");
+    assert!(game.blink_steps == 119, "a_step_nearer");
+}
+
+#[test]
+fn a_blinked_ship_wraps_and_is_guarded() {
+    // y: covers blinked
+    let ship = new_ship();
+    let k640_0_f64 = 640.0;
+    let k100_0_f64 = 100.0;
+    ship.at = Vector { x: k640_0_f64, y: k100_0_f64 };
+    let k0_0_f64 = 0.0;
+    ship.guarded = k0_0_f64;
+    let moved = blinked(&ship);
+    let k640_0_f64_2 = 640.0;
+    let k670_0_f64 = 670.0;
+    assert!(moved.at == Vector { x: k640_0_f64_2, y: k670_0_f64 }, "across");
+    let k0_5_f64 = 0.5;
+    assert!(moved.guarded == k0_5_f64, "guarded");
 }
 
 #[test]
@@ -1216,6 +1298,35 @@ fn a_game_is_drawn() {
     assert!(window.circles() == 3, "rock_and_shot");
     assert!(window.lines() == 3, "ship");
     assert!(window.written().iter().any(|line| line == "Score 0   Wave 1   Ships 2"), "standing");
+    assert!(window.fills() == 1, "blink_ready");
+}
+
+#[test]
+fn the_blink_bar_shows_when_ready() {
+    // y: covers draw_blink_bar > ready
+    let window = Window::fake(&[]);
+    draw_blink_bar(&flying(), &mut window);
+    assert!(window.fills() == 1, "a_bar");
+}
+
+#[test]
+fn no_blink_bar_without_a_ship() {
+    // y: covers draw_blink_bar > charging'1
+    let game = flying();
+    game.flying = false;
+    let window = Window::fake(&[]);
+    draw_blink_bar(&game, &mut window);
+    assert!(window.fills() == 0, "no_bar");
+}
+
+#[test]
+fn no_blink_bar_while_recharging() {
+    // y: covers draw_blink_bar > charging'2
+    let game = flying();
+    game.blink_steps = 60;
+    let window = Window::fake(&[]);
+    draw_blink_bar(&game, &mut window);
+    assert!(window.fills() == 0, "no_bar");
 }
 
 #[test]

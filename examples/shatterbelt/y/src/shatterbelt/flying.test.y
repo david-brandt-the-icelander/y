@@ -97,6 +97,20 @@ function tapping(count) returns frames:
 
 
 ------------------------------------------------------------------------------------------------------------------------
+A frame that presses Down, frames with nothing held, and another that presses Down.
+
+gap: How many frames with nothing held, as uint32.
+
+frames: The frames, as list<element_type=frame>.
+------------------------------------------------------------------------------------------------------------------------
+function blinking_twice(gap) returns frames:
+    mutable out = [frame(keys: [key.down])]
+    out.extend(holding([], gap))
+    out.push(frame(keys: [key.down]))
+    return frames = out
+
+
+------------------------------------------------------------------------------------------------------------------------
 A cockpit whose window shows these frames and is then closed, and whose clock moves on one step, 1/60 s, each frame.
 
 frames: The keys held in each frame, as list<element_type=frame>.
@@ -375,6 +389,95 @@ test everything_wraps_at_every_edge
         rock_on_the_right = (game.rocks.at_number(1).at.x > 1277.0)
         rock_at_the_top = (game.rocks.at_number(2).at.y < 3.0)
         shot_at_the_bottom = (game.shots.at_number(1).at.y > 792.0)
+
+
+-- Down jumps the ship 230 pixels ahead.
+test down_jumps_the_ship_ahead
+        covers requirement blink > jumps_ahead:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.down], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        ahead = (game.ship.at == vector(x: 640.0, y: 170.0))
+
+
+-- S jumps the ship too, the way it points.
+test s_jumps_the_ship_the_way_it_points
+        covers requirement blink > jumps_ahead:
+    given:
+        mutable game = in_flight()
+        game.ship.heading := vector(x: 1.0, y: 0.0)
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.s], 1))
+    when:
+        ended = fly(mutable game)
+    then:
+        ahead = (game.ship.at == vector(x: 870.0, y: 400.0))
+
+
+-- A ship that blinks onto a rock is not hurt for the first third of a second.
+test nothing_hurts_a_ship_just_blinked
+        covers requirement blink > guarded:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 170.0, rock_size.large)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.down], 20))
+    when:
+        ended = fly(mutable game)
+    then:
+        unhurt = game.flying
+
+
+-- Two thirds of a second after a blink, the guard is gone, and the rock destroys the ship.
+test the_blinks_guard_runs_out
+        covers requirement blink > guarded:
+    given:
+        mutable game = in_flight()
+        game.rocks := [resting_rock(640.0, 170.0, rock_size.large)]
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(holding([key.down], 40))
+    when:
+        ended = fly(mutable game)
+    then:
+        lost = (not game.flying)
+
+
+-- A second blink before 3 s does nothing, and no bar shows while the blink recharges.
+test a_blink_does_not_recharge_early
+        covers requirement blink > recharges:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(blinking_twice(100))
+    when:
+        ended = fly(mutable game)
+    then:
+        once = (game.ship.at == vector(x: 640.0, y: 170.0))
+        no_bar = (cockpit.window.fills() == 0)
+
+
+-- After 3 s a blink is ready again: the bar shows, and the ship blinks a second time.
+test a_blink_recharges_in_three_seconds
+        covers requirement blink > recharges:
+    given:
+        mutable game = in_flight()
+    inject:
+            pilot = acting.given(player.pilot)
+            cockpit = step_by_step(blinking_twice(185))
+    when:
+        ended = fly(mutable game)
+    then:
+        twice = (game.ship.at == vector(x: 640.0, y: 740.0))
+        bar_once_ready = ((cockpit.window.fills() > 0) and (cockpit.window.fills() < 10))
 
 
 -- A shot that hits a large rock breaks it into two medium ones, and is used up.

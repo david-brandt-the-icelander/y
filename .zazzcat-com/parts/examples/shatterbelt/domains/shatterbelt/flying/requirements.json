@@ -259,6 +259,45 @@
       ],
       "rationale": "A game that can be replayed exactly can be checked by a server, as the browser game's table checks every submitted game.",
       "details": "Cites browser_game.high_score_table ([references](examples/shatterbelt/domains/shatterbelt#references))."
+    },
+    {
+      "id": "sd45rb7h",
+      "title": "Blink",
+      "summary": "Blink: a jump ahead that nothing can hurt.",
+      "statement": "Blink: a jump ahead that nothing can hurt.",
+      "acceptanceCriteria": [
+        "jumps_ahead: Down (or S) jumps the ship 230 pixels ahead.",
+        "guarded: For 0.5 s after a blink, nothing can hurt the ship.",
+        "recharges: A blink recharges in 3 s, and a bar shows when it is ready."
+      ],
+      "realizedBy": [
+        {
+          "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut"
+        }
+      ],
+      "status": "proposed",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
+          "symbol": "requirement blink"
+        }
+      ],
+      "x-y-criteria": [
+        {
+          "id": "nz5pmx29",
+          "name": "jumps_ahead"
+        },
+        {
+          "id": "ce7khq3c",
+          "name": "guarded"
+        },
+        {
+          "id": "tyn6rntf",
+          "name": "recharges"
+        }
+      ],
+      "details": "Cites browser_game.how_to_play, browser_engine.blink ([references](examples/shatterbelt/domains/shatterbelt#references))."
     }
   ]
 }

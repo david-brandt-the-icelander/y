@@ -43,7 +43,7 @@ Nothing held down.
 held: The controls, as controls.
 ------------------------------------------------------------------------------------------------------------------------
 function nothing_held() returns held:
-    return held = controls(left: false, right: false, thrust: false, fire: false)
+    return held = controls(left: false, right: false, thrust: false, fire: false, blink: false)
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -52,7 +52,16 @@ Space held down, and nothing else.
 held: The controls, as controls.
 ------------------------------------------------------------------------------------------------------------------------
 function firing() returns held:
-    return held = controls(left: false, right: false, thrust: false, fire: true)
+    return held = controls(left: false, right: false, thrust: false, fire: true, blink: false)
+
+
+------------------------------------------------------------------------------------------------------------------------
+Down held down, and nothing else.
+
+held: The controls, as controls.
+------------------------------------------------------------------------------------------------------------------------
+function blinking() returns held:
+    return held = controls(left: false, right: false, thrust: false, fire: false, blink: true)
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -111,6 +120,7 @@ test the_letters_and_space_are_controls
         not_right = (not read.right)
         thrust = read.thrust
         fire = read.fire
+        no_blink = (not read.blink)
 
 
 -- Either of two keys held counts.
@@ -140,7 +150,7 @@ test a_ship_in_the_field_turns
     given:
         mutable game = flying()
     when:
-        steer(mutable game, controls(left: true, right: false, thrust: false, fire: false))
+        steer(mutable game, controls(left: true, right: false, thrust: false, fire: false, blink: false))
     then:
         turned = (game.ship.heading.x < 0.0)
 
@@ -152,7 +162,7 @@ test a_ship_coming_back_does_not_turn
         mutable game = flying()
         game.flying := false
     when:
-        steer(mutable game, controls(left: true, right: false, thrust: false, fire: false))
+        steer(mutable game, controls(left: true, right: false, thrust: false, fire: false, blink: false))
     then:
         not_turned = (game.ship.heading == vector(x: 0.0, y: -1.0))
 
@@ -161,7 +171,7 @@ test a_ship_coming_back_does_not_turn
 test a_handled_ship_moves_and_its_guard_runs_down
         covers handled:
     when:
-        moved = handled(new_ship(), controls(left: false, right: false, thrust: true, fire: false))
+        moved = handled(new_ship(), controls(left: false, right: false, thrust: true, fire: false, blink: false))
     then:
         faster = (moved.velocity.y < 0.0)
         moved_up = (moved.at.y < 400.0)
@@ -277,6 +287,84 @@ test space_does_not_fire_too_soon
         fire(mutable game, firing())
     then:
         no_shot = game.shots.is_empty()
+
+
+-- Down pressed afresh blinks the ship 230 pixels ahead, and the blink starts to recharge.
+test down_blinks_the_ship
+        covers blink > blinking:
+    given:
+        mutable game = flying()
+    when:
+        blink(mutable game, blinking())
+    then:
+        ahead = (game.ship.at == vector(x: 640.0, y: 170.0))
+        recharging = (game.blink_steps == 180)
+        held = game.blink_held
+
+
+-- Without Down, the ship stays, and the blink recharges a step.
+test without_down_the_blink_recharges
+        covers blink > recharging'1:
+    given:
+        mutable game = flying()
+        game.blink_steps := 60
+    when:
+        blink(mutable game, nothing_held())
+    then:
+        stays = (game.ship.at == vector(x: 640.0, y: 400.0))
+        a_step_nearer = (game.blink_steps == 59)
+        released = (not game.blink_held)
+
+
+-- Down held from the step before does not blink again.
+test down_held_does_not_blink_again
+        covers blink > recharging'2:
+    given:
+        mutable game = flying()
+        game.blink_held := true
+    when:
+        blink(mutable game, blinking())
+    then:
+        stays = (game.ship.at == vector(x: 640.0, y: 400.0))
+
+
+-- A ship that is not in the field does not blink.
+test a_lost_ship_does_not_blink
+        covers blink > recharging'3:
+    given:
+        mutable game = flying()
+        game.flying := false
+    when:
+        blink(mutable game, blinking())
+    then:
+        not_charged = (game.blink_steps == 0)
+
+
+-- A ship whose blink has not recharged does not blink.
+test a_blink_must_recharge
+        covers blink > recharging'4:
+    given:
+        mutable game = flying()
+        game.blink_steps := 120
+    when:
+        blink(mutable game, blinking())
+    then:
+        stays = (game.ship.at == vector(x: 640.0, y: 400.0))
+        a_step_nearer = (game.blink_steps == 119)
+
+
+-- A blinked ship is 230 pixels ahead, across the edge, and guarded for at least half a second.
+test a_blinked_ship_wraps_and_is_guarded
+        covers blinked:
+    given:
+        mutable ship = new_ship()
+        ship.at := vector(x: 640.0, y: 100.0)
+        ship.guarded := 0.0
+    when:
+        moved = blinked(ship)
+    then:
+        across = (moved.at == vector(x: 640.0, y: 670.0))
+        guarded = (moved.guarded == 0.5)
 
 
 -- A ship may fire when it is in the field, has fewer than five shots out, and has waited long enough.
@@ -1269,7 +1357,7 @@ test space_is_go
         not_left = (not pressed_go([key.left]))
 
 
--- A game is drawn: its rock, its shots, its ship, and the score, the wave and the ships left.
+-- A game is drawn: its rock, its shots, its ship, the score, the wave and the ships left, and the blink bar.
 test a_game_is_drawn
         covers draw_game:
     given:
@@ -1284,6 +1372,46 @@ test a_game_is_drawn
         rock_and_shot = (window.circles() == 3)
         ship = (window.lines() == 3)
         standing = window.written().contains("Score 0   Wave 1   Ships 2")
+        blink_ready = (window.fills() == 1)
+
+
+-- When the ship can blink, a bar shows it.
+test the_blink_bar_shows_when_ready
+        covers draw_blink_bar > ready:
+    inject:
+            window = fake window(frames: [])
+    when:
+        draw_blink_bar(flying())
+    then:
+        a_bar = (window.fills() == 1)
+
+
+-- No bar shows while there is no ship in the field.
+test no_blink_bar_without_a_ship
+        covers draw_blink_bar > charging'1:
+    given:
+        mutable game = flying()
+        game.flying := false
+    inject:
+            window = fake window(frames: [])
+    when:
+        draw_blink_bar(game)
+    then:
+        no_bar = (window.fills() == 0)
+
+
+-- No bar shows while the blink recharges.
+test no_blink_bar_while_recharging
+        covers draw_blink_bar > charging'2:
+    given:
+        mutable game = flying()
+        game.blink_steps := 60
+    inject:
+            window = fake window(frames: [])
+    when:
+        draw_blink_bar(game)
+    then:
+        no_bar = (window.fills() == 0)
 
 
 -- With no rock, none is drawn.

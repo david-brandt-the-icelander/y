@@ -45,6 +45,12 @@
     },
     {
       "kind": "function",
+      "name": "shatterbelt_example::game::tests::blinking",
+      "params": [],
+      "result": { "type": "Controls" }
+    },
+    {
+      "kind": "function",
       "name": "shatterbelt_example::game::tests::kept",
       "params": [{ "name": "place", "type": "u32" }, { "name": "score", "type": "u32" }],
       "result": { "type": "KeptScore" }
@@ -144,6 +150,28 @@
     {
       "kind": "function",
       "name": "shatterbelt_example::game::tests::space_does_not_fire_too_soon",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::down_blinks_the_ship", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::without_down_the_blink_recharges",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::down_held_does_not_blink_again",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_lost_ship_does_not_blink",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::tests::a_blink_must_recharge", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::a_blinked_ship_wraps_and_is_guarded",
       "params": []
     },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_ship_may_fire", "params": [] },
@@ -440,6 +468,21 @@
     },
     { "kind": "function", "name": "shatterbelt_example::game::tests::space_is_go", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_game_is_drawn", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::the_blink_bar_shows_when_ready",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::no_blink_bar_without_a_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::tests::no_blink_bar_while_recharging",
+      "params": []
+    },
     { "kind": "function", "name": "shatterbelt_example::game::tests::no_rock_is_drawn", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::a_rock_is_drawn", "params": [] },
     { "kind": "function", "name": "shatterbelt_example::game::tests::every_rock_is_drawn", "params": [] },
@@ -758,6 +801,28 @@
     "shatterbelt_example::game::tests::space_fires": { "locals": { "k0_0_f64": "f64" } },
     "shatterbelt_example::game::tests::without_space_nothing_fires": { "locals": { "k1_0_f64": "f64" } },
     "shatterbelt_example::game::tests::space_does_not_fire_too_soon": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::tests::down_blinks_the_ship": {
+      "locals": { "k640_0_f64": "f64", "k170_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::without_down_the_blink_recharges": {
+      "locals": { "k640_0_f64": "f64", "k400_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::down_held_does_not_blink_again": {
+      "locals": { "k640_0_f64": "f64", "k400_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_blink_must_recharge": {
+      "locals": { "k640_0_f64": "f64", "k400_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::tests::a_blinked_ship_wraps_and_is_guarded": {
+      "locals": {
+        "k640_0_f64": "f64",
+        "k100_0_f64": "f64",
+        "k0_0_f64": "f64",
+        "k640_0_f64_2": "f64",
+        "k670_0_f64": "f64",
+        "k0_5_f64": "f64"
+      }
+    },
     "shatterbelt_example::game::tests::holding_fires_slowly": { "locals": { "k0_24_f64": "f64" } },
     "shatterbelt_example::game::tests::pressing_fires_quickly": { "locals": { "k0_1_f64": "f64" } },
     "shatterbelt_example::game::tests::a_shot_leaves_the_nose": {

@@ -91,7 +91,7 @@
           "actor": "Player, as a pilot",
           "participantKind": "actor",
           "actorRef": ".#actor/h9qxyb73",
-          "action": "Turns, thrusts and fires with the keyboard, for as long as the game lasts.",
+          "action": "Turns, thrusts, fires and blinks with the keyboard, for as long as the game lasts.",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",

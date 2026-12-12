@@ -73,7 +73,7 @@ use case fly_a_game by player.pilot:
         impact: major
         frequency: regular
     steps:
-        -- Turns, thrusts and fires with the keyboard, for as long as the game lasts.
+        -- Turns, thrusts, fires and blinks with the keyboard, for as long as the game lasts.
         steer by player.pilot
 
         -- Moves the game on in steps of 1/60 s, drawing each, until every ship is lost.
@@ -330,7 +330,7 @@ Blink: a jump ahead that nothing can hurt.
 why: The browser game's way out of a tight spot.
 cites: browser_game.how_to_play, browser_engine.blink
 -------------------------------------------------------------------------------------------------------
-planned requirement blink:
+requirement blink:
     criteria:
         -- Down (or S) jumps the ship 230 pixels ahead.
         jumps_ahead

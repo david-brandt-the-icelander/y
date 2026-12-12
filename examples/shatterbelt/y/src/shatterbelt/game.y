@@ -204,7 +204,8 @@ facet drawing:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Draws a game: the rock, the shots, the ship while it is in the field, and the score, the wave and the ships left.
+    Draws a game: the rock, the shots, the ship while it is in the field, the score, the wave and the ships left, and
+    the blink bar.
 
     game: The game, as game.
 
@@ -215,7 +216,22 @@ facet drawing:
         draw_rocks(game.rocks)
         draw_shots(game.shots)
         window.write(text: "Score {game.score}   Wave {game.wave}   Ships {game.spare}", x: 16, y: 32, size: 28, colour: palette.text)
+        draw_blink_bar(game)
         draw_ship_if_shown(game)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws a bar under the score when the ship can blink.
+
+    game: The game, as game.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_blink_bar(game, injected window):
+        if ready = (game.flying and (game.blink_steps == 0)):
+            window.fill(x: 16, y: 44, width: 120, height: 6, colour: palette.marked)
+        else charging:
+            return
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -430,6 +446,18 @@ public facet rules:
         most_shots is uint32 = 5
 
 
+    -- How a ship blinks.
+    constants jumping:
+        -- How far ahead a blink puts the ship, in pixels.
+        distance is float64 = 230.0
+
+        -- How many steps a blink takes to recharge: 3 s.
+        recharge is uint32 = 180
+
+        -- How long nothing can hurt the ship after a blink, in seconds.
+        guard is float64 = 0.5
+
+
     -- How the belt comes.
     constants belt:
         -- How many large rocks wave 1 has.
@@ -522,6 +550,7 @@ public facet rules:
         right is boolean
         thrust is boolean
         fire is boolean
+        blink is boolean
 
 
     -- The game's own source of random numbers: a Park and Miller generator, which gives the same numbers on every
@@ -569,6 +598,12 @@ public facet rules:
         -- Whether Space was held in the step before.
         trigger_held is boolean
 
+        -- How many steps until the ship can blink again: 0 when it can.
+        blink_steps is uint32
+
+        -- Whether Down was held in the step before.
+        blink_held is boolean
+
         shots is list<element_type=shot>
         rocks is list<element_type=rock>
 
@@ -599,6 +634,8 @@ public facet rules:
             back_in: 0.0,
             since_shot: 1.0,
             trigger_held: false,
+            blink_steps: 0,
+            blink_held: false,
             shots: [],
             rocks: [],
             over: false,
@@ -620,7 +657,7 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    What the pilot holds down, from the keys held: Left or A, Right or D, Up or W, and Space.
+    What the pilot holds down, from the keys held: Left or A, Right or D, Up or W, Space, and Down or S.
 
     held: The keys held, as list<element_type=key>.
 
@@ -632,6 +669,7 @@ public facet rules:
             right: either(held, key.right, key.d),
             thrust: either(held, key.up, key.w),
             fire: held.contains(key.space),
+            blink: either(held, key.down, key.s),
         )
 
 
@@ -649,7 +687,7 @@ public facet rules:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Moves a game on by one step: the ship handles, fires, and moves; the shots and the rock move; shots break rock,
+    Moves a game on by one step: the ship handles, fires, blinks and moves; the shots and the rock move; shots break rock,
     rock breaks the ship; and lost ships and new waves come when they are due.
 
     game: The game, which changes, as game.
@@ -659,6 +697,7 @@ public facet rules:
             where playing = (not game.over):
         steer(mutable game, controls)
         fire(mutable game, controls)
+        blink(mutable game, controls)
         drift(mutable game)
         shoot_rocks(mutable game)
         ram_rocks(mutable game)
@@ -778,6 +817,38 @@ public facet rules:
         else holding_fire:
             game.since_shot := game.since_shot + handling.step
         game.trigger_held := controls.fire
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Blinks the ship ahead when Down is pressed afresh, the ship is in the field and its blink has recharged; otherwise
+    the blink recharges a step.
+
+    game: The game, which changes, as game.
+    controls: What the pilot holds down, as controls.
+    ------------------------------------------------------------------------------------------------------------------------
+    function blink(mutable game, controls):
+        if blinking = (controls.blink and (not game.blink_held) and game.flying and (game.blink_steps == 0)):
+            game.ship := blinked(game.ship)
+            game.blink_steps := jumping.recharge
+        else recharging:
+            game.blink_steps := game.blink_steps.max(1) - 1
+        game.blink_held := controls.blink
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    A ship blinked: 230 pixels ahead of where it points, across edges that wrap, and guarded for at least 0.5 s.
+
+    before: The ship, as ship.
+
+    moved: The ship, blinked, as ship.
+    ------------------------------------------------------------------------------------------------------------------------
+    function blinked(before) returns moved:
+        return moved = ship(
+            at: wrapped(plus(before.at, scaled(before.heading, jumping.distance))),
+            velocity: before.velocity,
+            heading: before.heading,
+            guarded: before.guarded.max(jumping.guard),
+        )
 
 
     ------------------------------------------------------------------------------------------------------------------------

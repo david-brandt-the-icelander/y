@@ -198,7 +198,8 @@ mod drawing {
         pressed.contains(&Key::Space) || pressed.contains(&Key::Enter)
     }
 
-    /// Draws a game: the rock, the shots, the ship while it is in the field, and the score, the wave and the ships left.
+    /// Draws a game: the rock, the shots, the ship while it is in the field, the score, the wave and the ships left, and
+    /// the blink bar.
     ///
     /// - `game`: the game.
     /// - `window`: the Y `injected` parameter.
@@ -207,7 +208,19 @@ mod drawing {
         draw_rocks(&game.rocks, window);
         draw_shots(&game.shots, window);
         window.write(&format!("Score {}   Wave {}   Ships {}", game.score, game.wave, game.spare), 16, 32, 28, palette::TEXT);
+        draw_blink_bar(game, window);
         draw_ship_if_shown(game, window);
+    }
+
+    /// Draws a bar under the score when the ship can blink.
+    ///
+    /// - `game`: the game.
+    /// - `window`: the Y `injected` parameter.
+    fn draw_blink_bar(game, window) {
+        if game.flying && game.blink_steps == 0 { // y: #ready
+            window.fill(16, 44, 120, 6, palette::MARKED);
+        } else { // y: #charging
+        }
     }
 
     /// Draws every rock.
@@ -415,6 +428,20 @@ mod rules {
         const MOST_SHOTS = 5;
     }
 
+    /// How a ship blinks.
+    mod jumping {
+        use super::*;
+
+        /// How far ahead a blink puts the ship, in pixels.
+        const DISTANCE = 230.0;
+
+        /// How many steps a blink takes to recharge: 3 s.
+        const RECHARGE = 180;
+
+        /// How long nothing can hurt the ship after a blink, in seconds.
+        const GUARD = 0.5;
+    }
+
     /// How the belt comes.
     mod belt {
         use super::*;
@@ -507,6 +534,7 @@ mod rules {
         right,
         thrust,
         fire,
+        blink,
     }
 
     /// The game's own source of random numbers: a Park and Miller generator, which gives the same numbers on every
@@ -533,6 +561,8 @@ mod rules {
         back_in,
         since_shot,
         trigger_held,
+        blink_steps,
+        blink_held,
         shots,
         rocks,
         over,
@@ -545,7 +575,7 @@ mod rules {
     fn new_game(seed) {
         let k0_0_f64 = 0.0;
         let k1_0_f64 = 1.0;
-        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, shots: List::new(), rocks: List::new(), over: false }
+        Game { seed, dice: Dice { state: seed }, ship: new_ship(), flying: true, spare: lives::SHIPS - 1, score: 0, next_extra: lives::EXTRA_EVERY, wave: 0, wave_due: true, wave_in: belt::FIRST_DELAY, coming_back: false, back_in: k0_0_f64, since_shot: k1_0_f64, trigger_held: false, blink_steps: 0, blink_held: false, shots: List::new(), rocks: List::new(), over: false }
     }
 
     /// A new ship: at the centre, still, pointing up, and guarded.
@@ -561,12 +591,12 @@ mod rules {
         Ship { at: Vector { x: field::WIDTH / k2_0_f64, y: field::HEIGHT / k2_0_f64_2 }, velocity: Vector { x: k0_0_f64, y: k0_0_f64_2 }, heading: Vector { x: k0_0_f64_3, y: kneg1_0_f64 }, guarded: lives::GUARDED_FOR }
     }
 
-    /// What the pilot holds down, from the keys held: Left or A, Right or D, Up or W, and Space.
+    /// What the pilot holds down, from the keys held: Left or A, Right or D, Up or W, Space, and Down or S.
     ///
     /// - `held`: the keys held.
     /// - Returns the controls.
     fn controls_from(held) {
-        Controls { left: either(held, Key::Left, Key::A), right: either(held, Key::Right, Key::D), thrust: either(held, Key::Up, Key::W), fire: held.contains(&Key::Space) }
+        Controls { left: either(held, Key::Left, Key::A), right: either(held, Key::Right, Key::D), thrust: either(held, Key::Up, Key::W), fire: held.contains(&Key::Space), blink: either(held, Key::Down, Key::S) }
     }
 
     /// Whether either of two keys is held.
@@ -579,7 +609,7 @@ mod rules {
         held.contains(&one) || held.contains(&other)
     }
 
-    /// Moves a game on by one step: the ship handles, fires, and moves; the shots and the rock move; shots break rock,
+    /// Moves a game on by one step: the ship handles, fires, blinks and moves; the shots and the rock move; shots break rock,
     /// rock breaks the ship; and lost ships and new waves come when they are due.
     ///
     /// - `game`: the game, which changes.
@@ -588,6 +618,7 @@ mod rules {
         require(!game.over, "game::advance#playing");
         steer(game, controls);
         fire(game, controls);
+        blink(game, controls);
         drift(game);
         shoot_rocks(game);
         ram_rocks(game);
@@ -689,6 +720,29 @@ mod rules {
             game.since_shot += handling::STEP;
         }
         game.trigger_held = controls.fire;
+    }
+
+    /// Blinks the ship ahead when Down is pressed afresh, the ship is in the field and its blink has recharged; otherwise
+    /// the blink recharges a step.
+    ///
+    /// - `game`: the game, which changes.
+    /// - `controls`: what the pilot holds down.
+    fn blink(game, controls) {
+        if controls.blink && !game.blink_held && game.flying && game.blink_steps == 0 { // y: #blinking
+            game.ship = blinked(&game.ship);
+            game.blink_steps = jumping::RECHARGE;
+        } else { // y: #recharging
+            game.blink_steps = game.blink_steps.max(1) - 1;
+        }
+        game.blink_held = controls.blink;
+    }
+
+    /// A ship blinked: 230 pixels ahead of where it points, across edges that wrap, and guarded for at least 0.5 s.
+    ///
+    /// - `before`: the ship.
+    /// - Returns the ship, blinked.
+    fn blinked(before) {
+        Ship { at: wrapped(&plus(&before.at, &scaled(&before.heading, jumping::DISTANCE))), velocity: before.velocity, heading: before.heading, guarded: before.guarded.max(jumping::GUARD) }
     }
 
     /// Whether the ship may fire in this step: it is in the field, has fewer than five shots in flight, and has waited

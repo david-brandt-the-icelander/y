@@ -191,50 +191,6 @@
       ]
     },
     {
-      "id": "sd45rb7h",
-      "title": "planned requirement blink",
-      "summary": "Blink: a jump ahead that nothing can hurt.",
-      "goal": "The browser game's way out of a tight spot.",
-      "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
-      "steps": [
-        {
-          "id": "sd45rb7h-1",
-          "title": "An acceptance test covers `blink > jumps_ahead`.",
-          "status": "open"
-        },
-        {
-          "id": "sd45rb7h-2",
-          "title": "An acceptance test covers `blink > guarded`.",
-          "status": "open"
-        },
-        {
-          "id": "sd45rb7h-3",
-          "title": "An acceptance test covers `blink > recharges`.",
-          "status": "open"
-        },
-        {
-          "id": "sd45rb7h-4",
-          "title": "`solo_flight` realises it, which the acceptance tests show.",
-          "status": "open"
-        }
-      ],
-      "status": "open",
-      "sources": [
-        {
-          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-          "symbol": "planned requirement blink"
-        }
-      ],
-      "evidenceStatus": "proposed",
-      "x-y-gap": 4,
-      "scope": [
-        {
-          "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
-          "description": "Adds the requirement shatterbelt.flying.blink."
-        }
-      ]
-    },
-    {
       "id": "3ghct4a9",
       "title": "planned requirement streaks",
       "summary": "Streaks: hits in quick succession multiply what they are worth.",
