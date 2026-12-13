@@ -89,7 +89,7 @@ Beyond what Hangman assumed:
   names `Ok`. A module's file is Rust source, where `Some`, `None`, `Ok` and `Err` are always in scope, so the linter now
   accepts them there.
 - **Nothing in Nim needed a new kind of fact.** Hangman's kinds in `y-facts.json` covered it, and Nim uses only
-  facets, capabilities, a claim, decisions, paths and tests.
+  facets (now `components`), capabilities, a claim, decisions, paths and tests.
 - **Some paths are ruled out by mathematics, not by the code.** When the nim-sum is not zero, some heap is always larger
   than its exclusive or with the sum, so the search for a winning move always returns. No fact the enumeration keeps
   shows that, so the code says it: `fail not_reachable` after the loop. The `while` that searched before had no such
