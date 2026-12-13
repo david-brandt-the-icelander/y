@@ -15,11 +15,13 @@ used as they are.
 All six steps are done: **the game flies as the browser game's rules say, every path of its code is tested, every
 scenario of its purpose is accepted, and what it found is written up below.**
 
-1. **Purpose first** (done). The domain modules, the actors, the journeys, use cases, features and requirements of the
+1. **Purpose first** (done). The domain files, the actors, the journeys, use cases, features and requirements of the
    slice, the planned rest, the terms, citations and stewards, and a code skeleton whose operations end in
-   `fail not_implemented`. Pinned identities, and the zspace written from them.
-2. **The purpose in the toolchain** (done). [`y-parse`](../../tools/y-parse/) reads the module kinds and the purpose
-   declarations; [`y-purpose`](../../tools/y-purpose/) pins identities, checks the purpose rules and writes the zspace.
+   `fail not_implemented`. Pinned identities, and the zspace written from them (identities are paths now: see
+   [what the component form changed](#what-the-component-form-changed)).
+2. **The purpose in the toolchain** (done). [`y-parse`](../../tools/y-parse/) reads the purpose file kinds and the
+   purpose declarations; [`y-purpose`](../../tools/y-purpose/) checks the purpose rules and writes the zspace (it also
+   pinned identities, until paths became the identities).
    The stopgap scripts are gone.
 3. **The slice's code** (done). The rules as the toolbox `belt_rules` in `float64`, the declared capabilities, the
    features' operations and `main`; `y-window` gains lines and keys held; a Cargo crate, lowered like the other
@@ -37,10 +39,11 @@ scenario of its purpose is accepted, and what it found is written up below.**
    [what the tracer bullet showed](#what-the-tracer-bullet-showed) sums it up. The questions for an owner are open
    records in the example's [`decisions`](../../.zazzcat-com/parts/examples/shatterbelt/decisions.json).
 
-Since then the code, once one module of 2,650 lines with its 4,000 lines of tests, is fifteen modules of one folder,
-each with its tests beside it, so that it can be read a part at a time ([reading the code](#reading-the-code),
-[what splitting it found](#what-splitting-the-code-found)). Nothing it does changed: the same 432 tests pass, and the
-same 335 paths are claimed.
+Since then the code, once one module of 2,650 lines with its 4,000 lines of tests, is fifteen components of one
+folder, each with its tests beside it, so that it can be read a part at a time ([reading the code](#reading-the-code),
+[what splitting it found](#what-splitting-the-code-found)), and Y's modules and facets became components
+([what the component form changed](#what-the-component-form-changed)). Nothing it does changed: the same 432 tests
+pass, and the same 335 paths are claimed.
 
 The journeys [fly alone](y/src/shatterbelt/flying.y) and [beat my best](y/src/shatterbelt/standing.y) are current: a
 ship that turns, thrusts, fires and blinks; stone, crystal and iron rock; waves; streaks; pods with rapid fire, spread
@@ -60,44 +63,45 @@ break rock with their shots, which no criterion asks for (see what step 5 found)
 | [`y/src/shatterbelt/terms.y`](y/src/shatterbelt/terms.y) | `terminology` | The game's terms |
 | [`y/src/shatterbelt/references.y`](y/src/shatterbelt/references.y) | `citations` | The browser game's README and its tuning numbers, by version |
 | [`y/src/shatterbelt/stewards.y`](y/src/shatterbelt/stewards.y) | `stewards` | Who answers for meaning, and who for code; one review rule |
-| [`y/src/shatterbelt/game/`](y/src/shatterbelt/game/) | 15 modules, `module shatterbelt.game.*` | The code, one module per file, each with its tests beside it (`rocks.test.y` beside `rocks.y`): see [Reading the code](#reading-the-code) |
+| [`y/src/shatterbelt/game/`](y/src/shatterbelt/game/) | 15 components, `component shatterbelt.game.*` | The code, one component per file, each with its tests beside it (`rocks.test.y` beside `rocks.y`): see [Reading the code](#reading-the-code) |
 | [`y/src/shatterbelt/flying.test.y`](y/src/shatterbelt/flying.test.y), [`standing.test.y`](y/src/shatterbelt/standing.test.y) | acceptance tests | Each domain's scenarios: its use cases' main flows and alternatives, its journeys, its requirements' criteria (proposal § 12) |
-| [`y/src/main.y`](y/src/main.y) | `module main` | The entry: makes the capabilities from the system's, the player an onlooker, and plays |
+| [`y/src/main.y`](y/src/main.y) | `component main` | The entry: makes the capabilities from the system's, the player an onlooker, and plays |
 | `bare/`, `src/`, [`Cargo.toml`](Cargo.toml) | generated | What `y-compile` lowers the Y to, and the Rust `bare-rust weave` makes of it |
-| `y/src/**/*.identities` | generated | The pinned identities, one line per declaration (proposal § 2.2), written by `y-purpose fix` |
 
 ## Reading the code
 
-The code is in [`y/src/shatterbelt/game/`](y/src/shatterbelt/game/), one module per file. Each imports only from the
-modules above it in this table, so it reads from the top down: the field, what a game holds, then the rules one part at
-a time, then a step that runs them all, then the window, the flight and the session around them.
+The code is in [`y/src/shatterbelt/game/`](y/src/shatterbelt/game/), one component per file. Each imports only from the
+components above it in this table, so it reads from the top down: the field, what a game holds, then the rules one part
+at a time, then a step that runs them all, then the window, the flight and the session around them.
 
-| Module | Public facets | What it holds |
+| Component | What it makes public | What it holds |
 |---|---|---|
-| [`space`](y/src/shatterbelt/game/space.y) | `geometry` | The field, vectors and their arithmetic, and how the field wraps around |
-| [`state`](y/src/shatterbelt/game/state.y) | `world`, `rolling` | Everything a game holds (ship, shots, rock, pods, drones, the game itself), what a game ended with, and the dice: every random number a game uses |
-| [`piloting`](y/src/shatterbelt/game/piloting.y) | `steering`, `blinks`, `guns` | The controls; how the ship turns, thrusts and blinks; how it fires, and how shots fly |
-| [`pods`](y/src/shatterbelt/game/pods.y) | `pickups` | How a pod is dropped, drifts, is collected and wears off |
-| [`scoring`](y/src/shatterbelt/game/scoring.y) | `scoring`, `losing` | What hits are worth, streaks and extra ships; how the ship is hurt, lost and brought back |
-| [`rocks`](y/src/shatterbelt/game/rocks.y) | `breaking` | How rock drifts, is hit, breaks into pieces, and rams the ship |
-| [`drones`](y/src/shatterbelt/game/drones.y) | `raids` | When drones come, how they fly, fire and are shot down, and what they do to the ship |
-| [`waves`](y/src/shatterbelt/game/waves.y) | `waves` | When a wave is cleared, when the next comes, and the rock it brings |
-| [`step`](y/src/shatterbelt/game/step.y) | `stepping` | A new game, and `advance`: one step of 1/60 s, every rule above in order. Also the toolbox `belt_rules`, which includes every facet above and `ranking` |
-| [`ranking`](y/src/shatterbelt/game/ranking.y) | `ranking` | The kept score, and where a score stands among the best ten |
-| [`drawing`](y/src/shatterbelt/game/drawing.y) | `drawing` | The screen and its colours, and drawing the field, the title screen and the scores |
-| [`devices`](y/src/shatterbelt/game/devices.y) | `devices` | The declared capabilities: `cockpit` (the window, the clock and the right to wait) and `best_ten_store` |
-| [`flight`](y/src/shatterbelt/game/flight.y) | `flight` | The feature `solo_flight`'s operations: `launch` a game, and `fly` it to its end |
-| [`scores`](y/src/shatterbelt/game/scores.y) | `scores` | The feature `best_ten`'s operations: `show_best` and `keep_score` |
-| [`session`](y/src/shatterbelt/game/session.y) | `session` | The program's round: the title screen, a game, its score, until the window is closed |
+| [`space`](y/src/shatterbelt/game/space.y) | Everything: `field`, `vector` and its arithmetic, `wrapped` | The field, vectors and their arithmetic, and how the field wraps around |
+| [`state`](y/src/shatterbelt/game/state.y) | Everything: the structures of a game, `summary`, `dice` and its rolls | Everything a game holds (ship, shots, rock, pods, drones, the game itself), what a game ended with, and the dice: every random number a game uses |
+| [`piloting`](y/src/shatterbelt/game/piloting.y) | `handling`, `controls`, `steer`, `blink`, `fire`, `flown` | The controls; how the ship turns, thrusts and blinks; how it fires, and how shots fly |
+| [`pods`](y/src/shatterbelt/game/pods.y) | `pods`, `drop_pod`, `new_pod`, `pods_on`, `collect_pods`, `wear_off` | How a pod is dropped, drifts, is collected and wears off |
+| [`scoring`](y/src/shatterbelt/game/scoring.y) | `score_hit`, `award_ships`, `lives`, `new_ship`, `exposed`, `hurt`, `bring_back` | What hits are worth, streaks and extra ships; how the ship is hurt, lost and brought back |
+| [`rocks`](y/src/shatterbelt/game/rocks.y) | `belt`, `drifted`, `shoot_rocks`, `piece`, `kind_of`, `ram_rocks`, `rock_kind` | How rock drifts, is hit, breaks into pieces, and rams the ship |
+| [`drones`](y/src/shatterbelt/game/drones.y) | `drones`, `drone_wait`, `kind_of_drone`, `fly_drones`, `shoot_drones`, `ram_drones`, `zap_ship`, `drone_kind` | When drones come, how they fly, fire and are shot down, and what they do to the ship |
+| [`waves`](y/src/shatterbelt/game/waves.y) | `clear_wave`, `start_wave_when_due` | When a wave is cleared, when the next comes, and the rock it brings |
+| [`step`](y/src/shatterbelt/game/step.y) | `new_game`, `advance` | A new game, and `advance`: one step of 1/60 s, every rule above in order. Also the toolbox `belt_rules`, which includes every component above and `ranking` |
+| [`ranking`](y/src/shatterbelt/game/ranking.y) | `kept_score`, `standing`, `placed` | The kept score, and where a score stands among the best ten |
+| [`drawing`](y/src/shatterbelt/game/drawing.y) | `screen`, `pressed_go`, `draw_game`, `draw_title`, `draw_standing` | The screen and its colours, and drawing the field, the title screen and the scores |
+| [`devices`](y/src/shatterbelt/game/devices.y) | Everything: `pacing`, `best_ten_error`, `cockpit`, `best_ten_store` | The declared capabilities: `cockpit` (the window, the clock and the right to wait) and `best_ten_store` |
+| [`flight`](y/src/shatterbelt/game/flight.y) | `launch`, `fly`, `launched`, `flight_end` | The feature `solo_flight`'s operations: `launch` a game, and `fly` it to its end |
+| [`scores`](y/src/shatterbelt/game/scores.y) | Everything: `show_best`, `keep_score` | The feature `best_ten`'s operations: `show_best` and `keep_score` |
+| [`session`](y/src/shatterbelt/game/session.y) | `play` | The program's round: the title screen, a game, its score, until the window is closed |
 
-To follow one step of a game, start at `advance` in `step.y`: each line calls a rule in one of the modules above it.
-To follow a whole game, start at `play` in `session.y`. A module's tests are in the file beside it, named for what they
+Each file has a `public:` section first, then a `private:` one when it keeps anything to itself, and no component
+inside it. To follow one step of a game, start at `advance` in `step.y`: each line calls a rule in one of the
+components above it. To follow a whole game, start at `play` in `session.y`. A component's tests are in the file
+beside it, named for what they
 check; a test file copies the few helpers it uses (`flying()`, a game in wave 1), as Y has no way for test files to share
 them.
 
-The modules lower to one Rust module, `src/game.rs`, each facet a Rust module in it, and each module's tests to
-`src/game/<module>_tests.rs`: y-compile reads a folder's modules as one source, and checks their imports first
-([y-compile](../../tools/y-compile/README.md#the-modules-of-a-folder)).
+The components lower to one Rust module, `src/game.rs`, and each component's tests to `src/game/<name>_tests.rs`:
+y-compile reads a folder's components as one source, and checks their imports first
+([y-compile](../../tools/y-compile/README.md#the-components-of-a-folder)).
 
 To play, from this folder (on Linux, Macroquad needs `libx11-dev`, `libxi-dev` and `libgl1-mesa-dev`):
 
@@ -130,10 +134,6 @@ cd tools/y-purpose && cargo build --release && cd ../..
 ```
 
 ```bash
-tools/y-purpose/target/release/y-purpose fix examples/shatterbelt
-```
-
-```bash
 tools/y-purpose/target/release/y-purpose zspace examples/shatterbelt --repo .
 ```
 
@@ -141,13 +141,12 @@ tools/y-purpose/target/release/y-purpose zspace examples/shatterbelt --repo .
 python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json
 ```
 
-`fix` pins identities (a rename needs `--renamed old=new`, a removal `--retire name`), and `zspace` checks the purpose
-rules first and writes nothing if any is broken; `check` and `status` (each planned version's gap) only report. The
+`zspace` checks the purpose rules first and writes nothing if any is broken; `check`, `status` (each planned version's
+gap) and `routes` only report. Each record's id is its declaration's path (`shatterbelt.standing.best_ten_kept`). The
 test `the_committed_zspace_is_current` in `tools/y-purpose` fails when the zspace was not written again after a
-change. The domains are
-under `.zazzcat-com/parts/examples/shatterbelt/domains/`, each code module's capabilities and operations under
-`.zazzcat-com/parts/examples/shatterbelt/y/src/shatterbelt/game/<module>/` (for those that have some: `devices`,
-`flight` and `scores`), and the actors in the root's `actor` document.
+change. The domains are under `.zazzcat-com/parts/examples/shatterbelt/domains/`, each code component's capabilities
+and operations under `.zazzcat-com/parts/examples/shatterbelt/y/src/shatterbelt/game/<component>/` (for those that
+have some: `devices`, `flight` and `scores`), and the actors in the root's `actor` document.
 
 ## The purpose at a glance
 
@@ -172,7 +171,7 @@ domain shatterbelt                         actors: player (onlooker, pilot), vis
 every journey and use case in order (Y0910), and that a feature which turns one role into another does it in its code
 (`role_not_turned`); L1 (`layer_bypassed`), L3 (`layer_inverted`) and L4 (`tool_holds_capability`); that each system
 step's alternatives cover exactly the failure cases its operation documents, and that those are cases of the type its
-`fails` names; rankings; citations; and that every declaration has a pinned identity. Its tests break each rule once
+`fails` names; rankings; and citations. Its tests break each rule once
 in a copy of this example and expect that rule's error; the example itself passes, and its zspace is what `zspace`
 writes. It accepts the program's entry, which no rule places (see below), and says so.
 
@@ -188,7 +187,8 @@ routes` gives each use case's and journey's route, the features' operations in o
 tests fake the window and its keys, the clock, the source of seeds, the store's medium and the right to wait; § 12
 allows only some of these, and `check` lists the rest as accepted (see what step 4 found).
 
-Step 1 was checked by Python stopgap scripts, now removed; step 2 kept every identity they pinned.
+Step 1 was checked by Python stopgap scripts, now removed; step 2 kept every identity they pinned, until paths
+became the identities.
 
 ## What step 1 found
 
@@ -230,18 +230,19 @@ And what is not a question, but worth knowing. From step 1:
 - **Command or query is not in the code.** The zspace wants each operation to be one or the other. A `mutable`
   parameter, or turning a role, says command; otherwise only `changes:` does: `keep_score` writes the best ten
   through a capability, which its signature does not show.
-- **A rename moves its members.** Renaming a requirement renames its criteria; `fix` carries their identities over
-  with it, and retiring a declaration retires them. Retired identities stay in the file, so none is reused.
+- **A rename moves its members.** Renaming a requirement renames its criteria; `fix` carried their identities over
+  with it, and retiring a declaration retired them. Retired identities stayed in the file, so none was reused. (`fix`
+  and the identity files are gone: a path is the identity now.)
 - **Rules that had to be read one way.** P7 is checked as: every structure, type and function is reached from a
-  feature's operation or a declared capability, through the types they use. P8 is checked as: every module is under a
-  domain whose `stewards:` gives a steward for every topic any steward holds. A feature turns a role when an operation
-  that takes `acting<role=from>` is bound, and the old role is then gone; a planned operation, not yet declared, is
-  taken to turn it.
+  feature's operation or a declared capability, through the types they use. P8 is checked as: every module (now every
+  component) is under a domain whose `stewards:` gives a steward for every topic any steward holds. A feature turns a
+  role when an operation that takes `acting<role=from>` is bound, and the old role is then gone; a planned operation,
+  not yet declared, is taken to turn it.
 - **Documentation entries became looser.** `waiting on:` is a two-word entry, so the parser now takes any line of up
   to three lowercase words and `: ` for an entry. A summary such as `Shatterbelt: a ship …` already looked like one;
   `y-purpose` reads no entry from a declaration's first paragraph.
-- **A code module's area is its folder**, as the stopgap had it; two code modules in one folder would share their
-  capability and operation documents.
+- **A code module's area was its folder**, as the stopgap had it; two code modules in one folder would share their
+  capability and operation documents (each component now has an area of its own: see what splitting the code found).
 
 
 ## What step 3 found
@@ -259,11 +260,11 @@ And what is not a question, but worth knowing. From step 1:
 - **The capability's code is invisible to the path gate** (open decision `capability-code-and-the-path-gate`). The paths tool walks functions; `title`, `after`, `read` and
   `write`, the operations of declared capabilities, have no paths and need no test. The code with effects is the code
   least tested.
-- **The rules fit a toolbox well.** Nothing in `rules` or `ranking` holds a capability, so `L4` holds by construction,
+- **The rules fit a toolbox well.** Nothing in `rules` or `ranking` held a capability, so `L4` holds by construction,
   and the game's randomness is a tool too: a Lehmer generator in the game's state, seeded once from the `random`
   capability at launch. That is also what the requirement "the same seed and the same keys give the same game" needs.
   `P6` and `L3` are checked now, and each is broken once in `y-purpose`'s tests.
-- **A toolbox names facets, not a folder.** The compiler takes one code module per program, so `belt_rules` includes
+- **A toolbox named facets, not a folder.** The compiler took one code module per program, so `belt_rules` included
   `facet shatterbelt.game.rules` and `facet shatterbelt.game.ranking`, where the proposal's example includes an area.
 - **Roles are carried but never read.** The `onlooker` and `pilot` parameters exist so that only a player in the role
   can call the operation; no body reads them, and Rust warns that they are unused. At run time an `acting` value is a
@@ -400,9 +401,10 @@ tool. What it showed, for the proposal:
 
 ## What splitting the code found
 
-The code was one module, `shatterbelt.game`, because the compiler took one module per program. It is now fifteen,
-`shatterbelt.game.space` to `shatterbelt.game.session`, which y-compile reads together and checks the imports of.
-Moving the declarations changed none of them, but the split showed:
+The code was one module, `shatterbelt.game`, because the compiler took one module per program. It is now fifteen
+components, `shatterbelt.game.space` to `shatterbelt.game.session`, which y-compile reads together and checks the
+imports of. Moving the declarations changed none of them, but the split showed (written when Y had modules and facets;
+what the component form changed is in the next section):
 
 1. **One structure holding everything decides the layers.** Most rules take `mutable game`, and `game` holds the ship,
    the rock, the pods and the drones; so every structure a game holds is in `state`, below the rules, and every rule
@@ -411,22 +413,23 @@ Moving the declarations changed none of them, but the split showed:
    this, and it gives a reading order: each module imports only from those before it in the table above.
 2. **Lowering the modules together is the prototype's, and costs checks.** y-compile reads a folder's modules as one
    source and writes one Rust module, as it could already lower one module's facets; so it checks first what Y would:
-   each import used and from a public facet, every use imported, no cycle. One Rust module also asks what Y does not:
-   that no name or facet is declared twice among the modules.
+   each import used and from a public facet (now: under a `public:` section), every use imported, no cycle. One Rust
+   module also asks what Y does not: that no name or facet (now: component inside a file) is declared twice among the
+   modules.
 3. **Structures' fields are not private yet.** Y keeps a structure's fields private to its module unless the structure
-   declares them in a public facet of its own (Y § 3.1); every rule module reads `game`'s fields, so under that rule
-   each structure in `state` would need one. The toolchain does not check field privacy, so the structures were left
-   as they were. A note for when it does.
+   declares them in a public facet of its own (Y § 3.1; now a `public:` section of its fields, § 3.2); every rule
+   module reads `game`'s fields, so under that rule each structure in `state` would need one. The toolchain does not
+   check field privacy, so the structures were left as they were. A note for when it does.
 4. **The path enumerator depended on reading order.** It typed a field read by the field's name, the first it met:
    `left` was a `float64` while `shot` came before `controls`, and a boolean once `piloting.y` was read first, which
    dropped two of `flown`'s paths. Both enumerators now type `x.f` by the structure `x` is, when they know it, a
    structure's constructor included.
-5. **Paths stutter.** A facet in a module of the same name gives `shatterbelt.game.flight.flight.launch`, which the
-   purpose files name; and the toolbox `belt_rules` now includes fourteen facets of ten modules, where including the
+5. **Paths stuttered.** A facet in a module of the same name gave `shatterbelt.game.flight.flight.launch`, which the
+   purpose files named; and the toolbox `belt_rules` included fourteen facets of ten modules, where including the
    folder would say what is meant.
-6. **Identities cannot move between modules.** `y-purpose fix` carries an identity over a rename within a module
+6. **Identities could not move between modules.** `y-purpose fix` carried an identity over a rename within a module
    (`--renamed`), not a move to another; the lines were moved to each module's `.identities` by hand, and the facet
-   `rules`, which is gone, is kept retired in `step.identities` so that its identity is never reused.
+   `rules`, which was gone, was kept retired in `step.identities` so that its identity was never reused.
 7. **Test files cannot share helpers.** Each test file belongs to its module, and Y has nothing a test file can import
    from another; so a helper such as `flying()`, a game in wave 1, is copied into each test file that uses it. A test
    file may import from modules above its own (the rock's tests start games with `new_game`, from `step`), so its
@@ -434,4 +437,25 @@ Moving the declarations changed none of them, but the split showed:
 8. **Two checks looked only inside one module.** y-purpose's `L3` saw a call to a feature's operation only within the
    caller's module, and its zspace gave every code module of a folder the same area, so the last written replaced the
    others' documents. Both now follow the module a name comes from, and each code module has an area of its own.
+
+## What the component form changed
+
+Y's modules and facets became components (proposal § 3.1, § 3.2): each file opens with its documentation and
+`component shatterbelt.game.rocks`, imports are one `import:` tree, and what other components may use is under a
+`public:` section. Each file of `game/` was flattened: its facets' declarations now sit at the file's own level, under
+`public:` and `private:`, with no component inside it. Nothing the game does changed. What it showed:
+
+1. **The stutter is gone.** A declaration's path is its component's and its own name: `launch` is
+   `shatterbelt.game.flight.launch`, and the purpose files name it so. The toolbox `belt_rules` includes ten
+   components, `component shatterbelt.game.space` to `component shatterbelt.game.ranking`, one per file.
+2. **Identities are paths.** The `.identities` files and `y-purpose fix` are gone: a declaration's path is its identity
+   (proposal `behaviour-in-the-language.md` § 2.2), and the zspace's record ids are those paths
+   (`shatterbelt.standing.best_ten_kept`). Finding 6 above no longer arises: a move changes the path, and the zspace,
+   written again, names the new one.
+3. **Public means used, and a public signature names only public declarations.** With a facet's whole content no
+   longer public at once, each declaration had to be placed. Several types had to go under `public:` because a
+   public declaration's signature names them, whether or not another component names them itself: `drone_kind`
+   (`kind_of_drone`'s result), `rock_kind` (`kind_of`'s), and `launched` and `flight_end` (what `launch` returns and
+   how `fly` fails). A public declaration whose signature named a private one would be an error, and they count as used
+   because the signatures of used declarations name them.
 

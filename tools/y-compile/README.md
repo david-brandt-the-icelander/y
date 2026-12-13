@@ -1,8 +1,8 @@
 # y-compile
 
-The Y compiler. It reads an example's Y source (`y/src/*.y`, or a module in a folder under it, or the modules of one
-folder, `y/src/shatterbelt/game/*.y` ([below](#the-modules-of-a-folder)), whose purpose modules beside them are left to
-`y-purpose`: the code, its tests and `main`, and each domain's acceptance tests, `<domain>.test.y` beside the domain's
+The Y compiler. It reads an example's Y source (`y/src/*.y`, or a component in a folder under it, or the components of
+one folder, `y/src/shatterbelt/game/*.y` ([below](#the-components-of-a-folder)), whose purpose files beside them are
+left to `y-purpose`: the code, its tests and `main`, and each domain's acceptance tests, `<domain>.test.y` beside the domain's
 file, lowered to a test module of their own, `<domain>_tests`)
 and writes what the examples' `bare/` folders hold: the bare Rust bodies, the constraint files and `y-facts.json`.
 `bare-rust weave` makes Rust of them, which builds and passes the example's lowered tests. Besides the eight examples,
@@ -13,50 +13,75 @@ cargo run --release -- ../../examples/nim --out <dir>            # <dir>/src/*.b
 cargo run --release -- ../../examples/nim --rust <dir>           # the typed Rust it strips, for reading
 cargo test --release --test examples                             # each example and program compiled, woven, built, tested and traced
 cargo test --release --test errors                               # Y that must not compile, with the error it gives
-cargo test --release --test modules                              # the modules of a folder: their places and their imports
+cargo test --release --test modules                              # the components of a folder: their places and their imports
 cargo test --release --test library                              # the lowering's runtime operations, checked against the crates
 ```
 
 A program in `tests/programs/<name>` is laid out as an example is: `Cargo.toml`, and `y/src/<name>.y`, `<name>.test.y`
 and `main.y`. Its manifest names the runtime crates as `../y-runtime`, as an example's does, which resolves where its
-weave is made, beside the examples. Each program's tests claim every path of its module, as `trace.py` requires.
+weave is made, beside the examples. Each program's tests claim every path of its component, as `trace.py` requires.
 
-## The modules of a folder
+## The components of a folder
 
-An example's code is one module, or the modules of one folder below `y/src`. Shatterbelt's are
-`y/src/shatterbelt/game/space.y`, `state.y`, … `session.y`: the modules `shatterbelt.game.space` and so on, each with its
-own imports and tests (`space.test.y`). [`src/unit.rs`](src/unit.rs) reads them as one source, named after the folder
-(`y/src/shatterbelt/game.y`, which is no file): each module's declarations in turn, under one `module` line and the
-standard library's names they import, each module's own `module` line and imports left blank so that its lines keep
-their order. They lower, as one module's facets do, to one Rust module, `game`, each facet a Rust module inside it.
-Each module's tests lower to a test module of their own, `<module>_tests`, as a domain's acceptance tests do.
+An example's code is one component, or the components of one folder below `y/src`. Shatterbelt's are
+`y/src/shatterbelt/game/space.y`, `state.y`, … `session.y`: the components `shatterbelt.game.space` and so on, each with
+its own imports and tests (`space.test.y`). [`src/unit.rs`](src/unit.rs) reads them as one source, named after the
+folder (`y/src/shatterbelt/game.y`, which is no file): each component's declarations in turn, under one `component`
+line and an `import:` block of the standard library's names they import, each component's own documentation,
+`component` line and `import:` block left blank so that its lines keep their order. They lower, as one component's
+declarations do, to one Rust module, `game`. Each component's tests lower to a test module of their own,
+`<name>_tests` (`space_tests`), as a domain's acceptance tests do.
 
 What it writes names the place each line came from: a line of the one source, `y/src/shatterbelt/game.y:812`, is
-written as the module's file and line, `y/src/shatterbelt/game/rocks.y:14`, in the Rust, the bare files, the constraint
-files and `y-facts.json`, and in its errors. `y-facts.json` lists each module's file, and each test file with the Rust
-module it lowers to.
+written as the component's file and line, `y/src/shatterbelt/game/rocks.y:14`, in the Rust, the bare files, the
+constraint files and `y-facts.json`, and in its errors. `y-facts.json` lists each component's file, and each test file
+with the Rust module it lowers to.
 
-Lowering them together is the prototype's, not Y's: Y lowers each module to its own (Y § 3.1). So before it lowers
+Lowering them together is the prototype's, not Y's: Y lowers each component to its own (Y § 3.1). So before it lowers
 them, `unit.rs` checks what Y would and one Rust module does not:
 
-- each module's first line names it as its path does (`module shatterbelt.game.rocks` in `game/rocks.y`);
-- a module imports what it uses that another declares, from a public facet, and imports nothing it does not use; a
-  test file, the same, besides what its own module declares;
+- each file's `component` line names it as its path does (`component shatterbelt.game.rocks` in `game/rocks.y`);
+  otherwise the error, at the component line, is `` the component is `p.c`, but its file is that of `p.b` ``;
+- a component imports what it uses that another declares, and imports nothing it does not use; a test file, the same,
+  besides what its own component declares. A name used and not imported is `` `counting` is declared in `p.a`; import
+  it: `a: counting` under `p:` in the `import:` block ``;
+- what it imports is under a `public:` section of the component it comes from: `` `inside` is private to `p.a`: it is
+  under no `public:` section there ``. A leaf names a component of the folder, or a component inside one of them, and
+  each name it imports is declared in that very component, not in another of the same file;
 - no import cycle, which it lists: `p.a imports p.b imports p.a`; a test file's imports are not part of the graph, as a
-  test may use what imports its module;
-- each name, and each facet, is declared once among the modules, as one Rust module holds them all.
+  test may use what imports its component;
+- each name, and each component inside a file, is declared once among the components, as one Rust module holds them
+  all.
 
 What a declaration uses is read from its tree: the names its code reads that are not its parameters, the values it
 binds or its `conditional`s' labels, the types it writes (its documentation's included), and the failures it declares.
-[`tests/modules.rs`](tests/modules.rs) checks each rule, and that the places are each module's.
+[`tests/modules.rs`](tests/modules.rs) checks each rule, and that the places are each component's.
+
+*Public means used* (Y § 3.2) is checked on every package, one component or a folder's: a public declaration that no
+other component uses (its code, its tests, `main` or the acceptance tests) is an error, `` `n` is public, and no other
+component uses it: put it under `private:`, or export it ``. What the signature of a used declaration names (the types
+in its documentation, its fields and cases, its failures) is used too, and so is each member a component imported as a
+namespace is used through (`counting.plus_one`). A public declaration's signature names only public declarations: one
+that names a private one is an error, `` `f` is public, and its signature names `t`, which is private: put `t` under
+`public:` ``. A declaration marked `export`, or in a component marked `export`, is exempt from *public means used*. An
+`initializer` is reported as not lowered yet. [`tests/modules.rs`](tests/modules.rs) checks the first two rules
+(`a_public_declaration_no_other_component_uses_is_an_error_unless_exported`,
+`a_public_signature_names_only_public_declarations`), and [`tests/errors.rs`](tests/errors.rs) the lints and the
+initializer (`a_component_without_documentation`, `a_private_declaration_before_a_public_one_is_a_warning`,
+`an_initializer_is_not_lowered_yet`).
+
+A component inside a file, `component name:`, lowers to a Rust `mod` of its name, `pub` when it is public and private
+otherwise, so a member's path keeps it. A public declaration lowers `pub`, and so does an exported one; a private one
+is private to its Rust module at the file's own level, and `pub(crate)` inside a nested component, whose Rust module the
+rest of the file reads through a `use`.
 
 ## How it works
 
 1. **Parse.** Each Y file is parsed by [`../y-parse`](../y-parse/).
-2. **Resolve** ([`src/model.rs`](src/model.rs)). The module's facets, structures, types, constant groups, functions and
-   rules are collected with the types their documentation gives (`game: The game, as game.`). A constant group whose
-   name is used as a type (`player`, `move_error`) is a closed type; any other is a module of constants. Each
-   parameter is passed as the lowering rules say: `mutable` by `&mut`, a capability by `&mut` (or `&` for `forever`
+2. **Resolve** ([`src/model.rs`](src/model.rs)). The component's nested components, structures, types, constant groups,
+   functions and rules are collected with the types their documentation gives (`game: The game, as game.`). A constant
+   group whose name is used as a type (`player`, `move_error`) is a closed type; any other is a module of constants.
+   Each parameter is passed as the lowering rules say: `mutable` by `&mut`, a capability by `&mut` (or `&` for `forever`
    and `system`), a number, a truth value or a closed type by value, a parameter the function keeps whole (bound to a
    `mutable` name) by value, and any other by `&`.
 3. **Lower** ([`src/lower.rs`](src/lower.rs), [`src/emit.rs`](src/emit.rs)). Statements and expressions become typed
@@ -74,8 +99,9 @@ binds or its `conditional`s' labels, the types it writes (its documentation's in
 5. **Evaluate** ([`src/evaluate.rs`](src/evaluate.rs)). Each `compile f(…)` is evaluated by a build step, and the
    package lowered again with the values (below).
 6. **Facts** ([`src/facts.rs`](src/facts.rs)). `y-facts.json` is written from the Y source and the bare bodies: the
-   facets, the capabilities, the claims, the decisions with the bare line of each branch (found as
-   `tools/paths/pathfacts.py` finds them), the paths of the module from the enumerator
+   components inside the file (`components`, each with its `component`), the capabilities, the claims, the decisions
+   with the bare line of each branch (found as `tools/paths/pathfacts.py` finds them), the paths of the component from
+   the enumerator
    `tools/bare-rust/tests/y_paths`, and what each test covers.
 
 The Rust a weave gives is the typed Rust the lowering wrote, apart from the `mut` that weave derives.
@@ -89,7 +115,7 @@ The Rust a weave gives is the typed Rust the lowering wrote, apart from the `mut
 | No `injected` and no `mutable` parameter | `effects pure` |
 | A `mutable` parameter and no `injected` one | `no io`, `no clock`, `no randomness`, and `mutates only` the members of the parameter the function changes, itself or through the functions it passes them to |
 | `injected` parameters | `effects only` the capabilities other than `forever` and `system`; `no io` unless one of them is a device (the console, a window, a site); `no clock` and `no randomness` unless a clock or a random source is among them |
-| In a module whose capabilities may suspend, a function that does not | `no suspension` |
+| In a component whose capabilities may suspend, a function that does not | `no suspension` |
 | A `mutable` parameter, with or without `injected` ones | also `mutates only` |
 
 `p'` is the Y condition in the constraint language: `f(x) == result.ok` is `f(x) is Ok(_)`, `x == t.case` is `x is
@@ -143,7 +169,7 @@ as `&'static str`, as the hand lowering did: a constant cannot make a `YString`.
 - **Constants a Rust constant cannot hold** (Warehouse's `day.orders`, a list of structures that hold lists) are
   functions, `day::orders()`, as the hand lowering wrote them.
 - **The fields of a structure `main` imports are public**, as `main` makes and reads them; any other structure's are
-  `pub(super)`.
+  `pub(crate)`, or private with the structure when it is private at the file's own level.
 
 ## What it added to the runtime and the examples
 
@@ -308,7 +334,7 @@ are each type's methods and each module's functions, with their parameters and r
 no rule for is lowered as the method of the same name on the receiver's Rust type, its arguments borrowed or given as
 the method's parameters take them, and its result's type read from the method's (an element borrowed and perhaps
 absent is copied out, `items.front().cloned()`). One the type does not offer is a compile error that names the method
-and lists what the type offers, and so is a method a structure or closed type of the module does not have. The runtime
+and lists what the type offers, and so is a method a structure or closed type of the component does not have. The runtime
 operations the lowering's own rules call are listed in `LOWERED`, and `tests/library.rs` checks each against the
 crates.
 
@@ -326,7 +352,7 @@ it said nothing (the pull request lists each edit).
 |---|---|
 | `enumeration e [is t]:` | A Rust `enum`, its members in the order written (so `<` follows the order), `E::ALL`, the members in order, for `for x in e`, and `value()`, each member's value when the enumeration names a type, its position from 0 otherwise. `Display` writes the value |
 | `state s:` and its `case`s | `struct S<St = SState>`, the shared fields and `state: St`; a module `s` with a structure per case, its own fields; `SState`, the enum of the cases, into which each converts. `s.c(…)` makes a value in a state, of type `S<s::C>`; a case's field is read through `.state` |
-| `transition t(from, …) returns to` | A function that takes the value it starts from by value, so the name passed to it cannot be used afterwards: a later read is a compile error. `from.becomes(s.c(…))` keeps the shared fields and replaces the state, and is a compile error where no transition of the module returns `s.c` |
+| `transition t(from, …) returns to` | A function that takes the value it starts from by value, so the name passed to it cannot be used afterwards: a later read is a compile error. `from.becomes(s.c(…))` keeps the shared fields and replaces the state, and is a compile error where no transition of the component returns `s.c` |
 | A value in a state where the state is not known (`stored: …, as s`) | `S<SState>`; a value in a known state is lent there as a copy with its state forgotten (`forget()`). `conditional x = v:` with `condition x.c = (x == s.c)` matches `known()`, each arm the value in its state |
 | `trait t:` | A Rust trait of its methods' signatures; `me` is `&self`, or `&mut self` in a `mutable function`. A method in a trait has no body |
 | `implementation t for x:` | `impl T for X`. A method the trait does not declare, and one the trait declares that is not given, are compile errors. A method's paths are named by the method's name, like a function's |
@@ -515,19 +541,22 @@ more things:
 
 ## Lints
 
-[`src/lint.rs`](src/lint.rs) runs these on the module, its tests and `main` before lowering. A lint is an error, which
-stops the build as a compile error does, unless it says it is a warning; warnings are printed with the report.
+[`src/lint.rs`](src/lint.rs) runs these on each component, its tests, `main` and the acceptance tests before lowering. A
+lint is an error, which stops the build as a compile error does, unless it says it is a warning; warnings are printed
+with the report.
 
 | Code | Name | What it finds |
 | --- | --- | --- |
 | Y2001 | `type_argument_name` | A type argument not named `…_type`, or a value argument that is (Y § 3.1); the same lint as `tools/bare-rust/tests/y_lint` and `tools/paths/ylint.py`, whose code it includes |
 | Y2002 | `redundant_parentheses` | Parentheses around a single element (Y § 3.1) |
 | Y2003 | `function_length` | A body of more than 60 lines, a warning; of more than 120, an error (Y § 3.2) |
-| Y2004 | `too_many_paths` | A function of the module with 100 paths or more (Y § 3.14), counted by `y_paths` |
+| Y2004 | `too_many_paths` | A function of the component with 100 paths or more (Y § 3.14), counted by `y_paths` |
 | Y2005 | `todo_comment` | A `TODO` or `FIXME` comment (Y § 3.16) |
 | Y2006 | `repeated_call` | The same call in more than one condition of a `conditional` without a subject (Y § 3.5) |
 | Y2007 | `shadowing` | A name bound again where a parameter, or this block or one around it, already binds it. It cannot be suppressed (Y § 3.15) |
 | Y2008 | `abbreviation` | A part of a name the file declares (split at `_` and `.`) that is a known abbreviation (`ABBREVIATIONS`, each with its word: `msg`, `num`, `str`, …), or, of 2 to 6 letters, no English word (`src/words.txt`: `cnt`, `idx`, `nbr`, …), or a rare word that begins a common one at least two letters longer (`src/common.txt`: `sec` for second, `approx`), or, longer than 6 letters, neither a common word nor made of them (`numitems`), unless the project's glossary, a unit symbol or name, or a currency code allows it. It cannot be suppressed (Y § 3.1, § 3.15) |
+| Y2009 | `public_first` | A warning: a private declaration before a public one in the same component, the file's or one inside it (Y § 3.2) |
+| Y2010 | `undocumented_component` | A component, a file's or one inside it, with no documentation above it: no `--` comment and no documentation block. An error no `allow` suppresses (Y § 3.2) |
 
 - `allow(Y2006) because "…"` or `allow(repeated_call) because "…"` applies to the block it stands in and to what opens
   that block: in a function's body, to the whole function, so it also covers its length and its paths.
@@ -571,10 +600,10 @@ Y § 3.1 says a declaration lists no type parameters: it leaves a constraint ope
 leaves generics open to its owners (§ 8, question 2, which leans to "invariant generics with trait bounds"). y-compile
 takes that lean and the § 3.1 spelling, and does not settle the question in the proposal:
 
-- **An open type is a name of the `…_type` convention that the module does not declare**, used as a type: `left: One
+- **An open type is a name of the `…_type` convention that the component does not declare**, used as a type: `left: One
   value, as item_type.` It lowers to a Rust type parameter, `ItemType`.
 - **A function's or a method's open types are bounded by its documentation**, an entry like a parameter's: `item_type:
-  What the values are, as ordered.` A bound is a trait of the module or one of `any`, `equatable` (`PartialEq`),
+  What the values are, as ordered.` A bound is a trait of the component or one of `any`, `equatable` (`PartialEq`),
   `ordered` (`Ord`), `hashable` (`Hash + Eq`) and `shown` (`Display`); any other is a compile error. Every open type
   is also `Clone + PartialEq + Debug`, which a Y value is, so a test can copy, compare and show it.
 - **A structure leaves a type open with a member `item_type is bound`**, then uses it as a field's type. `pair<item_type=
@@ -616,7 +645,7 @@ method that takes a weighed thing of any kind, and `holds` over a list of any eq
   exactly-once intent. A handler runs outside the workflow, so its own regions are no steps of it.
 - **What it can write** is `y_runtime::journal::Durable`: numbers, truth values, `String`, `YString` (in y-string),
   `List` (in y-collections), `Option`, `Result`, `Undelivered`, and, generated by y-compile, each command, structure
-  and closed type of a module with workflows or handlers whose fields are of these.
+  and closed type of a component with workflows or handlers whose fields are of these.
 - **`crash after commit f#txn`** panics with `y_runtime::faults::Crashed` once the region has committed, inside a
   workflow once its step is recorded, as a runtime that records the step in the region's own commit would. A test that
   forces it runs its `when` inside `y_runtime::faults::restarting`, which runs it again after each crash, as a restarted
@@ -669,6 +698,9 @@ method that takes a weighed thing of any kind, and `holds` over a list of any eq
 
 ## What it does not handle yet
 
-It handles the forms the seven examples and the test programs use, and every item this list has held. Its rules are
+It handles the forms the seven examples and the test programs use, and every item this list has held. Three forms of
+§ 3.2 it reports as compile errors that say so: an `initializer` (the prototype does not lower one yet), a constant
+alone, `name is constant type = value` (it lowers constants in groups, `constants name:`), and a component inside a
+component inside a file (it lowers one level). Its rules are
 rules: a name whose meaning neither its documentation, what it is bound to, nor the documentation around it says (a
 common word as an abbreviation of a word that appears nowhere near it) passes, and a reviewer judges it.
