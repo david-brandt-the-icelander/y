@@ -26,7 +26,7 @@ letter. Six misses hang the man.
 
 | Stage | Files | Lines | Written by |
 |---|---|---|---|
-| Y source | `y/src/hangman.y`, `y/src/hangman.test.y`, `y/src/main.y` | 351, 694, 18 | hand |
+| Y source | `y/src/hangman.y`, `y/src/hangman.test.y`, `y/src/main.y` | 357, 694, 23 | hand |
 | Bare bodies | `bare/src/hangman.brs`, `bare/src/hangman/tests.brs`, `bare/src/main.brs`, `bare/src/lib.brs` | 368, 571, 48, 3 | hand, as the Y compiler would lower the source |
 | Constraint files | `bare/src/*.constraints.json` (95 subjects, 30 clauses) | 742 | the same, then `bare-rust libfmt` for the canonical form |
 | Y facts | `bare/y-facts.json` | 1017 | the same |
@@ -111,8 +111,8 @@ following:
   `../y-runtime` resolves): 4 files woven, 0 weave errors, 56 `mut` derived, 0 holes undetermined, 0 warnings.
 - **`cargo test`:** the 55 lowered Y tests and the generated check of the `compile` pass.
 - **`cargo clippy --all-targets`:** no warnings, here and in `../y-runtime`.
-- **Coverage:** the tests cover all 52 execution paths of the module that need a test, which is what a Y release build
-  requires (Y § 3.14). The module's 12 functions have 53 paths through their 13 decisions and their `or fail` calls;
+- **Coverage:** the tests cover all 52 execution paths of the component that need a test, which is what a Y release
+  build requires (Y § 3.14). The component's 12 functions have 53 paths through their 13 decisions and their `or fail` calls;
   one ends in `fail not_reachable` and needs none. Each test was also run alone with every decision instrumented, to
   check that it takes each path it declares.
 - **One path per test:** each of the 55 tests covers one path, and its `when` is one call of that path's function
@@ -124,7 +124,7 @@ following:
   - The constraint files are valid, and their clauses are well formed. Clause texts are checked by the same linter as
     library files.
   - `y-facts.json` agrees with the Y source and the bare bodies.
-  - The paths of the module, enumerated from the Y source, are the ones `y-facts.json` lists, and the tests cover every
+  - The paths of the component, enumerated from the Y source, are the ones `y-facts.json` lists, and the tests cover every
     one that needs a test. Every loop that may never run has its `else`.
   - The Y source keeps the layout rules: two blank lines between declarations, at a file's own level and in a
     component, and a blank line before each flow-control statement.
