@@ -24,7 +24,7 @@ can win, but only by never making a mistake.
 
 | Stage | Files | Lines | Written by |
 |---|---|---|---|
-| Y source | `y/src/nim.y`, `y/src/nim.test.y`, `y/src/main.y` | 314, 678, 16 | hand |
+| Y source | `y/src/nim.y`, `y/src/nim.test.y`, `y/src/main.y` | 325, 679, 21 | hand |
 | Bare bodies | `bare/src/nim.brs`, `bare/src/nim/tests.brs`, `bare/src/main.brs`, `bare/src/lib.brs` | 296, 518, 21, 3 | `bare-rust strip` of the Rust below, which was written as the Y compiler would lower the source |
 | Constraint files | `bare/src/*.constraints.json` (87 subjects, 24 clauses) | 547 | `strip`, plus the clauses and status the Y lowering adds, then `bare-rust libfmt` |
 | Y facts | `bare/y-facts.json` | 1067 | the same, from the Y source and the bare bodies |
@@ -46,6 +46,7 @@ same Rust again. The checks below hold either way.
 | `heap.xor(sum)` | `heap ^ sum` | — | the same |
 | `if lost = (sum == 0):` with the fallback move, and `else winnable:` with a `for` over the heaps that returns the winning move; a `for` with `else no_heaps: fail not_reachable`, and `fail not_reachable` after it, since a nim-sum other than zero always has a heap to take from | the `if`, the loop, `if !ran { // y: #no_heaps`, and `not_reachable("nim::computer_move#winnable")` | `decisions`, kinds `if` and `for` | the same |
 | `if not_numbers = ((heap == optional.none) or (take == optional.none)):` | a `match` arm for each operand of the `or`, marked `// y: #not_numbers'1` and `// y: #not_numbers'2`, the names of the two paths | `decisions` | the same |
+| Components and their sections: under the file's `public:`, `component setup:`, whose `new_game` and `game` are public and whose own `private:` holds `game_rules` and `player`, and `component console_play:`; under the file's `private:`, `component moves:`. `main` imports with an `import:` tree, `nim:` and under it `console_play: play, play_error` and `setup: new_game` | `mod setup { … mod game_rules { … } }`, `mod moves`, `mod console_play`, and `use self::{console_play::*, moves::*, setup::*};` | `y-facts.json` `components`: each with its path, its members and its visibility, as the hand lowering has it (every one `public`) | the hand lowering's `pub mod` for each; y-compile writes `pub mod` for a public component and `mod` for a private one, and a private member inside one `pub(crate)` |
 | `play(started, …)`, which plays a game from heaps it is given; `main` passes `new_game()` | the same | — | the same |
 | `conditional attempted = read_move(game, typed):` over a failing call, with a condition per failure case | `match read_move(…)`, an arm per case, each marked `// y: #attempted.…` | `decisions`, kind `conditional` | the same |
 | `remove(…) where allowed = (check(game, chosen) == result.ok)` | `require(check(game, chosen).is_ok(), "nim::remove#allowed")` | `require allowed : check(game, chosen) is Ok(_)` | a run-time check whose failure is a fault |
@@ -70,9 +71,9 @@ Beyond what Hangman assumed:
 - **`cargo test`:** the 60 lowered Y tests pass, among them a whole game won by perfect play, one lost by careless play,
   and every wrong move the player can type.
 - **`cargo clippy --all-targets`:** no warnings, here and in `../y-runtime`.
-- **Coverage:** the tests cover all 57 execution paths of the module that need a test (Y § 3.14). Its 13 functions have
-  62 paths through 16 decisions and their `or fail` calls; 5 end in `fail not_reachable`. Each test was also run alone
-  with every decision and loop instrumented, to check that it takes each path it declares.
+- **Coverage:** the tests cover all 57 execution paths of the component that need a test (Y § 3.14). Its 13 functions
+  have 62 paths through 16 decisions and their `or fail` calls; 5 end in `fail not_reachable`. Each test was also run
+  alone with every decision and loop instrumented, to check that it takes each path it declares.
 - **One path per test:** 57 of the 60 tests each cover one path, and their `when` is one call of that path's
   function (Y § 3.14). The other 3 cover none: they check what the paths do not tell apart, such as which failure
   comes back.
@@ -89,7 +90,7 @@ Beyond what Hangman assumed:
   names `Ok`. A module's file is Rust source, where `Some`, `None`, `Ok` and `Err` are always in scope, so the linter now
   accepts them there.
 - **Nothing in Nim needed a new kind of fact.** Hangman's kinds in `y-facts.json` covered it, and Nim uses only
-  facets, capabilities, a claim, decisions, paths and tests.
+  facets (now `components`), capabilities, a claim, decisions, paths and tests.
 - **Some paths are ruled out by mathematics, not by the code.** When the nim-sum is not zero, some heap is always larger
   than its exclusive or with the sum, so the search for a winning move always returns. No fact the enumeration keeps
   shows that, so the code says it: `fail not_reachable` after the loop. The `while` that searched before had no such

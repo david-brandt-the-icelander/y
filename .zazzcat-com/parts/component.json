@@ -50,7 +50,7 @@
     {
       "id": "y-purpose",
       "name": "y-purpose",
-      "responsibility": "The purpose half of the toolchain: pins identities, checks the purpose rules and writes an example's purpose into the zspace.",
+      "responsibility": "The purpose half of the toolchain: checks the purpose rules and writes an example's purpose into the zspace.",
       "area": "tools/y-purpose"
     },
     {
@@ -150,13 +150,13 @@
       "from": "y-purpose",
       "to": "y-parse",
       "kind": "depends-on",
-      "description": "Parses each Y file of an example, purpose modules and code, with y_parse::parse_file (a path dependency)."
+      "description": "Parses each Y file of an example, purpose files and code, with y_parse::parse_file (a path dependency)."
     },
     {
       "from": "y-purpose",
       "to": "examples",
       "kind": "depends-on",
-      "description": "Reads examples/shatterbelt, writes its identities files, and writes its zspace documents and actors."
+      "description": "Reads examples/shatterbelt, and writes its zspace documents and actors."
     },
     {
       "from": "bare-rust",

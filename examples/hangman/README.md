@@ -26,7 +26,7 @@ letter. Six misses hang the man.
 
 | Stage | Files | Lines | Written by |
 |---|---|---|---|
-| Y source | `y/src/hangman.y`, `y/src/hangman.test.y`, `y/src/main.y` | 351, 694, 18 | hand |
+| Y source | `y/src/hangman.y`, `y/src/hangman.test.y`, `y/src/main.y` | 357, 694, 23 | hand |
 | Bare bodies | `bare/src/hangman.brs`, `bare/src/hangman/tests.brs`, `bare/src/main.brs`, `bare/src/lib.brs` | 368, 571, 48, 3 | hand, as the Y compiler would lower the source |
 | Constraint files | `bare/src/*.constraints.json` (95 subjects, 30 clauses) | 742 | the same, then `bare-rust libfmt` for the canonical form |
 | Y facts | `bare/y-facts.json` | 1017 | the same |
@@ -34,7 +34,7 @@ letter. Six misses hang the man.
 | Y runtime | `../y-runtime/src/lib.rs` | 506 | hand: a small stand-in for the runtime that lowered code calls |
 | Y standard types | `../y-string/src/lib.rs`, `../y-collections/src/lib.rs` | — | hand: the native `string`, `rune`, `list` and `set` |
 
-The Y package has two modules. `hangman` holds the game, and `main` is the entry point. They lower to one Rust package:
+The Y package has two components. `hangman` holds the game, and `main` is the entry point. They lower to one Rust package:
 a library crate with the module `hangman`, and a binary crate whose `main` calls it.
 
 ## How each Y construct is lowered
@@ -48,12 +48,12 @@ a library crate with the module `hangman`, and a binary crate whose `main` calls
 | A copy the compiler had to make (`new_game(words[chosen])`, where `words` is still read) | `.clone()`, marked `// y: a copy` | `y-facts.json` `copies` | the same |
 | `return answer = value`, `fail guess_error.empty`, `or fail` | `return Ok(value)` or the last expression, `return Err(E::Case { .. })`, `?` | `result.fails` | the same |
 | `or fail` converting through the one case that carries the failure | `?` | an `impl From` subject | `impl From<ConsoleError> for PlayError` |
-| A facet: `public facet setup:` makes its members visible to other modules, and its name is part of their paths (`hangman.setup.parse_word_list`); `shown_rune` and `part`, outside every facet, stay private | a module `mod setup { use super::*; … }`, so the Rust path keeps the facet too; the parent imports the facets it uses, `use self::{display::*, rounds::*, setup::*};`, so the members reach one another by their own names, as in Y | a `module` subject per facet, and `visible` on each member; `y-facts.json` `facets`: each facet, its path, its visibility and its members | `pub mod setup`; members `pub`, helpers private to `hangman`, which its facet modules can call |
-| An import by path, `from hangman import setup.parse_word_list, console_play.play` | `use hangman_example::hangman::setup::Word;` and so on | — | the same |
+| A component inside the file, in a section: under `public:`, `component setup:` makes its members visible to other components, and its name is part of their paths (`hangman.setup.parse_word_list`); under `private:`, the components `rounds` and `display`, and `shown_rune` and `part` at the file's own level, stay private to `hangman` | a module `mod setup { use super::*; … }`, so the Rust path keeps the component too; the parent imports the components it uses, `use self::{display::*, rounds::*, setup::*};`, so the members reach one another by their own names, as in Y | a `module` subject per component, and `visible` on each member; `y-facts.json` `components`: each component, its path, its visibility and its members | `pub mod setup`; members `pub`, helpers private to `hangman`, which its component modules can call. The hand lowering has `pub mod rounds` and `pub mod display`; y-compile lowers a private component as a private `mod`, its members `pub(crate)` |
+| An `import:` tree: `hangman:`, and under it the leaves `console_play: play, play_error` and `setup: game_rules, parse_word_list` | `use hangman_example::hangman::setup::Word;` and so on | — | the same |
 | `lower_snake_case` type and case names (`guess_error`, `guess_error.not_one_letter`) | `GuessError`, `NotOneLetter`: the lowering's one renaming, to Rust's casing | Rust names | the same |
 | A constant group, `constants game_rules:` with `allowed_misses is count<unit_type=rune> = 6` | a module `game_rules` holding `const ALLOWED_MISSES = 6;`; uses are `game_rules::ALLOWED_MISSES` | a `module` subject and its `const` subjects | the same |
 | `type word is string:` with the block `where letters_only = value.matches(pattern"^[a-z]*$") and long_enough = ...` | `struct Word(_)` and a constructor that checks each constraint in order | two `invariant` clauses, with status `lifted` by the constructor | a newtype with `Word::new(..) -> Result<Word, ConstraintViolation>` |
-| `structure` with fields `word is word`, private to the module: `pub(super)` from the facet's Rust module; a constant group used as a closed type (`outcome`, `verdict` and the failures `word_list_error`, `guess_error`: named values with no order, so not enumerations); a `type` with `case`s that carry data (`play_error`, `case console(error is console_error)`) | `struct`; `enum` with unit variants; `enum` with named fields | `fields`, `variants` | the same, deriving the structural equality Y always derives |
+| `structure` with fields `word is word`, private to the component: `pub(super)` from the component's Rust module; a constant group used as a closed type (`outcome`, `verdict` and the failures `word_list_error`, `guess_error`: named values with no order, so not enumerations); a `type` with `case`s that carry data (`play_error`, `case console(error is console_error)`) | `struct`; `enum` with unit variants; `enum` with named fields | `fields`, `variants` | the same, deriving the structural equality Y always derives |
 | Blocks: a colon and indentation | braces, as Rust has | — | the same |
 | `conditional checked = word.new(…):` with named conditions, `condition checked.valid = (checked == result.ok):`, the statements beneath | `match`, each arm marked `// y: #checked.valid` | `y-facts.json` `decisions`, with `kind` `conditional`: the label, and each condition's name, Y line and bare line | the same, with the comment |
 | No inline lambdas: `masked` builds its list with a `for` loop, and `outcome_of` asks `is_subset_of` | the loop; `.all(|letter| …)`, Rust's form of the subset test | — | the same |
@@ -87,8 +87,8 @@ following:
 - **Standard capabilities and their methods:** a `console` capability with `write_line`, `write` and `read_line`;
   `random.index_below`; and `system.console()`, `system.random()` and `system.forever()`. The proposal lists `clock`,
   `random`, `file_system` and others, but not a terminal.
-- **The entry point** is `function main(injected system) fails e:` in the module `main`. It is in no facet, so it is
-  private: the runtime calls it, and no module imports it.
+- **The entry point** is `function main(injected system) fails e:` in the component `main`. It is under no `public:`
+  section, so it is private: the runtime calls it, and no component imports it.
 - **One `inject(...)` can supply several capabilities:** `inject(console = ..., random = ..., forever = ...):`.
 - **Rune literals** are written `'z'`, as in `value.count_of('@')` in the proposal.
 - **Library names:** `set.of([...])`, `list.join(separator:)`, `string.single_rune()`, `string.split(...)`, `string.trim()`.
@@ -111,8 +111,8 @@ following:
   `../y-runtime` resolves): 4 files woven, 0 weave errors, 56 `mut` derived, 0 holes undetermined, 0 warnings.
 - **`cargo test`:** the 55 lowered Y tests and the generated check of the `compile` pass.
 - **`cargo clippy --all-targets`:** no warnings, here and in `../y-runtime`.
-- **Coverage:** the tests cover all 52 execution paths of the module that need a test, which is what a Y release build
-  requires (Y § 3.14). The module's 12 functions have 53 paths through their 13 decisions and their `or fail` calls;
+- **Coverage:** the tests cover all 52 execution paths of the component that need a test, which is what a Y release
+  build requires (Y § 3.14). The component's 12 functions have 53 paths through their 13 decisions and their `or fail` calls;
   one ends in `fail not_reachable` and needs none. Each test was also run alone with every decision instrumented, to
   check that it takes each path it declares.
 - **One path per test:** each of the 55 tests covers one path, and its `when` is one call of that path's function
@@ -124,10 +124,10 @@ following:
   - The constraint files are valid, and their clauses are well formed. Clause texts are checked by the same linter as
     library files.
   - `y-facts.json` agrees with the Y source and the bare bodies.
-  - The paths of the module, enumerated from the Y source, are the ones `y-facts.json` lists, and the tests cover every
+  - The paths of the component, enumerated from the Y source, are the ones `y-facts.json` lists, and the tests cover every
     one that needs a test. Every loop that may never run has its `else`.
-  - The Y source keeps the layout rules: two blank lines between declarations, at module level and in a facet, and a
-    blank line before each flow-control statement.
+  - The Y source keeps the layout rules: two blank lines between declarations, at a file's own level and in a
+    component, and a blank line before each flow-control statement.
 - **`bare-rust check` does not run on this crate.** It copies the crate into a work folder, where the relative path
   to `../y-runtime` no longer resolves, so its woven copies cannot build.
 
@@ -144,7 +144,7 @@ following:
   4. claims;
   5. `compile` sites;
   6. what each test covers, and the module's paths;
-  7. facets, of which Rust keeps only each member's `pub`.
+  7. components inside a file (then facets), of which Rust keeps only each member's `pub`.
 
   The constraint language already has units (`quantity`, `unit`) and could hold the others as clauses. The JSON format
   has no place for them yet.
