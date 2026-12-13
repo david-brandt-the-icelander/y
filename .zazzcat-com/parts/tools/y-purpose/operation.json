@@ -1,7 +1,7 @@
 {
   "kind": "operation",
   "title": "y-purpose commands",
-  "description": "The y-purpose command line: pin identities, check the purpose rules, show the planned versions' gaps, write the zspace.",
+  "description": "The y-purpose command line: check the purpose rules, show the planned versions' gaps, give the acceptance tests' routes, write the zspace.",
   "evidenceStatus": "source-verified",
   "sources": [
     {
@@ -10,34 +10,6 @@
     }
   ],
   "entities": [
-    {
-      "id": "fix",
-      "name": "Pin identities",
-      "description": "Writes <module>.identities beside each module of the example: keeps every pinned identity, gives each new name one, carries one over a declared rename and retires removed names'.",
-      "sources": [
-        {
-          "path": "tools/y-purpose/src/main.rs",
-          "symbol": "main"
-        },
-        {
-          "path": "tools/y-purpose/src/identity.rs",
-          "symbol": "fix"
-        }
-      ],
-      "entrypoint": {
-        "path": "tools/y-purpose/src/main.rs",
-        "symbol": "main"
-      },
-      "action": "command",
-      "transport": "Command line: y-purpose fix <example> [--renamed old=new]… [--retire name]…",
-      "authorization": "None: a local command; nothing is checked.",
-      "result": "The identities files, and the count of identities and of new ones on standard output.",
-      "failures": [
-        "Too few arguments, or an unknown command: prints the usage and exits with status 2.",
-        "A Y file does not parse: prints the file, the line and the message, and exits with status 1.",
-        "A name removed and another of its kind added, with neither --renamed nor --retire: prints error[identity_unclear] for each, writes nothing and exits with status 1."
-      ]
-    },
     {
       "id": "check",
       "name": "Check the purpose rules",
@@ -96,7 +68,7 @@
     {
       "id": "routes",
       "name": "Give the acceptance tests' routes",
-      "description": "Prints, as JSON, each acceptance test of the example with the scenario its claim resolves to and that scenario's route: the operations its use cases bind, in order, each with how it must end; and each bound operation by its facet and name. tools/paths/route.py reads it.",
+      "description": "Prints, as JSON, each acceptance test of the example with the scenario its claim resolves to and that scenario's route: the operations its use cases bind, in order, each with how it must end; and each bound operation by its component and name. tools/paths/route.py reads it.",
       "sources": [
         {
           "path": "tools/y-purpose/src/main.rs",
@@ -123,7 +95,7 @@
     {
       "id": "zspace",
       "name": "Write the zspace",
-      "description": "Checks the rules, then writes the example's zspace documents and its actors, and removes the documents of its projected areas that it did not write.",
+      "description": "Checks the rules, then writes the example's zspace documents and its actors, each record's id the path of the declaration it describes, and removes the documents of its projected areas that it did not write.",
       "sources": [
         {
           "path": "tools/y-purpose/src/main.rs",

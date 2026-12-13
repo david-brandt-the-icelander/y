@@ -11,11 +11,11 @@
         "tools/y-compile (src/model.rs and the lowering), through the Rust library",
         "tools/bare-rust's example checks: tests/y_examples.rs, y_levels, y_paths, y_lint",
         "tools/paths: ytree.py and every script that reads Y through it (regen.py, pathfacts.py, places.py, yp.py, ylint.py, trace.py)",
-        "tools/y-purpose (src/model.rs), through the Rust library: the purpose, section and item nodes, and the code's facets, capabilities, functions and types"
+        "tools/y-purpose (src/model.rs), through the Rust library: the purpose, section and item nodes, and the code's header, imports, components, capabilities, functions and types"
       ],
       "guarantees": [
         "Every node has kind and line; a node over several lines has end.",
-        "Declarations carry visibility, doc and comment; declarations and statements carry blank and gap, for the layout rules of § 3.1.",
+        "Declarations carry visibility (from their public: or private: section), export when marked, doc and comment; declarations and statements carry blank and gap, for the layout rules of § 3.1.",
         "The command prints one JSON object mapping each file, as given, to its tree."
       ],
       "compatibility": "Not stated. The Rust tree and the JSON are the same nodes; a change to a node's fields reaches every consumer listed here, in Rust and in Python.",
