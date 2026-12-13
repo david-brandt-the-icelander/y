@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "gcx3dj2n",
+      "id": "shatterbelt.flying.steady_steps",
       "title": "Steady steps",
       "summary": "Each step of a game is computed well within the frame it is drawn in.",
       "quality": "latency",

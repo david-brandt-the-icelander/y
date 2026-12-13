@@ -1,12 +1,8 @@
-module claims
-
-
 -- What the compiler cannot check, each claimed with its reason.
-public facet claimed:
-    -- A counter whose representation the host gives.
-    type tally_cell native because "a Rust Cell<u32>: a copy of it is independent, and it holds nothing to release"
+component claims
 
 
+public:
     ------------------------------------------------------------------------------------------------------------------------
     The CRC-32 of a text's UTF-8.
 
@@ -16,6 +12,11 @@ public facet claimed:
     ------------------------------------------------------------------------------------------------------------------------
     function checksum(text) returns crc
             native because "the host computes CRC-32 by the standard polynomial, and touches nothing else"
+
+
+private:
+    -- A counter whose representation the host gives.
+    type tally_cell native because "a Rust Cell<u32>: a copy of it is independent, and it holds nothing to release"
 
 
     ------------------------------------------------------------------------------------------------------------------------

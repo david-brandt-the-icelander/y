@@ -21,13 +21,13 @@
       "rust": "src/main.rs"
     }
   ],
-  "facets": [
+  "components": [
     {
       "module": "checkers",
-      "facet": "setup",
+      "component": "setup",
       "path": "checkers.setup",
       "visible": "public",
-      "y": "y/src/checkers.y:9",
+      "y": "y/src/checkers.y:311",
       "rust": "checkers_example::checkers::setup",
       "members": [
         "board",
@@ -49,10 +49,10 @@
     },
     {
       "module": "checkers",
-      "facet": "rules",
+      "component": "rules",
       "path": "checkers.rules",
       "visible": "public",
-      "y": "y/src/checkers.y:192",
+      "y": "y/src/checkers.y:475",
       "rust": "checkers_example::checkers::rules",
       "members": [
         "legal_moves",
@@ -65,10 +65,10 @@
     },
     {
       "module": "checkers",
-      "facet": "computer",
+      "component": "computer",
       "path": "checkers.computer",
       "visible": "public",
-      "y": "y/src/checkers.y:538",
+      "y": "y/src/checkers.y:581",
       "rust": "checkers_example::checkers::computer",
       "members": [
         "search",
@@ -78,10 +78,10 @@
     },
     {
       "module": "checkers",
-      "facet": "drawing",
+      "component": "drawing",
       "path": "checkers.drawing",
       "visible": "public",
-      "y": "y/src/checkers.y:784",
+      "y": "y/src/checkers.y:14",
       "rust": "checkers_example::checkers::drawing",
       "members": [
         "layout",
@@ -95,10 +95,10 @@
     },
     {
       "module": "checkers",
-      "facet": "window_play",
+      "component": "window_play",
       "path": "checkers.window_play",
       "visible": "public",
-      "y": "y/src/checkers.y:1118",
+      "y": "y/src/checkers.y:190",
       "rust": "checkers_example::checkers::window_play",
       "members": [
         "ending",
@@ -112,44 +112,12 @@
   "units": [],
   "capabilities": [
     {
-      "subject": "checkers_example::checkers::computer::computer_move",
-      "injected": [
-        "random as random"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:580"
-    },
-    {
-      "subject": "checkers_example::checkers::best_sampled",
-      "injected": [
-        "random as random"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:654"
-    },
-    {
-      "subject": "checkers_example::checkers::sampled_value",
-      "injected": [
-        "random as random"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:696"
-    },
-    {
-      "subject": "checkers_example::checkers::playout",
-      "injected": [
-        "random as random"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:724"
-    },
-    {
       "subject": "checkers_example::checkers::drawing::draw",
       "injected": [
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:884"
+      "y": "y/src/checkers.y:115"
     },
     {
       "subject": "checkers_example::checkers::drawing::draw_levels",
@@ -157,39 +125,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:902"
-    },
-    {
-      "subject": "checkers_example::checkers::draw_board",
-      "injected": [
-        "window as window"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:1046"
-    },
-    {
-      "subject": "checkers_example::checkers::draw_pieces",
-      "injected": [
-        "window as window"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:1062"
-    },
-    {
-      "subject": "checkers_example::checkers::draw_marks",
-      "injected": [
-        "window as window"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:1076"
-    },
-    {
-      "subject": "checkers_example::checkers::draw_piece",
-      "injected": [
-        "window as window"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/checkers.y:1090"
+      "y": "y/src/checkers.y:133"
     },
     {
       "subject": "checkers_example::checkers::window_play::play",
@@ -199,7 +135,7 @@
         "forever as forever"
       ],
       "lowered": "as the last three parameters, in order",
-      "y": "y/src/checkers.y:1138"
+      "y": "y/src/checkers.y:201"
     },
     {
       "subject": "checkers_example::checkers::window_play::choose_level",
@@ -208,7 +144,7 @@
         "forever as forever"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/checkers.y:1163"
+      "y": "y/src/checkers.y:236"
     },
     {
       "subject": "checkers_example::checkers::window_play::play_game",
@@ -218,7 +154,71 @@
         "forever as forever"
       ],
       "lowered": "as the last three parameters, in order",
-      "y": "y/src/checkers.y:1188"
+      "y": "y/src/checkers.y:262"
+    },
+    {
+      "subject": "checkers_example::checkers::computer::computer_move",
+      "injected": [
+        "random as random"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/checkers.y:623"
+    },
+    {
+      "subject": "checkers_example::checkers::best_sampled",
+      "injected": [
+        "random as random"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/checkers.y:959"
+    },
+    {
+      "subject": "checkers_example::checkers::sampled_value",
+      "injected": [
+        "random as random"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/checkers.y:1001"
+    },
+    {
+      "subject": "checkers_example::checkers::playout",
+      "injected": [
+        "random as random"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/checkers.y:1029"
+    },
+    {
+      "subject": "checkers_example::checkers::draw_board",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/checkers.y:1179"
+    },
+    {
+      "subject": "checkers_example::checkers::draw_pieces",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/checkers.y:1195"
+    },
+    {
+      "subject": "checkers_example::checkers::draw_marks",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/checkers.y:1210"
+    },
+    {
+      "subject": "checkers_example::checkers::draw_piece",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/checkers.y:1225"
     },
     {
       "subject": "checkers_example::main",
@@ -226,7 +226,7 @@
         "system as system"
       ],
       "lowered": "System::root(), made by the entry point",
-      "y": "y/src/main.y:15"
+      "y": "y/src/main.y:21"
     }
   ],
   "claims": [
@@ -234,14 +234,14 @@
       "claim": "forever",
       "because": "a hidden window shows no frames, and the game waits until it is shown",
       "requires": "Forever",
-      "y": "y/src/checkers.y:1171",
+      "y": "y/src/checkers.y:244",
       "bare": "bare/src/checkers.brs:1035"
     },
     {
       "claim": "forever",
       "because": "a hidden window shows no frames, and the game waits until it is shown",
       "requires": "Forever",
-      "y": "y/src/checkers.y:1207",
+      "y": "y/src/checkers.y:281",
       "bare": "bare/src/checkers.brs:1063"
     }
   ],
@@ -251,7 +251,7 @@
       "point": "choose_level(",
       "because": "choose_level may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/checkers.y:1143",
+      "y": "y/src/checkers.y:206",
       "bare": "bare/src/checkers.brs:1011"
     },
     {
@@ -259,7 +259,7 @@
       "point": "play_game(",
       "because": "play_game may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/checkers.y:1147",
+      "y": "y/src/checkers.y:210",
       "bare": "bare/src/checkers.brs:1014"
     },
     {
@@ -267,7 +267,7 @@
       "point": "window.next_frame()",
       "because": "the window capability may suspend (Y \u00a7 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/checkers.y:1171",
+      "y": "y/src/checkers.y:244",
       "bare": "bare/src/checkers.brs:1035"
     },
     {
@@ -275,7 +275,7 @@
       "point": "window.next_frame()",
       "because": "the window capability may suspend (Y \u00a7 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/checkers.y:1207",
+      "y": "y/src/checkers.y:281",
       "bare": "bare/src/checkers.brs:1063"
     },
     {
@@ -283,7 +283,7 @@
       "point": "play()",
       "because": "play may suspend",
       "lowered": "async fn entry, run on Macroquad's executor by y_window::run, and .await at the call",
-      "y": "y/src/main.y:22",
+      "y": "y/src/main.y:28",
       "bare": "bare/src/main.brs:26"
     }
   ],
@@ -292,774 +292,94 @@
     {
       "what": "path",
       "why": "the chain goes on from it, and other directions still read it",
-      "y": "y/src/checkers.y:357",
+      "y": "y/src/checkers.y:729",
       "bare": "bare/src/checkers.brs:338"
     },
     {
       "what": "captured",
       "why": "the chain goes on from it, and other directions still read it",
-      "y": "y/src/checkers.y:359",
+      "y": "y/src/checkers.y:731",
       "bare": "bare/src/checkers.brs:340"
     },
     {
       "what": "game",
       "why": "apply changes it, and the game is still read",
-      "y": "y/src/checkers.y:593",
+      "y": "y/src/checkers.y:636",
       "bare": "bare/src/checkers.brs:535"
     },
     {
       "what": "candidate",
       "why": "the game keeps the move, and the options still hold it",
-      "y": "y/src/checkers.y:594",
+      "y": "y/src/checkers.y:637",
       "bare": "bare/src/checkers.brs:536"
     },
     {
       "what": "game",
       "why": "apply changes it, and the game is still read",
-      "y": "y/src/checkers.y:631",
+      "y": "y/src/checkers.y:936",
       "bare": "bare/src/checkers.brs:570"
     },
     {
       "what": "options",
       "why": "the chosen move is returned, and the options still hold it",
-      "y": "y/src/checkers.y:670",
+      "y": "y/src/checkers.y:975",
       "bare": "bare/src/checkers.brs:604"
     },
     {
       "what": "game",
       "why": "apply changes it, and the game is still read",
-      "y": "y/src/checkers.y:676",
+      "y": "y/src/checkers.y:981",
       "bare": "bare/src/checkers.brs:610"
     },
     {
       "what": "options",
       "why": "the game keeps the move, and the options still hold it",
-      "y": "y/src/checkers.y:677",
+      "y": "y/src/checkers.y:982",
       "bare": "bare/src/checkers.brs:611"
     },
     {
       "what": "options",
       "why": "the chosen move is returned, and the options still hold it",
-      "y": "y/src/checkers.y:679",
+      "y": "y/src/checkers.y:984",
       "bare": "bare/src/checkers.brs:614"
     },
     {
       "what": "start",
       "why": "the game played out changes it, and the position is still read",
-      "y": "y/src/checkers.y:725",
+      "y": "y/src/checkers.y:1030",
       "bare": "bare/src/checkers.brs:654"
     }
   ],
   "decisions": {
-    "checkers.new_game": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "row",
-            "y": "y/src/checkers.y:166",
-            "bare": "bare/src/checkers.brs:171"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "column",
-            "y": "y/src/checkers.y:167",
-            "bare": "bare/src/checkers.brs:172"
-          }
-        ]
-      }
-    ],
-    "checkers.starting_piece": [
-      {
-        "kind": "conditional",
-        "label": "placed",
-        "y": "y/src/checkers.y:180",
-        "branches": [
-          {
-            "name": "placed.light",
-            "y": "y/src/checkers.y:181",
-            "bare": "bare/src/checkers.brs:185"
-          },
-          {
-            "name": "placed.white_men",
-            "y": "y/src/checkers.y:183",
-            "bare": "bare/src/checkers.brs:187"
-          },
-          {
-            "name": "placed.red_men",
-            "y": "y/src/checkers.y:185",
-            "bare": "bare/src/checkers.brs:189"
-          },
-          {
-            "name": "placed.between",
-            "y": "y/src/checkers.y:187",
-            "bare": "bare/src/checkers.brs:191"
-          }
-        ]
-      }
-    ],
-    "checkers.legal_moves": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "must_jump",
-            "y": "y/src/checkers.y:203",
-            "bare": "bare/src/checkers.brs:206"
-          },
-          {
-            "name": "no_jump",
-            "y": "y/src/checkers.y:205",
-            "bare": "bare/src/checkers.brs:208"
-          }
-        ]
-      }
-    ],
-    "checkers.apply": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "captured",
-            "y": "y/src/checkers.y:222",
-            "bare": "bare/src/checkers.brs:224"
-          },
-          {
-            "name": "quiet",
-            "y": "y/src/checkers.y:225",
-            "bare": "bare/src/checkers.brs:229"
-          }
-        ]
-      }
-    ],
-    "checkers.standing": [
-      {
-        "kind": "conditional",
-        "label": "judged",
-        "y": "y/src/checkers.y:244",
-        "branches": [
-          {
-            "name": "judged.won",
-            "y": "y/src/checkers.y:245",
-            "bare": "bare/src/checkers.brs:245"
-          },
-          {
-            "name": "judged.lost",
-            "y": "y/src/checkers.y:247",
-            "bare": "bare/src/checkers.brs:247"
-          },
-          {
-            "name": "judged.drawn",
-            "y": "y/src/checkers.y:249",
-            "bare": "bare/src/checkers.brs:249"
-          },
-          {
-            "name": "judged.playing",
-            "y": "y/src/checkers.y:251",
-            "bare": "bare/src/checkers.brs:251"
-          }
-        ]
-      }
-    ],
-    "checkers.score": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "won",
-            "y": "y/src/checkers.y:264",
-            "bare": "bare/src/checkers.brs:262"
-          },
-          {
-            "name": "unfinished",
-            "y": "y/src/checkers.y:267",
-            "bare": "bare/src/checkers.brs:265"
-          }
-        ]
-      }
-    ],
-    "checkers.other": [
-      {
-        "kind": "conditional",
-        "label": "current",
-        "y": "y/src/checkers.y:290",
-        "branches": [
-          {
-            "name": "current.red",
-            "y": "y/src/checkers.y:291",
-            "bare": "bare/src/checkers.brs:284"
-          },
-          {
-            "name": "current.white",
-            "y": "y/src/checkers.y:293",
-            "bare": "bare/src/checkers.brs:285"
-          }
-        ]
-      }
-    ],
-    "checkers.all_steps": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "placed",
-            "y": "y/src/checkers.y:307",
-            "bare": "bare/src/checkers.brs:296"
-          },
-          {
-            "name": "no_pieces",
-            "y": "y/src/checkers.y:315",
-            "bare": "bare/src/checkers.brs:296"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "direction",
-            "y": "y/src/checkers.y:308",
-            "bare": "bare/src/checkers.brs:297"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "open",
-            "y": "y/src/checkers.y:311",
-            "bare": "bare/src/checkers.brs:299"
-          },
-          {
-            "name": "blocked",
-            "y": "y/src/checkers.y:313",
-            "bare": "bare/src/checkers.brs:301"
-          }
-        ]
-      }
-    ],
-    "checkers.all_jumps": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "placed",
-            "y": "y/src/checkers.y:329",
-            "bare": "bare/src/checkers.brs:315"
-          },
-          {
-            "name": "no_pieces",
-            "y": "y/src/checkers.y:331",
-            "bare": "bare/src/checkers.brs:315"
-          }
-        ]
-      }
-    ],
-    "checkers.chains": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "direction",
-            "y": "y/src/checkers.y:352",
-            "bare": "bare/src/checkers.brs:334"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "can_jump",
-            "y": "y/src/checkers.y:356",
-            "bare": "bare/src/checkers.brs:337"
-          },
-          {
-            "name": "cannot_jump",
-            "y": "y/src/checkers.y:367",
-            "bare": "bare/src/checkers.brs:348"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "ends_here",
-            "y": "y/src/checkers.y:363",
-            "bare": "bare/src/checkers.brs:343"
-          },
-          {
-            "name": "goes_on",
-            "y": "y/src/checkers.y:365",
-            "bare": "bare/src/checkers.brs:345"
-          }
-        ]
-      }
-    ],
-    "checkers.chains_after": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "crowned",
-            "y": "y/src/checkers.y:385",
-            "bare": "bare/src/checkers.brs:360"
-          },
-          {
-            "name": "uncrowned",
-            "y": "y/src/checkers.y:387",
-            "bare": "bare/src/checkers.brs:362"
-          }
-        ]
-      }
-    ],
-    "checkers.jumpable": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "inside",
-            "y": "y/src/checkers.y:404",
-            "bare": "bare/src/checkers.brs:377"
-          },
-          {
-            "name": "outside",
-            "y": "y/src/checkers.y:407",
-            "bare": "bare/src/checkers.brs:380"
-          }
-        ]
-      }
-    ],
-    "checkers.belongs_to": [
-      {
-        "kind": "conditional",
-        "label": "held",
-        "y": "y/src/checkers.y:421",
-        "branches": [
-          {
-            "name": "held.empty",
-            "y": "y/src/checkers.y:422",
-            "bare": "bare/src/checkers.brs:393"
-          },
-          {
-            "name": "held.piece",
-            "y": "y/src/checkers.y:424",
-            "bare": "bare/src/checkers.brs:394"
-          }
-        ]
-      }
-    ],
-    "checkers.placed_pieces": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "row",
-            "y": "y/src/checkers.y:438",
-            "bare": "bare/src/checkers.brs:404"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "column",
-            "y": "y/src/checkers.y:439",
-            "bare": "bare/src/checkers.brs:405"
-          }
-        ]
-      },
-      {
-        "kind": "conditional",
-        "label": "held",
-        "y": "y/src/checkers.y:442",
-        "branches": [
-          {
-            "name": "held.empty",
-            "y": "y/src/checkers.y:443",
-            "bare": "bare/src/checkers.brs:408"
-          },
-          {
-            "name": "held.piece",
-            "y": "y/src/checkers.y:445",
-            "bare": "bare/src/checkers.brs:409"
-          }
-        ]
-      }
-    ],
-    "checkers.own_pieces": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "placed",
-            "y": "y/src/checkers.y:460",
-            "bare": "bare/src/checkers.brs:422"
-          },
-          {
-            "name": "no_pieces",
-            "y": "y/src/checkers.y:465",
-            "bare": "bare/src/checkers.brs:422"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "mine",
-            "y": "y/src/checkers.y:461",
-            "bare": "bare/src/checkers.brs:423"
-          },
-          {
-            "name": "theirs",
-            "y": "y/src/checkers.y:463",
-            "bare": "bare/src/checkers.brs:425"
-          }
-        ]
-      }
-    ],
-    "checkers.directions_of": [
-      {
-        "kind": "conditional",
-        "label": "moving",
-        "y": "y/src/checkers.y:478",
-        "branches": [
-          {
-            "name": "moving.king",
-            "y": "y/src/checkers.y:479",
-            "bare": "bare/src/checkers.brs:437"
-          },
-          {
-            "name": "moving.red",
-            "y": "y/src/checkers.y:481",
-            "bare": "bare/src/checkers.brs:439"
-          },
-          {
-            "name": "moving.white",
-            "y": "y/src/checkers.y:483",
-            "bare": "bare/src/checkers.brs:441"
-          }
-        ]
-      }
-    ],
-    "checkers.far_row": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "heading_up",
-            "y": "y/src/checkers.y:495",
-            "bare": "bare/src/checkers.brs:453"
-          },
-          {
-            "name": "heading_down",
-            "y": "y/src/checkers.y:497",
-            "bare": "bare/src/checkers.brs:455"
-          }
-        ]
-      }
-    ],
-    "checkers.computer_move": [
-      {
-        "kind": "while",
-        "branches": [
-          {
-            "name": "deepening",
-            "y": "y/src/checkers.y:589",
-            "bare": "bare/src/checkers.brs:532"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "candidate",
-            "y": "y/src/checkers.y:592",
-            "bare": "bare/src/checkers.brs:534"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "finished",
-            "y": "y/src/checkers.y:597",
-            "bare": "bare/src/checkers.brs:539"
-          },
-          {
-            "name": "ran_out",
-            "y": "y/src/checkers.y:600",
-            "bare": "bare/src/checkers.brs:542"
-          }
-        ]
-      }
-    ],
-    "checkers.searched": [
-      {
-        "kind": "conditional",
-        "label": "judged",
-        "y": "y/src/checkers.y:620",
-        "branches": [
-          {
-            "name": "judged.leaf",
-            "y": "y/src/checkers.y:621",
-            "bare": "bare/src/checkers.brs:561"
-          },
-          {
-            "name": "judged.spent",
-            "y": "y/src/checkers.y:623",
-            "bare": "bare/src/checkers.brs:563"
-          },
-          {
-            "name": "judged.inner",
-            "y": "y/src/checkers.y:626",
-            "bare": "bare/src/checkers.brs:566"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "candidate",
-            "y": "y/src/checkers.y:630",
-            "bare": "bare/src/checkers.brs:569"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "owners_turn",
-            "y": "y/src/checkers.y:635",
-            "bare": "bare/src/checkers.brs:574"
-          },
-          {
-            "name": "others_turn",
-            "y": "y/src/checkers.y:637",
-            "bare": "bare/src/checkers.brs:576"
-          }
-        ]
-      }
-    ],
-    "checkers.best_sampled": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "option",
-            "y": "y/src/checkers.y:659",
-            "bare": "bare/src/checkers.brs:595"
-          }
-        ]
-      },
-      {
-        "kind": "compare",
-        "label": "ranked",
-        "y": "y/src/checkers.y:660",
-        "branches": [
-          {
-            "name": "ranked.top",
-            "y": "y/src/checkers.y:661",
-            "bare": "bare/src/checkers.brs:597"
-          },
-          {
-            "name": "ranked.lower",
-            "y": "y/src/checkers.y:663",
-            "bare": "bare/src/checkers.brs:598"
-          },
-          {
-            "name": "ranked.above",
-            "y": "y/src/checkers.y:665",
-            "bare": "bare/src/checkers.brs:599"
-          }
-        ]
-      },
-      {
-        "kind": "compare",
-        "label": "ties",
-        "y": "y/src/checkers.y:668",
-        "branches": [
-          {
-            "name": "ties.settled",
-            "y": "y/src/checkers.y:669",
-            "bare": "bare/src/checkers.brs:603"
-          },
-          {
-            "name": "ties.contested",
-            "y": "y/src/checkers.y:671",
-            "bare": "bare/src/checkers.brs:606"
-          },
-          {
-            "name": "ties.none",
-            "y": "y/src/checkers.y:680",
-            "bare": "bare/src/checkers.brs:616"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "option",
-            "y": "y/src/checkers.y:675",
-            "bare": "bare/src/checkers.brs:609"
-          }
-        ]
-      }
-    ],
-    "checkers.sampled_value": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "no_share",
-            "y": "y/src/checkers.y:697",
-            "bare": "bare/src/checkers.brs:629"
-          },
-          {
-            "name": "some_share",
-            "y": "y/src/checkers.y:699",
-            "bare": "bare/src/checkers.brs:631"
-          }
-        ]
-      },
-      {
-        "kind": "while",
-        "branches": [
-          {
-            "name": "sampling",
-            "y": "y/src/checkers.y:704",
-            "bare": "bare/src/checkers.brs:635"
-          }
-        ]
-      }
-    ],
-    "checkers.playout": [
-      {
-        "kind": "while",
-        "branches": [
-          {
-            "name": "going",
-            "y": "y/src/checkers.y:729",
-            "bare": "bare/src/checkers.brs:657"
-          },
-          {
-            "name": "ended",
-            "y": "y/src/checkers.y:733",
-            "bare": "bare/src/checkers.brs:657"
-          }
-        ]
-      }
-    ],
-    "checkers.value_for": [
-      {
-        "kind": "conditional",
-        "label": "judged",
-        "y": "y/src/checkers.y:749",
-        "branches": [
-          {
-            "name": "judged.losing",
-            "y": "y/src/checkers.y:750",
-            "bare": "bare/src/checkers.brs:673"
-          },
-          {
-            "name": "judged.winning",
-            "y": "y/src/checkers.y:752",
-            "bare": "bare/src/checkers.brs:675"
-          },
-          {
-            "name": "judged.drawn",
-            "y": "y/src/checkers.y:754",
-            "bare": "bare/src/checkers.brs:677"
-          },
-          {
-            "name": "judged.playing",
-            "y": "y/src/checkers.y:756",
-            "bare": "bare/src/checkers.brs:679"
-          }
-        ]
-      }
-    ],
-    "checkers.material": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "placed",
-            "y": "y/src/checkers.y:771",
-            "bare": "bare/src/checkers.brs:691"
-          },
-          {
-            "name": "no_pieces",
-            "y": "y/src/checkers.y:779",
-            "bare": "bare/src/checkers.brs:691"
-          }
-        ]
-      },
-      {
-        "kind": "conditional",
-        "label": "counted",
-        "y": "y/src/checkers.y:772",
-        "branches": [
-          {
-            "name": "counted.other",
-            "y": "y/src/checkers.y:773",
-            "bare": "bare/src/checkers.brs:692"
-          },
-          {
-            "name": "counted.king",
-            "y": "y/src/checkers.y:775",
-            "bare": "bare/src/checkers.brs:694"
-          },
-          {
-            "name": "counted.man",
-            "y": "y/src/checkers.y:777",
-            "bare": "bare/src/checkers.brs:696"
-          }
-        ]
-      }
-    ],
     "checkers.banner": [
       {
         "kind": "conditional",
         "label": "shown",
-        "y": "y/src/checkers.y:847",
+        "y": "y/src/checkers.y:78",
         "branches": [
           {
             "name": "shown.your_move",
-            "y": "y/src/checkers.y:848",
+            "y": "y/src/checkers.y:79",
             "bare": "bare/src/checkers.brs:764"
           },
           {
             "name": "shown.thinking",
-            "y": "y/src/checkers.y:853",
+            "y": "y/src/checkers.y:84",
             "bare": "bare/src/checkers.brs:768"
           },
           {
             "name": "shown.won",
-            "y": "y/src/checkers.y:858",
+            "y": "y/src/checkers.y:89",
             "bare": "bare/src/checkers.brs:772"
           },
           {
             "name": "shown.lost",
-            "y": "y/src/checkers.y:863",
+            "y": "y/src/checkers.y:94",
             "bare": "bare/src/checkers.brs:776"
           },
           {
             "name": "shown.drawn",
-            "y": "y/src/checkers.y:868",
+            "y": "y/src/checkers.y:99",
             "bare": "bare/src/checkers.brs:780"
           }
         ]
@@ -1071,7 +391,7 @@
         "branches": [
           {
             "name": "level",
-            "y": "y/src/checkers.y:909",
+            "y": "y/src/checkers.y:140",
             "bare": "bare/src/checkers.brs:814"
           }
         ]
@@ -1083,12 +403,12 @@
         "branches": [
           {
             "name": "inside",
-            "y": "y/src/checkers.y:929",
+            "y": "y/src/checkers.y:160",
             "bare": "bare/src/checkers.brs:831"
           },
           {
             "name": "outside",
-            "y": "y/src/checkers.y:933",
+            "y": "y/src/checkers.y:164",
             "bare": "bare/src/checkers.brs:835"
           }
         ]
@@ -1100,7 +420,7 @@
         "branches": [
           {
             "name": "level",
-            "y": "y/src/checkers.y:947",
+            "y": "y/src/checkers.y:178",
             "bare": "bare/src/checkers.brs:846"
           }
         ]
@@ -1110,178 +430,13 @@
         "branches": [
           {
             "name": "pressed",
-            "y": "y/src/checkers.y:951",
+            "y": "y/src/checkers.y:182",
             "bare": "bare/src/checkers.brs:849"
           },
           {
             "name": "missed",
-            "y": "y/src/checkers.y:953",
+            "y": "y/src/checkers.y:184",
             "bare": "bare/src/checkers.brs:851"
-          }
-        ]
-      }
-    ],
-    "checkers.shade_of": [
-      {
-        "kind": "conditional",
-        "label": "looks",
-        "y": "y/src/checkers.y:991",
-        "branches": [
-          {
-            "name": "looks.light",
-            "y": "y/src/checkers.y:992",
-            "bare": "bare/src/checkers.brs:883"
-          },
-          {
-            "name": "looks.selected",
-            "y": "y/src/checkers.y:994",
-            "bare": "bare/src/checkers.brs:885"
-          },
-          {
-            "name": "looks.last",
-            "y": "y/src/checkers.y:996",
-            "bare": "bare/src/checkers.brs:887"
-          },
-          {
-            "name": "looks.dark",
-            "y": "y/src/checkers.y:998",
-            "bare": "bare/src/checkers.brs:889"
-          }
-        ]
-      }
-    ],
-    "checkers.in_last_move": [
-      {
-        "kind": "conditional",
-        "label": "made",
-        "y": "y/src/checkers.y:1011",
-        "branches": [
-          {
-            "name": "made.none",
-            "y": "y/src/checkers.y:1012",
-            "bare": "bare/src/checkers.brs:901"
-          },
-          {
-            "name": "made.some",
-            "y": "y/src/checkers.y:1014",
-            "bare": "bare/src/checkers.brs:902"
-          }
-        ]
-      }
-    ],
-    "checkers.landings": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "candidate",
-            "y": "y/src/checkers.y:1029",
-            "bare": "bare/src/checkers.brs:913"
-          },
-          {
-            "name": "no_moves",
-            "y": "y/src/checkers.y:1034",
-            "bare": "bare/src/checkers.brs:913"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "from_selected",
-            "y": "y/src/checkers.y:1030",
-            "bare": "bare/src/checkers.brs:914"
-          },
-          {
-            "name": "from_elsewhere",
-            "y": "y/src/checkers.y:1032",
-            "bare": "bare/src/checkers.brs:916"
-          }
-        ]
-      }
-    ],
-    "checkers.draw_board": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "row",
-            "y": "y/src/checkers.y:1047",
-            "bare": "bare/src/checkers.brs:929"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "column",
-            "y": "y/src/checkers.y:1048",
-            "bare": "bare/src/checkers.brs:930"
-          }
-        ]
-      }
-    ],
-    "checkers.draw_pieces": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "placed",
-            "y": "y/src/checkers.y:1063",
-            "bare": "bare/src/checkers.brs:944"
-          },
-          {
-            "name": "no_pieces",
-            "y": "y/src/checkers.y:1065",
-            "bare": "bare/src/checkers.brs:944"
-          }
-        ]
-      }
-    ],
-    "checkers.draw_marks": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "landing",
-            "y": "y/src/checkers.y:1077",
-            "bare": "bare/src/checkers.brs:955"
-          },
-          {
-            "name": "no_marks",
-            "y": "y/src/checkers.y:1080",
-            "bare": "bare/src/checkers.brs:955"
-          }
-        ]
-      }
-    ],
-    "checkers.colours_of": [
-      {
-        "kind": "conditional",
-        "label": "painted",
-        "y": "y/src/checkers.y:1106",
-        "branches": [
-          {
-            "name": "painted.red_king",
-            "y": "y/src/checkers.y:1107",
-            "bare": "bare/src/checkers.brs:978"
-          },
-          {
-            "name": "painted.red_man",
-            "y": "y/src/checkers.y:1109",
-            "bare": "bare/src/checkers.brs:980"
-          },
-          {
-            "name": "painted.white_king",
-            "y": "y/src/checkers.y:1111",
-            "bare": "bare/src/checkers.brs:982"
-          },
-          {
-            "name": "painted.white_man",
-            "y": "y/src/checkers.y:1113",
-            "bare": "bare/src/checkers.brs:984"
           }
         ]
       }
@@ -1292,7 +447,7 @@
         "branches": [
           {
             "name": "open",
-            "y": "y/src/checkers.y:1142",
+            "y": "y/src/checkers.y:205",
             "bare": "bare/src/checkers.brs:1010"
           }
         ]
@@ -1300,16 +455,16 @@
       {
         "kind": "conditional",
         "label": "picked",
-        "y": "y/src/checkers.y:1143",
+        "y": "y/src/checkers.y:206",
         "branches": [
           {
             "name": "picked.none",
-            "y": "y/src/checkers.y:1144",
+            "y": "y/src/checkers.y:207",
             "bare": "bare/src/checkers.brs:1012"
           },
           {
             "name": "picked.level",
-            "y": "y/src/checkers.y:1146",
+            "y": "y/src/checkers.y:209",
             "bare": "bare/src/checkers.brs:1013"
           }
         ]
@@ -1321,12 +476,12 @@
         "branches": [
           {
             "name": "choosing",
-            "y": "y/src/checkers.y:1167",
+            "y": "y/src/checkers.y:240",
             "bare": "bare/src/checkers.brs:1031"
           },
           {
             "name": "closed_at_once",
-            "y": "y/src/checkers.y:1172",
+            "y": "y/src/checkers.y:245",
             "bare": "bare/src/checkers.brs:1031"
           }
         ]
@@ -1338,12 +493,12 @@
         "branches": [
           {
             "name": "playing",
-            "y": "y/src/checkers.y:1194",
+            "y": "y/src/checkers.y:268",
             "bare": "bare/src/checkers.brs:1051"
           },
           {
             "name": "closed_at_once",
-            "y": "y/src/checkers.y:1208",
+            "y": "y/src/checkers.y:282",
             "bare": "bare/src/checkers.brs:1051"
           }
         ]
@@ -1351,21 +506,21 @@
       {
         "kind": "conditional",
         "label": "moment",
-        "y": "y/src/checkers.y:1198",
+        "y": "y/src/checkers.y:272",
         "branches": [
           {
             "name": "moment.over",
-            "y": "y/src/checkers.y:1199",
+            "y": "y/src/checkers.y:273",
             "bare": "bare/src/checkers.brs:1054"
           },
           {
             "name": "moment.computers_turn",
-            "y": "y/src/checkers.y:1201",
+            "y": "y/src/checkers.y:275",
             "bare": "bare/src/checkers.brs:1056"
           },
           {
             "name": "moment.players_turn",
-            "y": "y/src/checkers.y:1204",
+            "y": "y/src/checkers.y:278",
             "bare": "bare/src/checkers.brs:1059"
           }
         ]
@@ -1375,22 +530,867 @@
       {
         "kind": "conditional",
         "label": "judged",
-        "y": "y/src/checkers.y:1224",
+        "y": "y/src/checkers.y:299",
         "branches": [
           {
             "name": "judged.moving",
-            "y": "y/src/checkers.y:1225",
+            "y": "y/src/checkers.y:300",
             "bare": "bare/src/checkers.brs:1077"
           },
           {
             "name": "judged.choosing",
-            "y": "y/src/checkers.y:1228",
+            "y": "y/src/checkers.y:303",
             "bare": "bare/src/checkers.brs:1080"
           },
           {
             "name": "judged.elsewhere",
-            "y": "y/src/checkers.y:1230",
+            "y": "y/src/checkers.y:305",
             "bare": "bare/src/checkers.brs:1082"
+          }
+        ]
+      }
+    ],
+    "checkers.new_game": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "row",
+            "y": "y/src/checkers.y:468",
+            "bare": "bare/src/checkers.brs:171"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "column",
+            "y": "y/src/checkers.y:469",
+            "bare": "bare/src/checkers.brs:172"
+          }
+        ]
+      }
+    ],
+    "checkers.legal_moves": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "must_jump",
+            "y": "y/src/checkers.y:486",
+            "bare": "bare/src/checkers.brs:206"
+          },
+          {
+            "name": "no_jump",
+            "y": "y/src/checkers.y:488",
+            "bare": "bare/src/checkers.brs:208"
+          }
+        ]
+      }
+    ],
+    "checkers.apply": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "captured",
+            "y": "y/src/checkers.y:505",
+            "bare": "bare/src/checkers.brs:224"
+          },
+          {
+            "name": "quiet",
+            "y": "y/src/checkers.y:508",
+            "bare": "bare/src/checkers.brs:229"
+          }
+        ]
+      }
+    ],
+    "checkers.standing": [
+      {
+        "kind": "conditional",
+        "label": "judged",
+        "y": "y/src/checkers.y:527",
+        "branches": [
+          {
+            "name": "judged.won",
+            "y": "y/src/checkers.y:528",
+            "bare": "bare/src/checkers.brs:245"
+          },
+          {
+            "name": "judged.lost",
+            "y": "y/src/checkers.y:530",
+            "bare": "bare/src/checkers.brs:247"
+          },
+          {
+            "name": "judged.drawn",
+            "y": "y/src/checkers.y:532",
+            "bare": "bare/src/checkers.brs:249"
+          },
+          {
+            "name": "judged.playing",
+            "y": "y/src/checkers.y:534",
+            "bare": "bare/src/checkers.brs:251"
+          }
+        ]
+      }
+    ],
+    "checkers.score": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "won",
+            "y": "y/src/checkers.y:547",
+            "bare": "bare/src/checkers.brs:262"
+          },
+          {
+            "name": "unfinished",
+            "y": "y/src/checkers.y:550",
+            "bare": "bare/src/checkers.brs:265"
+          }
+        ]
+      }
+    ],
+    "checkers.other": [
+      {
+        "kind": "conditional",
+        "label": "current",
+        "y": "y/src/checkers.y:573",
+        "branches": [
+          {
+            "name": "current.red",
+            "y": "y/src/checkers.y:574",
+            "bare": "bare/src/checkers.brs:284"
+          },
+          {
+            "name": "current.white",
+            "y": "y/src/checkers.y:576",
+            "bare": "bare/src/checkers.brs:285"
+          }
+        ]
+      }
+    ],
+    "checkers.computer_move": [
+      {
+        "kind": "while",
+        "branches": [
+          {
+            "name": "deepening",
+            "y": "y/src/checkers.y:632",
+            "bare": "bare/src/checkers.brs:532"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "candidate",
+            "y": "y/src/checkers.y:635",
+            "bare": "bare/src/checkers.brs:534"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "finished",
+            "y": "y/src/checkers.y:640",
+            "bare": "bare/src/checkers.brs:539"
+          },
+          {
+            "name": "ran_out",
+            "y": "y/src/checkers.y:643",
+            "bare": "bare/src/checkers.brs:542"
+          }
+        ]
+      }
+    ],
+    "checkers.starting_piece": [
+      {
+        "kind": "conditional",
+        "label": "placed",
+        "y": "y/src/checkers.y:656",
+        "branches": [
+          {
+            "name": "placed.light",
+            "y": "y/src/checkers.y:657",
+            "bare": "bare/src/checkers.brs:185"
+          },
+          {
+            "name": "placed.white_men",
+            "y": "y/src/checkers.y:659",
+            "bare": "bare/src/checkers.brs:187"
+          },
+          {
+            "name": "placed.red_men",
+            "y": "y/src/checkers.y:661",
+            "bare": "bare/src/checkers.brs:189"
+          },
+          {
+            "name": "placed.between",
+            "y": "y/src/checkers.y:663",
+            "bare": "bare/src/checkers.brs:191"
+          }
+        ]
+      }
+    ],
+    "checkers.all_steps": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "placed",
+            "y": "y/src/checkers.y:677",
+            "bare": "bare/src/checkers.brs:296"
+          },
+          {
+            "name": "no_pieces",
+            "y": "y/src/checkers.y:685",
+            "bare": "bare/src/checkers.brs:296"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "direction",
+            "y": "y/src/checkers.y:678",
+            "bare": "bare/src/checkers.brs:297"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "open",
+            "y": "y/src/checkers.y:681",
+            "bare": "bare/src/checkers.brs:299"
+          },
+          {
+            "name": "blocked",
+            "y": "y/src/checkers.y:683",
+            "bare": "bare/src/checkers.brs:301"
+          }
+        ]
+      }
+    ],
+    "checkers.all_jumps": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "placed",
+            "y": "y/src/checkers.y:700",
+            "bare": "bare/src/checkers.brs:315"
+          },
+          {
+            "name": "no_pieces",
+            "y": "y/src/checkers.y:702",
+            "bare": "bare/src/checkers.brs:315"
+          }
+        ]
+      }
+    ],
+    "checkers.chains": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "direction",
+            "y": "y/src/checkers.y:724",
+            "bare": "bare/src/checkers.brs:334"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "can_jump",
+            "y": "y/src/checkers.y:728",
+            "bare": "bare/src/checkers.brs:337"
+          },
+          {
+            "name": "cannot_jump",
+            "y": "y/src/checkers.y:739",
+            "bare": "bare/src/checkers.brs:348"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "ends_here",
+            "y": "y/src/checkers.y:735",
+            "bare": "bare/src/checkers.brs:343"
+          },
+          {
+            "name": "goes_on",
+            "y": "y/src/checkers.y:737",
+            "bare": "bare/src/checkers.brs:345"
+          }
+        ]
+      }
+    ],
+    "checkers.chains_after": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "crowned",
+            "y": "y/src/checkers.y:757",
+            "bare": "bare/src/checkers.brs:360"
+          },
+          {
+            "name": "uncrowned",
+            "y": "y/src/checkers.y:759",
+            "bare": "bare/src/checkers.brs:362"
+          }
+        ]
+      }
+    ],
+    "checkers.jumpable": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "inside",
+            "y": "y/src/checkers.y:776",
+            "bare": "bare/src/checkers.brs:377"
+          },
+          {
+            "name": "outside",
+            "y": "y/src/checkers.y:779",
+            "bare": "bare/src/checkers.brs:380"
+          }
+        ]
+      }
+    ],
+    "checkers.belongs_to": [
+      {
+        "kind": "conditional",
+        "label": "held",
+        "y": "y/src/checkers.y:793",
+        "branches": [
+          {
+            "name": "held.empty",
+            "y": "y/src/checkers.y:794",
+            "bare": "bare/src/checkers.brs:393"
+          },
+          {
+            "name": "held.piece",
+            "y": "y/src/checkers.y:796",
+            "bare": "bare/src/checkers.brs:394"
+          }
+        ]
+      }
+    ],
+    "checkers.placed_pieces": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "row",
+            "y": "y/src/checkers.y:810",
+            "bare": "bare/src/checkers.brs:404"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "column",
+            "y": "y/src/checkers.y:811",
+            "bare": "bare/src/checkers.brs:405"
+          }
+        ]
+      },
+      {
+        "kind": "conditional",
+        "label": "held",
+        "y": "y/src/checkers.y:814",
+        "branches": [
+          {
+            "name": "held.empty",
+            "y": "y/src/checkers.y:815",
+            "bare": "bare/src/checkers.brs:408"
+          },
+          {
+            "name": "held.piece",
+            "y": "y/src/checkers.y:817",
+            "bare": "bare/src/checkers.brs:409"
+          }
+        ]
+      }
+    ],
+    "checkers.own_pieces": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "placed",
+            "y": "y/src/checkers.y:832",
+            "bare": "bare/src/checkers.brs:422"
+          },
+          {
+            "name": "no_pieces",
+            "y": "y/src/checkers.y:837",
+            "bare": "bare/src/checkers.brs:422"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "mine",
+            "y": "y/src/checkers.y:833",
+            "bare": "bare/src/checkers.brs:423"
+          },
+          {
+            "name": "theirs",
+            "y": "y/src/checkers.y:835",
+            "bare": "bare/src/checkers.brs:425"
+          }
+        ]
+      }
+    ],
+    "checkers.directions_of": [
+      {
+        "kind": "conditional",
+        "label": "moving",
+        "y": "y/src/checkers.y:851",
+        "branches": [
+          {
+            "name": "moving.king",
+            "y": "y/src/checkers.y:852",
+            "bare": "bare/src/checkers.brs:437"
+          },
+          {
+            "name": "moving.red",
+            "y": "y/src/checkers.y:854",
+            "bare": "bare/src/checkers.brs:439"
+          },
+          {
+            "name": "moving.white",
+            "y": "y/src/checkers.y:856",
+            "bare": "bare/src/checkers.brs:441"
+          }
+        ]
+      }
+    ],
+    "checkers.far_row": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "heading_up",
+            "y": "y/src/checkers.y:868",
+            "bare": "bare/src/checkers.brs:453"
+          },
+          {
+            "name": "heading_down",
+            "y": "y/src/checkers.y:870",
+            "bare": "bare/src/checkers.brs:455"
+          }
+        ]
+      }
+    ],
+    "checkers.searched": [
+      {
+        "kind": "conditional",
+        "label": "judged",
+        "y": "y/src/checkers.y:925",
+        "branches": [
+          {
+            "name": "judged.leaf",
+            "y": "y/src/checkers.y:926",
+            "bare": "bare/src/checkers.brs:561"
+          },
+          {
+            "name": "judged.spent",
+            "y": "y/src/checkers.y:928",
+            "bare": "bare/src/checkers.brs:563"
+          },
+          {
+            "name": "judged.inner",
+            "y": "y/src/checkers.y:931",
+            "bare": "bare/src/checkers.brs:566"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "candidate",
+            "y": "y/src/checkers.y:935",
+            "bare": "bare/src/checkers.brs:569"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "owners_turn",
+            "y": "y/src/checkers.y:940",
+            "bare": "bare/src/checkers.brs:574"
+          },
+          {
+            "name": "others_turn",
+            "y": "y/src/checkers.y:942",
+            "bare": "bare/src/checkers.brs:576"
+          }
+        ]
+      }
+    ],
+    "checkers.best_sampled": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "option",
+            "y": "y/src/checkers.y:964",
+            "bare": "bare/src/checkers.brs:595"
+          }
+        ]
+      },
+      {
+        "kind": "compare",
+        "label": "ranked",
+        "y": "y/src/checkers.y:965",
+        "branches": [
+          {
+            "name": "ranked.top",
+            "y": "y/src/checkers.y:966",
+            "bare": "bare/src/checkers.brs:597"
+          },
+          {
+            "name": "ranked.lower",
+            "y": "y/src/checkers.y:968",
+            "bare": "bare/src/checkers.brs:598"
+          },
+          {
+            "name": "ranked.above",
+            "y": "y/src/checkers.y:970",
+            "bare": "bare/src/checkers.brs:599"
+          }
+        ]
+      },
+      {
+        "kind": "compare",
+        "label": "ties",
+        "y": "y/src/checkers.y:973",
+        "branches": [
+          {
+            "name": "ties.settled",
+            "y": "y/src/checkers.y:974",
+            "bare": "bare/src/checkers.brs:603"
+          },
+          {
+            "name": "ties.contested",
+            "y": "y/src/checkers.y:976",
+            "bare": "bare/src/checkers.brs:606"
+          },
+          {
+            "name": "ties.none",
+            "y": "y/src/checkers.y:985",
+            "bare": "bare/src/checkers.brs:616"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "option",
+            "y": "y/src/checkers.y:980",
+            "bare": "bare/src/checkers.brs:609"
+          }
+        ]
+      }
+    ],
+    "checkers.sampled_value": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "no_share",
+            "y": "y/src/checkers.y:1002",
+            "bare": "bare/src/checkers.brs:629"
+          },
+          {
+            "name": "some_share",
+            "y": "y/src/checkers.y:1004",
+            "bare": "bare/src/checkers.brs:631"
+          }
+        ]
+      },
+      {
+        "kind": "while",
+        "branches": [
+          {
+            "name": "sampling",
+            "y": "y/src/checkers.y:1009",
+            "bare": "bare/src/checkers.brs:635"
+          }
+        ]
+      }
+    ],
+    "checkers.playout": [
+      {
+        "kind": "while",
+        "branches": [
+          {
+            "name": "going",
+            "y": "y/src/checkers.y:1034",
+            "bare": "bare/src/checkers.brs:657"
+          },
+          {
+            "name": "ended",
+            "y": "y/src/checkers.y:1038",
+            "bare": "bare/src/checkers.brs:657"
+          }
+        ]
+      }
+    ],
+    "checkers.value_for": [
+      {
+        "kind": "conditional",
+        "label": "judged",
+        "y": "y/src/checkers.y:1055",
+        "branches": [
+          {
+            "name": "judged.losing",
+            "y": "y/src/checkers.y:1056",
+            "bare": "bare/src/checkers.brs:673"
+          },
+          {
+            "name": "judged.winning",
+            "y": "y/src/checkers.y:1058",
+            "bare": "bare/src/checkers.brs:675"
+          },
+          {
+            "name": "judged.drawn",
+            "y": "y/src/checkers.y:1060",
+            "bare": "bare/src/checkers.brs:677"
+          },
+          {
+            "name": "judged.playing",
+            "y": "y/src/checkers.y:1062",
+            "bare": "bare/src/checkers.brs:679"
+          }
+        ]
+      }
+    ],
+    "checkers.material": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "placed",
+            "y": "y/src/checkers.y:1077",
+            "bare": "bare/src/checkers.brs:691"
+          },
+          {
+            "name": "no_pieces",
+            "y": "y/src/checkers.y:1085",
+            "bare": "bare/src/checkers.brs:691"
+          }
+        ]
+      },
+      {
+        "kind": "conditional",
+        "label": "counted",
+        "y": "y/src/checkers.y:1078",
+        "branches": [
+          {
+            "name": "counted.other",
+            "y": "y/src/checkers.y:1079",
+            "bare": "bare/src/checkers.brs:692"
+          },
+          {
+            "name": "counted.king",
+            "y": "y/src/checkers.y:1081",
+            "bare": "bare/src/checkers.brs:694"
+          },
+          {
+            "name": "counted.man",
+            "y": "y/src/checkers.y:1083",
+            "bare": "bare/src/checkers.brs:696"
+          }
+        ]
+      }
+    ],
+    "checkers.shade_of": [
+      {
+        "kind": "conditional",
+        "label": "looks",
+        "y": "y/src/checkers.y:1123",
+        "branches": [
+          {
+            "name": "looks.light",
+            "y": "y/src/checkers.y:1124",
+            "bare": "bare/src/checkers.brs:883"
+          },
+          {
+            "name": "looks.selected",
+            "y": "y/src/checkers.y:1126",
+            "bare": "bare/src/checkers.brs:885"
+          },
+          {
+            "name": "looks.last",
+            "y": "y/src/checkers.y:1128",
+            "bare": "bare/src/checkers.brs:887"
+          },
+          {
+            "name": "looks.dark",
+            "y": "y/src/checkers.y:1130",
+            "bare": "bare/src/checkers.brs:889"
+          }
+        ]
+      }
+    ],
+    "checkers.in_last_move": [
+      {
+        "kind": "conditional",
+        "label": "made",
+        "y": "y/src/checkers.y:1143",
+        "branches": [
+          {
+            "name": "made.none",
+            "y": "y/src/checkers.y:1144",
+            "bare": "bare/src/checkers.brs:901"
+          },
+          {
+            "name": "made.some",
+            "y": "y/src/checkers.y:1146",
+            "bare": "bare/src/checkers.brs:902"
+          }
+        ]
+      }
+    ],
+    "checkers.landings": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "candidate",
+            "y": "y/src/checkers.y:1161",
+            "bare": "bare/src/checkers.brs:913"
+          },
+          {
+            "name": "no_moves",
+            "y": "y/src/checkers.y:1166",
+            "bare": "bare/src/checkers.brs:913"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "from_selected",
+            "y": "y/src/checkers.y:1162",
+            "bare": "bare/src/checkers.brs:914"
+          },
+          {
+            "name": "from_elsewhere",
+            "y": "y/src/checkers.y:1164",
+            "bare": "bare/src/checkers.brs:916"
+          }
+        ]
+      }
+    ],
+    "checkers.draw_board": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "row",
+            "y": "y/src/checkers.y:1180",
+            "bare": "bare/src/checkers.brs:929"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "column",
+            "y": "y/src/checkers.y:1181",
+            "bare": "bare/src/checkers.brs:930"
+          }
+        ]
+      }
+    ],
+    "checkers.draw_pieces": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "placed",
+            "y": "y/src/checkers.y:1196",
+            "bare": "bare/src/checkers.brs:944"
+          },
+          {
+            "name": "no_pieces",
+            "y": "y/src/checkers.y:1198",
+            "bare": "bare/src/checkers.brs:944"
+          }
+        ]
+      }
+    ],
+    "checkers.draw_marks": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "landing",
+            "y": "y/src/checkers.y:1211",
+            "bare": "bare/src/checkers.brs:955"
+          },
+          {
+            "name": "no_marks",
+            "y": "y/src/checkers.y:1214",
+            "bare": "bare/src/checkers.brs:955"
+          }
+        ]
+      }
+    ],
+    "checkers.colours_of": [
+      {
+        "kind": "conditional",
+        "label": "painted",
+        "y": "y/src/checkers.y:1241",
+        "branches": [
+          {
+            "name": "painted.red_king",
+            "y": "y/src/checkers.y:1242",
+            "bare": "bare/src/checkers.brs:978"
+          },
+          {
+            "name": "painted.red_man",
+            "y": "y/src/checkers.y:1244",
+            "bare": "bare/src/checkers.brs:980"
+          },
+          {
+            "name": "painted.white_king",
+            "y": "y/src/checkers.y:1246",
+            "bare": "bare/src/checkers.brs:982"
+          },
+          {
+            "name": "painted.white_man",
+            "y": "y/src/checkers.y:1248",
+            "bare": "bare/src/checkers.brs:984"
           }
         ]
       }
@@ -1401,12 +1401,12 @@
         "branches": [
           {
             "name": "place",
-            "y": "y/src/checkers.y:1242",
+            "y": "y/src/checkers.y:1260",
             "bare": "bare/src/checkers.brs:1093"
           },
           {
             "name": "no_clicks",
-            "y": "y/src/checkers.y:1249",
+            "y": "y/src/checkers.y:1267",
             "bare": "bare/src/checkers.brs:1093"
           }
         ]
@@ -1416,12 +1416,12 @@
         "branches": [
           {
             "name": "hit",
-            "y": "y/src/checkers.y:1245",
+            "y": "y/src/checkers.y:1263",
             "bare": "bare/src/checkers.brs:1095"
           },
           {
             "name": "miss",
-            "y": "y/src/checkers.y:1247",
+            "y": "y/src/checkers.y:1265",
             "bare": "bare/src/checkers.brs:1097"
           }
         ]
@@ -1433,12 +1433,12 @@
         "branches": [
           {
             "name": "place",
-            "y": "y/src/checkers.y:1261",
+            "y": "y/src/checkers.y:1280",
             "bare": "bare/src/checkers.brs:1110"
           },
           {
             "name": "no_clicks",
-            "y": "y/src/checkers.y:1263",
+            "y": "y/src/checkers.y:1282",
             "bare": "bare/src/checkers.brs:1110"
           }
         ]
@@ -1450,12 +1450,12 @@
         "branches": [
           {
             "name": "candidate",
-            "y": "y/src/checkers.y:1276",
+            "y": "y/src/checkers.y:1296",
             "bare": "bare/src/checkers.brs:1122"
           },
           {
             "name": "no_moves",
-            "y": "y/src/checkers.y:1281",
+            "y": "y/src/checkers.y:1301",
             "bare": "bare/src/checkers.brs:1122"
           }
         ]
@@ -1465,12 +1465,12 @@
         "branches": [
           {
             "name": "fits",
-            "y": "y/src/checkers.y:1277",
+            "y": "y/src/checkers.y:1297",
             "bare": "bare/src/checkers.brs:1123"
           },
           {
             "name": "differs",
-            "y": "y/src/checkers.y:1279",
+            "y": "y/src/checkers.y:1299",
             "bare": "bare/src/checkers.brs:1125"
           }
         ]
@@ -1482,12 +1482,12 @@
         "branches": [
           {
             "name": "candidate",
-            "y": "y/src/checkers.y:1294",
+            "y": "y/src/checkers.y:1315",
             "bare": "bare/src/checkers.brs:1138"
           },
           {
             "name": "no_moves",
-            "y": "y/src/checkers.y:1299",
+            "y": "y/src/checkers.y:1320",
             "bare": "bare/src/checkers.brs:1138"
           }
         ]
@@ -1497,12 +1497,12 @@
         "branches": [
           {
             "name": "movable",
-            "y": "y/src/checkers.y:1295",
+            "y": "y/src/checkers.y:1316",
             "bare": "bare/src/checkers.brs:1139"
           },
           {
             "name": "unmovable",
-            "y": "y/src/checkers.y:1297",
+            "y": "y/src/checkers.y:1318",
             "bare": "bare/src/checkers.brs:1141"
           }
         ]
@@ -1511,27 +1511,131 @@
   },
   "paths": [
     {
+      "path": "banner > shown.your_move",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.thinking",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.won",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.lost",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.drawn",
+      "ends": "returns"
+    },
+    {
+      "path": "draw",
+      "ends": "returns"
+    },
+    {
+      "path": "draw_levels > level'many",
+      "ends": "returns"
+    },
+    {
+      "path": "square_at > inside",
+      "ends": "returns"
+    },
+    {
+      "path": "square_at > outside'1",
+      "ends": "returns"
+    },
+    {
+      "path": "square_at > outside'2",
+      "ends": "returns"
+    },
+    {
+      "path": "level_at > level > pressed",
+      "ends": "returns"
+    },
+    {
+      "path": "level_at > level'many > pressed",
+      "ends": "returns"
+    },
+    {
+      "path": "level_at > level'many > missed'1",
+      "ends": "returns"
+    },
+    {
+      "path": "level_at > level'many > missed'2",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open > picked.none",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open > picked.level",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > picked.none",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > picked.level",
+      "ends": "returns"
+    },
+    {
+      "path": "choose_level > closed_at_once'3",
+      "ends": "returns"
+    },
+    {
+      "path": "choose_level > choosing",
+      "ends": "returns"
+    },
+    {
+      "path": "choose_level > choosing'many",
+      "ends": "returns"
+    },
+    {
+      "path": "play_game > closed_at_once'3",
+      "ends": "returns"
+    },
+    {
+      "path": "play_game > playing > moment.over",
+      "ends": "returns"
+    },
+    {
+      "path": "play_game > playing > moment.computers_turn",
+      "ends": "returns"
+    },
+    {
+      "path": "play_game > playing > moment.players_turn",
+      "ends": "returns"
+    },
+    {
+      "path": "play_game > playing'many > moment.over",
+      "ends": "returns"
+    },
+    {
+      "path": "play_game > playing'many > moment.computers_turn",
+      "ends": "returns"
+    },
+    {
+      "path": "play_game > playing'many > moment.players_turn",
+      "ends": "returns"
+    },
+    {
+      "path": "clicked > judged.moving",
+      "ends": "returns"
+    },
+    {
+      "path": "clicked > judged.choosing",
+      "ends": "returns"
+    },
+    {
+      "path": "clicked > judged.elsewhere",
+      "ends": "returns"
+    },
+    {
       "path": "new_game > row'many > column'many",
-      "ends": "returns"
-    },
-    {
-      "path": "starting_piece > placed.light",
-      "ends": "returns"
-    },
-    {
-      "path": "starting_piece > placed.white_men",
-      "ends": "returns"
-    },
-    {
-      "path": "starting_piece > placed.red_men'eq",
-      "ends": "returns"
-    },
-    {
-      "path": "starting_piece > placed.red_men'gt",
-      "ends": "returns"
-    },
-    {
-      "path": "starting_piece > placed.between",
       "ends": "returns"
     },
     {
@@ -1592,6 +1696,66 @@
     },
     {
       "path": "other > current.white",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening > candidate > ran_out",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening > candidate'many > ran_out",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening'many'1lt > candidate > finished",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening'many'1lt > candidate > ran_out",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening'many'1lt > candidate'many > finished",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening'many'1lt > candidate'many > ran_out",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening'many'1eq > candidate > finished",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening'many'1eq > candidate > ran_out",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening'many'1eq > candidate'many > finished",
+      "ends": "returns"
+    },
+    {
+      "path": "computer_move > deepening'many'1eq > candidate'many > ran_out",
+      "ends": "returns"
+    },
+    {
+      "path": "starting_piece > placed.light",
+      "ends": "returns"
+    },
+    {
+      "path": "starting_piece > placed.white_men",
+      "ends": "returns"
+    },
+    {
+      "path": "starting_piece > placed.red_men'eq",
+      "ends": "returns"
+    },
+    {
+      "path": "starting_piece > placed.red_men'gt",
+      "ends": "returns"
+    },
+    {
+      "path": "starting_piece > placed.between",
       "ends": "returns"
     },
     {
@@ -1740,46 +1904,6 @@
     },
     {
       "path": "on_board",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening > candidate > ran_out",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening > candidate'many > ran_out",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening'many'1lt > candidate > finished",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening'many'1lt > candidate > ran_out",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening'many'1lt > candidate'many > finished",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening'many'1lt > candidate'many > ran_out",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening'many'1eq > candidate > finished",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening'many'1eq > candidate > ran_out",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening'many'1eq > candidate'many > finished",
-      "ends": "returns"
-    },
-    {
-      "path": "computer_move > deepening'many'1eq > candidate'many > ran_out",
       "ends": "returns"
     },
     {
@@ -1943,62 +2067,6 @@
       "ends": "returns"
     },
     {
-      "path": "banner > shown.your_move",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.thinking",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.won",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.lost",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.drawn",
-      "ends": "returns"
-    },
-    {
-      "path": "draw",
-      "ends": "returns"
-    },
-    {
-      "path": "draw_levels > level'many",
-      "ends": "returns"
-    },
-    {
-      "path": "square_at > inside",
-      "ends": "returns"
-    },
-    {
-      "path": "square_at > outside'1",
-      "ends": "returns"
-    },
-    {
-      "path": "square_at > outside'2",
-      "ends": "returns"
-    },
-    {
-      "path": "level_at > level > pressed",
-      "ends": "returns"
-    },
-    {
-      "path": "level_at > level'many > pressed",
-      "ends": "returns"
-    },
-    {
-      "path": "level_at > level'many > missed'1",
-      "ends": "returns"
-    },
-    {
-      "path": "level_at > level'many > missed'2",
-      "ends": "returns"
-    },
-    {
       "path": "corner_of",
       "ends": "returns"
     },
@@ -2099,74 +2167,6 @@
       "ends": "returns"
     },
     {
-      "path": "play > open > picked.none",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open > picked.level",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > picked.none",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > picked.level",
-      "ends": "returns"
-    },
-    {
-      "path": "choose_level > closed_at_once'3",
-      "ends": "returns"
-    },
-    {
-      "path": "choose_level > choosing",
-      "ends": "returns"
-    },
-    {
-      "path": "choose_level > choosing'many",
-      "ends": "returns"
-    },
-    {
-      "path": "play_game > closed_at_once'3",
-      "ends": "returns"
-    },
-    {
-      "path": "play_game > playing > moment.over",
-      "ends": "returns"
-    },
-    {
-      "path": "play_game > playing > moment.computers_turn",
-      "ends": "returns"
-    },
-    {
-      "path": "play_game > playing > moment.players_turn",
-      "ends": "returns"
-    },
-    {
-      "path": "play_game > playing'many > moment.over",
-      "ends": "returns"
-    },
-    {
-      "path": "play_game > playing'many > moment.computers_turn",
-      "ends": "returns"
-    },
-    {
-      "path": "play_game > playing'many > moment.players_turn",
-      "ends": "returns"
-    },
-    {
-      "path": "clicked > judged.moving",
-      "ends": "returns"
-    },
-    {
-      "path": "clicked > judged.choosing",
-      "ends": "returns"
-    },
-    {
-      "path": "clicked > judged.elsewhere",
-      "ends": "returns"
-    },
-    {
       "path": "level_clicked > place > hit",
       "ends": "returns"
     },
@@ -2249,1288 +2249,1288 @@
   ],
   "tests": {
     "a_new_game_has_twelve_men_each": {
-      "y": "y/src/checkers.test.y:68",
+      "y": "y/src/checkers.test.y:69",
       "rust": "checkers_example::checkers::tests::a_new_game_has_twelve_men_each",
       "covers": [
         "new_game > row'many > column'many"
       ]
     },
     "a_light_square_starts_empty": {
-      "y": "y/src/checkers.test.y:82",
+      "y": "y/src/checkers.test.y:83",
       "rust": "checkers_example::checkers::tests::a_light_square_starts_empty",
       "covers": [
         "starting_piece > placed.light"
       ]
     },
     "the_top_rows_start_with_white_men": {
-      "y": "y/src/checkers.test.y:91",
+      "y": "y/src/checkers.test.y:92",
       "rust": "checkers_example::checkers::tests::the_top_rows_start_with_white_men",
       "covers": [
         "starting_piece > placed.white_men"
       ]
     },
     "the_first_of_the_bottom_rows_starts_with_a_red_man": {
-      "y": "y/src/checkers.test.y:100",
+      "y": "y/src/checkers.test.y:101",
       "rust": "checkers_example::checkers::tests::the_first_of_the_bottom_rows_starts_with_a_red_man",
       "covers": [
         "starting_piece > placed.red_men'eq"
       ]
     },
     "the_bottom_row_starts_with_a_red_man": {
-      "y": "y/src/checkers.test.y:109",
+      "y": "y/src/checkers.test.y:110",
       "rust": "checkers_example::checkers::tests::the_bottom_row_starts_with_a_red_man",
       "covers": [
         "starting_piece > placed.red_men'gt"
       ]
     },
     "the_middle_rows_start_empty": {
-      "y": "y/src/checkers.test.y:118",
+      "y": "y/src/checkers.test.y:119",
       "rust": "checkers_example::checkers::tests::the_middle_rows_start_empty",
       "covers": [
         "starting_piece > placed.between"
       ]
     },
     "a_capture_must_be_taken": {
-      "y": "y/src/checkers.test.y:127",
+      "y": "y/src/checkers.test.y:128",
       "rust": "checkers_example::checkers::tests::a_capture_must_be_taken",
       "covers": [
         "legal_moves > must_jump"
       ]
     },
     "the_first_moves_are_steps": {
-      "y": "y/src/checkers.test.y:139",
+      "y": "y/src/checkers.test.y:140",
       "rust": "checkers_example::checkers::tests::the_first_moves_are_steps",
       "covers": [
         "legal_moves > no_jump"
       ]
     },
     "a_step_is_a_quiet_turn": {
-      "y": "y/src/checkers.test.y:152",
+      "y": "y/src/checkers.test.y:153",
       "rust": "checkers_example::checkers::tests::a_step_is_a_quiet_turn",
       "covers": [
         "apply > quiet"
       ]
     },
     "a_white_man_stepping_onto_the_bottom_row_is_crowned": {
-      "y": "y/src/checkers.test.y:169",
+      "y": "y/src/checkers.test.y:170",
       "rust": "checkers_example::checkers::tests::a_white_man_stepping_onto_the_bottom_row_is_crowned",
       "covers": [
         "apply > quiet"
       ]
     },
     "a_jump_takes_the_piece_jumped_over": {
-      "y": "y/src/checkers.test.y:182",
+      "y": "y/src/checkers.test.y:183",
       "rust": "checkers_example::checkers::tests::a_jump_takes_the_piece_jumped_over",
       "covers": [
         "apply > captured"
       ]
     },
     "a_man_crowned_by_a_jump": {
-      "y": "y/src/checkers.test.y:197",
+      "y": "y/src/checkers.test.y:198",
       "rust": "checkers_example::checkers::tests::a_man_crowned_by_a_jump",
       "covers": [
         "apply > captured"
       ]
     },
     "a_chain_of_jumps_takes_every_piece_jumped": {
-      "y": "y/src/checkers.test.y:209",
+      "y": "y/src/checkers.test.y:210",
       "rust": "checkers_example::checkers::tests::a_chain_of_jumps_takes_every_piece_jumped",
       "covers": [
         "apply > captured'many"
       ]
     },
     "the_person_wins_when_the_computer_cannot_move": {
-      "y": "y/src/checkers.test.y:224",
+      "y": "y/src/checkers.test.y:225",
       "rust": "checkers_example::checkers::tests::the_person_wins_when_the_computer_cannot_move",
       "covers": [
         "standing > judged.won"
       ]
     },
     "the_person_loses_when_they_cannot_move": {
-      "y": "y/src/checkers.test.y:235",
+      "y": "y/src/checkers.test.y:236",
       "rust": "checkers_example::checkers::tests::the_person_loses_when_they_cannot_move",
       "covers": [
         "standing > judged.lost"
       ]
     },
     "quiet_turns_draw_the_game": {
-      "y": "y/src/checkers.test.y:246",
+      "y": "y/src/checkers.test.y:247",
       "rust": "checkers_example::checkers::tests::quiet_turns_draw_the_game",
       "covers": [
         "standing > judged.drawn'eq"
       ]
     },
     "more_quiet_turns_still_draw_the_game": {
-      "y": "y/src/checkers.test.y:258",
+      "y": "y/src/checkers.test.y:259",
       "rust": "checkers_example::checkers::tests::more_quiet_turns_still_draw_the_game",
       "covers": [
         "standing > judged.drawn'gt"
       ]
     },
     "a_new_game_is_being_played": {
-      "y": "y/src/checkers.test.y:270",
+      "y": "y/src/checkers.test.y:271",
       "rust": "checkers_example::checkers::tests::a_new_game_is_being_played",
       "covers": [
         "standing > judged.playing"
       ]
     },
     "a_win_scores_by_level_and_moves": {
-      "y": "y/src/checkers.test.y:281",
+      "y": "y/src/checkers.test.y:282",
       "rust": "checkers_example::checkers::tests::a_win_scores_by_level_and_moves",
       "covers": [
         "score > won"
       ]
     },
     "a_slow_win_scores_the_least_win": {
-      "y": "y/src/checkers.test.y:294",
+      "y": "y/src/checkers.test.y:295",
       "rust": "checkers_example::checkers::tests::a_slow_win_scores_the_least_win",
       "covers": [
         "score > won"
       ]
     },
     "a_loss_scores_nothing": {
-      "y": "y/src/checkers.test.y:307",
+      "y": "y/src/checkers.test.y:308",
       "rust": "checkers_example::checkers::tests::a_loss_scores_nothing",
       "covers": [
         "score > unfinished"
       ]
     },
     "red_has_made_every_odd_turn": {
-      "y": "y/src/checkers.test.y:318",
+      "y": "y/src/checkers.test.y:319",
       "rust": "checkers_example::checkers::tests::red_has_made_every_odd_turn",
       "covers": [
         "player_moves"
       ]
     },
     "white_moves_after_red": {
-      "y": "y/src/checkers.test.y:330",
+      "y": "y/src/checkers.test.y:331",
       "rust": "checkers_example::checkers::tests::white_moves_after_red",
       "covers": [
         "other > current.red"
       ]
     },
     "red_moves_after_white": {
-      "y": "y/src/checkers.test.y:339",
+      "y": "y/src/checkers.test.y:340",
       "rust": "checkers_example::checkers::tests::red_moves_after_white",
       "covers": [
         "other > current.white"
       ]
     },
     "a_player_with_no_pieces_has_no_steps": {
-      "y": "y/src/checkers.test.y:348",
+      "y": "y/src/checkers.test.y:349",
       "rust": "checkers_example::checkers::tests::a_player_with_no_pieces_has_no_steps",
       "covers": [
         "all_steps > no_pieces"
       ]
     },
     "a_lone_man_steps_both_ways_ahead": {
-      "y": "y/src/checkers.test.y:359",
+      "y": "y/src/checkers.test.y:360",
       "rust": "checkers_example::checkers::tests::a_lone_man_steps_both_ways_ahead",
       "covers": [
         "all_steps > placed > direction'many > open"
       ]
     },
     "a_man_on_the_edge_steps_only_inward": {
-      "y": "y/src/checkers.test.y:372",
+      "y": "y/src/checkers.test.y:373",
       "rust": "checkers_example::checkers::tests::a_man_on_the_edge_steps_only_inward",
       "covers": [
         "all_steps > placed > direction'many > blocked'1"
       ]
     },
     "a_man_with_both_squares_ahead_taken_has_no_step": {
-      "y": "y/src/checkers.test.y:384",
+      "y": "y/src/checkers.test.y:385",
       "rust": "checkers_example::checkers::tests::a_man_with_both_squares_ahead_taken_has_no_step",
       "covers": [
         "all_steps > placed > direction'many > blocked'2"
       ]
     },
     "each_of_several_men_steps": {
-      "y": "y/src/checkers.test.y:395",
+      "y": "y/src/checkers.test.y:396",
       "rust": "checkers_example::checkers::tests::each_of_several_men_steps",
       "covers": [
         "all_steps > placed'many > direction'many > open"
       ]
     },
     "men_on_the_edge_step_only_inward": {
-      "y": "y/src/checkers.test.y:408",
+      "y": "y/src/checkers.test.y:409",
       "rust": "checkers_example::checkers::tests::men_on_the_edge_step_only_inward",
       "covers": [
         "all_steps > placed'many > direction'many > blocked'1"
       ]
     },
     "men_behind_the_front_row_are_blocked_at_the_start": {
-      "y": "y/src/checkers.test.y:421",
+      "y": "y/src/checkers.test.y:422",
       "rust": "checkers_example::checkers::tests::men_behind_the_front_row_are_blocked_at_the_start",
       "covers": [
         "all_steps > placed'many > direction'many > blocked'2"
       ]
     },
     "a_player_with_no_pieces_has_no_jumps": {
-      "y": "y/src/checkers.test.y:433",
+      "y": "y/src/checkers.test.y:434",
       "rust": "checkers_example::checkers::tests::a_player_with_no_pieces_has_no_jumps",
       "covers": [
         "all_jumps > no_pieces"
       ]
     },
     "a_lone_man_jumps_the_piece_ahead": {
-      "y": "y/src/checkers.test.y:444",
+      "y": "y/src/checkers.test.y:445",
       "rust": "checkers_example::checkers::tests::a_lone_man_jumps_the_piece_ahead",
       "covers": [
         "all_jumps > placed"
       ]
     },
     "only_the_men_that_can_jump_have_jumps": {
-      "y": "y/src/checkers.test.y:456",
+      "y": "y/src/checkers.test.y:457",
       "rust": "checkers_example::checkers::tests::only_the_men_that_can_jump_have_jumps",
       "covers": [
         "all_jumps > placed'many"
       ]
     },
     "a_jump_with_none_after_it_ends_the_chain": {
-      "y": "y/src/checkers.test.y:468",
+      "y": "y/src/checkers.test.y:469",
       "rust": "checkers_example::checkers::tests::a_jump_with_none_after_it_ends_the_chain",
       "covers": [
         "chains > direction'many > can_jump > ends_here"
       ]
     },
     "a_chain_of_jumps_is_one_move": {
-      "y": "y/src/checkers.test.y:481",
+      "y": "y/src/checkers.test.y:482",
       "rust": "checkers_example::checkers::tests::a_chain_of_jumps_is_one_move",
       "covers": [
         "chains > direction'many > can_jump > goes_on"
       ]
     },
     "a_man_with_nothing_to_jump_has_no_chain": {
-      "y": "y/src/checkers.test.y:494",
+      "y": "y/src/checkers.test.y:495",
       "rust": "checkers_example::checkers::tests::a_man_with_nothing_to_jump_has_no_chain",
       "covers": [
         "chains > direction'many > cannot_jump'1"
       ]
     },
     "a_piece_is_not_jumped_twice": {
-      "y": "y/src/checkers.test.y:505",
+      "y": "y/src/checkers.test.y:506",
       "rust": "checkers_example::checkers::tests::a_piece_is_not_jumped_twice",
       "covers": [
         "chains > direction'many > cannot_jump'2"
       ]
     },
     "a_man_crowned_by_a_jump_stops": {
-      "y": "y/src/checkers.test.y:516",
+      "y": "y/src/checkers.test.y:517",
       "rust": "checkers_example::checkers::tests::a_man_crowned_by_a_jump_stops",
       "covers": [
         "chains_after > crowned"
       ]
     },
     "a_king_on_the_far_row_jumps_on": {
-      "y": "y/src/checkers.test.y:527",
+      "y": "y/src/checkers.test.y:528",
       "rust": "checkers_example::checkers::tests::a_king_on_the_far_row_jumps_on",
       "covers": [
         "chains_after > uncrowned'1"
       ]
     },
     "a_white_man_short_of_the_bottom_row_jumps_on": {
-      "y": "y/src/checkers.test.y:539",
+      "y": "y/src/checkers.test.y:540",
       "rust": "checkers_example::checkers::tests::a_white_man_short_of_the_bottom_row_jumps_on",
       "covers": [
         "chains_after > uncrowned'2lt"
       ]
     },
     "a_red_man_short_of_the_top_row_jumps_on": {
-      "y": "y/src/checkers.test.y:551",
+      "y": "y/src/checkers.test.y:552",
       "rust": "checkers_example::checkers::tests::a_red_man_short_of_the_top_row_jumps_on",
       "covers": [
         "chains_after > uncrowned'2gt"
       ]
     },
     "a_piece_may_jump_onto_an_empty_square": {
-      "y": "y/src/checkers.test.y:563",
+      "y": "y/src/checkers.test.y:564",
       "rust": "checkers_example::checkers::tests::a_piece_may_jump_onto_an_empty_square",
       "covers": [
         "jumpable > inside"
       ]
     },
     "a_piece_may_not_jump_off_the_board": {
-      "y": "y/src/checkers.test.y:574",
+      "y": "y/src/checkers.test.y:575",
       "rust": "checkers_example::checkers::tests::a_piece_may_not_jump_off_the_board",
       "covers": [
         "jumpable > outside"
       ]
     },
     "an_empty_square_belongs_to_no_one": {
-      "y": "y/src/checkers.test.y:585",
+      "y": "y/src/checkers.test.y:586",
       "rust": "checkers_example::checkers::tests::an_empty_square_belongs_to_no_one",
       "covers": [
         "belongs_to > held.empty"
       ]
     },
     "a_square_belongs_to_the_owner_of_its_piece": {
-      "y": "y/src/checkers.test.y:596",
+      "y": "y/src/checkers.test.y:597",
       "rust": "checkers_example::checkers::tests::a_square_belongs_to_the_owner_of_its_piece",
       "covers": [
         "belongs_to > held.piece"
       ]
     },
     "every_piece_is_found_with_its_square": {
-      "y": "y/src/checkers.test.y:607",
+      "y": "y/src/checkers.test.y:608",
       "rust": "checkers_example::checkers::tests::every_piece_is_found_with_its_square",
       "covers": [
         "placed_pieces > row'many > column'many > held.piece"
       ]
     },
     "an_empty_board_has_no_pieces": {
-      "y": "y/src/checkers.test.y:620",
+      "y": "y/src/checkers.test.y:621",
       "rust": "checkers_example::checkers::tests::an_empty_board_has_no_pieces",
       "covers": [
         "placed_pieces > row'many > column'many > held.empty"
       ]
     },
     "a_player_on_an_empty_board_has_no_pieces": {
-      "y": "y/src/checkers.test.y:631",
+      "y": "y/src/checkers.test.y:632",
       "rust": "checkers_example::checkers::tests::a_player_on_an_empty_board_has_no_pieces",
       "covers": [
         "own_pieces > no_pieces"
       ]
     },
     "a_lone_piece_is_its_players_own": {
-      "y": "y/src/checkers.test.y:642",
+      "y": "y/src/checkers.test.y:643",
       "rust": "checkers_example::checkers::tests::a_lone_piece_is_its_players_own",
       "covers": [
         "own_pieces > placed > mine"
       ]
     },
     "a_lone_piece_of_the_other_player_is_not_own": {
-      "y": "y/src/checkers.test.y:653",
+      "y": "y/src/checkers.test.y:654",
       "rust": "checkers_example::checkers::tests::a_lone_piece_of_the_other_player_is_not_own",
       "covers": [
         "own_pieces > placed > theirs"
       ]
     },
     "several_pieces_of_the_player_are_own": {
-      "y": "y/src/checkers.test.y:664",
+      "y": "y/src/checkers.test.y:665",
       "rust": "checkers_example::checkers::tests::several_pieces_of_the_player_are_own",
       "covers": [
         "own_pieces > placed'many > mine"
       ]
     },
     "the_other_players_pieces_are_left_out": {
-      "y": "y/src/checkers.test.y:675",
+      "y": "y/src/checkers.test.y:676",
       "rust": "checkers_example::checkers::tests::the_other_players_pieces_are_left_out",
       "covers": [
         "own_pieces > placed'many > theirs"
       ]
     },
     "a_king_moves_every_way": {
-      "y": "y/src/checkers.test.y:686",
+      "y": "y/src/checkers.test.y:687",
       "rust": "checkers_example::checkers::tests::a_king_moves_every_way",
       "covers": [
         "directions_of > moving.king"
       ]
     },
     "a_red_man_moves_up": {
-      "y": "y/src/checkers.test.y:695",
+      "y": "y/src/checkers.test.y:696",
       "rust": "checkers_example::checkers::tests::a_red_man_moves_up",
       "covers": [
         "directions_of > moving.red"
       ]
     },
     "a_white_man_moves_down": {
-      "y": "y/src/checkers.test.y:704",
+      "y": "y/src/checkers.test.y:705",
       "rust": "checkers_example::checkers::tests::a_white_man_moves_down",
       "covers": [
         "directions_of > moving.white"
       ]
     },
     "red_is_crowned_on_the_top_row": {
-      "y": "y/src/checkers.test.y:713",
+      "y": "y/src/checkers.test.y:714",
       "rust": "checkers_example::checkers::tests::red_is_crowned_on_the_top_row",
       "covers": [
         "far_row > heading_up"
       ]
     },
     "white_is_crowned_on_the_bottom_row": {
-      "y": "y/src/checkers.test.y:722",
+      "y": "y/src/checkers.test.y:723",
       "rust": "checkers_example::checkers::tests::white_is_crowned_on_the_bottom_row",
       "covers": [
         "far_row > heading_down"
       ]
     },
     "the_piece_on_a_square_is_found": {
-      "y": "y/src/checkers.test.y:731",
+      "y": "y/src/checkers.test.y:732",
       "rust": "checkers_example::checkers::tests::the_piece_on_a_square_is_found",
       "covers": [
         "piece_at"
       ]
     },
     "squares_are_numbered_row_by_row": {
-      "y": "y/src/checkers.test.y:742",
+      "y": "y/src/checkers.test.y:743",
       "rust": "checkers_example::checkers::tests::squares_are_numbered_row_by_row",
       "covers": [
         "number_of"
       ]
     },
     "a_corner_is_on_the_board": {
-      "y": "y/src/checkers.test.y:751",
+      "y": "y/src/checkers.test.y:752",
       "rust": "checkers_example::checkers::tests::a_corner_is_on_the_board",
       "covers": [
         "on_board"
       ]
     },
     "with_one_move_and_no_checks_the_search_runs_out_at_once": {
-      "y": "y/src/checkers.test.y:760",
+      "y": "y/src/checkers.test.y:761",
       "rust": "checkers_example::checkers::tests::with_one_move_and_no_checks_the_search_runs_out_at_once",
       "covers": [
         "computer_move > deepening > candidate > ran_out"
       ]
     },
     "with_two_moves_and_no_checks_the_search_runs_out_at_once": {
-      "y": "y/src/checkers.test.y:774",
+      "y": "y/src/checkers.test.y:775",
       "rust": "checkers_example::checkers::tests::with_two_moves_and_no_checks_the_search_runs_out_at_once",
       "covers": [
         "computer_move > deepening > candidate'many > ran_out"
       ]
     },
     "with_one_move_and_two_checks_the_search_finishes_a_depth": {
-      "y": "y/src/checkers.test.y:788",
+      "y": "y/src/checkers.test.y:789",
       "rust": "checkers_example::checkers::tests::with_one_move_and_two_checks_the_search_finishes_a_depth",
       "covers": [
         "computer_move > deepening'many'1lt > candidate > finished"
       ]
     },
     "with_one_move_and_a_few_checks_the_search_runs_out_partway": {
-      "y": "y/src/checkers.test.y:802",
+      "y": "y/src/checkers.test.y:803",
       "rust": "checkers_example::checkers::tests::with_one_move_and_a_few_checks_the_search_runs_out_partway",
       "covers": [
         "computer_move > deepening'many'1lt > candidate > ran_out"
       ]
     },
     "with_two_moves_and_a_few_checks_the_search_finishes_some_depths": {
-      "y": "y/src/checkers.test.y:816",
+      "y": "y/src/checkers.test.y:817",
       "rust": "checkers_example::checkers::tests::with_two_moves_and_a_few_checks_the_search_finishes_some_depths",
       "covers": [
         "computer_move > deepening'many'1lt > candidate'many > finished"
       ]
     },
     "with_one_move_and_enough_checks_the_search_finishes_its_deepest": {
-      "y": "y/src/checkers.test.y:830",
+      "y": "y/src/checkers.test.y:831",
       "rust": "checkers_example::checkers::tests::with_one_move_and_enough_checks_the_search_finishes_its_deepest",
       "covers": [
         "computer_move > deepening'many'1eq > candidate > finished"
       ]
     },
     "with_one_move_the_search_runs_out_at_its_deepest": {
-      "y": "y/src/checkers.test.y:844",
+      "y": "y/src/checkers.test.y:845",
       "rust": "checkers_example::checkers::tests::with_one_move_the_search_runs_out_at_its_deepest",
       "covers": [
         "computer_move > deepening'many'1eq > candidate > ran_out"
       ]
     },
     "with_two_moves_and_enough_checks_the_search_finishes_its_deepest": {
-      "y": "y/src/checkers.test.y:858",
+      "y": "y/src/checkers.test.y:859",
       "rust": "checkers_example::checkers::tests::with_two_moves_and_enough_checks_the_search_finishes_its_deepest",
       "covers": [
         "computer_move > deepening'many'1eq > candidate'many > finished"
       ]
     },
     "with_two_moves_the_search_runs_out_at_its_deepest": {
-      "y": "y/src/checkers.test.y:872",
+      "y": "y/src/checkers.test.y:873",
       "rust": "checkers_example::checkers::tests::with_two_moves_the_search_runs_out_at_its_deepest",
       "covers": [
         "computer_move > deepening'many'1eq > candidate'many > ran_out"
       ]
     },
     "the_computer_keeps_its_man_out_of_reach": {
-      "y": "y/src/checkers.test.y:886",
+      "y": "y/src/checkers.test.y:887",
       "rust": "checkers_example::checkers::tests::the_computer_keeps_its_man_out_of_reach",
       "covers": [
         "computer_move > deepening'many'1lt > candidate'many > ran_out"
       ]
     },
     "looking_no_moves_ahead_a_position_is_worth_its_pieces": {
-      "y": "y/src/checkers.test.y:900",
+      "y": "y/src/checkers.test.y:901",
       "rust": "checkers_example::checkers::tests::looking_no_moves_ahead_a_position_is_worth_its_pieces",
       "covers": [
         "searched > judged.leaf'1"
       ]
     },
     "a_position_with_no_moves_is_worth_its_end": {
-      "y": "y/src/checkers.test.y:913",
+      "y": "y/src/checkers.test.y:914",
       "rust": "checkers_example::checkers::tests::a_position_with_no_moves_is_worth_its_end",
       "covers": [
         "searched > judged.leaf'2"
       ]
     },
     "the_search_stops_at_a_draw": {
-      "y": "y/src/checkers.test.y:926",
+      "y": "y/src/checkers.test.y:927",
       "rust": "checkers_example::checkers::tests::the_search_stops_at_a_draw",
       "covers": [
         "searched > judged.leaf'3eq"
       ]
     },
     "the_search_stops_past_a_draw": {
-      "y": "y/src/checkers.test.y:940",
+      "y": "y/src/checkers.test.y:941",
       "rust": "checkers_example::checkers::tests::the_search_stops_past_a_draw",
       "covers": [
         "searched > judged.leaf'3gt"
       ]
     },
     "the_search_gives_up_with_exactly_the_checks_the_moves_need": {
-      "y": "y/src/checkers.test.y:954",
+      "y": "y/src/checkers.test.y:955",
       "rust": "checkers_example::checkers::tests::the_search_gives_up_with_exactly_the_checks_the_moves_need",
       "covers": [
         "searched > judged.spent'eq"
       ]
     },
     "the_search_gives_up_with_fewer_checks_than_moves": {
-      "y": "y/src/checkers.test.y:967",
+      "y": "y/src/checkers.test.y:968",
       "rust": "checkers_example::checkers::tests::the_search_gives_up_with_fewer_checks_than_moves",
       "covers": [
         "searched > judged.spent'gt"
       ]
     },
     "the_only_move_of_the_owner_is_weighed": {
-      "y": "y/src/checkers.test.y:980",
+      "y": "y/src/checkers.test.y:981",
       "rust": "checkers_example::checkers::tests::the_only_move_of_the_owner_is_weighed",
       "covers": [
         "searched > judged.inner > candidate > owners_turn"
       ]
     },
     "the_only_move_of_the_other_player_is_weighed": {
-      "y": "y/src/checkers.test.y:993",
+      "y": "y/src/checkers.test.y:994",
       "rust": "checkers_example::checkers::tests::the_only_move_of_the_other_player_is_weighed",
       "covers": [
         "searched > judged.inner > candidate > others_turn"
       ]
     },
     "the_owner_takes_the_best_of_its_moves": {
-      "y": "y/src/checkers.test.y:1006",
+      "y": "y/src/checkers.test.y:1007",
       "rust": "checkers_example::checkers::tests::the_owner_takes_the_best_of_its_moves",
       "covers": [
         "searched > judged.inner > candidate'many > owners_turn"
       ]
     },
     "the_other_player_takes_the_worst_of_its_moves": {
-      "y": "y/src/checkers.test.y:1020",
+      "y": "y/src/checkers.test.y:1021",
       "rust": "checkers_example::checkers::tests::the_other_player_takes_the_worst_of_its_moves",
       "covers": [
         "searched > judged.inner > candidate'many > others_turn"
       ]
     },
     "one_option_is_chosen_unweighed": {
-      "y": "y/src/checkers.test.y:1033",
+      "y": "y/src/checkers.test.y:1034",
       "rust": "checkers_example::checkers::tests::one_option_is_chosen_unweighed",
       "covers": [
         "best_sampled > option > ranked.top > ties.settled"
       ]
     },
     "the_first_of_two_weighed_best_is_chosen": {
-      "y": "y/src/checkers.test.y:1047",
+      "y": "y/src/checkers.test.y:1048",
       "rust": "checkers_example::checkers::tests::the_first_of_two_weighed_best_is_chosen",
       "covers": [
         "best_sampled > option'many > ranked.top > ties.settled"
       ]
     },
     "tied_moves_are_weighed_by_games_played_out": {
-      "y": "y/src/checkers.test.y:1061",
+      "y": "y/src/checkers.test.y:1062",
       "rust": "checkers_example::checkers::tests::tied_moves_are_weighed_by_games_played_out",
       "covers": [
         "best_sampled > option'many > ranked.top > ties.contested > option'many"
       ]
     },
     "the_second_of_two_weighed_best_is_chosen": {
-      "y": "y/src/checkers.test.y:1075",
+      "y": "y/src/checkers.test.y:1076",
       "rust": "checkers_example::checkers::tests::the_second_of_two_weighed_best_is_chosen",
       "covers": [
         "best_sampled > option'many > ranked.lower > ties.settled"
       ]
     },
     "moves_weighed_lower_are_left_out_of_the_games": {
-      "y": "y/src/checkers.test.y:1089",
+      "y": "y/src/checkers.test.y:1090",
       "rust": "checkers_example::checkers::tests::moves_weighed_lower_are_left_out_of_the_games",
       "covers": [
         "best_sampled > option'many > ranked.lower > ties.contested > option'many"
       ]
     },
     "without_checks_the_pieces_decide": {
-      "y": "y/src/checkers.test.y:1103",
+      "y": "y/src/checkers.test.y:1104",
       "rust": "checkers_example::checkers::tests::without_checks_the_pieces_decide",
       "covers": [
         "sampled_value > no_share"
       ]
     },
     "one_check_plays_one_game_of_no_moves": {
-      "y": "y/src/checkers.test.y:1116",
+      "y": "y/src/checkers.test.y:1117",
       "rust": "checkers_example::checkers::tests::one_check_plays_one_game_of_no_moves",
       "covers": [
         "sampled_value > some_share > sampling"
       ]
     },
     "games_are_played_until_the_checks_run_out": {
-      "y": "y/src/checkers.test.y:1129",
+      "y": "y/src/checkers.test.y:1130",
       "rust": "checkers_example::checkers::tests::games_are_played_until_the_checks_run_out",
       "covers": [
         "sampled_value > some_share > sampling'many"
       ]
     },
     "a_game_played_out_for_no_moves_ends_at_once": {
-      "y": "y/src/checkers.test.y:1143",
+      "y": "y/src/checkers.test.y:1144",
       "rust": "checkers_example::checkers::tests::a_game_played_out_for_no_moves_ends_at_once",
       "covers": [
         "playout > ended'1"
       ]
     },
     "a_game_with_no_moves_ends_at_once": {
-      "y": "y/src/checkers.test.y:1156",
+      "y": "y/src/checkers.test.y:1157",
       "rust": "checkers_example::checkers::tests::a_game_with_no_moves_ends_at_once",
       "covers": [
         "playout > ended'2"
       ]
     },
     "a_drawn_game_ends_at_once": {
-      "y": "y/src/checkers.test.y:1169",
+      "y": "y/src/checkers.test.y:1170",
       "rust": "checkers_example::checkers::tests::a_drawn_game_ends_at_once",
       "covers": [
         "playout > ended'3eq"
       ]
     },
     "a_game_past_the_draw_ends_at_once": {
-      "y": "y/src/checkers.test.y:1183",
+      "y": "y/src/checkers.test.y:1184",
       "rust": "checkers_example::checkers::tests::a_game_past_the_draw_ends_at_once",
       "covers": [
         "playout > ended'3gt"
       ]
     },
     "a_game_played_out_for_one_move": {
-      "y": "y/src/checkers.test.y:1197",
+      "y": "y/src/checkers.test.y:1198",
       "rust": "checkers_example::checkers::tests::a_game_played_out_for_one_move",
       "covers": [
         "playout > going"
       ]
     },
     "a_game_played_out_for_two_moves": {
-      "y": "y/src/checkers.test.y:1210",
+      "y": "y/src/checkers.test.y:1211",
       "rust": "checkers_example::checkers::tests::a_game_played_out_for_two_moves",
       "covers": [
         "playout > going'many"
       ]
     },
     "a_lost_game_is_worth_less_the_win_value": {
-      "y": "y/src/checkers.test.y:1223",
+      "y": "y/src/checkers.test.y:1224",
       "rust": "checkers_example::checkers::tests::a_lost_game_is_worth_less_the_win_value",
       "covers": [
         "value_for > judged.losing"
       ]
     },
     "a_won_game_is_worth_the_win_value": {
-      "y": "y/src/checkers.test.y:1234",
+      "y": "y/src/checkers.test.y:1235",
       "rust": "checkers_example::checkers::tests::a_won_game_is_worth_the_win_value",
       "covers": [
         "value_for > judged.winning"
       ]
     },
     "a_drawn_game_is_worth_nothing": {
-      "y": "y/src/checkers.test.y:1245",
+      "y": "y/src/checkers.test.y:1246",
       "rust": "checkers_example::checkers::tests::a_drawn_game_is_worth_nothing",
       "covers": [
         "value_for > judged.drawn'eq"
       ]
     },
     "a_game_past_the_draw_is_worth_nothing": {
-      "y": "y/src/checkers.test.y:1257",
+      "y": "y/src/checkers.test.y:1258",
       "rust": "checkers_example::checkers::tests::a_game_past_the_draw_is_worth_nothing",
       "covers": [
         "value_for > judged.drawn'gt"
       ]
     },
     "pieces_are_worth_their_rank": {
-      "y": "y/src/checkers.test.y:1269",
+      "y": "y/src/checkers.test.y:1270",
       "rust": "checkers_example::checkers::tests::pieces_are_worth_their_rank",
       "covers": [
         "value_for > judged.playing"
       ]
     },
     "an_empty_board_is_worth_nothing": {
-      "y": "y/src/checkers.test.y:1281",
+      "y": "y/src/checkers.test.y:1282",
       "rust": "checkers_example::checkers::tests::an_empty_board_is_worth_nothing",
       "covers": [
         "material > no_pieces"
       ]
     },
     "a_lone_king_is_worth_a_kings_value": {
-      "y": "y/src/checkers.test.y:1292",
+      "y": "y/src/checkers.test.y:1293",
       "rust": "checkers_example::checkers::tests::a_lone_king_is_worth_a_kings_value",
       "covers": [
         "material > placed > counted.king"
       ]
     },
     "a_lone_man_is_worth_a_mans_value": {
-      "y": "y/src/checkers.test.y:1303",
+      "y": "y/src/checkers.test.y:1304",
       "rust": "checkers_example::checkers::tests::a_lone_man_is_worth_a_mans_value",
       "covers": [
         "material > placed > counted.man"
       ]
     },
     "a_lone_piece_is_worth_nothing_to_the_other_player": {
-      "y": "y/src/checkers.test.y:1314",
+      "y": "y/src/checkers.test.y:1315",
       "rust": "checkers_example::checkers::tests::a_lone_piece_is_worth_nothing_to_the_other_player",
       "covers": [
         "material > placed > counted.other"
       ]
     },
     "kings_add_up": {
-      "y": "y/src/checkers.test.y:1325",
+      "y": "y/src/checkers.test.y:1326",
       "rust": "checkers_example::checkers::tests::kings_add_up",
       "covers": [
         "material > placed'many > counted.king"
       ]
     },
     "men_add_up": {
-      "y": "y/src/checkers.test.y:1336",
+      "y": "y/src/checkers.test.y:1337",
       "rust": "checkers_example::checkers::tests::men_add_up",
       "covers": [
         "material > placed'many > counted.man"
       ]
     },
     "the_other_players_pieces_add_nothing": {
-      "y": "y/src/checkers.test.y:1347",
+      "y": "y/src/checkers.test.y:1348",
       "rust": "checkers_example::checkers::tests::the_other_players_pieces_add_nothing",
       "covers": [
         "material > placed'many > counted.other"
       ]
     },
     "the_banner_asks_for_the_persons_move": {
-      "y": "y/src/checkers.test.y:1358",
+      "y": "y/src/checkers.test.y:1359",
       "rust": "checkers_example::checkers::tests::the_banner_asks_for_the_persons_move",
       "covers": [
         "banner > shown.your_move"
       ]
     },
     "the_banner_says_the_computer_is_thinking": {
-      "y": "y/src/checkers.test.y:1369",
+      "y": "y/src/checkers.test.y:1370",
       "rust": "checkers_example::checkers::tests::the_banner_says_the_computer_is_thinking",
       "covers": [
         "banner > shown.thinking"
       ]
     },
     "the_banner_gives_the_score_of_a_win": {
-      "y": "y/src/checkers.test.y:1382",
+      "y": "y/src/checkers.test.y:1383",
       "rust": "checkers_example::checkers::tests::the_banner_gives_the_score_of_a_win",
       "covers": [
         "banner > shown.won"
       ]
     },
     "the_banner_says_the_computer_won": {
-      "y": "y/src/checkers.test.y:1394",
+      "y": "y/src/checkers.test.y:1395",
       "rust": "checkers_example::checkers::tests::the_banner_says_the_computer_won",
       "covers": [
         "banner > shown.lost"
       ]
     },
     "the_banner_says_the_game_is_drawn": {
-      "y": "y/src/checkers.test.y:1405",
+      "y": "y/src/checkers.test.y:1406",
       "rust": "checkers_example::checkers::tests::the_banner_says_the_game_is_drawn",
       "covers": [
         "banner > shown.drawn"
       ]
     },
     "the_banner_is_written_beneath_the_board": {
-      "y": "y/src/checkers.test.y:1417",
+      "y": "y/src/checkers.test.y:1418",
       "rust": "checkers_example::checkers::tests::the_banner_is_written_beneath_the_board",
       "covers": [
         "draw"
       ]
     },
     "the_levels_are_drawn_with_the_best_score": {
-      "y": "y/src/checkers.test.y:1431",
+      "y": "y/src/checkers.test.y:1432",
       "rust": "checkers_example::checkers::tests::the_levels_are_drawn_with_the_best_score",
       "covers": [
         "draw_levels > level'many"
       ]
     },
     "a_click_on_the_board_finds_its_square": {
-      "y": "y/src/checkers.test.y:1445",
+      "y": "y/src/checkers.test.y:1446",
       "rust": "checkers_example::checkers::tests::a_click_on_the_board_finds_its_square",
       "covers": [
         "square_at > inside"
       ]
     },
     "a_click_left_of_the_board_finds_no_square": {
-      "y": "y/src/checkers.test.y:1454",
+      "y": "y/src/checkers.test.y:1455",
       "rust": "checkers_example::checkers::tests::a_click_left_of_the_board_finds_no_square",
       "covers": [
         "square_at > outside'1"
       ]
     },
     "a_click_below_the_board_finds_no_square": {
-      "y": "y/src/checkers.test.y:1463",
+      "y": "y/src/checkers.test.y:1464",
       "rust": "checkers_example::checkers::tests::a_click_below_the_board_finds_no_square",
       "covers": [
         "square_at > outside'2"
       ]
     },
     "a_click_on_the_first_button_finds_the_easiest_level": {
-      "y": "y/src/checkers.test.y:1472",
+      "y": "y/src/checkers.test.y:1473",
       "rust": "checkers_example::checkers::tests::a_click_on_the_first_button_finds_the_easiest_level",
       "covers": [
         "level_at > level > pressed"
       ]
     },
     "a_click_on_the_second_button_finds_its_level": {
-      "y": "y/src/checkers.test.y:1481",
+      "y": "y/src/checkers.test.y:1482",
       "rust": "checkers_example::checkers::tests::a_click_on_the_second_button_finds_its_level",
       "covers": [
         "level_at > level'many > pressed"
       ]
     },
     "a_click_beside_the_buttons_finds_no_level": {
-      "y": "y/src/checkers.test.y:1490",
+      "y": "y/src/checkers.test.y:1491",
       "rust": "checkers_example::checkers::tests::a_click_beside_the_buttons_finds_no_level",
       "covers": [
         "level_at > level'many > missed'1"
       ]
     },
     "a_click_above_the_buttons_finds_no_level": {
-      "y": "y/src/checkers.test.y:1499",
+      "y": "y/src/checkers.test.y:1500",
       "rust": "checkers_example::checkers::tests::a_click_above_the_buttons_finds_no_level",
       "covers": [
         "level_at > level'many > missed'2"
       ]
     },
     "a_square_has_its_corner_inside_the_gap": {
-      "y": "y/src/checkers.test.y:1508",
+      "y": "y/src/checkers.test.y:1509",
       "rust": "checkers_example::checkers::tests::a_square_has_its_corner_inside_the_gap",
       "covers": [
         "corner_of"
       ]
     },
     "a_square_has_its_centre_half_a_side_in": {
-      "y": "y/src/checkers.test.y:1517",
+      "y": "y/src/checkers.test.y:1518",
       "rust": "checkers_example::checkers::tests::a_square_has_its_centre_half_a_side_in",
       "covers": [
         "centre_of"
       ]
     },
     "a_light_square_is_light": {
-      "y": "y/src/checkers.test.y:1526",
+      "y": "y/src/checkers.test.y:1527",
       "rust": "checkers_example::checkers::tests::a_light_square_is_light",
       "covers": [
         "shade_of > looks.light"
       ]
     },
     "the_selected_square_is_marked": {
-      "y": "y/src/checkers.test.y:1537",
+      "y": "y/src/checkers.test.y:1538",
       "rust": "checkers_example::checkers::tests::the_selected_square_is_marked",
       "covers": [
         "shade_of > looks.selected"
       ]
     },
     "the_last_move_is_marked": {
-      "y": "y/src/checkers.test.y:1548",
+      "y": "y/src/checkers.test.y:1549",
       "rust": "checkers_example::checkers::tests::the_last_move_is_marked",
       "covers": [
         "shade_of > looks.last"
       ]
     },
     "a_dark_square_is_dark": {
-      "y": "y/src/checkers.test.y:1560",
+      "y": "y/src/checkers.test.y:1561",
       "rust": "checkers_example::checkers::tests::a_dark_square_is_dark",
       "covers": [
         "shade_of > looks.dark"
       ]
     },
     "before_any_move_no_square_is_part_of_the_last": {
-      "y": "y/src/checkers.test.y:1571",
+      "y": "y/src/checkers.test.y:1572",
       "rust": "checkers_example::checkers::tests::before_any_move_no_square_is_part_of_the_last",
       "covers": [
         "in_last_move > made.none"
       ]
     },
     "the_square_landed_on_is_part_of_the_last_move": {
-      "y": "y/src/checkers.test.y:1582",
+      "y": "y/src/checkers.test.y:1583",
       "rust": "checkers_example::checkers::tests::the_square_landed_on_is_part_of_the_last_move",
       "covers": [
         "in_last_move > made.some"
       ]
     },
     "a_player_with_no_moves_has_nowhere_to_go": {
-      "y": "y/src/checkers.test.y:1594",
+      "y": "y/src/checkers.test.y:1595",
       "rust": "checkers_example::checkers::tests::a_player_with_no_moves_has_nowhere_to_go",
       "covers": [
         "landings > no_moves"
       ]
     },
     "the_only_move_shows_where_it_goes": {
-      "y": "y/src/checkers.test.y:1605",
+      "y": "y/src/checkers.test.y:1606",
       "rust": "checkers_example::checkers::tests::the_only_move_shows_where_it_goes",
       "covers": [
         "landings > candidate > from_selected"
       ]
     },
     "another_piece_shows_nowhere_to_go": {
-      "y": "y/src/checkers.test.y:1616",
+      "y": "y/src/checkers.test.y:1617",
       "rust": "checkers_example::checkers::tests::another_piece_shows_nowhere_to_go",
       "covers": [
         "landings > candidate > from_elsewhere"
       ]
     },
     "the_selected_piece_shows_where_it_may_go": {
-      "y": "y/src/checkers.test.y:1627",
+      "y": "y/src/checkers.test.y:1628",
       "rust": "checkers_example::checkers::tests::the_selected_piece_shows_where_it_may_go",
       "covers": [
         "landings > candidate'many > from_selected"
       ]
     },
     "with_none_selected_nothing_is_shown": {
-      "y": "y/src/checkers.test.y:1638",
+      "y": "y/src/checkers.test.y:1639",
       "rust": "checkers_example::checkers::tests::with_none_selected_nothing_is_shown",
       "covers": [
         "landings > candidate'many > from_elsewhere"
       ]
     },
     "the_board_is_drawn_in_squares": {
-      "y": "y/src/checkers.test.y:1649",
+      "y": "y/src/checkers.test.y:1650",
       "rust": "checkers_example::checkers::tests::the_board_is_drawn_in_squares",
       "covers": [
         "draw_board > row'many > column'many"
       ]
     },
     "an_empty_board_has_no_pieces_to_draw": {
-      "y": "y/src/checkers.test.y:1663",
+      "y": "y/src/checkers.test.y:1664",
       "rust": "checkers_example::checkers::tests::an_empty_board_has_no_pieces_to_draw",
       "covers": [
         "draw_pieces > no_pieces"
       ]
     },
     "a_lone_piece_is_drawn": {
-      "y": "y/src/checkers.test.y:1677",
+      "y": "y/src/checkers.test.y:1678",
       "rust": "checkers_example::checkers::tests::a_lone_piece_is_drawn",
       "covers": [
         "draw_pieces > placed"
       ]
     },
     "every_piece_is_drawn": {
-      "y": "y/src/checkers.test.y:1691",
+      "y": "y/src/checkers.test.y:1692",
       "rust": "checkers_example::checkers::tests::every_piece_is_drawn",
       "covers": [
         "draw_pieces > placed'many"
       ]
     },
     "with_none_selected_no_square_is_marked": {
-      "y": "y/src/checkers.test.y:1705",
+      "y": "y/src/checkers.test.y:1706",
       "rust": "checkers_example::checkers::tests::with_none_selected_no_square_is_marked",
       "covers": [
         "draw_marks > no_marks"
       ]
     },
     "the_one_square_of_the_only_move_is_marked": {
-      "y": "y/src/checkers.test.y:1719",
+      "y": "y/src/checkers.test.y:1720",
       "rust": "checkers_example::checkers::tests::the_one_square_of_the_only_move_is_marked",
       "covers": [
         "draw_marks > landing"
       ]
     },
     "each_square_the_selected_piece_may_go_to_is_marked": {
-      "y": "y/src/checkers.test.y:1733",
+      "y": "y/src/checkers.test.y:1734",
       "rust": "checkers_example::checkers::tests::each_square_the_selected_piece_may_go_to_is_marked",
       "covers": [
         "draw_marks > landing'many"
       ]
     },
     "a_piece_is_drawn_as_discs": {
-      "y": "y/src/checkers.test.y:1747",
+      "y": "y/src/checkers.test.y:1748",
       "rust": "checkers_example::checkers::tests::a_piece_is_drawn_as_discs",
       "covers": [
         "draw_piece"
       ]
     },
     "a_red_king_is_red_with_a_crown": {
-      "y": "y/src/checkers.test.y:1759",
+      "y": "y/src/checkers.test.y:1760",
       "rust": "checkers_example::checkers::tests::a_red_king_is_red_with_a_crown",
       "covers": [
         "colours_of > painted.red_king"
       ]
     },
     "a_red_man_is_red": {
-      "y": "y/src/checkers.test.y:1768",
+      "y": "y/src/checkers.test.y:1769",
       "rust": "checkers_example::checkers::tests::a_red_man_is_red",
       "covers": [
         "colours_of > painted.red_man"
       ]
     },
     "a_white_king_is_white_with_a_crown": {
-      "y": "y/src/checkers.test.y:1777",
+      "y": "y/src/checkers.test.y:1778",
       "rust": "checkers_example::checkers::tests::a_white_king_is_white_with_a_crown",
       "covers": [
         "colours_of > painted.white_king"
       ]
     },
     "a_white_man_is_white": {
-      "y": "y/src/checkers.test.y:1786",
+      "y": "y/src/checkers.test.y:1787",
       "rust": "checkers_example::checkers::tests::a_white_man_is_white",
       "covers": [
         "colours_of > painted.white_man"
       ]
     },
     "escape_at_the_levels_ends_play": {
-      "y": "y/src/checkers.test.y:1795",
+      "y": "y/src/checkers.test.y:1796",
       "rust": "checkers_example::checkers::tests::escape_at_the_levels_ends_play",
       "covers": [
         "play > open > picked.none"
       ]
     },
     "a_level_is_chosen_and_a_move_made": {
-      "y": "y/src/checkers.test.y:1809",
+      "y": "y/src/checkers.test.y:1810",
       "rust": "checkers_example::checkers::tests::a_level_is_chosen_and_a_move_made",
       "covers": [
         "play > open > picked.level"
       ]
     },
     "a_window_closed_as_a_game_starts_ends_play": {
-      "y": "y/src/checkers.test.y:1831",
+      "y": "y/src/checkers.test.y:1832",
       "rust": "checkers_example::checkers::tests::a_window_closed_as_a_game_starts_ends_play",
       "covers": [
         "play > open'many > picked.none"
       ]
     },
     "a_game_is_played_at_the_level_chosen": {
-      "y": "y/src/checkers.test.y:1844",
+      "y": "y/src/checkers.test.y:1845",
       "rust": "checkers_example::checkers::tests::a_game_is_played_at_the_level_chosen",
       "covers": [
         "play > open'many > picked.level"
       ]
     },
     "a_window_closed_at_once_chooses_no_level": {
-      "y": "y/src/checkers.test.y:1858",
+      "y": "y/src/checkers.test.y:1859",
       "rust": "checkers_example::checkers::tests::a_window_closed_at_once_chooses_no_level",
       "covers": [
         "choose_level > closed_at_once'3"
       ]
     },
     "a_click_on_a_button_chooses_its_level": {
-      "y": "y/src/checkers.test.y:1870",
+      "y": "y/src/checkers.test.y:1871",
       "rust": "checkers_example::checkers::tests::a_click_on_a_button_chooses_its_level",
       "covers": [
         "choose_level > choosing"
       ]
     },
     "the_levels_are_shown_until_one_is_clicked": {
-      "y": "y/src/checkers.test.y:1883",
+      "y": "y/src/checkers.test.y:1884",
       "rust": "checkers_example::checkers::tests::the_levels_are_shown_until_one_is_clicked",
       "covers": [
         "choose_level > choosing'many"
       ]
     },
     "a_window_closed_at_once_still_scores_the_game": {
-      "y": "y/src/checkers.test.y:1896",
+      "y": "y/src/checkers.test.y:1897",
       "rust": "checkers_example::checkers::tests::a_window_closed_at_once_still_scores_the_game",
       "covers": [
         "play_game > closed_at_once'3"
       ]
     },
     "space_after_a_game_chooses_another": {
-      "y": "y/src/checkers.test.y:1912",
+      "y": "y/src/checkers.test.y:1913",
       "rust": "checkers_example::checkers::tests::space_after_a_game_chooses_another",
       "covers": [
         "play_game > playing > moment.over"
       ]
     },
     "the_computer_moves_in_a_frame": {
-      "y": "y/src/checkers.test.y:1928",
+      "y": "y/src/checkers.test.y:1929",
       "rust": "checkers_example::checkers::tests::the_computer_moves_in_a_frame",
       "covers": [
         "play_game > playing > moment.computers_turn"
       ]
     },
     "the_player_has_a_frame_to_act_in": {
-      "y": "y/src/checkers.test.y:1944",
+      "y": "y/src/checkers.test.y:1945",
       "rust": "checkers_example::checkers::tests::the_player_has_a_frame_to_act_in",
       "covers": [
         "play_game > playing > moment.players_turn"
       ]
     },
     "escape_ends_a_game": {
-      "y": "y/src/checkers.test.y:1960",
+      "y": "y/src/checkers.test.y:1961",
       "rust": "checkers_example::checkers::tests::escape_ends_a_game",
       "covers": [
         "play_game > playing > moment.players_turn"
       ]
     },
     "an_ended_game_waits_for_space": {
-      "y": "y/src/checkers.test.y:1975",
+      "y": "y/src/checkers.test.y:1976",
       "rust": "checkers_example::checkers::tests::an_ended_game_waits_for_space",
       "covers": [
         "play_game > playing'many > moment.over"
       ]
     },
     "the_game_goes_on_after_the_computer_moves": {
-      "y": "y/src/checkers.test.y:1991",
+      "y": "y/src/checkers.test.y:1992",
       "rust": "checkers_example::checkers::tests::the_game_goes_on_after_the_computer_moves",
       "covers": [
         "play_game > playing'many > moment.computers_turn"
       ]
     },
     "the_player_selects_and_moves_over_two_frames": {
-      "y": "y/src/checkers.test.y:2007",
+      "y": "y/src/checkers.test.y:2008",
       "rust": "checkers_example::checkers::tests::the_player_selects_and_moves_over_two_frames",
       "covers": [
         "play_game > playing'many > moment.players_turn"
       ]
     },
     "a_click_where_the_selected_piece_may_go_moves_it": {
-      "y": "y/src/checkers.test.y:2023",
+      "y": "y/src/checkers.test.y:2024",
       "rust": "checkers_example::checkers::tests::a_click_where_the_selected_piece_may_go_moves_it",
       "covers": [
         "clicked > judged.moving"
       ]
     },
     "a_click_on_a_piece_that_may_move_selects_it": {
-      "y": "y/src/checkers.test.y:2037",
+      "y": "y/src/checkers.test.y:2038",
       "rust": "checkers_example::checkers::tests::a_click_on_a_piece_that_may_move_selects_it",
       "covers": [
         "clicked > judged.choosing"
       ]
     },
     "a_click_elsewhere_selects_nothing": {
-      "y": "y/src/checkers.test.y:2050",
+      "y": "y/src/checkers.test.y:2051",
       "rust": "checkers_example::checkers::tests::a_click_elsewhere_selects_nothing",
       "covers": [
         "clicked > judged.elsewhere"
       ]
     },
     "a_click_on_a_button_picks_its_level": {
-      "y": "y/src/checkers.test.y:2063",
+      "y": "y/src/checkers.test.y:2064",
       "rust": "checkers_example::checkers::tests::a_click_on_a_button_picks_its_level",
       "covers": [
         "level_clicked > place > hit"
       ]
     },
     "the_first_click_on_a_button_counts": {
-      "y": "y/src/checkers.test.y:2072",
+      "y": "y/src/checkers.test.y:2073",
       "rust": "checkers_example::checkers::tests::the_first_click_on_a_button_counts",
       "covers": [
         "level_clicked > place'many > hit"
       ]
     },
     "no_clicks_pick_no_level": {
-      "y": "y/src/checkers.test.y:2081",
+      "y": "y/src/checkers.test.y:2082",
       "rust": "checkers_example::checkers::tests::no_clicks_pick_no_level",
       "covers": [
         "level_clicked > no_clicks"
       ]
     },
     "a_click_off_the_buttons_picks_no_level": {
-      "y": "y/src/checkers.test.y:2090",
+      "y": "y/src/checkers.test.y:2091",
       "rust": "checkers_example::checkers::tests::a_click_off_the_buttons_picks_no_level",
       "covers": [
         "level_clicked > place > miss"
       ]
     },
     "clicks_that_all_miss_pick_no_level": {
-      "y": "y/src/checkers.test.y:2099",
+      "y": "y/src/checkers.test.y:2100",
       "rust": "checkers_example::checkers::tests::clicks_that_all_miss_pick_no_level",
       "covers": [
         "level_clicked > place'many > miss"
       ]
     },
     "no_clicks_change_nothing": {
-      "y": "y/src/checkers.test.y:2108",
+      "y": "y/src/checkers.test.y:2109",
       "rust": "checkers_example::checkers::tests::no_clicks_change_nothing",
       "covers": [
         "act_on_clicks > no_clicks"
       ]
     },
     "one_click_selects_a_man": {
-      "y": "y/src/checkers.test.y:2121",
+      "y": "y/src/checkers.test.y:2122",
       "rust": "checkers_example::checkers::tests::one_click_selects_a_man",
       "covers": [
         "act_on_clicks > place"
       ]
     },
     "two_clicks_in_a_frame_make_a_move": {
-      "y": "y/src/checkers.test.y:2133",
+      "y": "y/src/checkers.test.y:2134",
       "rust": "checkers_example::checkers::tests::two_clicks_in_a_frame_make_a_move",
       "covers": [
         "act_on_clicks > place'many"
       ]
     },
     "the_only_move_is_found": {
-      "y": "y/src/checkers.test.y:2146",
+      "y": "y/src/checkers.test.y:2147",
       "rust": "checkers_example::checkers::tests::the_only_move_is_found",
       "covers": [
         "move_to > candidate > fits"
       ]
     },
     "a_move_among_many_is_found": {
-      "y": "y/src/checkers.test.y:2157",
+      "y": "y/src/checkers.test.y:2158",
       "rust": "checkers_example::checkers::tests::a_move_among_many_is_found",
       "covers": [
         "move_to > candidate'many > fits"
       ]
     },
     "with_no_moves_none_is_found": {
-      "y": "y/src/checkers.test.y:2168",
+      "y": "y/src/checkers.test.y:2169",
       "rust": "checkers_example::checkers::tests::with_no_moves_none_is_found",
       "covers": [
         "move_to > no_moves"
       ]
     },
     "the_only_move_is_not_found_from_another_square": {
-      "y": "y/src/checkers.test.y:2179",
+      "y": "y/src/checkers.test.y:2180",
       "rust": "checkers_example::checkers::tests::the_only_move_is_not_found_from_another_square",
       "covers": [
         "move_to > candidate > differs'1"
       ]
     },
     "the_only_move_is_not_found_to_another_square": {
-      "y": "y/src/checkers.test.y:2190",
+      "y": "y/src/checkers.test.y:2191",
       "rust": "checkers_example::checkers::tests::the_only_move_is_not_found_to_another_square",
       "covers": [
         "move_to > candidate > differs'2"
       ]
     },
     "no_move_is_found_from_a_blocked_man": {
-      "y": "y/src/checkers.test.y:2201",
+      "y": "y/src/checkers.test.y:2202",
       "rust": "checkers_example::checkers::tests::no_move_is_found_from_a_blocked_man",
       "covers": [
         "move_to > candidate'many > differs'1"
       ]
     },
     "no_move_is_found_two_squares_away": {
-      "y": "y/src/checkers.test.y:2212",
+      "y": "y/src/checkers.test.y:2213",
       "rust": "checkers_example::checkers::tests::no_move_is_found_two_squares_away",
       "covers": [
         "move_to > candidate'many > differs'2"
       ]
     },
     "the_piece_of_the_only_move_may_move": {
-      "y": "y/src/checkers.test.y:2223",
+      "y": "y/src/checkers.test.y:2224",
       "rust": "checkers_example::checkers::tests::the_piece_of_the_only_move_may_move",
       "covers": [
         "may_move_from > candidate > movable"
       ]
     },
     "a_front_man_may_move": {
-      "y": "y/src/checkers.test.y:2234",
+      "y": "y/src/checkers.test.y:2235",
       "rust": "checkers_example::checkers::tests::a_front_man_may_move",
       "covers": [
         "may_move_from > candidate'many > movable"
       ]
     },
     "with_no_moves_nothing_may_move": {
-      "y": "y/src/checkers.test.y:2245",
+      "y": "y/src/checkers.test.y:2246",
       "rust": "checkers_example::checkers::tests::with_no_moves_nothing_may_move",
       "covers": [
         "may_move_from > no_moves"
       ]
     },
     "another_square_may_not_move": {
-      "y": "y/src/checkers.test.y:2256",
+      "y": "y/src/checkers.test.y:2257",
       "rust": "checkers_example::checkers::tests::another_square_may_not_move",
       "covers": [
         "may_move_from > candidate > unmovable"
       ]
     },
     "a_blocked_man_may_not_move": {
-      "y": "y/src/checkers.test.y:2267",
+      "y": "y/src/checkers.test.y:2268",
       "rust": "checkers_example::checkers::tests::a_blocked_man_may_not_move",
       "covers": [
         "may_move_from > candidate'many > unmovable"

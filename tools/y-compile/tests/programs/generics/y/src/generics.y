@@ -1,8 +1,26 @@
-module generics
-
-
 -- Declarations that leave a type open, filled where they are used (Y § 3.1).
-public facet kept:
+component generics
+
+
+public:
+    ------------------------------------------------------------------------------------------------------------------------
+    The larger of two values of any ordered type.
+
+    left: One value, as item_type.
+    right: The other, as item_type.
+
+    item_type: What the values are, as ordered.
+
+    larger: The larger, as item_type.
+    ------------------------------------------------------------------------------------------------------------------------
+    function larger(left, right) returns larger:
+        if first = (left >= right):
+            return larger = left
+        else second:
+            return larger = right
+
+
+private:
     -- What has a weight.
     trait weighed:
         ----------------------------------------------------------------------------------------------------------------
@@ -80,23 +98,6 @@ public facet kept:
         ----------------------------------------------------------------------------------------------------------------
         function balances(other) returns same:
             return same = (me.weight() == other.weight())
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    The larger of two values of any ordered type.
-
-    left: One value, as item_type.
-    right: The other, as item_type.
-
-    item_type: What the values are, as ordered.
-
-    larger: The larger, as item_type.
-    ------------------------------------------------------------------------------------------------------------------------
-    function larger(left, right) returns larger:
-        if first = (left >= right):
-            return larger = left
-        else second:
-            return larger = right
 
 
     ------------------------------------------------------------------------------------------------------------------------

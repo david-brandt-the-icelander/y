@@ -1,6 +1,3 @@
-module generics
-
-
 -- The larger of two numbers, of two texts: one function, filled with each type where it is called.
 test the_larger_of_two_values
         covers larger > first:

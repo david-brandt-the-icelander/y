@@ -1,0 +1,199 @@
+{
+  "kind": "operation",
+  "title": "Operations of component shatterbelt.game.devices",
+  "description": "The features' operations, which use-case steps bind, and the declared capabilities' operations.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+      "symbol": "component shatterbelt.game.devices"
+    }
+  ],
+  "entities": [
+    {
+      "id": "shatterbelt.game.devices.cockpit.keys_held",
+      "name": "cockpit.keys_held",
+      "description": "Gives the keys held down now, of those a game reads: the arrows, W, A, S and D, Space and Enter.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.keys_held"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+        "symbol": "shatterbelt.game.devices.cockpit.keys_held"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`held`: The keys held, as list<element_type=key>.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.devices.cockpit.now",
+      "name": "cockpit.now",
+      "description": "Gives the time now, to pace the steps by.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.now"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+        "symbol": "shatterbelt.game.devices.cockpit.now"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`now`: The time now, as instant.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.devices.cockpit.show",
+      "name": "cockpit.show",
+      "description": "Draws one frame of a game, and waits for the window to show it.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.show"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+        "symbol": "shatterbelt.game.devices.cockpit.show"
+      },
+      "action": "command",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "Nothing.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.devices.cockpit.closed",
+      "name": "cockpit.closed",
+      "description": "Tells whether the player has closed the window.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.closed"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+        "symbol": "shatterbelt.game.devices.cockpit.closed"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`closed`: Whether the window was closed, as boolean.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.devices.cockpit.title",
+      "name": "cockpit.title",
+      "description": "Shows the title screen, with how to play and the best ten, until the player presses Space or Enter, or closes the window.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.title"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+        "symbol": "shatterbelt.game.devices.cockpit.title"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`asked`: Whether the player asked for a game; false when the window was closed, as boolean.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.devices.cockpit.after",
+      "name": "cockpit.after",
+      "description": "Shows how a game ended, and where its score stands among the best ten, until the player presses Space or Enter, or closes the window.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.after"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+        "symbol": "shatterbelt.game.devices.cockpit.after"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `cockpit`, which only the features that declare it hold.",
+      "result": "`open`: Whether the window is still open, as boolean.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.devices.best_ten_store.read",
+      "name": "best_ten_store.read",
+      "description": "Reads the kept scores, best first.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.best_ten_store.read"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+        "symbol": "shatterbelt.game.devices.best_ten_store.read"
+      },
+      "action": "query",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `best_ten_store`, which only the features that declare it hold.",
+      "result": "`scores`: The kept scores, as list<element_type=kept_score>.",
+      "failures": [
+        "`best_ten_error.unreadable`: A kept score could not be read."
+      ],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.devices.best_ten_store.write",
+      "name": "best_ten_store.write",
+      "description": "Keeps these scores, each under its place, and saves them.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.best_ten_store.write"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+        "symbol": "shatterbelt.game.devices.best_ten_store.write"
+      },
+      "action": "command",
+      "transport": "A call on the capability's value.",
+      "authorization": "Holding a `best_ten_store`, which only the features that declare it hold.",
+      "result": "Nothing.",
+      "failures": [
+        "`best_ten_error.unwritable`: The scores could not be saved."
+      ],
+      "evidenceStatus": "proposed"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/y/src/shatterbelt/game/devices#capability",
+      "relationship": "The capabilities whose operations these are, in part."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#use-case",
+      "relationship": "Use cases whose steps bind these operations."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case",
+      "relationship": "Use cases whose steps bind these operations."
+    }
+  ]
+}

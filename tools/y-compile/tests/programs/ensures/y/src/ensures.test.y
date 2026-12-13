@@ -1,6 +1,3 @@
-module ensures
-
-
 -- A negative number is kept at 0.
 test a_negative_number_is_kept_at_zero
         covers clamped > low:

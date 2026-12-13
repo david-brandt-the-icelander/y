@@ -11,6 +11,7 @@ pub mod library;
 pub mod evaluate;
 pub mod kinds;
 pub mod lint;
+pub mod unit;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -36,7 +37,8 @@ pub fn y_path(name: &str, ext: &str) -> String {
 /// Whether a file holds code: its first line is `module …`. A purpose module starts with what it is instead
 /// (`domain …`, `terminology …`), and is read by `y-purpose`, not compiled.
 fn holds_code(p: &Path) -> bool {
-    read(p).map(|t| t.lines().find(|l| !l.trim().is_empty()).is_some_and(|l| l.starts_with("module "))).unwrap_or(false)
+    // its first declaration, under its documentation, is `component a.b`
+    read(p).ok().and_then(|t| y_parse::parse(&t).ok()).is_some_and(|t| header_name(&t).is_some())
 }
 
 /// The acceptance tests under `y/src`: each `<domain>.test.y` whose `<domain>.y` declares a `domain` module, as a path
@@ -62,9 +64,10 @@ fn acceptance_files(src: &Path) -> Result<Vec<(String, String)>, String> {
     Ok(found)
 }
 
-/// The example's code module under `y/src`: the one file of code that is neither `main.y` nor a test, in `y/src` or
-/// a folder below it. Its folder, relative to `y/src`, and its file's name.
-fn code_module(src: &Path) -> Result<(PathBuf, String), String> {
+/// The example's code under `y/src`, in a folder below it or in `y/src` itself: each file of code that is neither
+/// `main.y` nor a test, with its folder, relative to `y/src`, and its file's name. There is one, or several in one folder:
+/// the modules of a folder lower together (`unit`).
+fn code_files(src: &Path) -> Result<Vec<(PathBuf, String)>, String> {
     let mut found = vec![];
     let mut dirs = vec![PathBuf::new()];
     while let Some(rel) = dirs.pop() {
@@ -80,7 +83,24 @@ fn code_module(src: &Path) -> Result<(PathBuf, String), String> {
         }
     }
     found.sort();
-    found.into_iter().next().ok_or_else(|| "no module in y/src".to_string())
+    if found.is_empty() {
+        return Err("no module in y/src".to_string());
+    }
+    let folder = &found[0].0;
+    if found.len() > 1 && (folder.as_os_str().is_empty() || found.iter().any(|(f, _)| f != folder)) {
+        let all: Vec<String> = found.iter().map(|(d, f)| d.join(f).to_string_lossy().to_string()).collect();
+        return Err(format!("y/src: modules {}: y-compile lowers one module, or the modules of one folder below y/src", all.join(", ")));
+    }
+    Ok(found)
+}
+
+/// A Y file of the example, by its path from the example (`y/src/shatterbelt/game.y`): the one source of a folder's
+/// modules, when the path is its name.
+pub fn read_y(dir: &Path, y: &str) -> Result<String, String> {
+    match unit::current().filter(|u| u.y == y) {
+        Some(u) => Ok(u.source),
+        None => read(&dir.join(y)),
+    }
 }
 
 pub fn read(p: &Path) -> Result<String, String> {
@@ -121,17 +141,58 @@ fn failure_roles(tree: &y_parse::Node, sites: &[evaluate::Site]) -> std::collect
     out
 }
 
-/// Compiles the example in `dir`.
+/// Compiles the example in `dir`. A problem names the file and the line it is at.
 pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
+    let done = compile_in(dir, opts).map_err(|e| unit::relocate(&e));
+    unit::set(None);
+    done
+}
+
+/// The name a file's `component` line gives it.
+fn header_name(tree: &y_parse::Node) -> Option<String> {
+    tree.nodes("decls").into_iter().find(|d| d.kind == "header" && d.str("construct") == Some("component")).and_then(|d| d.str("name")).map(str::to_string)
+}
+
+fn compile_in(dir: &Path, opts: &Options) -> Result<String, String> {
     let src = dir.join("y/src");
-    let (folder, file) = code_module(&src)?;
+    let found = code_files(&src)?;
+    // one module; or the modules of one folder, as one source named after the folder: `shatterbelt/game/*.y` is
+    // `shatterbelt/game.y`, the Rust module `game`
+    let (folder, file, the_unit) = if found.len() == 1 {
+        (found[0].0.clone(), found[0].1.clone(), None)
+    } else {
+        let folder = found[0].0.clone();
+        let files: Vec<String> = found.iter().map(|(_, f)| f.clone()).collect();
+        let u = unit::build(&src, &folder, &files)?;
+        let parent = folder.parent().map(Path::to_path_buf).unwrap_or_default();
+        (parent, format!("{}.y", folder.file_name().unwrap().to_string_lossy()), Some(u))
+    };
+    unit::set(the_unit.clone());
     let name = file.trim_end_matches(".y").to_string();
     let dir_text = if folder.as_os_str().is_empty() { String::new() } else { format!("{}/", folder.display()) };
     MODULE_DIR.with(|d| *d.borrow_mut() = dir_text.clone());
     let module_y = format!("{dir_text}{file}");
     let parse = |f: &str| y_parse::parse_file(&src.join(f));
-    let tree = parse(&module_y)?;
-    let test_tree = parse(&format!("{dir_text}{name}.test.y"))?;
+    let (tree, test_tree) = match &the_unit {
+        Some(u) => (
+            y_parse::parse(&u.source).map_err(|e| format!("{}:{}: {}", u.y, e.line, e.message))?,
+            y_parse::parse("").map_err(|e| e.to_string())?,
+        ),
+        None => (parse(&module_y)?, parse(&format!("{dir_text}{name}.test.y"))?),
+    };
+    // a folder's modules, each with its own tree, and the tests of each: `rocks.test.y`, the Rust module `rocks_tests`
+    let mut part_trees = vec![];
+    let mut unit_tests: Vec<(String, String, y_parse::Node)> = vec![];
+    if let Some(u) = &the_unit {
+        for p in &u.parts {
+            let rel = p.y.trim_start_matches("y/src/").to_string();
+            part_trees.push((p.clone(), parse(&rel)?));
+            let test_rel = format!("{}.test.y", rel.trim_end_matches(".y"));
+            if src.join(&test_rel).exists() {
+                unit_tests.push((format!("y/src/{test_rel}"), format!("{}_tests", p.stem), parse(&test_rel)?));
+            }
+        }
+    }
     let main_tree = parse("main.y")?;
     // each domain's acceptance tests: `<domain>.test.y` beside a `domain` module's file (proposal § 12)
     let acceptance_files = acceptance_files(&src)?;
@@ -148,7 +209,7 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
         Err(_) => vec![],
     };
     let (mut units, mut unit_names) = (vec![], vec![]);
-    for t in [&tree, &test_tree, &main_tree] {
+    for t in [&tree, &test_tree, &main_tree].into_iter().chain(unit_tests.iter().map(|(_, _, t)| t)) {
         for u in t.find("unit") {
             units.extend(u.str("symbol").map(str::to_string));
             unit_names.extend(u.str("name").map(str::to_string));
@@ -157,20 +218,63 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
     let words = lint::Words { glossary, units, unit_names };
     let test_y = format!("{dir_text}{name}.test.y");
     let main_y = "main.y".to_string();
-    let mut linted: Vec<(&String, &y_parse::Node)> = vec![(&module_y, &tree), (&test_y, &test_tree), (&main_y, &main_tree)];
-    linted.extend(acceptance_trees.iter().map(|(f, _, t)| (f, t)));
-    for (f, t) in linted {
-        let (e, w) = lint::lint(&format!("y/src/{f}"), &read(&src.join(f))?, t, f == &module_y, &words);
+    // a folder's modules are linted each in its own file, as are their tests
+    let part_files: Vec<(String, bool, &y_parse::Node)> = part_trees
+        .iter()
+        .map(|(p, t)| (p.y.trim_start_matches("y/src/").to_string(), true, t))
+        .chain(unit_tests.iter().map(|(y, _, t)| (y.trim_start_matches("y/src/").to_string(), false, t)))
+        .collect();
+    let mut linted: Vec<(String, bool, &y_parse::Node)> = match &the_unit {
+        Some(_) => part_files,
+        None => vec![(module_y.clone(), true, &tree), (test_y.clone(), false, &test_tree)],
+    };
+    linted.push((main_y.clone(), false, &main_tree));
+    linted.extend(acceptance_trees.iter().map(|(f, _, t)| (f.clone(), false, t)));
+    for (f, is_module, t) in linted {
+        let (e, w) = lint::lint(&format!("y/src/{f}"), &read(&src.join(&f))?, t, is_module, &words);
         lint_errors.extend(e);
         warnings.extend(w);
+    }
+    // the imports among a folder's modules: what each uses of another it imports, from a public component, with no cycle
+    if let Some(u) = &the_unit {
+        let of_module: Vec<(String, String, y_parse::Node)> = unit_tests
+            .iter()
+            .map(|(y, rust, t)| (y.clone(), u.parts.iter().find(|p| format!("{}_tests", p.stem) == *rust).unwrap().module.clone(), t.clone()))
+            .collect();
+        lint_errors.extend(unit::check(u, &part_trees, &of_module));
+    }
+    // public means used (Y § 3.2): by another component's code or tests, or by `main`
+    {
+        let components: Vec<(String, String, &y_parse::Node)> = match &the_unit {
+            Some(_) => part_trees.iter().map(|(p, t)| (p.y.clone(), p.module.clone(), t)).collect(),
+            None => vec![(format!("y/src/{module_y}"), header_name(&tree).unwrap_or_else(|| name.clone()), &tree)],
+        };
+        let mut users: Vec<(String, &y_parse::Node)> = components.iter().map(|(_, p, t)| (p.clone(), *t)).collect();
+        if let Some(u) = &the_unit {
+            users.extend(unit_tests.iter().map(|(_, rust, t)| (u.parts.iter().find(|p| format!("{}_tests", p.stem) == *rust).unwrap().module.clone(), t)));
+        }
+        users.push(("main".to_string(), &main_tree));
+        users.extend(acceptance_trees.iter().map(|(f, _, t)| (f.clone(), t)));
+        lint_errors.extend(unit::unused_public(&components, &users));
+    }
+    // what the prototype does not lower yet
+    for (f, t) in std::iter::once((format!("y/src/{module_y}"), &tree)).chain(part_trees.iter().map(|(p, t)| (p.y.clone(), t))) {
+        for d in t.nodes("decls") {
+            match d.kind {
+                "initializer" => lint_errors.push(unit::relocate(&format!("{f}:{}: the prototype does not lower an `initializer` yet (Y § 3.2)", d.line))),
+                "constant" => lint_errors.push(unit::relocate(&format!("{f}:{}: the prototype lowers constants in groups, `constants name:`, and not one alone yet", d.line))),
+                "component" if d.nodes("decls").iter().any(|x| x.kind == "component") => lint_errors.push(unit::relocate(&format!("{f}:{}: the prototype lowers one level of components inside a file", d.line))),
+                _ => {}
+            }
+        }
     }
     if !lint_errors.is_empty() {
         return Err(lint_errors.join("\n"));
     }
     let warned = |report: String| if warnings.is_empty() { report } else { format!("{}\n{report}", warnings.iter().map(|w| format!("warning: {w}")).collect::<Vec<_>>().join("\n")) };
     let mut m = model::Module::new(&tree);
-    // the names `main` imports: `from warehouse import pricing.line, …`
-    for d in main_tree.nodes("decls").into_iter().filter(|d| d.kind == "import") {
+    // the names `main` imports: `pricing: line, order` under `warehouse:`
+    for d in unit::imports(&main_tree) {
         if let Some(y_parse::Value::List(ns)) = d.get("names") {
             for n in ns {
                 if let y_parse::Value::Str(n) = n {
@@ -180,11 +284,14 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
         }
     }
     let tm = model::Module::new_in(&test_tree, Some(&m));
-    let acceptance_models: Vec<model::Module> = acceptance_trees.iter().map(|(_, _, t)| model::Module::new_in(t, Some(&m))).collect();
-    let acceptance: Vec<emit::Acceptance> = acceptance_trees
+    // the tests of a folder's modules are test modules of their own, as acceptance tests are
+    let mut test_files: Vec<(String, String, &y_parse::Node)> = unit_tests.iter().map(|(y, module, t)| (y.clone(), module.clone(), t)).collect();
+    test_files.extend(acceptance_trees.iter().map(|(f, module, t)| (format!("y/src/{f}"), module.clone(), t)));
+    let acceptance_models: Vec<model::Module> = test_files.iter().map(|(_, _, t)| model::Module::new_in(t, Some(&m))).collect();
+    let acceptance: Vec<emit::Acceptance> = test_files
         .iter()
         .zip(&acceptance_models)
-        .map(|((f, module, t), am)| emit::Acceptance { module: module.clone(), tree: t, model: am, y: format!("y/src/{f}") })
+        .map(|((y, module, t), am)| emit::Acceptance { module: module.clone(), tree: t, model: am, y: y.clone() })
         .collect();
     let mm = model::Module::new(&main_tree);
     let (pkg, version) = package(dir)?;
@@ -224,13 +331,14 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
             return Err(errors.join("\n"));
         }
     }
-    let files = vec![
-        (PathBuf::from("src/lib.rs"), e.lib.clone()),
-        (PathBuf::from(format!("src/{name}.rs")), e.module.clone()),
-        (PathBuf::from(format!("src/{name}/tests.rs")), e.tests.clone()),
-        (PathBuf::from("src/main.rs"), e.main.clone()),
-    ];
-    let files: Vec<_> = files.into_iter().chain(e.acceptance.iter().map(|(a, t)| (PathBuf::from(format!("src/{name}/{a}.rs")), t.clone()))).collect();
+    // a folder's modules have no tests of the one source's own: each module's are a test module of their own
+    let module_text = if the_unit.is_some() { e.module.replacen("#[cfg(test)]\nmod tests;\n", "", 1) } else { e.module.clone() };
+    let mut files = vec![(PathBuf::from("src/lib.rs"), e.lib.clone()), (PathBuf::from(format!("src/{name}.rs")), module_text)];
+    if the_unit.is_none() {
+        files.push((PathBuf::from(format!("src/{name}/tests.rs")), e.tests.clone()));
+    }
+    files.push((PathBuf::from("src/main.rs"), e.main.clone()));
+    let files: Vec<_> = files.into_iter().chain(e.acceptance.iter().map(|(a, t)| (PathBuf::from(format!("src/{name}/{a}.rs")), t.clone()))).map(|(p, t)| (p, unit::relocate(&t))).collect();
     if let Some(r) = &opts.rust {
         for (p, s) in &files {
             write(&r.join(p), s)?;
@@ -238,12 +346,18 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
     }
     let Some(out) = &opts.out else { return Ok(warned(format!("y-compile: wrote the typed Rust of {name}"))) };
     let stripped = bare::strip(&format!("{pkg} {version}"), &files)?;
-    let lowered = bare::lower(&m, &tree, &read(&src.join(&module_y))?, &stripped, &name, &e.invariant_sites, &e.regions, &e.main_regions)?;
+    let lowered = bare::lower(&m, &tree, &read_y(dir, &format!("y/src/{module_y}"))?, &stripped, &name, &e.invariant_sites, &e.regions, &e.main_regions)?;
     for (p, (brs, js)) in &lowered {
-        write(&out.join(p.with_extension("brs")), brs)?;
-        write(&out.join(p.with_extension("constraints.json")), &bare_rust::json::canonical(js))?;
+        write(&out.join(p.with_extension("brs")), &unit::relocate(brs))?;
+        write(&out.join(p.with_extension("constraints.json")), &bare_rust::json::canonical(&unit::relocate_json(js)))?;
     }
-    let facts = facts::facts(dir, &m, &tree, &test_tree, &main_tree, &lowered, &lib_crate, &name, &e.copies)?;
-    write(&out.join("y-facts.json"), &(serde_json::to_string_pretty(&facts).unwrap() + "\n"))?;
+    // the tests whose paths are the module's: its test file's, or each of a folder's modules'
+    let test_y = y_path(&name, ".test.y");
+    let unit_tests_of: Vec<(String, String, &y_parse::Node)> = match &the_unit {
+        Some(_) => unit_tests.iter().map(|(y, module, t)| (y.clone(), module.clone(), t)).collect(),
+        None => vec![(test_y, "tests".to_string(), &test_tree)],
+    };
+    let facts = facts::facts(dir, &m, &tree, &unit_tests_of, &main_tree, &lowered, &lib_crate, &name, &e.copies)?;
+    write(&out.join("y-facts.json"), &unit::relocate(&(serde_json::to_string_pretty(&facts).unwrap() + "\n")))?;
     Ok(warned(format!("y-compile: {name}: {} files lowered", lowered.len())))
 }

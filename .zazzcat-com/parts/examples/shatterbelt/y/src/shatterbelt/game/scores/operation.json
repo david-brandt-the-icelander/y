@@ -1,0 +1,66 @@
+{
+  "kind": "operation",
+  "title": "Operations of component shatterbelt.game.scores",
+  "description": "The features' operations, which use-case steps bind, and the declared capabilities' operations.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
+      "symbol": "component shatterbelt.game.scores"
+    }
+  ],
+  "entities": [
+    {
+      "id": "shatterbelt.game.scores.show_best",
+      "name": "show_best",
+      "description": "Reads the best ten, best first, to show on the title screen.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
+          "symbol": "shatterbelt.game.scores.show_best"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
+        "symbol": "shatterbelt.game.scores.show_best"
+      },
+      "action": "query",
+      "transport": "An operation of the feature best_ten, bound by use-case steps.",
+      "authorization": "The caller holds `acting<role=player.onlooker>`, and the capabilities `store`, as injected parameters.",
+      "result": "`best`: The best ten, best first, as list<element_type=kept_score>.",
+      "failures": [
+        "`best_ten_error.unreadable`: A kept score could not be read."
+      ],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.scores.keep_score",
+      "name": "keep_score",
+      "description": "Keeps a game's score among the best ten, if it is above zero and beats the tenth best, and gives the best ten with its place among them.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
+          "symbol": "shatterbelt.game.scores.keep_score"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
+        "symbol": "shatterbelt.game.scores.keep_score"
+      },
+      "action": "command",
+      "transport": "An operation of the feature best_ten, bound by use-case steps.",
+      "authorization": "The caller holds `acting<role=player.pilot>`, and the capabilities `store`, as injected parameters.",
+      "result": "`after`: The best ten after the game, and the score's place among them, as standing.",
+      "failures": [
+        "`best_ten_error.unreadable`: A kept score could not be read.",
+        "`best_ten_error.unwritable`: The best ten could not be written."
+      ],
+      "evidenceStatus": "proposed"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case",
+      "relationship": "Use cases whose steps bind these operations."
+    }
+  ]
+}

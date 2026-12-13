@@ -113,9 +113,9 @@
         {
           "kind": "region",
           "text": "detach because \"the receipts are printed after the day's report\"",
-          "source": "y/src/main.y:60"
+          "source": "y/src/main.y:67"
         },
-        { "kind": "region", "text": "within 1min", "source": "y/src/main.y:60" }
+        { "kind": "region", "text": "within 1min", "source": "y/src/main.y:67" }
       ]
     }
   ],

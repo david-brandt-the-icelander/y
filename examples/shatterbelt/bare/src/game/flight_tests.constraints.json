@@ -1,0 +1,110 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/flight_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::flying",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::still_rock",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "size", "type": "RockSize" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::nothing_held",
+      "params": [],
+      "result": { "type": "Controls" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::a_launch_makes_a_pilot",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::a_game_already_over_ends",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::a_window_closed_at_once_ends_the_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::a_window_closed_later_ends_the_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::the_last_ship_lost_at_once",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::the_last_ship_lost_later",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::a_step_time_makes_a_step",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::a_little_more_makes_a_step",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::two_step_times_make_two_steps",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::a_slow_frame_makes_more_steps",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::a_game_over_makes_no_step",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flight_tests::too_soon_makes_no_step",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::flight_tests::flying": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::flight_tests::still_rock": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::flight_tests::the_last_ship_lost_later": { "locals": { "k0_02_f64": "f64" } },
+    "shatterbelt_example::game::flight_tests::a_step_time_makes_a_step": { "locals": { "k1_5_f64": "f64" } },
+    "shatterbelt_example::game::flight_tests::a_little_more_makes_a_step": {
+      "locals": { "k1_5_f64": "f64" }
+    },
+    "shatterbelt_example::game::flight_tests::two_step_times_make_two_steps": {
+      "locals": { "k1_5_f64": "f64" }
+    },
+    "shatterbelt_example::game::flight_tests::a_slow_frame_makes_more_steps": {
+      "locals": { "k1_5_f64": "f64" }
+    },
+    "shatterbelt_example::game::flight_tests::a_game_over_makes_no_step": { "locals": { "k1_5_f64": "f64" } },
+    "shatterbelt_example::game::flight_tests::too_soon_makes_no_step": { "locals": { "k1_5_f64": "f64" } }
+  }
+}

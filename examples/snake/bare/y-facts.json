@@ -21,13 +21,13 @@
       "rust": "src/main.rs"
     }
   ],
-  "facets": [
+  "components": [
     {
       "module": "snake",
-      "facet": "setup",
+      "component": "setup",
       "path": "snake.setup",
       "visible": "public",
-      "y": "y/src/snake.y:10",
+      "y": "y/src/snake.y:123",
       "rust": "snake_example::snake::setup",
       "members": [
         "board",
@@ -41,10 +41,10 @@
     },
     {
       "module": "snake",
-      "facet": "rules",
+      "component": "rules",
       "path": "snake.rules",
       "visible": "public",
-      "y": "y/src/snake.y:93",
+      "y": "y/src/snake.y:206",
       "rust": "snake_example::snake::rules",
       "members": [
         "turned",
@@ -53,10 +53,10 @@
     },
     {
       "module": "snake",
-      "facet": "drawing",
+      "component": "drawing",
       "path": "snake.drawing",
       "visible": "public",
-      "y": "y/src/snake.y:251",
+      "y": "y/src/snake.y:15",
       "rust": "snake_example::snake::drawing",
       "members": [
         "layout",
@@ -67,10 +67,10 @@
     },
     {
       "module": "snake",
-      "facet": "window_play",
+      "component": "window_play",
       "path": "snake.window_play",
       "visible": "public",
-      "y": "y/src/snake.y:330",
+      "y": "y/src/snake.y:82",
       "rust": "snake_example::snake::window_play",
       "members": [
         "play"
@@ -83,49 +83,17 @@
       "unit": "duration",
       "literal": "150ms",
       "lowered": "std::time::Duration::from_millis(150)",
-      "y": "y/src/snake.y:20"
+      "y": "y/src/snake.y:133"
     }
   ],
   "capabilities": [
-    {
-      "subject": "snake_example::snake::setup::new_game",
-      "injected": [
-        "random as random"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/snake.y:75"
-    },
-    {
-      "subject": "snake_example::snake::rules::advance",
-      "injected": [
-        "random as random"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/snake.y:125"
-    },
-    {
-      "subject": "snake_example::snake::place_food",
-      "injected": [
-        "random as random"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/snake.y:241"
-    },
     {
       "subject": "snake_example::snake::drawing::draw",
       "injected": [
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/snake.y:301"
-    },
-    {
-      "subject": "snake_example::snake::fill_cell",
-      "injected": [
-        "window as window"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/snake.y:323"
+      "y": "y/src/snake.y:66"
     },
     {
       "subject": "snake_example::snake::window_play::play",
@@ -136,7 +104,39 @@
         "forever as forever"
       ],
       "lowered": "as the last four parameters, in order",
-      "y": "y/src/snake.y:342"
+      "y": "y/src/snake.y:94"
+    },
+    {
+      "subject": "snake_example::snake::setup::new_game",
+      "injected": [
+        "random as random"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/snake.y:188"
+    },
+    {
+      "subject": "snake_example::snake::rules::advance",
+      "injected": [
+        "random as random"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/snake.y:238"
+    },
+    {
+      "subject": "snake_example::snake::place_food",
+      "injected": [
+        "random as random"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/snake.y:354"
+    },
+    {
+      "subject": "snake_example::snake::fill_cell",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/snake.y:371"
     },
     {
       "subject": "snake_example::snake::catch_up",
@@ -144,7 +144,7 @@
         "random as random"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/snake.y:392"
+      "y": "y/src/snake.y:402"
     },
     {
       "subject": "snake_example::main",
@@ -152,7 +152,7 @@
         "system as system"
       ],
       "lowered": "System::root(), made by the entry point",
-      "y": "y/src/main.y:15"
+      "y": "y/src/main.y:21"
     }
   ],
   "claims": [],
@@ -162,7 +162,7 @@
       "point": "window.next_frame()",
       "because": "the window capability may suspend (Y \u00a7 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/snake.y:363",
+      "y": "y/src/snake.y:115",
       "bare": "bare/src/snake.brs:330"
     },
     {
@@ -170,229 +170,37 @@
       "point": "play()",
       "because": "play may suspend",
       "lowered": "async fn entry, run on Macroquad's executor by y_window::run, and .await at the call",
-      "y": "y/src/main.y:23",
+      "y": "y/src/main.y:29",
       "bare": "bare/src/main.brs:27"
     }
   ],
   "compiled": [],
   "copies": [],
   "decisions": {
-    "snake.turned": [
-      {
-        "kind": "conditional",
-        "label": "arrow",
-        "y": "y/src/snake.y:104",
-        "branches": [
-          {
-            "name": "arrow.up",
-            "y": "y/src/snake.y:105",
-            "bare": "bare/src/snake.brs:113"
-          },
-          {
-            "name": "arrow.down",
-            "y": "y/src/snake.y:107",
-            "bare": "bare/src/snake.brs:115"
-          },
-          {
-            "name": "arrow.left",
-            "y": "y/src/snake.y:109",
-            "bare": "bare/src/snake.brs:117"
-          },
-          {
-            "name": "arrow.right",
-            "y": "y/src/snake.y:111",
-            "bare": "bare/src/snake.brs:119"
-          },
-          {
-            "name": "arrow.other",
-            "y": "y/src/snake.y:113",
-            "bare": "bare/src/snake.brs:121"
-          }
-        ]
-      }
-    ],
-    "snake.advance": [
-      {
-        "kind": "conditional",
-        "label": "moved",
-        "y": "y/src/snake.y:130",
-        "branches": [
-          {
-            "name": "moved.into_wall",
-            "y": "y/src/snake.y:131",
-            "bare": "bare/src/snake.brs:134"
-          },
-          {
-            "name": "moved.into_itself",
-            "y": "y/src/snake.y:135",
-            "bare": "bare/src/snake.brs:136"
-          },
-          {
-            "name": "moved.onto_food",
-            "y": "y/src/snake.y:137",
-            "bare": "bare/src/snake.brs:138"
-          },
-          {
-            "name": "moved.on",
-            "y": "y/src/snake.y:142",
-            "bare": "bare/src/snake.brs:143"
-          }
-        ]
-      }
-    ],
-    "snake.unless_reversing": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "reversing",
-            "y": "y/src/snake.y:157",
-            "bare": "bare/src/snake.brs:157"
-          },
-          {
-            "name": "turning",
-            "y": "y/src/snake.y:159",
-            "bare": "bare/src/snake.brs:159"
-          }
-        ]
-      }
-    ],
-    "snake.opposite": [
-      {
-        "kind": "conditional",
-        "label": "going",
-        "y": "y/src/snake.y:171",
-        "branches": [
-          {
-            "name": "going.up",
-            "y": "y/src/snake.y:172",
-            "bare": "bare/src/snake.brs:170"
-          },
-          {
-            "name": "going.down",
-            "y": "y/src/snake.y:174",
-            "bare": "bare/src/snake.brs:171"
-          },
-          {
-            "name": "going.left",
-            "y": "y/src/snake.y:176",
-            "bare": "bare/src/snake.brs:172"
-          },
-          {
-            "name": "going.right",
-            "y": "y/src/snake.y:178",
-            "bare": "bare/src/snake.brs:173"
-          }
-        ]
-      }
-    ],
-    "snake.ahead_of": [
-      {
-        "kind": "conditional",
-        "label": "going",
-        "y": "y/src/snake.y:191",
-        "branches": [
-          {
-            "name": "going.up",
-            "y": "y/src/snake.y:192",
-            "bare": "bare/src/snake.brs:184"
-          },
-          {
-            "name": "going.down",
-            "y": "y/src/snake.y:194",
-            "bare": "bare/src/snake.brs:185"
-          },
-          {
-            "name": "going.left",
-            "y": "y/src/snake.y:196",
-            "bare": "bare/src/snake.brs:186"
-          },
-          {
-            "name": "going.right",
-            "y": "y/src/snake.y:198",
-            "bare": "bare/src/snake.brs:187"
-          }
-        ]
-      }
-    ],
-    "snake.free_cells": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "row",
-            "y": "y/src/snake.y:223",
-            "bare": "bare/src/snake.brs:205"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "column",
-            "y": "y/src/snake.y:224",
-            "bare": "bare/src/snake.brs:206"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "taken",
-            "y": "y/src/snake.y:227",
-            "bare": "bare/src/snake.brs:208"
-          },
-          {
-            "name": "vacant",
-            "y": "y/src/snake.y:229",
-            "bare": "bare/src/snake.brs:210"
-          }
-        ]
-      }
-    ],
-    "snake.place_food": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "full",
-            "y": "y/src/snake.y:244",
-            "bare": "bare/src/snake.brs:224"
-          },
-          {
-            "name": "room",
-            "y": "y/src/snake.y:246",
-            "bare": "bare/src/snake.brs:226"
-          }
-        ]
-      }
-    ],
     "snake.banner": [
       {
         "kind": "conditional",
         "label": "shown",
-        "y": "y/src/snake.y:282",
+        "y": "y/src/snake.y:47",
         "branches": [
           {
             "name": "shown.playing",
-            "y": "y/src/snake.y:283",
+            "y": "y/src/snake.y:48",
             "bare": "bare/src/snake.brs:266"
           },
           {
             "name": "shown.crashed",
-            "y": "y/src/snake.y:285",
+            "y": "y/src/snake.y:50",
             "bare": "bare/src/snake.brs:267"
           },
           {
             "name": "shown.bitten",
-            "y": "y/src/snake.y:287",
+            "y": "y/src/snake.y:52",
             "bare": "bare/src/snake.brs:268"
           },
           {
             "name": "shown.filled",
-            "y": "y/src/snake.y:289",
+            "y": "y/src/snake.y:54",
             "bare": "bare/src/snake.brs:269"
           }
         ]
@@ -404,12 +212,12 @@
         "branches": [
           {
             "name": "part",
-            "y": "y/src/snake.y:307",
+            "y": "y/src/snake.y:72",
             "bare": "bare/src/snake.brs:283"
           },
           {
             "name": "no_tail",
-            "y": "y/src/snake.y:309",
+            "y": "y/src/snake.y:74",
             "bare": "bare/src/snake.brs:283"
           }
         ]
@@ -421,12 +229,12 @@
         "branches": [
           {
             "name": "open",
-            "y": "y/src/snake.y:348",
+            "y": "y/src/snake.y:100",
             "bare": "bare/src/snake.brs:317"
           },
           {
             "name": "closed_at_once",
-            "y": "y/src/snake.y:364",
+            "y": "y/src/snake.y:116",
             "bare": "bare/src/snake.brs:317"
           }
         ]
@@ -436,13 +244,205 @@
         "branches": [
           {
             "name": "again",
-            "y": "y/src/snake.y:353",
+            "y": "y/src/snake.y:105",
             "bare": "bare/src/snake.brs:321"
           },
           {
             "name": "going_on",
-            "y": "y/src/snake.y:356",
+            "y": "y/src/snake.y:108",
             "bare": "bare/src/snake.brs:324"
+          }
+        ]
+      }
+    ],
+    "snake.turned": [
+      {
+        "kind": "conditional",
+        "label": "arrow",
+        "y": "y/src/snake.y:217",
+        "branches": [
+          {
+            "name": "arrow.up",
+            "y": "y/src/snake.y:218",
+            "bare": "bare/src/snake.brs:113"
+          },
+          {
+            "name": "arrow.down",
+            "y": "y/src/snake.y:220",
+            "bare": "bare/src/snake.brs:115"
+          },
+          {
+            "name": "arrow.left",
+            "y": "y/src/snake.y:222",
+            "bare": "bare/src/snake.brs:117"
+          },
+          {
+            "name": "arrow.right",
+            "y": "y/src/snake.y:224",
+            "bare": "bare/src/snake.brs:119"
+          },
+          {
+            "name": "arrow.other",
+            "y": "y/src/snake.y:226",
+            "bare": "bare/src/snake.brs:121"
+          }
+        ]
+      }
+    ],
+    "snake.advance": [
+      {
+        "kind": "conditional",
+        "label": "moved",
+        "y": "y/src/snake.y:243",
+        "branches": [
+          {
+            "name": "moved.into_wall",
+            "y": "y/src/snake.y:244",
+            "bare": "bare/src/snake.brs:134"
+          },
+          {
+            "name": "moved.into_itself",
+            "y": "y/src/snake.y:248",
+            "bare": "bare/src/snake.brs:136"
+          },
+          {
+            "name": "moved.onto_food",
+            "y": "y/src/snake.y:250",
+            "bare": "bare/src/snake.brs:138"
+          },
+          {
+            "name": "moved.on",
+            "y": "y/src/snake.y:255",
+            "bare": "bare/src/snake.brs:143"
+          }
+        ]
+      }
+    ],
+    "snake.unless_reversing": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "reversing",
+            "y": "y/src/snake.y:270",
+            "bare": "bare/src/snake.brs:157"
+          },
+          {
+            "name": "turning",
+            "y": "y/src/snake.y:272",
+            "bare": "bare/src/snake.brs:159"
+          }
+        ]
+      }
+    ],
+    "snake.opposite": [
+      {
+        "kind": "conditional",
+        "label": "going",
+        "y": "y/src/snake.y:284",
+        "branches": [
+          {
+            "name": "going.up",
+            "y": "y/src/snake.y:285",
+            "bare": "bare/src/snake.brs:170"
+          },
+          {
+            "name": "going.down",
+            "y": "y/src/snake.y:287",
+            "bare": "bare/src/snake.brs:171"
+          },
+          {
+            "name": "going.left",
+            "y": "y/src/snake.y:289",
+            "bare": "bare/src/snake.brs:172"
+          },
+          {
+            "name": "going.right",
+            "y": "y/src/snake.y:291",
+            "bare": "bare/src/snake.brs:173"
+          }
+        ]
+      }
+    ],
+    "snake.ahead_of": [
+      {
+        "kind": "conditional",
+        "label": "going",
+        "y": "y/src/snake.y:304",
+        "branches": [
+          {
+            "name": "going.up",
+            "y": "y/src/snake.y:305",
+            "bare": "bare/src/snake.brs:184"
+          },
+          {
+            "name": "going.down",
+            "y": "y/src/snake.y:307",
+            "bare": "bare/src/snake.brs:185"
+          },
+          {
+            "name": "going.left",
+            "y": "y/src/snake.y:309",
+            "bare": "bare/src/snake.brs:186"
+          },
+          {
+            "name": "going.right",
+            "y": "y/src/snake.y:311",
+            "bare": "bare/src/snake.brs:187"
+          }
+        ]
+      }
+    ],
+    "snake.free_cells": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "row",
+            "y": "y/src/snake.y:336",
+            "bare": "bare/src/snake.brs:205"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "column",
+            "y": "y/src/snake.y:337",
+            "bare": "bare/src/snake.brs:206"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "taken",
+            "y": "y/src/snake.y:340",
+            "bare": "bare/src/snake.brs:208"
+          },
+          {
+            "name": "vacant",
+            "y": "y/src/snake.y:342",
+            "bare": "bare/src/snake.brs:210"
+          }
+        ]
+      }
+    ],
+    "snake.place_food": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "full",
+            "y": "y/src/snake.y:357",
+            "bare": "bare/src/snake.brs:224"
+          },
+          {
+            "name": "room",
+            "y": "y/src/snake.y:359",
+            "bare": "bare/src/snake.brs:226"
           }
         ]
       }
@@ -453,12 +453,12 @@
         "branches": [
           {
             "name": "pressed",
-            "y": "y/src/snake.y:375",
+            "y": "y/src/snake.y:384",
             "bare": "bare/src/snake.brs:341"
           },
           {
             "name": "no_keys",
-            "y": "y/src/snake.y:377",
+            "y": "y/src/snake.y:386",
             "bare": "bare/src/snake.brs:341"
           }
         ]
@@ -470,12 +470,12 @@
         "branches": [
           {
             "name": "due",
-            "y": "y/src/snake.y:395",
+            "y": "y/src/snake.y:405",
             "bare": "bare/src/snake.brs:356"
           },
           {
             "name": "not_due",
-            "y": "y/src/snake.y:398",
+            "y": "y/src/snake.y:408",
             "bare": "bare/src/snake.brs:356"
           }
         ]
@@ -483,6 +483,54 @@
     ]
   },
   "paths": [
+    {
+      "path": "banner > shown.playing",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.crashed",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.bitten",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.filled",
+      "ends": "returns"
+    },
+    {
+      "path": "draw > no_tail",
+      "ends": "returns"
+    },
+    {
+      "path": "draw > part",
+      "ends": "returns"
+    },
+    {
+      "path": "draw > part'many",
+      "ends": "returns"
+    },
+    {
+      "path": "play > closed_at_once'2",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open > going_on'1",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > again",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > going_on'1",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > going_on'2",
+      "ends": "returns"
+    },
     {
       "path": "new_game",
       "ends": "returns"
@@ -604,55 +652,7 @@
       "ends": "returns"
     },
     {
-      "path": "banner > shown.playing",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.crashed",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.bitten",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.filled",
-      "ends": "returns"
-    },
-    {
-      "path": "draw > no_tail",
-      "ends": "returns"
-    },
-    {
-      "path": "draw > part",
-      "ends": "returns"
-    },
-    {
-      "path": "draw > part'many",
-      "ends": "returns"
-    },
-    {
       "path": "fill_cell",
-      "ends": "returns"
-    },
-    {
-      "path": "play > closed_at_once'2",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open > going_on'1",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > again",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > going_on'1",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > going_on'2",
       "ends": "returns"
     },
     {

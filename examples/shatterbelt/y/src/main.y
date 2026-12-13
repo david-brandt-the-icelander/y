@@ -1,6 +1,12 @@
-module main
+-- The program: Shatterbelt in a window, one game after another.
+component main
 
-from shatterbelt.game import devices.best_ten_store, devices.cockpit, devices.screen, session.play
+
+import:
+    shatterbelt.game:
+        devices: best_ten_store, cockpit
+        drawing: screen
+        session: play
 
 
 ------------------------------------------------------------------------------------------------

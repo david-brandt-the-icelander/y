@@ -48,9 +48,9 @@ fn every_node_is_on_a_line_that_names_it() {
     }
 }
 
-/// Each `main` file is a module named `main` with a function `main`, each test file has tests that end in `then:`, most
-/// of them saying the paths they cover (a test of what no path of the module decides covers none), and each module
-/// declares its facets.
+/// Each `main` file is a component named `main` with a function `main`, each test file has tests that end in `then:`,
+/// most of them saying the paths they cover (a test of what no path of the component decides covers none), and each
+/// component has a public section, under its documentation.
 #[test]
 fn each_kind_of_file_has_its_parts() {
     for f in files() {
@@ -58,7 +58,7 @@ fn each_kind_of_file_has_its_parts() {
         let name = f.file_name().unwrap().to_string_lossy().to_string();
         let decls = tree.nodes("decls");
         if name == "main.y" {
-            assert_eq!(decls[0].kind, "module");
+            assert_eq!((decls[0].kind, decls[0].str("construct")), ("header", Some("component")));
             assert_eq!(decls[0].str("name"), Some("main"));
             assert!(decls.iter().any(|d| d.kind == "function" && d.str("name") == Some("main")), "{name}");
         } else if name.ends_with(".test.y") {
@@ -67,8 +67,9 @@ fn each_kind_of_file_has_its_parts() {
             assert!(tests.iter().all(|t| t.nodes("sections").last().is_some_and(|s| s.str("name") == Some("then"))), "{}", f.display());
             assert!(tests.iter().filter(|t| t.node("covers").is_none()).count() * 10 < tests.len(), "{}", f.display());
         } else {
-            assert_eq!(decls[0].kind, "module");
-            assert!(decls.iter().filter(|d| d.kind == "facet").count() >= 3, "{}", f.display());
+            assert_eq!((decls[0].kind, decls[0].str("construct")), ("header", Some("component")));
+            assert!(decls[0].get("comment").is_some_and(|c| *c != y_parse::Value::Null), "{}", f.display());
+            assert!(decls.iter().any(|d| d.str("visibility") == Some("public")), "{}", f.display());
         }
     }
 }

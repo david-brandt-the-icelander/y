@@ -10,14 +10,14 @@
   ],
   "entities": [
     {
-      "id": "xbbmvw8n",
+      "id": "shatterbelt.together",
       "title": "planned domain together",
       "summary": "Flying with friends, each on their own computer, together or against each other.",
       "goal": "The browser game lets up to nine pilots fly one game, in co-op or versus, through the games hub.",
       "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
       "steps": [
         {
-          "id": "xbbmvw8n-1",
+          "id": "shatterbelt.together-1",
           "title": "The planned journey `fly_with_friends` lands.",
           "status": "open"
         }
@@ -39,29 +39,29 @@
       ]
     },
     {
-      "id": "dqu2d4n2",
+      "id": "shatterbelt.together.fly_with_friends",
       "title": "planned journey fly_with_friends",
       "summary": "Friends meet in the games hub's lobby, fly one game together, and see how each did.",
       "goal": "The browser game's multiplayer, each pilot on their own computer.",
       "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
       "steps": [
         {
-          "id": "dqu2d4n2-1",
+          "id": "shatterbelt.together.fly_with_friends-1",
           "title": "The planned use case `join_a_match` lands (stage `join`).",
           "status": "open"
         },
         {
-          "id": "dqu2d4n2-2",
+          "id": "shatterbelt.together.fly_with_friends-2",
           "title": "The planned use case `fly_a_match` lands (stage `fly`).",
           "status": "open"
         },
         {
-          "id": "dqu2d4n2-3",
+          "id": "shatterbelt.together.fly_with_friends-3",
           "title": "An acceptance test runs `fly_with_friends` along its stages.",
           "status": "open"
         },
         {
-          "id": "dqu2d4n2-4",
+          "id": "shatterbelt.together.fly_with_friends-4",
           "title": "The open decision `match_transport` is answered (it blocks this; waiting on shatterbelt_owner).",
           "status": "open"
         }
@@ -83,44 +83,44 @@
       ]
     },
     {
-      "id": "scbssvzd",
+      "id": "shatterbelt.together.join_a_match",
       "title": "planned use case join_a_match",
       "summary": "A player joins the match the lobby started.",
       "goal": "Every pilot's program is in the same game.",
       "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
       "steps": [
         {
-          "id": "scbssvzd-1",
+          "id": "shatterbelt.together.join_a_match-1",
           "title": "The operation `match_flight.join` exists (step `connect`).",
           "status": "open"
         },
         {
-          "id": "scbssvzd-2",
+          "id": "shatterbelt.together.join_a_match-2",
           "title": "The operation `match_flight.start` exists (step `start`).",
           "status": "open"
         },
         {
-          "id": "scbssvzd-3",
+          "id": "shatterbelt.together.join_a_match-3",
           "title": "An acceptance test covers the main flow of `join_a_match`.",
           "status": "open"
         },
         {
-          "id": "scbssvzd-4",
+          "id": "shatterbelt.together.join_a_match-4",
           "title": "An acceptance test covers `join_a_match > connect.refused`.",
           "status": "open"
         },
         {
-          "id": "scbssvzd-5",
+          "id": "shatterbelt.together.join_a_match-5",
           "title": "An acceptance test covers `join_a_match > connect.alone`.",
           "status": "open"
         },
         {
-          "id": "scbssvzd-6",
+          "id": "shatterbelt.together.join_a_match-6",
           "title": "An acceptance test covers `join_a_match > start.never_came`.",
           "status": "open"
         },
         {
-          "id": "scbssvzd-7",
+          "id": "shatterbelt.together.join_a_match-7",
           "title": "The open decision `match_transport` is answered (it blocks this; waiting on shatterbelt_owner).",
           "status": "open"
         }
@@ -142,29 +142,29 @@
       ]
     },
     {
-      "id": "pj2qgtd4",
+      "id": "shatterbelt.together.fly_a_match",
       "title": "planned use case fly_a_match",
       "summary": "A pilot flies one game with others, each on their own computer.",
       "goal": "Break rock with the others, or beat them, until everyone is out of ships.",
       "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
       "steps": [
         {
-          "id": "pj2qgtd4-1",
+          "id": "shatterbelt.together.fly_a_match-1",
           "title": "The operation `match_flight.fly` exists (step `play`).",
           "status": "open"
         },
         {
-          "id": "pj2qgtd4-2",
+          "id": "shatterbelt.together.fly_a_match-2",
           "title": "An acceptance test covers the main flow of `fly_a_match`.",
           "status": "open"
         },
         {
-          "id": "pj2qgtd4-3",
+          "id": "shatterbelt.together.fly_a_match-3",
           "title": "An acceptance test covers `fly_a_match > play.out_of_step`.",
           "status": "open"
         },
         {
-          "id": "pj2qgtd4-4",
+          "id": "shatterbelt.together.fly_a_match-4",
           "title": "An acceptance test covers `fly_a_match > play.left`.",
           "status": "open"
         }
@@ -186,29 +186,29 @@
       ]
     },
     {
-      "id": "9sezsv94",
+      "id": "shatterbelt.together.match_flight",
       "title": "planned feature match_flight",
       "summary": "One game flown by up to nine pilots, each on their own computer, in lockstep.",
       "goal": "One game flown by up to nine pilots, each on their own computer, in lockstep.",
       "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
       "steps": [
         {
-          "id": "9sezsv94-1",
-          "title": "The operation `shatterbelt.game.matches.join` is written.",
+          "id": "shatterbelt.together.match_flight-1",
+          "title": "The operation `shatterbelt.game.matches.matches.join` is written.",
           "status": "open"
         },
         {
-          "id": "9sezsv94-2",
-          "title": "The operation `shatterbelt.game.matches.start` is written.",
+          "id": "shatterbelt.together.match_flight-2",
+          "title": "The operation `shatterbelt.game.matches.matches.start` is written.",
           "status": "open"
         },
         {
-          "id": "9sezsv94-3",
-          "title": "The operation `shatterbelt.game.matches.fly` is written.",
+          "id": "shatterbelt.together.match_flight-3",
+          "title": "The operation `shatterbelt.game.matches.matches.fly` is written.",
           "status": "open"
         },
         {
-          "id": "9sezsv94-4",
+          "id": "shatterbelt.together.match_flight-4",
           "title": "The capability `shatterbelt.game.devices.match_connection` is declared and written.",
           "status": "open"
         }

@@ -17,7 +17,7 @@
 - approval windows in the tracker;
 - derived diagrams;
 - the ranking scheme of § 7.4;
-- journey groups above journeys, and identities that are pinned rather than derived from names.
+- journey groups above journeys, identified, like everything else, by their paths.
 
 No question waits on the owner (§ 18).
 **Amends:** [`Y-proposal.md`](Y-proposal.md) § 1.4, § 3.1, § 3.2, § 3.7, § 3.14, § 3.16, § 3.19, § 4.4, § 4.5, § 9 and
@@ -40,9 +40,9 @@ knowledge lives in documents and tickets, which drift, and which no tool can che
 
 This draft brings it into the repository, as Y, and makes it the frame that code hangs from.
 
-1. **Everything written about the system is Y, in the repository** (§ 1, § 2). Each kind of module declares what it is
-   on its first line (`module`, `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`).
-   Everything has an identity, pinned so that renaming or moving it never changes it (§ 2.2), and the compiler checks whatever can be checked. Whatever lives outside the repository is cited (§ 8).
+1. **Everything written about the system is Y, in the repository** (§ 1, § 2). Each kind of file declares what it is
+   on its first line (`component`, `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`).
+   Everything is identified by its path, which a rename carries everywhere it is used (§ 2.2), and the compiler checks whatever can be checked. Whatever lives outside the repository is cited (§ 8).
    The zspace is generated from all of it (§ 16).
 2. **Purpose is one chain, with no loose ends and no shortcuts** (§ 3, § 4):
 
@@ -72,7 +72,7 @@ This draft brings it into the repository, as Y, and makes it the frame that code
 7. **The runtime knows the purpose** (§ 13). Every log entry and trace carries the domain, actor role, journey, use
    case, feature and capability that were being exercised. No code can read them.
 8. **Every unit of work is a ticket, declared in Y** (§ 14). Items, tasks and findings are declarations in work
-   modules. Every commit is signed and names a task, and a pull request is one item and its tasks. A finding is
+   files. Every commit is signed and names a task, and a pull request is one item and its tasks. A finding is
    resolved by deleting it.
 9. **A planned change is a second version of a construct** (§ 14.4): the journey, use case or feature as it should
    be, declared beside the one that is. The compiler counts the gap between them, so progress is measured, not
@@ -109,7 +109,7 @@ This draft replaces that decision with one principle:
   coverage, approvals, blockers, layers or acceptance. A kind with no checkable edge would only be prose with an id.
 - **Kept in the tracker, and cited:** vision and roadmap. They are about direction and time, not about the system, and
   they live in zeerah.
-- **Work is declared, but kept apart.** Items, tasks and findings are declarations in work modules (§ 14). They
+- **Work is declared, but kept apart.** Items, tasks and findings are declarations in work files (§ 14). They
   name the constructs they change; nothing in code or purpose names them. The tracker (zeerah) reads and writes them,
   and Y depends on no tracker.
 - **`satisfies:` is retired.** A requirement is a declaration that names what realises it (§ 7), so a link from code to
@@ -122,14 +122,14 @@ in prose, and points from code to a document, is one the compiler cannot check, 
 
 ## 2. Every file is `.y`, and declares its kind
 
-### 2.1 Module kinds
+### 2.1 File kinds
 
-**Every Y file ends in `.y`.** Its first line declares the kind of module it is, and its path, which must match the
-file:
+**Every Y file ends in `.y`.** Its first line declares the kind of file it is, and its path, which must match the
+file. A code file's first line, `component`, comes under the component's documentation (proposal § 3.1):
 
 | First line | Holds |
 | --- | --- |
-| `module shop.checkout` | Code: functions, types, declared capabilities (§ 5), toolboxes (§ 4.8) |
+| `component shop.checkout` | Code: functions, types, declared capabilities (§ 5), toolboxes (§ 4.8) |
 | `domain shop.ordering` | A domain: its journeys, use cases, features, requirements, decisions, risks, runbooks and diagrams; and actors (§ 4) |
 | `terminology shop.ordering.terms` | Terms (§ 9.2) |
 | `dictionary shop.words` | Common words, abbreviations and words to avoid (§ 9.3) |
@@ -138,15 +138,15 @@ file:
 | `document shop.ordering.how_checkout_works` | Prose: constrained CommonMark, whose links and citations are checked (§ 9.1) |
 | `work shop.ordering.work.faster_checkout` | One item, with its tasks and findings (§ 14) |
 
-- **Domains share the module tree.** `domain shop.ordering.returns` is a subdomain of `domain shop.ordering`, because
+- **Domains share the file tree.** `domain shop.ordering.returns` is a subdomain of `domain shop.ordering`, because
   its path is inside it. The domain at the top of a package (`domain shop`) is the system as a whole. Actors are
   usually declared there.
-- **Code imports only code.** A `module` that imports a module of any other kind is an error. The dependency points one
+- **Code imports only code.** A `component` that imports a file of any other kind is an error. The dependency points one
   way, from purpose to code, so a change to a journey never rebuilds the program, and code stays free of the purposes
   that use it.
 - **Code may cite and use terms without importing them.** A `cites:` role names a citation (§ 8), and identifiers use
   terms (§ 9.2). The compiler resolves both by name, and neither makes the code depend on what it names.
-- **Modules other than code are at level `data`** (proposal § 3.19). They declare, and compute nothing.
+- **Files other than code are at level `data`** (proposal § 3.19). They declare, and compute nothing.
 - **Tests stay where they are computed to be.** `src/shop/ordering.test.y` holds the acceptance tests of
   `domain shop.ordering`.
 - **A file may be generated.** A requirement edited in another tool, for example, is still a `.y` file in the
@@ -155,32 +155,29 @@ file:
 - A package that declares no domain is unaffected by this draft. The obligations are opt-in per package, and the small
   examples in `examples/` need none.
 
-### 2.2 Identity is pinned, not derived
+### 2.2 Identity is the path
 
-**Every named declaration has an identity that the toolchain assigns once and pins.** It is independent of the
-declaration's name, its module, its domain and its parents.
+**Every named declaration is identified by its path,** as proposal § 1.4 has it: its file's kind and name, then each
+declaration that holds it, then its own name (`shop.ordering.order_and_collect`, `shop.checkout.hold_and_charge`, a
+stage `shop.ordering.order_and_collect.collect`). There is no other identity, and no file that keeps one.
 
-- **The toolchain assigns it.** The first build that sees a declaration gives it an opaque identity, and `y fix`
-  records it in the module's identities: a generated, pinned file beside the module (`ordering.identities`), one line
-  per declaration, with the identity and the current name. The commit carries the file. Nobody writes identities;
-  source names things, as before.
-- **Renaming or moving keeps the identity.** `y rename` and `y move` change the name an identity maps to, and every
-  reference in source. A journey moved into another group, or another domain, is the same journey.
-- **An edit the toolchain cannot read is `identity_unclear`.** A commit that removes one name and adds another of the
-  same kind could be a rename or a replacement. The fix asks which, and offers *rename* when the two meaning hashes are
-  equal.
-- **Identities are never reused.** A deleted declaration's identity stays in the file, marked retired, so the history
-  of coverage, traces and attestations still resolves.
-- **Everything outside source refers by identity:** coverage, the purpose trace, attestations, meaning approvals, the
-  tracker's records and the zspace's record ids. People, source and diagnostics refer by name
-  (`shop.checkout.holds.hold_and_charge#sold_out`), and the toolchain translates.
-- **The file is pinned like any pinned fact** (proposal § 1.2). It changes only through the toolchain, a change to it
-  is shown in the review packet, and an identity that comes to name a declaration of another kind is an error.
-- **Branches merge cleanly.** Each declaration is one line, sorted by name, so two branches that add different
-  declarations add different lines. Two branches that add the same name conflict, as their source does.
+- **Everything outside source refers by path:** coverage, the purpose trace, attestations, meaning approvals, the
+  tracker's records and the zspace's record ids. People, source, diagnostics and records all use the same name.
+- **Renaming or moving is a refactoring.** `y rename` and `y move` change the name and every reference to it, in source
+  and in the records the repository keeps, and the commit shows it as a rename. A journey moved into another group
+  keeps its path, since groups only refer to it (§ 4.4); a journey moved to another domain gets that domain's path, and
+  its records go with it.
+- **A rename made by hand is `identity_unclear`.** A commit that removes one path and adds another of the same kind
+  could be a rename or a replacement. The fix asks which, offers *rename* when the two meaning hashes are equal, and
+  carries the old path's records over if it was.
+- **Records outside the repository** (signed attestations, an external tracker) name the path and the meaning hash, so
+  a rename does not lose them.
 
-This amends proposal § 1.4, *Names are identities*: names are how people refer to things, and identities are pinned.
-Containment by several parents (§ 4.4) needs it, since an identity derived from a path would have to choose one parent.
+This keeps proposal § 1.4, *Names are identities*, as it was. An earlier draft of this section pinned an opaque
+identity per declaration in a generated `.identities` file beside each module. The file named every declaration a
+second time, under synonyms that no person read, and looked like build output in the source tree, so it was dropped.
+Containment by several parents (§ 4.4) needs no such identity: a journey contained by several groups is declared once,
+and its path is where it is declared.
 
 ---
 
@@ -258,8 +255,8 @@ domain ordering:
         order_and_collect
 ```
 
-- **The module is the domain.** Its one `domain` declaration, named after the module's last segment, carries the
-  domain's documentation and sections. Everything else in the module belongs to that domain.
+- **The file is the domain.** Its one `domain` declaration, named after the file's last segment, carries the
+  domain's documentation and sections. Everything else in the file belongs to that domain.
 - **A domain is permanent.** It is part of what the system is, as its journeys are.
 - **Subdomains** are the domains whose paths lie inside it (`shop.ordering.returns`). They form a tree, so a subdomain
   has exactly one parent, and stewardship and terms cascade down it unless a subdomain names its own (§ 10, § 9.2).
@@ -415,7 +412,7 @@ journey group on_the_phone:
 - **Containment forms no cycle,** directly or through any number of steps, and neither do journeys that stages run.
   Either is the error `containment_cycle`, which names the cycle. The whole structure is a directed acyclic graph.
 - **Containment is written by the parent, and never by the member.** Moving a journey edits the groups it leaves and
-  joins, and never the journey: its identity (§ 2.2) and its meaning hash stay as they were. Adding or removing a
+  joins, and never the journey: its path (§ 2.2) and its meaning hash stay as they were. Adding or removing a
   member changes the parent's meaning, and its steward for meaning attests that.
 - **Groups organise; domains answer.** The two structures do different jobs:
 
@@ -498,8 +495,8 @@ outcome: The customer sees the item paid for, or is told why not.
 -------------------------------------------------------------------------------------------------------
 feature card_checkout:
     operations:
-        shop.checkout.holds.hold_and_charge
-        shop.checkout.charges.charge_card
+        shop.checkout.hold_and_charge
+        shop.checkout.charge_card
     capabilities:
         hold_stock
         take_payment
@@ -513,7 +510,7 @@ outcome: The shopper acts as a customer until the session ends.
 -------------------------------------------------------------------------------------------------------
 feature passkey_sign_in turns shopper.visitor into shopper.customer:
     operations:
-        shop.accounts.sessions.sign_in
+        shop.accounts.sign_in
     capabilities:
         verify_passkeys
 ```
@@ -532,26 +529,31 @@ feature passkey_sign_in turns shopper.visitor into shopper.customer:
 
 ### 4.7 Capability
 
-A declared capability is code: a capability value, declared in a `module` (§ 5).
+A declared capability is code: a capability value, declared in a `component` (§ 5).
 
 ### 4.8 Toolbox
 
 ```y
-module shop.text
-
 -- Text the shop formats for people: prices, dates, quantities.
+component shop.text
+
+
+-- Every component of the folder `shop/text`, which holds no capability.
 toolbox shop_text:
     includes:
         area shop.text
 ```
+
+- A toolbox includes an `area` (a folder, with every component in it) or a `component` (one file, or a component
+  inside one): `component shop.text.money`.
 
 - **A tool is code with no purpose of its own.** Lists, maps, sorting, and text and date arithmetic are tools.
   - It holds no capability (`L4`), so nothing it does can be observed from outside, and it has no actor.
   - It takes its purpose from whatever reaches it (`P6`).
 - **A toolbox is a declared shelf of tools**, usually a folder. Its level is pinned at `structured` or below, so the
   compiler checks that nothing in it holds a capability.
-- *Component* keeps its meaning from component diagrams: a toolbox is drawn there as a component like any other. *Tool*
-  says what code is for, and *component* says how it is built.
+- *Component* is the unit code is divided into (proposal § 3.1), and keeps its meaning in component diagrams, where a
+  toolbox is drawn like any other. *Tool* says what code is for, and *component* says how it is divided.
 - Imported packages are toolboxes from outside, cited as dependencies (§ 8.2). One that holds effects (an HTTP client,
   for example) is reached through a capability, and is not a tool.
 - In an AI-oriented language, *tool* also means an agent's tools. The specification defines the word once, here.
@@ -580,7 +582,9 @@ declared capability is a capability value** that holds other capabilities, and o
 operations. It is the object-capability pattern of wrapping authority in a narrower interface:
 
 ```y
-module shop.payments
+-- Payments: taking them, and nothing else.
+component shop.payments
+
 
 ------------------------------------------------------------------------------------------------
 Takes payment for held items, and nothing else, through the card processor.
@@ -888,7 +892,7 @@ dependency calendar_kit:
 | `decision` | A domain | What it governs exists. An `open` decision that `blocks` a construct blocks that construct's release, and `y status` lists it with who it waits on |
 | `risk` | A domain | What it threatens exists, and what mitigates it resolves: a constraint, a test, a runbook. Its likelihood and impact (§ 7.4) add to the weight of what it threatens, and so to the risk of every change to it (§ 11.3). A risk above a threshold with no mitigation is a lint |
 | `runbook` | A domain | A runbook is **a use case for the operator**. Its system steps bind features' operations, so it compiles, it has acceptance tests, and it stops compiling when it goes stale |
-| `document` | Its own module | Its links and citations resolve, and its terms are defined (§ 9.2). A document that documents a construct (`documents: card_checkout`) is projected as that construct's zspace `details`, so the documentation and the record are one text |
+| `document` | Its own file | Its links and citations resolve, and its terms are defined (§ 9.2). A document that documents a construct (`documents: card_checkout`) is projected as that construct's zspace `details`, so the documentation and the record are one text |
 | `diagram` | A domain or a document | Every node that names a Y identity resolves (§ 16.2) |
 
 ```y
@@ -945,7 +949,7 @@ ones say about the same word:
 
 1. **Global dictionaries,** in the order the package manifest lists them. Each is a dependency (§ 8.2), pinned by
    version and hash, so the check is deterministic.
-2. **Dictionary modules in the repository,** from the root down to the folder of the file being checked. A dictionary
+2. **Dictionary files in the repository,** from the root down to the folder of the file being checked. A dictionary
    applies to its own folder and those below it, as stewardship cascades.
 3. **The terms of the domains the code belongs to** (§ 9.2), which come last, so a domain's meaning of a word wins.
 
@@ -966,7 +970,7 @@ avoid misc, use the name of what it holds
   glossary of abbreviations (proposal § 3.1); or a word to `avoid`, with what to use instead. A later dictionary can
   change any of them: it can allow a word an earlier one avoids, or avoid one it allows.
 - **A word to avoid is the lint `avoided_word`**, with the replacement in its fix.
-- **A dictionary module touches the topic `terminology`** (§ 10), so its steward attests changes to it, as for terms.
+- **A dictionary file touches the topic `terminology`** (§ 10), so its steward attests changes to it, as for terms.
 
 ---
 
@@ -1018,7 +1022,7 @@ steward ordering_product:
 | `licence` | A dependency is added or changed |
 | `privacy` | A schema with personal data changes, or its reach widens |
 | `operations` | A runbook, an observability capability or the deployment changes |
-| `terminology` | A terminology module changes |
+| `terminology` | A terminology file changes |
 
   The topics are a closed set, and the toolchain computes which ones each change touches. A package may add topics,
   each with the condition that triggers it.
@@ -1029,7 +1033,7 @@ steward ordering_product:
   `stewards: payments_maintainers for code and operations, security_team for security.`
 - **Stewardship cascades:**
   - from a domain to its subdomains and everything declared in them;
-  - from a module to its declarations;
+  - from a file to its declarations;
   - from a feature or a capability to its members;
   - from whatever reaches a tool to the tool.
 
@@ -1236,7 +1240,7 @@ error  shop.payments.take_payment.charge#declined_unexpectedly
 ## 14. Work
 
 This section is how work on a Y program is recorded and gated, using what the language makes computable. **Work
-records are Y declarations**, in work modules, like everything else written about the system. They follow zspace's work
+records are Y declarations**, in work files, like everything else written about the system. They follow zspace's work
 kinds (zspace draft 7 § 8.5), into which `y zspace` projects them (§ 16). The tracker (zeerah, for zazz) reads and
 writes them; Y depends on no tracker.
 
@@ -1244,7 +1248,7 @@ writes them; Y depends on no tracker.
 
 ```text
 planned version         of a construct, beside its current one; accepted by its steward for meaning (§ 14.4)
-  └─ item               a work module of its own; accepted by a person; anchored to a construct
+  └─ item               a work file of its own; accepted by a person; anchored to a construct
        └─ task          created by an agent or a person; part of the item, or of another task
             └─ commits  each signed, each names its task; squashed to one commit per task when merged
 pull request = one item and its tasks
@@ -1276,7 +1280,7 @@ item faster_checkout is defect:
         by 7f3c… at 2026-12-11T09:14Z: "Saturday mornings only, or every busy hour?"
 ```
 
-- **One item per work module**, named after the item, in a `work` folder under the domain that owns its anchor. Two
+- **One item per work file**, named after the item, in a `work` folder under the domain that owns its anchor. Two
   people working on two items never edit the same file.
 - **An item names the construct it changes** (`changes:`), by stable name: zspace's anchor rule, extended to every
   construct in this draft. The anchor must resolve, so renaming a construct renames it in the work that changes it.
@@ -1287,7 +1291,7 @@ item faster_checkout is defect:
   agents' *how*. People decide what
   is worth doing; agents decide how.
 - **Assignees, and comment authors, are roles or user ids,** never names (§ 10.1).
-- **Work changes go straight to the main branch.** A commit that changes only work modules is a *work commit*: it needs
+- **Work changes go straight to the main branch.** A commit that changes only work files is a *work commit*: it needs
   its signature and the build's attestation that its references resolve, and nothing else. It names the item it
   changes (`Item:`) instead of a task. A task that moves to
   `doing` is then visible to everyone at once, not only on the branch where the work happens.
@@ -1325,7 +1329,7 @@ A **finding** is what a review turns up that must be dealt with before the chang
             accepted by: payments_maintainers
 ```
 
-- **A finding is declared in its item's work module.** It names the task it stops (`blocks`), what would resolve it,
+- **A finding is declared in its item's work file.** It names the task it stops (`blocks`), what would resolve it,
   and which steward may accept the resolution. `y zspace` projects it as a `blockers` record.
 - **A finding is resolved by deleting it,** in a commit that names its task, as any work is. If the resolution is to
   do the work later, the finding becomes an item (a `defect` or `debt`) anchored to the construct, and the finding is
@@ -1439,7 +1443,7 @@ the target was a document, which drifted from the system. Here the target compil
 
 | Command | Answers |
 | --- | --- |
-| `y slice <construct>` | Its members, then the rest of its reach by module, with tools folded; its tests, requirements, risks, decisions, documents and terms; its gaps, blockers and open items. As JSON for agents, and as text |
+| `y slice <construct>` | Its members, then the rest of its reach by component, with tools folded; its tests, requirements, risks, decisions, documents and terms; its gaps, blockers and open items. As JSON for agents, and as text |
 | `y reach <construct>` | The capabilities, stores, commands, services and actors it can touch, each with the route that reaches it |
 | `y affected-by <declaration>` | Every construct it belongs to or is reached by, up to the domains, with their stewards, ordered by weight |
 | `y explain <construct>` | Required, estimated and observed figures; coverage; meaning approval; stewards |
@@ -1460,7 +1464,7 @@ compiler, like the oracle projections (working design § 26), so the language do
 
 | Y | zspace |
 | --- | --- |
-| A folder of modules | An area; a component per module and per sub-folder |
+| A folder of components | An area; a zspace component per Y component and per sub-folder |
 | Types, `state` and `transition` | `class`, `state` |
 | Feature and capability operations | `operation` |
 | Programs, the manifest's root capabilities, services | `deployment` |
@@ -1480,10 +1484,10 @@ compiler, like the oracle projections (working design § 26), so the language do
 | Every function's decisions, and every scenario's route | Flow data (§ 16.2) |
 
 - **Every view is `source-verified`,** and it cannot drift from code that compiles.
-- **Work documents are generated too.** The tracker reads them from the zspace, and writes work back as work modules,
+- **Work documents are generated too.** The tracker reads them from the zspace, and writes work back as work files,
   through signed work commits (§ 14.1).
-- **A record's id is the construct's identity** (§ 2.2), so it survives renaming; its title is the name. A construct
-  moved to another domain moves to that domain's area, under the same id.
+- **A record's id is the construct's path** (§ 2.2); its title is the name. `y rename` rewrites the ids it changes,
+  and a construct moved to another domain moves to that domain's area, under its new path.
 - **Journey groups need an extension of the standard.** Until it has a kind for them, a group is a record in its
   domain's `user-journey` document with no stages, and containment is the field `x-y-contains` on groups and
   journeys. This draft proposes a `journey-group` kind with a `contains` relation upstream, since the explorer will
@@ -1524,13 +1528,13 @@ diagram charge_flow:
 
 | Section | Change |
 | --- | --- |
-| § 1.4 Names are identities | Identities are assigned by the toolchain and pinned, independent of name and position; names are how people refer (§ 2.2). Constructs, roles, steps, alternatives, stages, criteria, terms, citations and stewards have them |
+| § 1.4 Names are identities | Unchanged: the path is the identity (§ 2.2). Constructs, roles, steps, alternatives, stages, criteria, terms, citations and stewards have paths, and `y rename` carries the records that use them |
 | § 3.1 Source form | Every file is `.y`, and its first line declares its kind (§ 2). The lints `undefined_term`, `ambiguous_term`, `unseparated_words` (§ 9.2) and `avoided_word` (§ 9.3). Dictionaries replace the glossary of abbreviations (§ 9.3). A link in prose outside the repository is `uncited_link` |
 | § 3.2 Declarations and documentation | New declarations: `domain`, `actor`, `journey`, `journey group`, `use case`, `feature`, `capability`, `operation`, `toolbox`, `property`, `requirement`, `quality requirement`, `citation`, `dependency`, `decision`, `risk`, `runbook`, `diagram`, `term`, `steward`, `review rule`, `ranking`, `item`, `task`, `finding`, and a dictionary's entries. The modifier `planned` on any construct of the purpose chain, requirements included (§ 14.4). New roles: `cites:`, `stewards:`, and those of each declaration. "Traceability is one role, not an ontology" is replaced by § 1, and `satisfies:` is retired |
 | § 3.7 Authority and effects | A declared capability is a capability value (§ 5). Roles are capabilities (§ 6). Dependencies are citations with requirements (§ 8.2). Log, metric and span entries carry the purpose trace (§ 13) |
 | § 3.14 Tests | The second coverage tier (§ 12); test runs produce signed attestations |
 | § 3.16 Gaps | Requirements realised by nothing, and steps or operations `not_implemented`, are gaps. `y status` also lists blocked constructs, unmet criteria, open decisions and deferrals |
-| § 3.19 Levels | Modules other than code are at level `data`; a toolbox is pinned at `structured` or below |
+| § 3.19 Levels | Files other than code are at level `data`; a toolbox is pinned at `structured` or below |
 | § 4.4 Compatibility signatures | Constructs have reach signatures and meaning hashes |
 | § 4.5 The review packet | Approvals become attestations, signed by people or review agents within each steward's limits (§ 11). New sections: *Work*, *Meaning*, *Reach*, *Blocked*, *Collateral*, *Acceptance*, *Attestations* |
 | § 9 Milestones | See below |
@@ -1540,7 +1544,7 @@ diagram charge_flow:
 
 | # | Adds |
 | --- | --- |
-| M1 | Module kinds; pinned identities and `identity_unclear`; journey groups and `containment_cycle`; every declaration of § 4, § 7 to § 10 and § 14, with names, references and citations; ranking and weights; the purpose rules `P1`–`P10`; roles in journeys; terminology lints; `y zspace` and derived diagram data |
+| M1 | File kinds; paths as identities and `identity_unclear`; journey groups and `containment_cycle`; every declaration of § 4, § 7 to § 10 and § 14, with names, references and citations; ranking and weights; the purpose rules `P1`–`P10`; roles in journeys; terminology lints; `y zspace` and derived diagram data |
 | M3 | Reach; declared capabilities and the layers `L1`–`L4`; `acting<role=…>`; acceptance tests and route checking; `y slice`, `y reach`, `y affected-by` |
 | M4 | `within` along routes; floors, ceilings and blocked constructs |
 | M5 | Reach through commands and workflows; journey tests across restarts |
@@ -1549,7 +1553,7 @@ diagram charge_flow:
 
 ### 17.2 Reserved words
 
-- **Module kinds:** `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`.
+- **File kinds:** `domain`, `terminology`, `dictionary`, `citations`, `stewards`, `document`, `work`.
 - **Declarations:** `actor`, `journey`, `use` (in `use case`), `feature`, `capability`, `operation`, `toolbox`,
   `property`, `requirement`, `quality` (in `quality requirement`), `citation`, `dependency`, `decision`, `risk`,
   `runbook`, `diagram`, `term`, `steward`, `review` (in `review rule`), `ranking`, `item`, `task`, `finding`, `group` (in
@@ -1571,7 +1575,8 @@ None is open. Settled on 2026-12-11: the name `steward`; work records as Y decla
 notes and in zizd; signed commits whose history holds signatures rather than email addresses; dictionaries as an
 ordered list of global dictionaries followed by the repository's own; and the ranking scheme of § 7.4, chosen over
 numbers from 0 to 1 and levels numbered 1 to 5; planned versions in place of plans, with epics and
-sprints left out of the language; journeys and journey groups above use cases, beside domains; pinned identities.
+sprints left out of the language; journeys and journey groups above use cases, beside domains. Settled on
+2026-12-13: paths as identities, with no `.identities` files (§ 2.2).
 
 A new question is recorded as a `decisions` record with `status: open` in the root area of this repository's zspace,
 which the zspace app lists under *Waiting*.

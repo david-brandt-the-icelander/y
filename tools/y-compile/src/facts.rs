@@ -20,8 +20,8 @@ fn lines(files: &Files, rel: &str) -> Vec<String> {
 
 /// The Rust path of a function the module declares.
 pub fn rust_path(krate: &str, m: &Module, f: &str) -> String {
-    match m.facet_of(f) {
-        Some(facet) => format!("{krate}::{}::{facet}::{f}", m.name),
+    match m.component_of(f) {
+        Some(component) => format!("{krate}::{}::{component}::{f}", m.name),
         None => format!("{krate}::{}::{f}", m.name),
     }
 }
@@ -36,37 +36,41 @@ fn fn_head(line: &str) -> Option<String> {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn facts(dir: &Path, m: &Module, tree: &Node, test_tree: &Node, main_tree: &Node, files: &Files, krate: &str, name: &str, copies: &[(usize, String, String)]) -> Result<Value, String> {
+/// The facts of the module `name`. `tests` are its test files: each Y file, the Rust module it lowers to inside the
+/// module (`tests`, or `rocks_tests` for a module of a folder, `crate::unit`), and its tree.
+pub fn facts(dir: &Path, m: &Module, tree: &Node, tests_of: &[(String, String, &Node)], main_tree: &Node, files: &Files, krate: &str, name: &str, copies: &[(usize, String, String)]) -> Result<Value, String> {
     let y = crate::y_path(name, ".y");
-    let ty = crate::y_path(name, ".test.y");
     let bare = format!("bare/src/{name}.brs");
     let mut f = Map::new();
     f.insert("format".into(), json!("y-facts/0"));
     f.insert("about".into(), json!(ABOUT));
-    f.insert(
-        "modules".into(),
-        json!([
-            {"y": y, "module": name, "bare": bare, "rust": format!("src/{name}.rs")},
-            {"y": ty, "module": name, "bare": format!("bare/src/{name}/tests.brs"), "rust": format!("src/{name}/tests.rs")},
-            {"y": "y/src/main.y", "module": "main", "bare": "bare/src/main.brs", "rust": "src/main.rs"},
-        ]),
-    );
-    let facets: Vec<Value> = m
-        .facets
+    // the Y files: the module's, or each module's of a folder, which lower to the one Rust module; its tests; `main`
+    let code: Vec<String> = match crate::unit::current() {
+        Some(u) => u.parts.iter().map(|p| p.y.clone()).collect(),
+        None => vec![y.clone()],
+    };
+    let mut modules: Vec<Value> = code.iter().map(|c| json!({"y": c, "module": name, "bare": bare, "rust": format!("src/{name}.rs")})).collect();
+    for (ty, rust, _) in tests_of {
+        modules.push(json!({"y": ty, "module": name, "bare": format!("bare/src/{name}/{rust}.brs"), "rust": format!("src/{name}/{rust}.rs")}));
+    }
+    modules.push(json!({"y": "y/src/main.y", "module": "main", "bare": "bare/src/main.brs", "rust": "src/main.rs"}));
+    f.insert("modules".into(), Value::Array(modules));
+    let components: Vec<Value> = m
+        .components
         .iter()
-        .map(|(facet, line, vis, members)| {
-            json!({"module": name, "facet": facet, "path": format!("{name}.{facet}"), "visible": vis, "y": format!("{y}:{line}"), "rust": format!("{krate}::{name}::{facet}"), "members": members})
+        .map(|(component, line, vis, members)| {
+            json!({"module": name, "component": component, "path": format!("{name}.{component}"), "visible": vis, "y": format!("{y}:{line}"), "rust": format!("{krate}::{name}::{component}"), "members": members})
         })
         .collect();
-    f.insert("facets".into(), Value::Array(facets));
+    f.insert("components".into(), Value::Array(components));
     // the units the lowering erases: of each constant, and of each parameter, whose type has one
     let mut units = vec![];
     let unit_of = |t: &Node| t.str("text").filter(|x| x.contains("unit_type=") || *x == "duration").map(str::to_string);
-    for (facet, d) in declarations(tree) {
+    for (component, d) in declarations(tree) {
         if d.kind == "constants" && !m.types.contains_key(d.str("name").unwrap()) {
             for i in d.nodes("items") {
                 if let Some(u) = i.node("type").and_then(unit_of) {
-                    let path = match &facet {
+                    let path = match &component {
                         Some(fc) => format!("{krate}::{name}::{fc}::{}::{}", d.str("name").unwrap(), i.str("name").unwrap().to_uppercase()),
                         None => format!("{krate}::{name}::{}::{}", d.str("name").unwrap(), i.str("name").unwrap().to_uppercase()),
                     };
@@ -129,13 +133,13 @@ pub fn facts(dir: &Path, m: &Module, tree: &Node, test_tree: &Node, main_tree: &
         let mut points = vec![];
         // the functions, and the operations of the declared capabilities, which lower to methods of their type
         let mut callables: Vec<(String, &Node, Option<String>)> = vec![];
-        for (facet, d) in declarations(t) {
+        for (component, d) in declarations(t) {
             if d.kind == "function" {
                 callables.push((d.str("name").unwrap().to_string(), d, None));
             } else if d.kind == "capability" {
                 for op in d.nodes("operations") {
                     let owner = crate::ty::pascal(d.str("name").unwrap());
-                    let path = match &facet {
+                    let path = match &component {
                         Some(fc) => format!("{krate}::{}::{fc}::{owner}::{}", m.name, op.str("name").unwrap()),
                         None => format!("{krate}::{}::{owner}::{}", m.name, op.str("name").unwrap()),
                     };
@@ -280,7 +284,7 @@ pub fn facts(dir: &Path, m: &Module, tree: &Node, test_tree: &Node, main_tree: &
         }
     }
     f.insert("decisions".into(), Value::Object(decisions));
-    let (paths, problems) = y_paths::all_paths(&crate::read(&dir.join(&y))?);
+    let (paths, problems) = y_paths::all_paths(&crate::read_y(dir, &y)?);
     if !problems.is_empty() {
         return Err(format!("{y}: {problems:?}"));
     }
@@ -292,10 +296,12 @@ pub fn facts(dir: &Path, m: &Module, tree: &Node, test_tree: &Node, main_tree: &
     .to_string();
     f.insert("paths".into(), Value::Array(paths.iter().map(|(p, k)| json!({"path": p, "ends": ends(k)})).collect()));
     let mut tests = Map::new();
-    for t in test_tree.nodes("decls").into_iter().filter(|d| d.kind == "test") {
-        let n = t.str("name").unwrap();
-        let covers: Vec<&str> = t.node("covers").and_then(|c| c.str("text")).into_iter().collect();
-        tests.insert(n.to_string(), json!({"y": format!("{ty}:{}", t.line), "rust": format!("{krate}::{name}::tests::{n}"), "covers": covers}));
+    for (ty, rust, test_tree) in tests_of {
+        for t in test_tree.nodes("decls").into_iter().filter(|d| d.kind == "test") {
+            let n = t.str("name").unwrap();
+            let covers: Vec<&str> = t.node("covers").and_then(|c| c.str("text")).into_iter().collect();
+            tests.insert(n.to_string(), json!({"y": format!("{ty}:{}", t.line), "rust": format!("{krate}::{name}::{rust}::{n}"), "covers": covers}));
+        }
     }
     f.insert("tests".into(), Value::Object(tests));
     Ok(Value::Object(f))

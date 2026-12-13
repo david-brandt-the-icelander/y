@@ -23,18 +23,46 @@ fn s<'a>(n: &'a Node, key: &str) -> &'a str {
 }
 
 #[test]
-fn a_module_and_its_imports() {
-    let t = tree("module main\n\nfrom standard.console import console, console_error\nfrom hangman import setup.game_rules\n");
+fn a_component_and_its_imports() {
+    let t = tree("-- The game.\nexport component main\n\nimport:\n    standard:\n        console: console, console_error\n    hangman: setup\n    shop.till:\n        prices: price\n");
     let d = t.nodes("decls");
-    assert_eq!((d[0].kind, s(d[0], "name")), ("module", "main"));
-    assert_eq!((d[1].kind, s(d[1], "from"), d[1].line), ("import", "standard.console", 3));
-    assert_eq!(d[2].get("names"), Some(&vec!["setup.game_rules".to_string()].into()));
+    assert_eq!((d[0].kind, s(d[0], "construct"), s(d[0], "name"), d[0].get("export"), s(d[0], "comment")), ("header", "component", "main", Some(&true.into()), "The game."));
+    assert_eq!((d[1].kind, d[1].line), ("imports", 4));
+    let i = d[1].nodes("imports");
+    assert_eq!((s(i[0], "from"), i[0].line), ("standard.console", 6));
+    assert_eq!(i[0].get("names"), Some(&vec!["console".to_string(), "console_error".to_string()].into()));
+    assert_eq!((s(i[1], "from"), s(i[2], "from")), ("hangman", "shop.till.prices"));
+    assert_eq!(i[1].get("names"), Some(&vec!["setup".to_string()].into()));
 }
 
 #[test]
-fn a_facet_with_its_comment() {
-    let f = decl("-- The rules.\npublic facet setup:\n    constants rules:\n        misses is count<unit_type=rune> = 6\n        words = \"a b\"\n");
-    assert_eq!((f.kind, s(&f, "name"), s(&f, "visibility"), s(&f, "comment")), ("facet", "setup", "public", "The rules."));
+fn sections_set_the_visibility_of_what_is_under_them() {
+    let t = tree("component a\n\npublic:\n    function f():\n        return\n\n    export function g():\n        return\n\n\nprivate:\n    function h():\n        return\n\n\nfunction k():\n    return\n");
+    let d = t.nodes("decls");
+    let seen: Vec<(&str, &str, bool)> = d[1..].iter().map(|n| (s(n, "name"), s(n, "visibility"), n.get("export").is_some())).collect();
+    assert_eq!(seen, vec![("f", "public", false), ("g", "public", true), ("h", "private", false), ("k", "private", false)]);
+}
+
+#[test]
+fn a_structure_with_sections_for_its_fields() {
+    let f = decl("structure account:\n    public:\n        number is account_number\n    private:\n        entries is list<element_type=entry>\n    note is text\n");
+    let seen: Vec<(&str, &str)> = f.nodes("members").iter().map(|m| (s(m, "name"), s(m, "visibility"))).collect();
+    assert_eq!(seen, vec![("number", "public"), ("entries", "private"), ("note", "private")]);
+}
+
+#[test]
+fn an_initializer() {
+    let t = tree("component a\n\nkerning is constant table\n\n\ninitializer:\n    kerning = kern(1)\n");
+    let i = t.nodes("decls")[2];
+    assert_eq!((i.kind, i.nodes("body").len()), ("initializer", 1));
+}
+
+#[test]
+fn a_component_with_its_comment() {
+    let f = decl("public:\n    -- The rules.\n    component setup:\n        constants rules:\n            misses is count<unit_type=rune> = 6\n            words = \"a b\"\n\n        private:\n            function f():\n                return\n");
+    assert_eq!((f.kind, s(&f, "name"), s(&f, "visibility"), s(&f, "comment")), ("component", "setup", "public", "The rules."));
+    let inner: Vec<(&str, &str)> = f.nodes("decls").iter().map(|n| (s(n, "name"), s(n, "visibility"))).collect();
+    assert_eq!(inner, vec![("rules", "public"), ("f", "private")]);
     let c = f.nodes("decls")[0];
     assert_eq!((c.kind, s(c, "name")), ("constants", "rules"));
     let items = c.nodes("items");
@@ -42,7 +70,7 @@ fn a_facet_with_its_comment() {
     assert_eq!((s(ty, "name"), s(ty.nodes("args")[0], "name"), s(ty, "text")), ("count", "unit_type", "count<unit_type=rune>"));
     assert_eq!(s(ty.nodes("args")[0].node("value").unwrap(), "name"), "rune");
     assert_eq!(s(items[1].node("value").unwrap(), "value"), "a b");
-    assert_eq!(items[1].line, 5);
+    assert_eq!(items[1].line, 6);
 }
 
 #[test]
@@ -137,7 +165,7 @@ fn an_if_and_its_else() {
 
 #[test]
 fn loops_and_their_else() {
-    let b = body("for piece in text.split(\" \"):\n    retry\nelse nothing\nwhile going = (x > 0):\n    x := x - 1\nelse never:\n    fail not_reachable");
+    let b = body("for piece in text.split(\" \"):\n    retry\nelse nothing:\n    pass\nwhile going = (x > 0):\n    x := x - 1\nelse never:\n    fail not_reachable");
     assert_eq!((b[0].kind, s(&b[0], "name"), s(b[0].node("else").unwrap(), "name")), ("for", "piece", "nothing"));
     assert!(b[0].node("else").unwrap().nodes("body").is_empty());
     assert_eq!((b[1].kind, s(b[1].node("else").unwrap(), "name")), ("while", "never"));
@@ -204,7 +232,7 @@ fn expressions() {
 /// The blank lines and comments a tree records, for the layout rules of Y § 3.1.
 #[test]
 fn the_layout_is_recorded() {
-    let t = tree("module m\n\n\n-- one\n------\nDoes it.\n------\nfunction f():\n    a = 1\n\n    -- why\n    if b = c:\n        d()\n    else e:\n        -- first\n        g()\n");
+    let t = tree("component m\n\n\n-- one\n------\nDoes it.\n------\nfunction f():\n    a = 1\n\n    -- why\n    if b = c:\n        d()\n    else e:\n        -- first\n        g()\n");
     let f = t.nodes("decls")[1];
     assert_eq!((f.num("blank"), f.node("doc").unwrap().num("blank")), (Some(0), Some(0)));
     let body = f.nodes("body");
@@ -216,7 +244,7 @@ fn the_layout_is_recorded() {
 
 #[test]
 fn comments_are_kept_with_their_lines() {
-    let t = tree("-- one\nmodule m\n\n-- two\nfunction f():\n    -- three\n    a = 1  -- four\n");
+    let t = tree("-- one\ncomponent m\n\n-- two\nfunction f():\n    -- three\n    a = 1  -- four\n");
     let cs: Vec<(usize, &str)> = t.nodes("comments").iter().map(|c| (c.line, s(c, "text"))).collect();
     assert_eq!(cs, [(1, "one"), (4, "two"), (6, "three"), (7, "four")]);
     let alone: Vec<bool> = t.nodes("comments").iter().map(|c| c.flag("alone")).collect();
@@ -239,7 +267,7 @@ fn a_test_with_what_it_covers_and_its_sections() {
 
 #[test]
 fn the_json_has_kind_line_and_fields() {
-    let j = tree("module m\n").to_json();
+    let j = tree("component m\n").to_json();
     assert!(j.starts_with("{\n  \"kind\": \"file\",\n  \"line\": 1,"), "{j}");
     assert!(j.contains("\"name\": \"m\""), "{j}");
 }
@@ -247,22 +275,33 @@ fn the_json_has_kind_line_and_fields() {
 /// Malformed sources: each error names the line where it went wrong.
 #[test]
 fn a_malformed_file_gives_an_error_with_its_line() {
-    let cases: [(&str, usize, &str); 15] = [
-        ("module m\n\nfunction f(x):\n    if a = b:\n        c()\n    else if d = e:\n        c()\n", 6, "`else if` ladder"),
-        ("module m\n\nfunction f(x):\n    if a = b:\n        c()\n    else:\n        c()\n", 6, "`else` without a name"),
-        ("module m\n\nfunction f(x):\n    conditional j:\n        condition j.a = b:\n            c()\n        else:\n            c()\n", 7, "`else` without a name"),
-        ("module m\n\nfunction f(x:\n", 3, "bracket"),
-        ("module m\n\nfunction f(x):\n    a = \"open\n", 4, "string"),
-        ("module m\n\nfunction f(x):\n    a = 1 +\n", 4, "expected an expression"),
-        ("module m\n\nfunction f(x):\n    if a = b\n        c = 1\n", 4, "expected `:`"),
-        ("module m\n\nfunction f(x):\n    else b:\n        c = 1\n", 4, "`else`"),
-        ("module m\n\nfunction f(x):\n\n", 3, "no indented line"),
-        ("module m\n\nfunction f(x):\n        a = 1\n    b = 2\n", 5, "indented less"),
-        ("module m\n\n------\nOpen.\n", 3, "documentation block"),
-        ("module m\n\nwidget w:\n    a = 1\n", 3, "a declaration"),
-        ("module m\n\nfunction f(x):\n    a = 1 # 2\n", 4, "unexpected character"),
-        ("module m\n\nfunction f(x):\n    a = 3parsecs\n", 4, "unit of time"),
-        ("module m\n\nfunction f(x):\n    orelse region r is atomic:\n        a = 1\n", 4, "orelse"),
+    let cases: [(&str, usize, &str); 26] = [
+        ("component m\n\nfunction f(x):\n    if a = b:\n        c()\n    else if d = e:\n        c()\n", 6, "`else if` ladder"),
+        ("component m\n\nfunction f(x):\n    if a = b:\n        c()\n    else:\n        c()\n", 6, "`else` without a name"),
+        ("component m\n\nfunction f(x):\n    conditional j:\n        condition j.a = b:\n            c()\n        else:\n            c()\n", 7, "`else` without a name"),
+        ("component m\n\nfunction f(x:\n", 3, "bracket"),
+        ("component m\n\nfunction f(x):\n    a = \"open\n", 4, "string"),
+        ("component m\n\nfunction f(x):\n    a = 1 +\n", 4, "expected an expression"),
+        ("component m\n\nfunction f(x):\n    if a = b\n        c = 1\n", 4, "expected `:`"),
+        ("component m\n\nfunction f(x):\n    else b:\n        c = 1\n", 4, "`else`"),
+        ("component m\n\nfunction f(x):\n\n", 3, "no indented line"),
+        ("component m\n\nfunction f(x):\n        a = 1\n    b = 2\n", 5, "indented less"),
+        ("component m\n\n------\nOpen.\n", 3, "documentation block"),
+        ("component m\n\nwidget w:\n    a = 1\n", 3, "a declaration"),
+        ("component m\n\nfunction f(x):\n    a = 1 # 2\n", 4, "unexpected character"),
+        ("component m\n\nfunction f(x):\n    a = 3parsecs\n", 4, "unit of time"),
+        ("component m\n\nfunction f(x):\n    orelse region r is atomic:\n        a = 1\n", 4, "orelse"),
+        ("component m\n\nfunction f(x):\n    for a in b:\n        c()\n    else none\n", 6, "`else none:`"),
+        ("component m\n\nfunction f(x):\n    for a in b:\n        c()\n        pass\n    else none:\n        pass\n", 6, "`pass`"),
+        ("module m\n", 1, "`component a.b`"),
+        ("component m\n\nfrom a import b\n", 3, "`import:`"),
+        ("component m\n\npublic facet f:\n    function g():\n        return\n", 3, "a facet is now a component"),
+        ("component m\n\npublic function g():\n    return\n", 3, "visibility is a section"),
+        ("component m\n\nexport function g():\n    return\n", 3, "only a public declaration"),
+        ("component m\n\nfunction g():\n    return\n\n\nimport:\n    a: b\n", 7, "opens its component"),
+        ("component m\n\npublic:\n    private:\n        function g():\n            return\n", 4, "no section"),
+        ("component m\n\npublic:\n    component c:\n        initializer:\n            return\n", 5, "initializer"),
+        ("component m\n\nfunction g():\n    return\n\n\ncomponent n\n", 7, "first declaration"),
     ];
     for (src, line, says) in cases {
         let e = parse(src).expect_err(src);

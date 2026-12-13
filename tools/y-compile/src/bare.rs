@@ -305,7 +305,7 @@ fn type_clauses(m: &Module, name: &str, info: &crate::model::TypeInfo, y: &str, 
 pub fn lower(m: &Module, tree: &Node, source: &str, stripped: &Files, name: &str, sites: &[(String, String, String, String)], regions: &crate::emit::Regions, main_regions: &crate::emit::Regions) -> Result<Files, String> {
     let y = crate::y_path(name, ".y");
     let decls: BTreeMap<String, &Node> = declarations(tree).into_iter().filter(|(_, d)| matches!(d.kind, "function" | "rule")).map(|(_, d)| (d.str("name").unwrap().to_string(), d)).collect();
-    let levels = y_levels::facet_levels(source);
+    let levels = y_levels::component_levels(source);
     let mut out = vec![];
     for (rel, (brs, js)) in stripped {
         let mut js = js.clone();

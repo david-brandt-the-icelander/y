@@ -1,6 +1,11 @@
-module main
+-- The program: tic-tac-toe at the console.
+component main
 
-from tic_tac_toe import console_play.play, console_play.play_error, setup.new_game
+
+import:
+    tic_tac_toe:
+        console_play: play, play_error
+        setup: new_game
 
 
 ------------------------------------------------------------------------------------

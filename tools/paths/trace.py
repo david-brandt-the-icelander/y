@@ -28,6 +28,24 @@ def module_file(example, name):
             return os.path.join(d, name)
     return os.path.join(src, name)
 
+def module_files(example, module):
+    """The module's files and its tests': `y/src/…/game.y` and `game.test.y`; or, for the modules of a folder that lower
+    together to the Rust module (`y/src/shatterbelt/game/*.y`, y-compile's `unit`), each module's file and each test
+    file."""
+    single = module_file(example, f"{module}.y")
+    if os.path.exists(single):
+        return [single], [module_file(example, f"{module}.test.y")]
+    src = os.path.join(example, "y", "src")
+    for d, dirs, _ in sorted(os.walk(src)):
+        if module in dirs:
+            folder = os.path.join(d, module)
+            names = sorted(os.listdir(folder))
+            code = [os.path.join(folder, f) for f in names if f.endswith(".y") and not f.endswith(".test.y")]
+            tests = [os.path.join(folder, f) for f in names if f.endswith(".test.y")]
+            return code, tests
+    return [single], [module_file(example, f"{module}.test.y")]
+
+
 def split_rust(e, sep):
     parts, depth, last, q, k = [], 0, 0, False, 0
     while k < len(e):
@@ -380,8 +398,10 @@ def main():
         print(r.stdout[-3000:], r.stderr[-6000:])
         raise SystemExit("tests failed")
 
-    y = module_file(example, f"{module}.y")
-    m = yp.Module(y)
+    code, test_files = module_files(example, module)
+    m = yp.Module(code[0], code[1:])
+    # the modules of a folder are one module's functions
+    m.tree = {"kind": "file", "line": 1, "decls": [d for p in code for d in ytree.tree(p)["decls"]], "comments": []}
     statics, problems = yp.all_paths(m)
     by_function = {}
     for pid in statics:
@@ -404,7 +424,9 @@ def main():
                 unknown.add((fn + " > " + " > ".join(raw), tuple(found)))
     import json
     json.dump({t: sorted(v) for t, v in taken.items()}, open(os.path.join(work, "taken.json"), "w"), indent=1)
-    claimed = claims(module_file(example, f"{module}.test.y"))
+    claimed = {}
+    for t in test_files:
+        claimed.update(claims(t))
     bad = 0
     for test, cs in claimed.items():
         missing = [c for c in cs if c not in taken.get(test, set())]

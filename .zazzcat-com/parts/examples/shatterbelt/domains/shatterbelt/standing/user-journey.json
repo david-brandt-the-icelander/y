@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "ppya57qd",
+      "id": "shatterbelt.standing.beat_my_best",
       "name": "Beat my best",
       "description": "A player sees the best scores on this computer, flies a game, and finds out whether it made them.",
       "sources": [
@@ -23,10 +23,10 @@
       "goal": "Do better than they did before.",
       "stages": [
         {
-          "id": "4sgzdb92",
+          "id": "shatterbelt.standing.beat_my_best.look",
           "context": "At the title screen, before a game.",
           "touchpoint": "The game's window.",
-          "action": "Sees the best ten on the title screen. ([look up the best ten](examples/shatterbelt/domains/shatterbelt/standing#use-case/wwbbtwru))",
+          "action": "Sees the best ten on the title screen. ([look up the best ten](examples/shatterbelt/domains/shatterbelt/standing#use-case/shatterbelt.standing.look_up_the_best_ten))",
           "outcome": "The player knows the score to beat.",
           "sources": [
             {
@@ -36,10 +36,10 @@
           ]
         },
         {
-          "id": "ugk8zqgm",
+          "id": "shatterbelt.standing.beat_my_best.fly",
           "context": "At the title screen, knowing the score to beat.",
           "touchpoint": "The game's window and the keyboard.",
-          "action": "Flies a game alone. It runs the journey [fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/jgphpxgz).",
+          "action": "Flies a game alone. It runs the journey [fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/shatterbelt.flying.fly_alone).",
           "outcome": "The game is over, with a score and the wave reached.",
           "sources": [
             {
@@ -49,10 +49,10 @@
           ]
         },
         {
-          "id": "eawpkdxt",
+          "id": "shatterbelt.standing.beat_my_best.keep",
           "context": "The game has just ended.",
           "touchpoint": "The game's window.",
-          "action": "Finds out whether the game made the best ten, and where. ([keep a best score](examples/shatterbelt/domains/shatterbelt/standing#use-case/qwn5k4rr))",
+          "action": "Finds out whether the game made the best ten, and where. ([keep a best score](examples/shatterbelt/domains/shatterbelt/standing#use-case/shatterbelt.standing.keep_a_best_score))",
           "outcome": "The score is among the best ten, if it was good enough, and the player sees where.",
           "sources": [
             {
@@ -62,7 +62,7 @@
           ]
         }
       ],
-      "actorRef": ".#actor/h9qxyb73",
+      "actorRef": ".#actor/shatterbelt.player",
       "evidenceStatus": "proposed",
       "x-y-ranking": {
         "impact": "moderate",

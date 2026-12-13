@@ -1,6 +1,9 @@
-module main
+-- The program: uses `shapes`, so that it is built and run.
+component main
 
-from shapes import geometry.area_of, geometry.square
+
+import:
+    shapes: area_of, square
 
 
 ----------------------------------------------------------------------------

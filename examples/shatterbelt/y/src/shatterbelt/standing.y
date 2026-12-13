@@ -238,8 +238,8 @@ constraints: Each seed is submitted once. A name is up to 12 letters or digits.
 -------------------------------------------------------------------------------------------------------
 planned feature public_table:
     operations:
-        shatterbelt.game.public_scores.submit_game
-        shatterbelt.game.public_scores.show_table
+        shatterbelt.game.public_scores.public_scores.submit_game
+        shatterbelt.game.public_scores.public_scores.show_table
     capabilities:
         shatterbelt.game.devices.scores_connection
 

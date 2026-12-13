@@ -1,3 +1,0 @@
-# Identities of module main: pinned, one per declaration, never reused (proposal § 2.2).
-# Written by the toolchain, never by hand: <identity> <kind> <name>.
-q2z48nz4 function main.main

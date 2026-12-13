@@ -1,10 +1,17 @@
-module main
+-- The program: one day of the warehouse.
+component main
 
-from warehouse import catalogue.catalogue_error, catalogue.load_catalogue, packing.pack_day, packing.packing_error
-from warehouse import pricing.line, pricing.order, pricing.order_total, pricing.split
-from warehouse import receipts.file_receipts, receipts.receipt_text, stock.holdings
-from standard.console import console_error
-from standard.store import store_error
+
+import:
+    standard:
+        console: console_error
+        store: store_error
+    warehouse:
+        catalogue: catalogue_error, load_catalogue
+        packing: pack_day, packing_error
+        pricing: line, order, order_total, split
+        receipts: file_receipts, receipt_text
+        stock: holdings
 
 
 -- Why the day ended early.

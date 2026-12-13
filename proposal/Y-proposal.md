@@ -34,8 +34,11 @@ Three rules follow, and most of this document is their consequences.
 A function, as a reviewer would be shown it:
 
 ```y
--- Taking stock for a buyer.
-public facet holds:
+-- Taking stock for a buyer: holding units, and charging for them.
+component shop.checkout
+
+
+public:
     ------------------------------------------------------------------------------------------------------------
     Holds one unit of an item for a buyer and asks for payment, exactly once.
 
@@ -80,9 +83,9 @@ contracts, typestate and units; versioned schemas; independent oracles.
 documentation (spec blocks, April 2026); authority passed explicitly, never ambient (YAPL's OS context, 2024; y-string's
 context object, March 2026); units on every length and index (July and March 2026); tests that declare what they cover
 (toolchain, October 2025); fixtures generated from constraints (October 2025); *provable or explicitly missing*
-(ai.lang, March 2026); gaps recorded where the code is (knowledge-driven development, August 2026); facets as the one
-place visibility is written (toolchain, 2025); `name is type` for fields (YAPL); levels of common denominator,
-as modules' levels (LCD, ca. 2001; § 3.19).
+(ai.lang, March 2026); gaps recorded where the code is (knowledge-driven development, August 2026); visibility written
+once per group of declarations (toolchain facets, 2025, now sections); `name is type` for fields (YAPL); levels of common denominator,
+as components' levels (LCD, ca. 2001; § 3.19).
 
 **Dropped**, with reasons in § 7: braces; classes,
 factory methods and inheritance; exceptions; ambient `using` contexts; transactional memory for *all* state;
@@ -108,7 +111,7 @@ the loop. Two consequences:
   drifted into the mainstream forms they had been trained on — `let`, `name: type`, PascalCase, `$interp`, `#` comments
   — and nothing caught it, because nothing checked the spelling. Y borrows most of its shape from Rust, Swift and Kotlin, which is what agents already write
   and reviewers already read. Where it departs, the departure is a rule the compiler checks and `y fix` applies:
-  - Y spells its own words in full, as it requires of every name (`public facet` and `function`, not `pub fn`).
+  - Y spells its own words in full, as it requires of every name (`public:` and `function`, not `pub fn`).
   - Every identifier is `lower_snake_case`, types included.
   - Its comments are `--` and `---`, as they have been since YAPL.
   - Signatures name their result and carry no types and no `->`: the types are in the documentation above.
@@ -155,8 +158,19 @@ computable. Three mechanisms, each described later:
 Stable identity is needed by coverage (which branch did this test reach?), by traces (which decision did production
 take?), by review (was *this* function approved before?), by oracles (which construct disagrees?), and — later — by
 hot swap (§ 5). Line numbers change on every edit; names do not. So Y names things aggressively, derives every
-identifier from a name (`shop.checkout.holds.hold_and_charge#sold_out`), and treats renaming as a refactoring the toolchain
+identifier from a name (`shop.checkout.hold_and_charge#sold_out`), and treats renaming as a refactoring the toolchain
 records (`y rename`), not as a text edit.
+
+- **The path is the identity.** A declaration's full path, its component's path and its own name
+  (`shop.checkout.hold_and_charge`), is all there is to identify it by. There is no second, opaque identity kept in a
+  file beside the source: such a file only names the same things again, under synonyms nobody reads.
+- **A rename carries what refers to it.** `y rename` and `y move` change the name and every reference to it: in source,
+  and in the records the repository keeps (coverage, traces, approvals, the zspace). The commit shows the rename as one.
+- **A rename made by hand is noticed.** A commit that removes one path and adds another of the same kind, whose meaning
+  hash is the same, is reported as a likely rename, and `y fix` offers to carry the old path's records over. Otherwise
+  the old path's history ends where it was removed, and git keeps it.
+- **Records kept outside the repository** (a signed attestation, an external tracker) name the path and its meaning
+  hash, so the toolchain can find what they meant after a rename.
 
 ### 1.5 Tie-breaks for open questions
 
@@ -224,7 +238,7 @@ $ y fix src/shop/checkout.y
   added   fails hold_error.timed_out: ...   (documentation for the new capabilities and failure case; prose left for the author)
 ```
 
-**The test** lives at the path computed from the module (`src/shop/checkout.test.y`), declares which path it covers,
+**The test** lives at the path computed from the component (`src/shop/checkout.test.y`), declares which path it covers,
 supplies capabilities the same way production code receives them, and forces the retry path instead of hoping for it:
 
 ```y
@@ -253,7 +267,7 @@ test charges_once_when_the_transaction_retries
 $ y review main..hold-and-charge
 
 Signatures
-  + shop.checkout.holds.hold_and_charge                   new, public
+  + shop.checkout.hold_and_charge                         new, public
       authority    shared<value_type=inventory>, enqueue<command_type=charge_card>
       fails        hold_error.unknown_item, hold_error.timed_out
       waits        at most 5s
@@ -277,30 +291,68 @@ person can judge: is five seconds right, and is this the behaviour the business 
 
 ### 3.1 Source form
 
-**Files and modules.**
+**Files and components.**
 
-- A module is one file. Its first line is `module shop.checkout`, and it must match the path `src/shop/checkout.y`.
-  The redundancy is deliberate: a sample shown out of context still says where it lives.
-- Imports name what they bring in, by their path inside the module, facet included:
-  `from shop.inventory import stock.inventory, stock.item_id`. There are no wildcard imports, no
-  re-exports and no relative paths. An import cycle is an error that lists the cycle.
-- The formatter sorts imports (standard library, then dependencies, then this package). Each name means the same thing
-  everywhere in a package, so an alias (`as`) is allowed only to resolve a collision.
-- **Everything is private to its module by default.** A declaration is visible to other modules only as a member of a
-  `public facet`, and `public` applies to nothing else (§ 3.2).
-- A module contains declarations only. There is no executable code at module scope, no module initialiser, and no
-  mutable global state of any kind. State that outlives a call is passed in (§ 3.7).
+- **A file is a component.** Its first declaration is `component shop.checkout`, under its documentation, and the
+  name must match the path `src/shop/checkout.y`. The redundancy is deliberate: a sample shown out of context still
+  says where it lives.
+- **Everything in the file lives under that name.** The line opens no block: every declaration after it belongs to
+  the component, at the file's own level, and its path is the component's and its own name, `shop.checkout.hold_and_charge`.
+  A component may hold components of its own (§ 3.2), each a segment of its members' paths.
+- Y has no separate notion of a module. A component is the unit the code is divided into, as a domain is the unit the
+  purpose is divided into (`behaviour-in-the-language.md`), and the purpose declarations use the same word: a toolbox
+  includes components, and a feature's operations are named by their components' paths.
+- **Imports are one block, a tree, at the top of the component that uses them** (below). There are no wildcard
+  imports, no re-exports and no relative paths. An import cycle is an error that lists the cycle.
+- **Everything is private to its component by default.** A declaration is visible to other components only under a
+  `public:` section (§ 3.2).
+- **A component contains declarations only.** There is no executable code at file scope and no mutable global state
+  of any kind. State that outlives a call is passed in (§ 3.7). Code that must run when a component starts has one
+  place, its `initializer` (§ 3.2), which runs in an order the imports fix.
+
+**Imports.** An import names the components it takes from as a tree, so that a path shared by several imports is
+written once:
+
+```y
+import:
+    standard:
+        store: record_failure, store, store_error
+        time: clock, duration, instant
+        wait: forever
+        window: key, window
+    shatterbelt.game:
+        drawing: draw_game, draw_standing, draw_title, pressed_go
+        ranking: kept_score
+        state: game, summary
+```
+
+- **A line ending in a colon is a branch;** the lines beneath it continue its path. A line with names after its colon
+  is a leaf: it imports those names from the component whose path is the branches above it and the leaf's own name.
+  `drawing: draw_game` under `shatterbelt.game:` imports `shatterbelt.game.drawing.draw_game`.
+- **The tree has one shape, which the formatter writes:** a branch for each parent path, holding a leaf for each
+  component under it, so the branches are where the components live and the leaves are which components they are.
+  Branches come in a fixed order (the standard library, then dependencies, then this package), and names in
+  alphabetical order. A component with no parent (`hangman`) is a leaf at the top: `hangman: play`.
+- **A name may be a component.** `shatterbelt.game: drawing` imports the component itself, and the code then writes
+  `drawing.draw_game(...)`. Whether to import a component or its members is the author's choice, made per component;
+  the formatter keeps it.
+- **Imports belong to the component that uses them.** The block opens the component: the file's, or a component inside
+  it, whose imports are seen only within it. A test file opens with the imports its tests use.
+- Each name means the same thing everywhere in a package, so an alias (`run as run_shop`) is allowed only to resolve a
+  collision.
+- What came before: one line per component, `from shatterbelt.game.drawing import drawing.draw_game, drawing.draw_standing`,
+  repeated the shared path on every line, and the facet on every name (§ 3.2).
 
 **Names.**
 
-- **Every identifier is `lower_snake_case`:** values, functions, fields, modules, types, cases, traits, states,
+- **Every identifier is `lower_snake_case`:** values, functions, fields, components, types, cases, traits, states,
   commands and constants alike. Any other casing is a compile error, as are leading, trailing and doubled underscores.
 - This is the long-standing lowercase-everything rule. A reviewer tells a type from a value by where it stands, not by
   its case: types appear in the documentation of a function, in a field, after `type`, and before `.` in a
   constructor or a qualified case (`word.new(spelling)`, `payment_result.approved(...)`).
 - **Types and values have separate names, but one spelling.** A field may be `word is word`, and a capability
   `console` may have the type `console`. In an expression, a value hides a type of the same name; the type is then
-  reached through its module (`bank.receipt(...)`), which the formatter writes only where it is needed.
+  reached through its component (`bank.receipt(...)`), which the formatter writes only where it is needed.
 - Identifiers are ASCII. Bidirectional-control and invisible characters are rejected everywhere in source except as
   escapes inside text literals. A reviewer must be able to trust that what they see is what compiles.
 - **No abbreviations,** except a short list that every Y programmer learns once:
@@ -473,7 +525,7 @@ active_users = users.filter(is_active)
   lines indented four spaces beneath it. A header that does not fit on one line continues on lines indented eight
   spaces, and its last line ends with the colon. There are no braces.
 - **One statement per line.** A block's body never shares its header's line, and two statements never share one line.
-- **Two blank lines separate one declaration from the next,** at module level and inside a facet alike; fewer or more is
+- **Two blank lines separate one declaration from the next,** at file level, inside a component and inside a section alike; fewer or more is
   a lint error, which formatting fixes. Inside a body, at most one blank line separates statements. Members of a
   structure, a type, a constant group or an enumeration are not declarations in this sense, and follow one another
   directly, except that a member with a comment above it has a blank line before the comment.
@@ -492,7 +544,7 @@ active_users = users.filter(is_active)
 
 **Declaration kinds.** Y has few: `function`, `structure`, `type`, `enumeration`, `state`, `transition`, `trait`,
 `implementation`, `constant`, `constants`, `unit`, `schema`, `migrate`, `command`, `handler`, `workflow`, `derived`,
-`rule`, `test`, and `facet`, which groups the others.
+`rule`, `test`, `initializer`, and `component`, which groups the others.
 
 - There are no classes, singletons, factory methods or inheritance.
 - A constructor is an ordinary function returning the type (`new`, `parse`, `from_…`).
@@ -549,76 +601,126 @@ enumeration severity is string:
   type (`type word is string where …`, § 3.3). A function's parameters and result take their types from the
   documentation instead. `is` has no other meaning: it is never a predicate, a capture or a mutability marker (§ 7).
 
-**Facets** keep the toolchain's syntax and its rule that a facet's header sets the visibility of everything in it
-(`y-language-toolchain`, language reference § 10, "Module Bodies and Facets"):
+**Components and sections.** A file is a component (§ 3.1), and a component may hold components: a named group of
+declarations that is also a namespace. Who may see a declaration is said by the section it is in, `public:` or
+`private:`:
 
 ```y
--- One game, and what a guess does to it.
-public facet rounds:
-    -- Where a game stands.
-    constants outcome:
-        playing = "playing"
-        won = "won"
-        lost = "lost"
+-- A game of hangman: the words, the rounds, and playing one at a console.
+component hangman
 
 
-    ----------------------------------------------------------------------------
-    Starts a game.
-
-    word: The word the player must find, as word.
-
-    started: A game with nothing guessed, as game.
-    ----------------------------------------------------------------------------
-    function new_game(word) returns started:
-        return started = game(word: word, hits: set.new(), misses: list.new())
+import:
+    standard:
+        console: console
 
 
--- Private: nothing outside this module can call it.
-function part(misses, needed, mark) returns drawn:
-    ...
+public:
+    -- One game, and what a guess does to it.
+    component rounds:
+        -- Where a game stands.
+        constants outcome:
+            playing = "playing"
+            won = "won"
+            lost = "lost"
+
+
+        ----------------------------------------------------------------------------
+        Starts a game.
+
+        word: The word the player must find, as word.
+
+        started: A game with nothing guessed, as game.
+        ----------------------------------------------------------------------------
+        function new_game(word) returns started:
+            return started = game(word: word, hits: set.new(), misses: list.new())
+
+
+private:
+    -- Nothing outside this component can call it.
+    function part(misses, needed, mark) returns drawn:
+        ...
 ```
 
-A structure may hold facets of its own, and so facets nest, one structure apart:
+A structure has sections too, for its fields:
 
 ```y
--- Accounts, as other modules see them.
-public facet ledgers:
+public:
     -- An account and its balance.
     structure account:
-        -- What every holder of an account may read.
-        public facet statement:
+        public:
+            -- What every holder of an account may read.
             number is account_number
             balance is money<currency=isk>
-
-        -- Kept to this module: changed only through `withdraw` and `deposit`.
-        facet bookkeeping:
+        private:
+            -- Changed only through `withdraw` and `deposit`.
             entries is list<element_type=entry>
 ```
 
-- **A facet is a named group of declarations,** in a module or in a structure. It holds any declaration except a
-  facet or a test, and a declaration belongs to at most one facet.
-- **Facets nest, though never directly.** A facet holds no facet, but it may hold a structure, the structure may hold
-  facets, and those may hold structures in turn: module, facet, structure, facet, and so on, as deep as the design
-  needs.
-- **`public` is written only on a facet.** `public facet rounds:` makes every member visible to modules that import
-  them; `facet drawing:` groups members that stay private. A declaration outside every facet is private to its
-  module. No function, type or constant is ever marked `public` itself.
-- **Private is the default everywhere.** The cases of a type and the members of a constant group or an enumeration
-  are visible wherever the type or group is. A structure's fields are private to its module; a structure whose fields
-  other modules read or build declares them inside a `public facet` of the structure, as `account` does above.
-- **A facet's name is part of each member's path.** `new_game` in the facet `rounds` of the module `hangman` is
-  `hangman.rounds.new_game`, and an importer writes `from hangman import rounds.new_game`. The path goes on through
-  each structure and facet that holds a member: `bank.ledgers.account.statement.balance`. The address of a decision
-  includes it too: `hangman.rounds.guess#repeated`.
-- The import binds the last segment of the path, so the importer calls `new_game(word)`. Inside its own module, a
-  declaration names the others by their own names, whichever facet holds them.
-- A field is still read from a value by its own name, `account.balance`: the path names the declaration, and a
-  value already knows its type.
-- The review packet (§ 4.5) groups a change to a module's surface by facet.
-- Every facet and every member of a public facet carries documentation: together they are the module's surface.
-- The toolchain's facets also carried override, abstraction and telemetry rules for classes. Y has no classes, so a
-  facet carries visibility and a name, and nothing else.
-- In this proposal, a *public* declaration means a member of a public facet.
+- **A component is a named group of declarations,** in a file or in another component. It holds any declaration
+  except a test or an initializer. It is written `component rounds:`, and its members are indented beneath it.
+- **A component's name is part of each member's path.** `new_game` in the component `rounds` of the file component
+  `hangman` is `hangman.rounds.new_game`. The address of a decision includes it too: `hangman.rounds.guess#repeated`.
+  A section is not part of any path: in a file component `bank`, the field above is `bank.account.balance`, whichever
+  section it is in.
+- **A component is a namespace.** Another component that imports `rounds` (`hangman: rounds`) writes
+  `rounds.new_game(word)`; one that imports `new_game` itself writes `new_game(word)`. Inside its own file component, a
+  declaration names the others by their own names, whichever component holds them.
+- **A section sets the visibility of everything beneath it,** components included, until a section inside says
+  otherwise. `public:` makes a declaration visible to every component of the package that imports it. `private:`
+  keeps it to its file component (the file and its tests). A declaration under no section is private, and so is the
+  rest of a component whose section says nothing: a component under `public:` is public, and so are its members, unless
+  they sit under a `private:` of their own.
+- **No declaration is marked `public` itself.** Visibility is written once per group of declarations, as a section, and
+  the surface of a component reads as its `public:` section.
+- **Public comes first.** A private declaration before a public one in the same component or structure is a lint
+  warning, which formatting fixes: a reader meets the surface first.
+- **Public means used.** A public declaration that no other component refers to (its code, its tests, a purpose
+  declaration or `main`) is a lint error, which `y fix` resolves by moving it under `private:`. Public is a promise to
+  the rest of the package, and a promise nobody holds is a wider surface for nothing.
+- **`export` makes a declaration part of the package's interface.** `export component bank.ledgers` exports every
+  public declaration of the component, and `export function`, `export structure` and so on export one, under
+  `public:`. Only exported declarations are visible to other packages, which is how a library offers its interface.
+  An exported declaration is exempt from *public means used*, since its users are elsewhere.
+- **The cases of a type and the members of a constant group or an enumeration** are visible wherever the type or
+  group is. A structure's fields are private to its file component unless the structure gives them a `public:` section.
+- **Components nest as deep as the design needs.** A component may hold components and structures, and a structure
+  holds sections of fields. Nesting is not free (every level indents its members), so a file whose declarations are
+  one topic needs no component inside it: the file is the component.
+- The review packet (§ 4.5) groups a change to a component's surface by its public section and its components.
+- Every component carries documentation: the file's above its `component` line, a nested one above its header. Every
+  public declaration carries documentation too: together they are the component's surface.
+- The toolchain's facets, which components replace, also carried override, abstraction and telemetry rules for classes. Y has no classes, so a
+  component carries a name and its sections, and nothing else.
+- In this proposal, a *public* declaration means one under a `public:` section.
+
+**The initializer.** A component may need values that are worked out when the program starts, rather than written as
+constants or computed while it is built (§ 3.17): a large table built from smaller ones, which would bloat the program
+if it were stored built. An `initializer` gives them their values:
+
+```y
+-- How wide each pair of glyphs is, set side by side.
+kerning is constant map<key_type=glyph_pair, value_type=width>
+
+
+--------------------------------------------------------------------------------
+Works out the kerning of every pair of glyphs, once, before the program starts.
+--------------------------------------------------------------------------------
+initializer:
+    kerning = kern_every_pair(glyphs)
+```
+
+- **A constant without a value is set by the initializer,** exactly once on every path through it, and never changes
+  after. There is still no mutable state at file scope.
+- **A file component has at most one initializer,** at its own level, never inside a component of its own. It takes
+  no parameters and returns nothing, so it holds no capability: it cannot read a file, a clock or the network.
+- **It cannot fail.** Its documentation has no `fails:` role. A defect inside it stops the program before `main` runs,
+  with a fault report that names the initializer.
+- **Initializers run in a fixed order:** before `main`, a component's after those of every component it imports, and
+  components that import nothing of each other in the order of their paths. The imports have no cycle (§ 3.1), so
+  the order always exists, and it is the same on every run.
+- Where the compiler can run an initializer while it builds the program, it may, and the values are then stored built,
+  as constants are.
 
 **Documentation is grammar, written as a comment.** The April 2026 spec block was right that every declaration a reader
 relies on needs structured documentation in a closed grammar. It went further and made the block *replace* the
@@ -644,7 +746,7 @@ function withdraw(mutable account, amount) returns debit fails withdraw_error
 
 | Role | Meaning | Required on |
 | --- | --- | --- |
-| *(summary)* | First paragraph; one sentence saying what the declaration is for | Every facet, every public declaration, every `test`, every `command` |
+| *(summary)* | First paragraph; one sentence saying what the declaration is for | Every component, every public declaration, every `test`, every `command`, the `initializer` |
 | `why:` | Why it exists or is shaped this way, where the name does not say | Optional; required on claims (§ 3.15) |
 | `<parameter>: …, as <type>.` | One per parameter, by name: what it means, and its type | Every parameter of every function |
 | `<result>: …, as <type>.` | What the result named after `returns` means, and its type | Every function with a result |
@@ -1026,7 +1128,7 @@ This proposal restores the rule and extends it to every predicate in the languag
 | Condition, two ways | `if empty = items.is_empty():`, then `else has_items:` |
 | Choice, more than two ways | `conditional compared = items[middle]:`, then `condition compared.found = (compared == target):`, …, `else compared.go_left:` |
 | Loop | `while searching = (low <= high):`, then `else never_searched:`, for when it never runs |
-| Loop over a list | `for line in lines:`, then `else no_lines`, for when there is nothing to go over |
+| Loop over a list | `for line in lines:`, then `else no_lines:`, for when there is nothing to go over |
 | Choice by order | `compare budget = cost with left:`, then `condition budget.affordable = less:`, `condition budget.spent = (equal or greater):` |
 | Precondition, guarantee | `where positive = (amount > 0isk)`, `ensures debited = (...)` |
 | Invariant, constraint | `invariant departs_after_arrival = (...)`, `where positive = (value > 0)` |
@@ -1041,13 +1143,23 @@ This proposal restores the rule and extends it to every predicate in the languag
   name does not compile (the toolchain's rule, language reference § 7).
 - **Every outcome of every decision is a named branch.** An `if` always ends in a named `else` block. A decision with
   an unnamed outcome does not compile.
-- **A loop names the case in which it never runs.** `for line in lines:` ends in `else no_lines`, and `while searching
-  = (low <= high):` in `else never_searched`. An empty list, or a condition false from the start, is the boundary that
+- **A loop names the case in which it never runs.** `for line in lines:` ends in `else no_lines:`, and `while searching
+  = (low <= high):` in `else never_searched:`. An empty list, or a condition false from the start, is the boundary that
   code most often forgets; Y makes it a decision the author names.
   - The `else` may be left out only where the compiler proves that the loop runs: over a range or a list of constants,
     or a list whose count a precondition, an `ensures`, a refined type or an earlier branch bounds.
-  - An `else` with nothing to do is a bare line, with no colon and no block: `else no_lines`. It says that the author
-    has thought of the case. An `else` that does something has a block: `else no_lines:`.
+  - An `else` with nothing to do still has a block, which says so with `pass`:
+
+    ```y
+    for record in me.kept.read_all():
+        found.push(record)
+    else nothing_kept:
+        pass
+    ```
+
+    It says that the author has thought of the case. `pass` does nothing, and is written only as the whole of a block
+    that has nothing to do; beside another statement it is a lint error. Every branch then has the same shape, a
+    header and a block, and nothing is hidden on the end of a line.
   - A loop's `else` does not run when the loop ends, as Python's does. Code that runs after the loop follows it.
   - Each branch is a line of its own: Y never puts two statements on one line, so the name of the other outcome cannot
     ride on the header.
@@ -1450,7 +1562,7 @@ deadlines, cancellation and transactions the same construct as well.
 ### 3.9 Shared state
 
 **Shared mutable state exists only as `shared<value_type=t>`**, a capability created with `shared.new(initial)`,
-normally by the entry point, and passed down. September's module-level `shared inventory: inventory` becomes a value
+normally by the entry point, and passed down. September's file-level `shared inventory: inventory` becomes a value
 someone had to hand you. There is no global state to reach.
 
 - A `shared<value_type=t>` is read and written only inside an `atomic` region, where it behaves as a `mutable` value.
@@ -1873,9 +1985,9 @@ Tests are part of the language, because the compiler must know what a test claim
 
 **Location.**
 
-- The tests for `src/shop/checkout.y` live in `src/shop/checkout.test.y`. That path is computed from the module, never
-  searched for.
-- A test file belongs to its module, so it may use private declarations. It may not reach into a function's locals, as
+- The tests for `src/shop/checkout.y` live in `src/shop/checkout.test.y`. That path is computed from the component,
+  never searched for.
+- A test file belongs to its component, so it may use private declarations. It may not reach into a function's locals, as
   YAPL's tests could. Tests address a function through its paths and its faults, so they survive refactoring
   of its body that keeps its decisions.
 
@@ -2001,7 +2113,7 @@ Some things the compiler cannot check. Y does not pretend otherwise; it makes ea
   a warning.
 - Accepted oracle disagreements are claims too, recorded in the project with their construct and reason (§ 4.6).
 
-The number of claims in a module is a number worth watching. It should be small and should not drift upward unnoticed.
+The number of claims in a component is a number worth watching. It should be small and should not drift upward unnoticed.
 
 ### 3.16 Gaps: unfinished work, in the language
 
@@ -2194,8 +2306,8 @@ declaration's promises.
 - `y status` lists what is missing where.
 - A program that uses only the standard library's native code moves to a new backend once the standard library does.
 
-**The other direction.** Rust code can call Y without anything extra. A Y package lowers to a Rust crate, and its public
-facets are the crate's public functions, with the signatures `y native` would print for them. That surface changes only
+**The other direction.** Rust code can call Y without anything extra. A Y package lowers to a Rust crate, and its exported
+declarations are the crate's public functions, with the signatures `y native` would print for them. That surface changes only
 when a Y signature does, and the semantic diff (§ 4.4) already shows that.
 
 **The standard library is mostly native.** Its capabilities (`console`, `clock`, `random`, `file_system`, `http`, and
@@ -2203,7 +2315,7 @@ the `window` the examples assume) are native types whose methods are native func
 [`y-window`](../examples/y-window/) and [`y-http`](../examples/y-http/) are their Rust implementations, as far as the
 examples need, written by hand before the declarations existed.
 
-### 3.19 Levels: how much of Y a module uses
+### 3.19 Levels: how much of Y a component uses
 
 Not every backend can carry all of Y. SQL can say a calculation and cannot say a loop. A language without transactions
 cannot say `atomic`. Y therefore comes in levels, after the levels of common denominator of LCD
@@ -2218,17 +2330,18 @@ the levels below it:
 | `shared` | `shared<value_type=t>` and atomic regions, arenas and their `index<unit_type=t>`, resources | Backends with a runtime for transactions |
 | `effects` | `injected` capabilities, `within` and `forever`, suspension, external effects (§ 3.10) | Backends with Y's runtime |
 
-- **A module's level is the highest level of anything it declares or imports.** A function from a `structured`
-  module makes a `calculations` module that calls it `structured`. A `native` function counts at the level of its
+- **A component's level is the highest level of anything it declares or imports.** A function from a `structured`
+  component makes a `calculations` component that calls it `structured`. A `native` function counts at the level of its
   declaration, which names its capabilities.
-- **The level is a constraint on the module, in its constraint file.** The compiler infers it, and the module's
-  subject in its constraint data pins it, as it pins anything else (§ 1.2): `"level": "calculations"` on the module
-  (constraint language § 6.22). Y source has no keyword for it. A pinned module that uses anything above its level does
-  not compile, and the diagnostic names the construct and the level it needs. The review packet shows a change that
-  raises a module's inferred level or its pin. Each example's module is pinned at `effects`, since each plays its game
+- **The level is a constraint on the component, in its constraint file.** The compiler infers it, and the
+  component's subject in its constraint data pins it, as it pins anything else (§ 1.2): `"level": "calculations"` on
+  the component (constraint language § 6.22). Y source has no keyword for it. A pinned component that uses anything
+  above its level does not compile, and the diagnostic names the construct and the level it needs. The review packet
+  shows a change that raises a component's inferred level or its pin. Each example's component is pinned at `effects`,
+  since each plays its game
   through a capability.
-- **A backend states the levels it carries.** Rust carries all five. Building a module for a backend that does not
-  carry its level is a build error that names the module, its level and the backend.
+- **A backend states the levels it carries.** Rust carries all five. Building a component for a backend that does not
+  carry its level is a build error that names the component, its level and the backend.
 - **Use the lowest level that can say it**, because that is the level that reaches the most places. Most business
   rules are calculations, and live low.
 
@@ -2311,7 +2424,7 @@ September introduced this for hot swap (§ 5). This proposal uses it first for r
 6. **New public declarations**, bodies included. Always shown.
 7. **Body-only changes** under unchanged compatibility signatures, fully covered and agreed by the oracles. **Sampled.**
    The probability of a body being shown rises with its size, with the authority reachable from it, and with the
-   defect history of its module.
+   defect history of its component.
 8. **Generated tests.** Sampled. ai.lang's rule stands: "always review generated tests carefully". Here "carefully"
    means a random sample, so that the agent cannot predict which tests will be read.
 
@@ -2462,7 +2575,12 @@ premise changed, or because the iteration that tried them showed their cost. The
 | `?` to pass a failure on | Earlier drafts of this proposal | `or fail`, and `or fail as <case>` to name the conversion | A symbol a reader has to know; with the words, every failure exit contains `fail` |
 | `??` for a default and `?.` through absence | September → earlier drafts of this proposal | A named decision: `if` and `else`, or `conditional` | Each hides a branch that tests, traces and debuggers cannot name |
 | `t?` for an optional type | September → earlier drafts of this proposal | `optional<value_type=t>` | Spelled as the type it is, as `optional.some` and `optional.none` already were |
-| `public` on any declaration | Earlier drafts of this proposal | `public facet`, as in the toolchain; private by default | Visibility is written in one place per group, and a module's surface reads as a list of facets |
+| `public` on any declaration | Earlier drafts of this proposal | `public facet`, as in the toolchain; then `public:` and `private:` sections; private by default | Visibility is written in one place per group, and a component's surface reads as its public section |
+| Modules, and facets inside them | The toolchain → earlier drafts of this proposal | Components: a file is one, and it may hold more; `public:` and `private:` sections | A module that had to declare a facet to export anything named itself twice (`devices.devices.pacing`) and indented everything once more; a component is the word the purpose declarations already used |
+| `from a.b import facet.name` per component | Earlier drafts of this proposal | One `import:` tree per component | Each import line repeated the shared path and the facet; the tree writes each once |
+| An opaque identity per declaration, pinned in an `.identities` file beside each module | `behaviour-in-the-language.md`, first draft | The full path is the identity; `y rename` carries what refers to it | The file named every declaration a second time, under synonyms nobody reads, and looked like build output |
+| An `else` with nothing to do as a bare line, `else no_lines` | Earlier drafts of this proposal | `else no_lines:` and a block of `pass` | Every branch has one shape |
+| No initializer, no code at module scope | Earlier drafts of this proposal, adapting 2024 | No code at file scope; one `initializer` per component, run in import order | Kept from 2024: values worked out at start need a place, and a fixed order |
 | A case written `.case` where the type is known | September → earlier drafts of this proposal | `type_name.case` everywhere, as YAPL had it (`color.red`) | The reader never infers which type a case belongs to |
 | `let` | Earlier drafts of this proposal | `name = value` declares; `name := value` changes, as in YAPL | Every change to a value is spelled one way and found by one search |
 | `variable` (and `var` before it), marking a name that may change | Earlier drafts of this proposal | `mutable name = value`, the word parameters already used | One word for every name that may change, local or parameter |
@@ -2475,7 +2593,7 @@ premise changed, or because the iteration that tried them showed their cost. The
 
 | Dropped | Held in | Replaced by | Why |
 | --- | --- | --- | --- |
-| Classes, factory methods, singletons, properties, inheritance; facets' override and telemetry rules | YAPL → toolchain | Structures, sum types, traits, `implementation`; facets that carry visibility only | Every iteration with more kinds spent its effort reconciling them; facets carried visibility, telemetry and override rules at once |
+| Classes, factory methods, singletons, properties, inheritance; facets' override and telemetry rules | YAPL → toolchain | Structures, sum types, traits, `implementation`; components and sections that carry a name and visibility only | Every iteration with more kinds spent its effort reconciling them; facets carried visibility, telemetry and override rules at once |
 | Exceptions, `throws`, wrapping in `unexpected_exception` | YAPL → April 2026 | `fails e`, and a two-case sum at the call | Values can be matched exhaustively; wrapping hid the failure set |
 | Ambient `using` contexts, context stacks, affinity-based name lookup | YAPL → toolchain | Capabilities as `injected` parameters and `inject(…)` | Action at a distance; March 2026 had already reversed it ("no global or thread-local state") |
 | Transactional memory for every variable; reference tracing; one OS thread per process as a guarantee | YAPL → July 2026 | `shared<value_type=t>` only; ownership; runtime's choice | Costs paid by code that shares nothing; semantics should not depend on the scheduler |
@@ -2483,7 +2601,7 @@ premise changed, or because the iteration that tried them showed their cost. The
 | Comments with runtime meaning (interpolated, traced) | YAPL → toolchain | `log` statements | A comment that runs surprises the reviewer |
 | Two kinds of absence (`nada`/`nothing` and `undefined`) | Toolchain → April 2026 | `optional<value_type=t>` and definite initialisation | Definite initialisation makes "not yet provided" unrepresentable |
 | `afterCommit` | September 2026 | `enqueue`; buffered telemetry | Redundant if durable, a bug if not |
-| Module-level `shared` declarations | September 2026 | `shared<value_type=t>` values passed down | Global state by another name |
+| File-level `shared` declarations | September 2026 | `shared<value_type=t>` values passed down | Global state by another name |
 | Tests reading a function's locals | YAPL (2024) | Paths of named outcomes, and fault injection | Couples tests to implementation |
 | `unsafe` blocks, and foreign calls written in Y | Earlier drafts of this proposal | `native` functions, declared in Y and written in the backend's language (§ 3.18) | Every backend's language already has an FFI and tools for it; a second one in Y would duplicate each, and tie Y to C's ABI |
 
@@ -2576,11 +2694,11 @@ would have caught, the language has not yet done its job, and the packet or the 
 The complete list, so that the size of the surface is visible:
 
 ```text
-declarations   module from import public facet function returns fails structure type case enumeration state transition trait
-               implementation constant constants is unit schema migrate to command handler workflow test derived rule
-               transient me
+declarations   component import public private export initializer function returns fails structure type case enumeration
+               state transition trait implementation constant constants is unit schema migrate to command handler
+               workflow test derived rule transient me
 contracts      where ensures invariant old assert
-control        if else conditional condition compare with for in while break continue return fail
+control        if else conditional condition compare with for in while break continue return fail pass
 bindings       mutable lambda nested captures injected inject arena compile
 concurrency    region within task supervise detach forever uncancellable waits until
 transactions   atomic retry orelse enqueue submit

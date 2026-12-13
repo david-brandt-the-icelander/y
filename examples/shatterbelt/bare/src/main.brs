@@ -1,7 +1,8 @@
-//! Lowered from `y/src/main.y`, the Y module `main`: the entry point.
+//! Lowered from `y/src/main.y`, the Y component `main`: the entry point.
 
-use shatterbelt_example::game::devices::{screen, BestTenStore, Cockpit};
-use shatterbelt_example::game::session::play;
+use shatterbelt_example::game::play;
+use shatterbelt_example::game::screen;
+use shatterbelt_example::game::{BestTenStore, Cockpit};
 use y_runtime::System;
 use y_window::SystemWindow;
 

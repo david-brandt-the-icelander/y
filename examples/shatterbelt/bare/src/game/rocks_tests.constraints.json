@@ -1,0 +1,341 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/rocks_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::flying",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::still_rock",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "size", "type": "RockSize" }
+      ],
+      "result": { "type": "Rock" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::still_shot",
+      "params": [
+        { "name": "x", "type": "f64" },
+        { "name": "y", "type": "f64" },
+        { "name": "left", "type": "f64" }
+      ],
+      "result": { "type": "Shot" }
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::rocks_tests::no_rock_drifts", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_rock_drifts_across_an_edge",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::rocks_tests::every_rock_drifts", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::with_no_rock_nothing_is_shot",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_rock_no_shot_touches_stays_whole",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_shot_breaks_a_large_rock",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::rocks_no_shot_touches_stay_whole",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::of_two_rocks_the_one_shot_breaks",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::no_shots_touch_nothing",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_shot_inside_a_rock_touches_it",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_shot_outside_a_rock_misses",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::the_second_shot_touches",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::neither_shot_touches",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::no_shots_none_missing",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_shot_that_hits_is_used_up",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_shot_that_misses_flies_on",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::of_two_shots_the_hit_is_used_up",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::two_shots_that_miss_fly_on",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::within_reach_counts_the_margin",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::breaking_a_rock_scores_and_leaves_pieces",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_large_rock_breaks_in_two",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_medium_rock_breaks_in_two",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_small_rock_is_destroyed",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::rocks_tests::a_piece_flies_off", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::crystal_splits_in_three",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::stone_splits_in_two",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::crystal_is_worth_double",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::stone_is_worth_its_size",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::iron_is_worth_triple",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::iron_takes_two_hits",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::crystal_takes_one_hit",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::rocks_tests::a_hit_dents_iron", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::rocks_tests::a_last_hit_breaks", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::large_rock_is_worth_25",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::medium_rock_is_worth_60",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::small_rock_is_worth_120",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_rock_destroys_an_unguarded_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_ship_past_its_guard_is_exposed",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::no_rock_hurts_a_ship_not_in_the_field",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::no_rock_hurts_a_guarded_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::with_no_rock_nothing_crashes",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_rock_stays_whole_without_a_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_rock_away_from_the_ship_stays_whole",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::a_rock_on_the_ship_destroys_it",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::only_the_first_rock_destroys_the_ship",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::rocks_away_from_the_ship_stay_whole",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::rocks_tests::the_second_rock_destroys_the_ship",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::rocks_tests::flying": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::rocks_tests::still_rock": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::still_shot": {
+      "locals": { "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_rock_drifts_across_an_edge": {
+      "locals": { "k0_5_f64": "f64", "k10_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::no_shots_touch_nothing": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_shot_inside_a_rock_touches_it": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_shot_outside_a_rock_misses": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::the_second_shot_touches": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::neither_shot_touches": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::no_shots_none_missing": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_shot_that_hits_is_used_up": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_shot_that_misses_flies_on": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::of_two_shots_the_hit_is_used_up": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::two_shots_that_miss_fly_on": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::within_reach_counts_the_margin": {
+      "locals": {
+        "k100_0_f64": "f64",
+        "k155_0_f64": "f64",
+        "k100_0_f64_2": "f64",
+        "k100_0_f64_3": "f64",
+        "k14_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::rocks_tests::breaking_a_rock_scores_and_leaves_pieces": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_large_rock_breaks_in_two": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_medium_rock_breaks_in_two": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_small_rock_is_destroyed": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_piece_flies_off": {
+      "locals": {
+        "k10_0_f64": "f64",
+        "k20_0_f64": "f64",
+        "k10_0_f64_2": "f64",
+        "k20_0_f64_2": "f64",
+        "k100_0_f64": "f64",
+        "k150_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::rocks_tests::crystal_splits_in_three": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::stone_splits_in_two": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_hit_dents_iron": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_last_hit_breaks": {
+      "locals": { "k100_0_f64": "f64", "k100_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::a_ship_past_its_guard_is_exposed": {
+      "locals": { "kneg1_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::rocks_tests::no_rock_hurts_a_guarded_ship": {
+      "locals": { "k1_0_f64": "f64" }
+    }
+  }
+}

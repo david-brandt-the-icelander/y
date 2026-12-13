@@ -1,24 +1,8 @@
-module ensures
-
-
 -- What functions ensure, on every way they return.
-public facet bounded:
-    -- Why a number could not be halved.
-    constants halving_error:
-        odd = "odd"
+component ensures
 
 
-    ------------------------------------------------------------------------------------------------------------------------
-    Whether a number is even.
-
-    n: The number, as uint32.
-
-    even: Whether it is, as boolean.
-    ------------------------------------------------------------------------------------------------------------------------
-    function is_even(n) returns even:
-        return even = (n.divide_floor(2) * 2 == n)
-
-
+public:
     ------------------------------------------------------------------------------------------------------------------------
     A number kept between 0 and 100: it returns early at either end, and falls through in the middle.
 
@@ -37,6 +21,23 @@ public facet bounded:
                 return kept = n
 
 
+private:
+    -- Why a number could not be halved.
+    constants halving_error:
+        odd = "odd"
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether a number is even.
+
+    n: The number, as uint32.
+
+    even: Whether it is, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function is_even(n) returns even:
+        return even = (n.divide_floor(2) * 2 == n)
+
+
     ------------------------------------------------------------------------------------------------------------------------
     The first even number of a list, from a loop that returns from inside it.
 
@@ -51,7 +52,8 @@ public facet bounded:
                 return even = number
             else indivisible:
                 continue
-        else none
+        else none:
+            pass
         return even = 0
 
 

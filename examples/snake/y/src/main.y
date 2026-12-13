@@ -1,7 +1,13 @@
-module main
+-- The program: Snake in a window.
+component main
 
-from snake import drawing.layout, window_play.play
-from standard.console import console_error
+
+import:
+    standard:
+        console: console_error
+    snake:
+        drawing: layout
+        window_play: play
 
 
 ------------------------------------------------------------------------------------------------

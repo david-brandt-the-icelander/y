@@ -11,7 +11,8 @@ function arranged(pieces, to_move) returns made:
 
     for placed in pieces:
         squares.set_number(number_of(placed.square), optional.some(placed.piece))
-    else no_pieces
+    else no_pieces:
+        pass
     return made = game(squares: squares, to_move: to_move, level: levels.all[2], turns: 0, quiet: 0, last: optional.none)
 
 

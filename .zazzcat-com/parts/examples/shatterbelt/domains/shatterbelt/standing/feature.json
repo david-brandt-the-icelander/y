@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "tcdqak5h",
+      "id": "shatterbelt.standing.best_ten",
       "name": "Best ten",
       "description": "The best ten scores on this computer, kept between games and between runs.",
       "sources": [
@@ -28,16 +28,16 @@
       ],
       "implementation": [
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
           "symbol": "shatterbelt.game.scores.show_best"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
           "symbol": "shatterbelt.game.scores.keep_score"
         }
       ],
       "evidenceStatus": "proposed",
-      "details": "Capabilities it holds: [best_ten_store](examples/shatterbelt/y/src/shatterbelt#capability/h6t67c8b)."
+      "details": "Capabilities it holds: [best_ten_store](examples/shatterbelt/y/src/shatterbelt/game/devices#capability/shatterbelt.game.devices.best_ten_store)."
     }
   ],
   "relatedViews": [
@@ -46,11 +46,11 @@
       "relationship": "The use cases whose steps bind these features' operations."
     },
     {
-      "ref": "examples/shatterbelt/y/src/shatterbelt#capability",
+      "ref": "examples/shatterbelt/y/src/shatterbelt/game/devices#capability",
       "relationship": "The declared capabilities these features hold."
     },
     {
-      "ref": "examples/shatterbelt/y/src/shatterbelt#operation",
+      "ref": "examples/shatterbelt/y/src/shatterbelt/game/scores#operation",
       "relationship": "The operations these features offer."
     }
   ]

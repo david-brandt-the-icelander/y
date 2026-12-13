@@ -1,6 +1,3 @@
-module orders
-
-
 -- Two priorities are above the lowest.
 test two_are_above_the_lowest
         covers priorities_above > each'many > higher:

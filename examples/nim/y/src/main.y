@@ -1,6 +1,11 @@
-module main
+-- The program: Nim at the console.
+component main
 
-from nim import console_play.play, console_play.play_error, setup.new_game
+
+import:
+    nim:
+        console_play: play, play_error
+        setup: new_game
 
 
 ----------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 //!
 //! A module subject may carry a `level`, a ceiling that nothing in the module may rise above. `uses` finds what the
 //! bare bodies of a crate use above `data`, each with the level it needs and the function and line it is at; `check`
-//! holds every module that has a level to it, the modules inside it (Rust's `mod`, Y's facets) and the files under it
+//! holds every module that has a level to it, the modules inside it (Rust's `mod`, Y's components) and the files under it
 //! among them. A module's tests are not part of what it carries to a backend, so a `tests` module is not held to its
 //! level.
 //!

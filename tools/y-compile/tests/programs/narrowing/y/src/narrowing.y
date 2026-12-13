@@ -1,8 +1,23 @@
-module narrowing
-
-
 -- What conditions show of optionals, results and cases.
-public facet narrowed:
+component narrowing
+
+
+public:
+    ------------------------------------------------------------------------------------------------------------------------
+    How many letters a word has: none when it is absent, the first operand of `or` narrowing it for the else.
+
+    word: The word, if there is one, as optional<value_type=string>.
+
+    letters: Its letters, as count<unit_type=rune>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function letters_of(word) returns letters:
+        if nothing = ((word == optional.none) or (word.count() == 0)):
+            return letters = 0
+        else something:
+            return letters = word.count()
+
+
+private:
     -- Why a value could not be looked up.
     type lookup_error:
         case missing(key is uint32)
@@ -27,20 +42,6 @@ public facet narrowed:
             return has_letters = true
         else short:
             return has_letters = false
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    How many letters a word has: none when it is absent, the first operand of `or` narrowing it for the else.
-
-    word: The word, if there is one, as optional<value_type=string>.
-
-    letters: Its letters, as count<unit_type=rune>.
-    ------------------------------------------------------------------------------------------------------------------------
-    function letters_of(word) returns letters:
-        if nothing = ((word == optional.none) or (word.count() == 0)):
-            return letters = 0
-        else something:
-            return letters = word.count()
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -139,5 +140,6 @@ public facet narrowed:
 
         while going = ((word != optional.none) and (count < word.count())):
             count := count + word.count().min(1)
-        else never
+        else never:
+            pass
         return counted = count

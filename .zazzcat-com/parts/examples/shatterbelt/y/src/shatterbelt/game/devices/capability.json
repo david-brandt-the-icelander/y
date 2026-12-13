@@ -1,0 +1,97 @@
+{
+  "kind": "capability",
+  "title": "Declared capabilities of component shatterbelt.game.devices",
+  "description": "The capabilities the module declares (proposal § 5): capability values that narrow the system's own.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+      "symbol": "component shatterbelt.game.devices"
+    }
+  ],
+  "entities": [
+    {
+      "id": "shatterbelt.game.devices.cockpit",
+      "name": "Cockpit",
+      "description": "The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next frame.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "capability cockpit"
+        }
+      ],
+      "responsibility": "The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next frame.",
+      "operations": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.keys_held"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.now"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.show"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.closed"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.title"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.cockpit.after"
+        }
+      ],
+      "access": [
+        "Held by the feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/shatterbelt.flying.solo_flight), and made once, in `main`, from the system's capabilities."
+      ],
+      "evidenceStatus": "proposed",
+      "details": "Holds `window is window`, `clock is clock`, `forever is forever`, which its holders cannot reach."
+    },
+    {
+      "id": "shatterbelt.game.devices.best_ten_store",
+      "name": "Best ten store",
+      "description": "The best ten as this computer keeps them, and nothing else that is stored.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "capability best_ten_store"
+        }
+      ],
+      "responsibility": "The best ten as this computer keeps them, and nothing else that is stored.",
+      "operations": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.best_ten_store.read"
+        },
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
+          "symbol": "shatterbelt.game.devices.best_ten_store.write"
+        }
+      ],
+      "access": [
+        "Held by the feature [best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/shatterbelt.standing.best_ten), and made once, in `main`, from the system's capabilities."
+      ],
+      "evidenceStatus": "proposed",
+      "details": "Holds `kept is store<schema_type=kept_score>`, which its holders cannot reach."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/y/src/shatterbelt/game/devices#operation",
+      "relationship": "The operations through which each capability is reached."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#feature",
+      "relationship": "The features that hold them."
+    },
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/standing#feature",
+      "relationship": "The features that hold them."
+    }
+  ]
+}

@@ -82,7 +82,7 @@
       "context": "§ 14.4 lists `planned capability` among the constructs that can be planned, § 4.7 says a declared capability is code, and § 14.4 says code is never planned. The planned features public_table and match_flight hold capabilities (scores_connection, match_connection) that can be neither planned nor written yet: written now, with `fail not_implemented`, they would be loose ends (P5), since only planned features use them. The example lists them as steps of the planned features' gaps.",
       "options": [
         {
-          "title": "A planned capability is a declaration without bodies, in a domain rather than a module"
+          "title": "A planned capability is a declaration without bodies, in a domain rather than a code component"
         },
         {
           "title": "A planned feature may name capabilities that do not exist yet, each counted in its gap"
@@ -163,8 +163,8 @@
           "symbol": "6. Actors act in roles"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
-          "symbol": "flight.launch"
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/flight.y",
+          "symbol": "launch"
         },
         {
           "path": "examples/shatterbelt/y/src/main.y",
@@ -271,7 +271,7 @@
       "title": "What the code at a touchpoint belongs to",
       "summary": "The program's entry, and the code that strings use cases together where the player acts, belong to no feature, capability or toolbox.",
       "status": "open",
-      "context": "P7 says every declaration in code belongs to a feature, a capability or a toolbox. Shatterbelt's `main` and its `session` facet (the title screen, a game, the scores, round after round) belong to none: they call the features' operations in the order the journeys give, and hold the cockpit to show the title and scores screens, which L2 reserves for the features that declare it. y-purpose accepts what only `main` reaches, and lists it. Step 4 adds a reason to answer it: a test's `when:` makes one call, so a journey can only be tested through code that strings its use cases together, and that is the session. `fly_alone` is accepted through `one_game` and `beat_my_best` through `one_round`; the journeys' acceptance rests on code the chain does not place.",
+      "context": "P7 says every declaration in code belongs to a feature, a capability or a toolbox. Shatterbelt's `main` and its `session` component (the title screen, a game, the scores, round after round) belong to none: they call the features' operations in the order the journeys give, and hold the cockpit to show the title and scores screens, which L2 reserves for the features that declare it. y-purpose accepts what only `main` reaches, and lists it. Step 4 adds a reason to answer it: a test's `when:` makes one call, so a journey can only be tested through code that strings its use cases together, and that is the session. `fly_alone` is accepted through `one_game` and `beat_my_best` through `one_round`; the journeys' acceptance rests on code the chain does not place.",
       "options": [
         {
           "title": "A touchpoint construct: the code a person acts through, which drives use cases and may hold the capabilities its screens need"
@@ -291,8 +291,8 @@
           "symbol": "3.1 No loose ends"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
-          "symbol": "facet session"
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/session.y",
+          "symbol": "component shatterbelt.game.session"
         },
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/standing.test.y",
@@ -305,7 +305,7 @@
       "title": "Whether a declared capability's operations are held to the path gate",
       "summary": "The paths tool walks functions only, so the operations of declared capabilities have no paths and need no tests.",
       "status": "open",
-      "context": "Y § 3.14 asks a test for every path of a module's functions. Shatterbelt's `cockpit.title`, `cockpit.after`, `best_ten_store.read` and `best_ten_store.write` branch and loop, and are tested only through the functions that call them, because no rule asks more. The code with effects is the code least held to the gate.",
+      "context": "Y § 3.14 asks a test for every path of a component's functions. Shatterbelt's `cockpit.title`, `cockpit.after`, `best_ten_store.read` and `best_ten_store.write` branch and loop, and are tested only through the functions that call them, because no rule asks more. The code with effects is the code least held to the gate.",
       "options": [
         {
           "title": "A capability's operations are functions to the path gate, claimed as `covers cockpit.title > …`"
@@ -322,7 +322,7 @@
           "symbol": "paths"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
           "symbol": "capability cockpit"
         }
       ]
@@ -383,11 +383,11 @@
       "evidenceStatus": "documented",
       "sources": [
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/state.y",
           "symbol": "rolled"
         },
         {
-          "path": "examples/shatterbelt/y/src/shatterbelt/game.test.y",
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/session.test.y",
           "symbol": "a_game_is_flown_to_its_end"
         },
         {

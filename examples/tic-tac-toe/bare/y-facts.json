@@ -21,13 +21,13 @@
       "rust": "src/main.rs"
     }
   ],
-  "facets": [
+  "components": [
     {
       "module": "tic_tac_toe",
-      "facet": "setup",
+      "component": "setup",
       "path": "tic_tac_toe.setup",
       "visible": "public",
-      "y": "y/src/tic_tac_toe.y:8",
+      "y": "y/src/tic_tac_toe.y:13",
       "rust": "tic_tac_toe_example::tic_tac_toe::setup",
       "members": [
         "board",
@@ -38,10 +38,10 @@
     },
     {
       "module": "tic_tac_toe",
-      "facet": "moves",
+      "component": "moves",
       "path": "tic_tac_toe.moves",
       "visible": "public",
-      "y": "y/src/tic_tac_toe.y:43",
+      "y": "y/src/tic_tac_toe.y:86",
       "rust": "tic_tac_toe_example::tic_tac_toe::moves",
       "members": [
         "move_error",
@@ -52,10 +52,10 @@
     },
     {
       "module": "tic_tac_toe",
-      "facet": "console_play",
+      "component": "console_play",
       "path": "tic_tac_toe.console_play",
       "visible": "public",
-      "y": "y/src/tic_tac_toe.y:251",
+      "y": "y/src/tic_tac_toe.y:49",
       "rust": "tic_tac_toe_example::tic_tac_toe::console_play",
       "members": [
         "play_error",
@@ -72,7 +72,7 @@
         "forever as forever"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/tic_tac_toe.y:270"
+      "y": "y/src/tic_tac_toe.y:68"
     },
     {
       "subject": "tic_tac_toe_example::tic_tac_toe::persons_move",
@@ -81,7 +81,7 @@
         "forever as forever"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/tic_tac_toe.y:296"
+      "y": "y/src/tic_tac_toe.y:304"
     },
     {
       "subject": "tic_tac_toe_example::tic_tac_toe::announce",
@@ -89,7 +89,7 @@
         "console as console"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/tic_tac_toe.y:338"
+      "y": "y/src/tic_tac_toe.y:346"
     },
     {
       "subject": "tic_tac_toe_example::main",
@@ -97,7 +97,7 @@
         "system as system"
       ],
       "lowered": "System::root(), made by the entry point",
-      "y": "y/src/main.y:14"
+      "y": "y/src/main.y:19"
     }
   ],
   "claims": [
@@ -105,7 +105,7 @@
       "claim": "forever",
       "because": "a player may think for as long as they like",
       "requires": "Forever",
-      "y": "y/src/tic_tac_toe.y:300",
+      "y": "y/src/tic_tac_toe.y:308",
       "bare": "bare/src/tic_tac_toe.brs:294"
     }
   ],
@@ -115,29 +115,61 @@
     {
       "what": "game",
       "why": "place changes it, and game is still read",
-      "y": "y/src/tic_tac_toe.y:107",
+      "y": "y/src/tic_tac_toe.y:150",
       "bare": "bare/src/tic_tac_toe.brs:117"
     },
     {
       "what": "game",
       "why": "place changes it, and game is still read",
-      "y": "y/src/tic_tac_toe.y:208",
+      "y": "y/src/tic_tac_toe.y:251",
       "bare": "bare/src/tic_tac_toe.brs:202"
     }
   ],
   "decisions": {
+    "tic_tac_toe.play": [
+      {
+        "kind": "while",
+        "branches": [
+          {
+            "name": "playing",
+            "y": "y/src/tic_tac_toe.y:72",
+            "bare": "bare/src/tic_tac_toe.brs:270"
+          },
+          {
+            "name": "over_at_once",
+            "y": "y/src/tic_tac_toe.y:79",
+            "bare": "bare/src/tic_tac_toe.brs:270"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "persons_turn",
+            "y": "y/src/tic_tac_toe.y:73",
+            "bare": "bare/src/tic_tac_toe.brs:271"
+          },
+          {
+            "name": "computers_turn",
+            "y": "y/src/tic_tac_toe.y:75",
+            "bare": "bare/src/tic_tac_toe.brs:273"
+          }
+        ]
+      }
+    ],
     "tic_tac_toe.read_move": [
       {
         "kind": "if",
         "branches": [
           {
             "name": "not_a_number",
-            "y": "y/src/tic_tac_toe.y:66",
+            "y": "y/src/tic_tac_toe.y:109",
             "bare": "bare/src/tic_tac_toe.brs:82"
           },
           {
             "name": "a_number",
-            "y": "y/src/tic_tac_toe.y:68",
+            "y": "y/src/tic_tac_toe.y:111",
             "bare": "bare/src/tic_tac_toe.brs:82"
           }
         ]
@@ -145,21 +177,21 @@
       {
         "kind": "conditional",
         "label": "judged",
-        "y": "y/src/tic_tac_toe.y:69",
+        "y": "y/src/tic_tac_toe.y:112",
         "branches": [
           {
             "name": "judged.off_board",
-            "y": "y/src/tic_tac_toe.y:70",
+            "y": "y/src/tic_tac_toe.y:113",
             "bare": "bare/src/tic_tac_toe.brs:85"
           },
           {
             "name": "judged.taken",
-            "y": "y/src/tic_tac_toe.y:72",
+            "y": "y/src/tic_tac_toe.y:115",
             "bare": "bare/src/tic_tac_toe.brs:87"
           },
           {
             "name": "judged.empty",
-            "y": "y/src/tic_tac_toe.y:74",
+            "y": "y/src/tic_tac_toe.y:117",
             "bare": "bare/src/tic_tac_toe.brs:89"
           }
         ]
@@ -171,12 +203,12 @@
         "branches": [
           {
             "name": "square",
-            "y": "y/src/tic_tac_toe.y:106",
+            "y": "y/src/tic_tac_toe.y:149",
             "bare": "bare/src/tic_tac_toe.brs:115"
           },
           {
             "name": "no_open",
-            "y": "y/src/tic_tac_toe.y:116",
+            "y": "y/src/tic_tac_toe.y:159",
             "bare": "bare/src/tic_tac_toe.brs:127"
           }
         ]
@@ -186,12 +218,12 @@
         "branches": [
           {
             "name": "better",
-            "y": "y/src/tic_tac_toe.y:111",
+            "y": "y/src/tic_tac_toe.y:154",
             "bare": "bare/src/tic_tac_toe.brs:120"
           },
           {
             "name": "no_better",
-            "y": "y/src/tic_tac_toe.y:114",
+            "y": "y/src/tic_tac_toe.y:157",
             "bare": "bare/src/tic_tac_toe.brs:123"
           }
         ]
@@ -203,7 +235,7 @@
         "branches": [
           {
             "name": "line",
-            "y": "y/src/tic_tac_toe.y:141",
+            "y": "y/src/tic_tac_toe.y:184",
             "bare": "bare/src/tic_tac_toe.brs:147"
           }
         ]
@@ -213,12 +245,12 @@
         "branches": [
           {
             "name": "three",
-            "y": "y/src/tic_tac_toe.y:146",
+            "y": "y/src/tic_tac_toe.y:189",
             "bare": "bare/src/tic_tac_toe.brs:151"
           },
           {
             "name": "not_three",
-            "y": "y/src/tic_tac_toe.y:148",
+            "y": "y/src/tic_tac_toe.y:191",
             "bare": "bare/src/tic_tac_toe.brs:153"
           }
         ]
@@ -228,16 +260,16 @@
       {
         "kind": "conditional",
         "label": "current",
-        "y": "y/src/tic_tac_toe.y:161",
+        "y": "y/src/tic_tac_toe.y:204",
         "branches": [
           {
             "name": "current.cross",
-            "y": "y/src/tic_tac_toe.y:162",
+            "y": "y/src/tic_tac_toe.y:205",
             "bare": "bare/src/tic_tac_toe.brs:166"
           },
           {
             "name": "current.nought",
-            "y": "y/src/tic_tac_toe.y:164",
+            "y": "y/src/tic_tac_toe.y:207",
             "bare": "bare/src/tic_tac_toe.brs:167"
           }
         ]
@@ -249,7 +281,7 @@
         "branches": [
           {
             "name": "number",
-            "y": "y/src/tic_tac_toe.y:178",
+            "y": "y/src/tic_tac_toe.y:221",
             "bare": "bare/src/tic_tac_toe.brs:177"
           }
         ]
@@ -259,12 +291,12 @@
         "branches": [
           {
             "name": "marked",
-            "y": "y/src/tic_tac_toe.y:179",
+            "y": "y/src/tic_tac_toe.y:222",
             "bare": "bare/src/tic_tac_toe.brs:178"
           },
           {
             "name": "empty",
-            "y": "y/src/tic_tac_toe.y:181",
+            "y": "y/src/tic_tac_toe.y:224",
             "bare": "bare/src/tic_tac_toe.brs:180"
           }
         ]
@@ -274,21 +306,21 @@
       {
         "kind": "conditional",
         "label": "now",
-        "y": "y/src/tic_tac_toe.y:198",
+        "y": "y/src/tic_tac_toe.y:241",
         "branches": [
           {
             "name": "now.lost",
-            "y": "y/src/tic_tac_toe.y:200",
+            "y": "y/src/tic_tac_toe.y:243",
             "bare": "bare/src/tic_tac_toe.brs:195"
           },
           {
             "name": "now.drawn",
-            "y": "y/src/tic_tac_toe.y:202",
+            "y": "y/src/tic_tac_toe.y:245",
             "bare": "bare/src/tic_tac_toe.brs:197"
           },
           {
             "name": "now.open",
-            "y": "y/src/tic_tac_toe.y:204",
+            "y": "y/src/tic_tac_toe.y:247",
             "bare": "bare/src/tic_tac_toe.brs:199"
           }
         ]
@@ -298,7 +330,7 @@
         "branches": [
           {
             "name": "square",
-            "y": "y/src/tic_tac_toe.y:207",
+            "y": "y/src/tic_tac_toe.y:250",
             "bare": "bare/src/tic_tac_toe.brs:201"
           }
         ]
@@ -310,7 +342,7 @@
         "branches": [
           {
             "name": "first",
-            "y": "y/src/tic_tac_toe.y:224",
+            "y": "y/src/tic_tac_toe.y:267",
             "bare": "bare/src/tic_tac_toe.brs:218"
           }
         ]
@@ -320,7 +352,7 @@
         "branches": [
           {
             "name": "number",
-            "y": "y/src/tic_tac_toe.y:227",
+            "y": "y/src/tic_tac_toe.y:270",
             "bare": "bare/src/tic_tac_toe.brs:220"
           }
         ]
@@ -330,49 +362,17 @@
       {
         "kind": "conditional",
         "label": "held",
-        "y": "y/src/tic_tac_toe.y:243",
+        "y": "y/src/tic_tac_toe.y:286",
         "branches": [
           {
             "name": "held.empty",
-            "y": "y/src/tic_tac_toe.y:244",
+            "y": "y/src/tic_tac_toe.y:287",
             "bare": "bare/src/tic_tac_toe.brs:236"
           },
           {
             "name": "held.marked",
-            "y": "y/src/tic_tac_toe.y:246",
+            "y": "y/src/tic_tac_toe.y:289",
             "bare": "bare/src/tic_tac_toe.brs:237"
-          }
-        ]
-      }
-    ],
-    "tic_tac_toe.play": [
-      {
-        "kind": "while",
-        "branches": [
-          {
-            "name": "playing",
-            "y": "y/src/tic_tac_toe.y:274",
-            "bare": "bare/src/tic_tac_toe.brs:270"
-          },
-          {
-            "name": "over_at_once",
-            "y": "y/src/tic_tac_toe.y:281",
-            "bare": "bare/src/tic_tac_toe.brs:270"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "persons_turn",
-            "y": "y/src/tic_tac_toe.y:275",
-            "bare": "bare/src/tic_tac_toe.brs:271"
-          },
-          {
-            "name": "computers_turn",
-            "y": "y/src/tic_tac_toe.y:277",
-            "bare": "bare/src/tic_tac_toe.brs:273"
           }
         ]
       }
@@ -383,12 +383,12 @@
         "branches": [
           {
             "name": "closed",
-            "y": "y/src/tic_tac_toe.y:302",
+            "y": "y/src/tic_tac_toe.y:310",
             "bare": "bare/src/tic_tac_toe.brs:295"
           },
           {
             "name": "line_read",
-            "y": "y/src/tic_tac_toe.y:304",
+            "y": "y/src/tic_tac_toe.y:312",
             "bare": "bare/src/tic_tac_toe.brs:295"
           }
         ]
@@ -396,16 +396,16 @@
       {
         "kind": "conditional",
         "label": "attempted",
-        "y": "y/src/tic_tac_toe.y:305",
+        "y": "y/src/tic_tac_toe.y:313",
         "branches": [
           {
             "name": "attempted.valid",
-            "y": "y/src/tic_tac_toe.y:306",
+            "y": "y/src/tic_tac_toe.y:314",
             "bare": "bare/src/tic_tac_toe.brs:299"
           },
           {
             "name": "attempted.invalid",
-            "y": "y/src/tic_tac_toe.y:308",
+            "y": "y/src/tic_tac_toe.y:316",
             "bare": "bare/src/tic_tac_toe.brs:300"
           }
         ]
@@ -415,21 +415,21 @@
       {
         "kind": "conditional",
         "label": "wrong",
-        "y": "y/src/tic_tac_toe.y:320",
+        "y": "y/src/tic_tac_toe.y:328",
         "branches": [
           {
             "name": "wrong.not_a_move",
-            "y": "y/src/tic_tac_toe.y:321",
+            "y": "y/src/tic_tac_toe.y:329",
             "bare": "bare/src/tic_tac_toe.brs:311"
           },
           {
             "name": "wrong.no_square",
-            "y": "y/src/tic_tac_toe.y:323",
+            "y": "y/src/tic_tac_toe.y:331",
             "bare": "bare/src/tic_tac_toe.brs:312"
           },
           {
             "name": "wrong.taken",
-            "y": "y/src/tic_tac_toe.y:325",
+            "y": "y/src/tic_tac_toe.y:333",
             "bare": "bare/src/tic_tac_toe.brs:313"
           }
         ]
@@ -441,12 +441,12 @@
         "branches": [
           {
             "name": "drawn",
-            "y": "y/src/tic_tac_toe.y:343",
+            "y": "y/src/tic_tac_toe.y:351",
             "bare": "bare/src/tic_tac_toe.brs:327"
           },
           {
             "name": "won",
-            "y": "y/src/tic_tac_toe.y:345",
+            "y": "y/src/tic_tac_toe.y:353",
             "bare": "bare/src/tic_tac_toe.brs:328"
           }
         ]
@@ -457,6 +457,66 @@
     {
       "path": "new_game",
       "ends": "returns"
+    },
+    {
+      "path": "play > over_at_once",
+      "ends": "returns"
+    },
+    {
+      "path": "play > playing > persons_turn",
+      "ends": "returns"
+    },
+    {
+      "path": "play > playing > computers_turn",
+      "ends": "returns"
+    },
+    {
+      "path": "play > playing'many > persons_turn",
+      "ends": "returns"
+    },
+    {
+      "path": "play > playing'many > computers_turn",
+      "ends": "returns"
+    },
+    {
+      "path": "play > write_line'1'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing > persons_turn > persons_move'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing > computers_turn > write_line'2'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > persons_turn > persons_move'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > computers_turn > write_line'2'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > over_at_once > announce'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing > persons_turn > announce'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing > computers_turn > announce'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > persons_turn > announce'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > computers_turn > announce'fails",
+      "ends": "fails"
     },
     {
       "path": "read_move > not_a_number",
@@ -571,66 +631,6 @@
       "ends": "returns"
     },
     {
-      "path": "play > over_at_once",
-      "ends": "returns"
-    },
-    {
-      "path": "play > playing > persons_turn",
-      "ends": "returns"
-    },
-    {
-      "path": "play > playing > computers_turn",
-      "ends": "returns"
-    },
-    {
-      "path": "play > playing'many > persons_turn",
-      "ends": "returns"
-    },
-    {
-      "path": "play > playing'many > computers_turn",
-      "ends": "returns"
-    },
-    {
-      "path": "play > write_line'1'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing > persons_turn > persons_move'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing > computers_turn > write_line'2'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > persons_turn > persons_move'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > computers_turn > write_line'2'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > over_at_once > announce'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing > persons_turn > announce'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing > computers_turn > announce'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > persons_turn > announce'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > computers_turn > announce'fails",
-      "ends": "fails"
-    },
-    {
       "path": "persons_move > line_read > attempted.valid",
       "ends": "returns"
     },
@@ -693,420 +693,420 @@
   ],
   "tests": {
     "a_game_starts_with_an_empty_board_and_crosses_to_move": {
-      "y": "y/src/tic_tac_toe.test.y:24",
+      "y": "y/src/tic_tac_toe.test.y:26",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_game_starts_with_an_empty_board_and_crosses_to_move",
       "covers": [
         "new_game"
       ]
     },
     "a_move_is_read": {
-      "y": "y/src/tic_tac_toe.test.y:34",
+      "y": "y/src/tic_tac_toe.test.y:36",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_move_is_read",
       "covers": [
         "read_move > a_number > judged.empty"
       ]
     },
     "a_word_is_not_a_move": {
-      "y": "y/src/tic_tac_toe.test.y:45",
+      "y": "y/src/tic_tac_toe.test.y:47",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_word_is_not_a_move",
       "covers": [
         "read_move > not_a_number"
       ]
     },
     "square_zero_is_not_on_the_board": {
-      "y": "y/src/tic_tac_toe.test.y:56",
+      "y": "y/src/tic_tac_toe.test.y:58",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::square_zero_is_not_on_the_board",
       "covers": [
         "read_move > a_number > judged.off_board'1"
       ]
     },
     "there_is_no_tenth_square": {
-      "y": "y/src/tic_tac_toe.test.y:67",
+      "y": "y/src/tic_tac_toe.test.y:69",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::there_is_no_tenth_square",
       "covers": [
         "read_move > a_number > judged.off_board'2"
       ]
     },
     "a_marked_square_is_taken": {
-      "y": "y/src/tic_tac_toe.test.y:78",
+      "y": "y/src/tic_tac_toe.test.y:80",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_marked_square_is_taken",
       "covers": [
         "read_move > a_number > judged.taken"
       ]
     },
     "a_move_puts_a_mark_and_passes_the_turn": {
-      "y": "y/src/tic_tac_toe.test.y:89",
+      "y": "y/src/tic_tac_toe.test.y:91",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_move_puts_a_mark_and_passes_the_turn",
       "covers": [
         "place"
       ]
     },
     "the_computer_takes_the_last_square": {
-      "y": "y/src/tic_tac_toe.test.y:101",
+      "y": "y/src/tic_tac_toe.test.y:103",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::the_computer_takes_the_last_square",
       "covers": [
         "computer_move > square > better"
       ]
     },
     "the_computer_wins_rather_than_blocks": {
-      "y": "y/src/tic_tac_toe.test.y:112",
+      "y": "y/src/tic_tac_toe.test.y:114",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::the_computer_wins_rather_than_blocks",
       "covers": [
         "computer_move > square'many > better"
       ]
     },
     "the_computer_blocks_a_line": {
-      "y": "y/src/tic_tac_toe.test.y:123",
+      "y": "y/src/tic_tac_toe.test.y:125",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::the_computer_blocks_a_line",
       "covers": [
         "computer_move > square'many > no_better'lt"
       ]
     },
     "of_squares_as_good_the_computer_takes_the_first": {
-      "y": "y/src/tic_tac_toe.test.y:134",
+      "y": "y/src/tic_tac_toe.test.y:136",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::of_squares_as_good_the_computer_takes_the_first",
       "covers": [
         "computer_move > square'many > no_better'eq"
       ]
     },
     "a_line_of_three_ends_the_game": {
-      "y": "y/src/tic_tac_toe.test.y:145",
+      "y": "y/src/tic_tac_toe.test.y:147",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_line_of_three_ends_the_game",
       "covers": [
         "over"
       ]
     },
     "a_full_board_ends_the_game": {
-      "y": "y/src/tic_tac_toe.test.y:156",
+      "y": "y/src/tic_tac_toe.test.y:158",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_full_board_ends_the_game",
       "covers": [
         "over"
       ]
     },
     "a_new_game_is_not_over": {
-      "y": "y/src/tic_tac_toe.test.y:167",
+      "y": "y/src/tic_tac_toe.test.y:169",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_new_game_is_not_over",
       "covers": [
         "over"
       ]
     },
     "a_line_along_the_top_row_is_found_first": {
-      "y": "y/src/tic_tac_toe.test.y:178",
+      "y": "y/src/tic_tac_toe.test.y:180",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_line_along_the_top_row_is_found_first",
       "covers": [
         "winner > line > three"
       ]
     },
     "three_in_a_row_wins": {
-      "y": "y/src/tic_tac_toe.test.y:189",
+      "y": "y/src/tic_tac_toe.test.y:191",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::three_in_a_row_wins",
       "covers": [
         "winner > line'many > three"
       ]
     },
     "an_empty_board_has_no_winner": {
-      "y": "y/src/tic_tac_toe.test.y:201",
+      "y": "y/src/tic_tac_toe.test.y:203",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::an_empty_board_has_no_winner",
       "covers": [
         "winner > line'many > not_three'1"
       ]
     },
     "a_line_with_two_marks_that_differ_is_not_three": {
-      "y": "y/src/tic_tac_toe.test.y:212",
+      "y": "y/src/tic_tac_toe.test.y:214",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_line_with_two_marks_that_differ_is_not_three",
       "covers": [
         "winner > line'many > not_three'2"
       ]
     },
     "two_in_a_row_are_not_three": {
-      "y": "y/src/tic_tac_toe.test.y:223",
+      "y": "y/src/tic_tac_toe.test.y:225",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::two_in_a_row_are_not_three",
       "covers": [
         "winner > line'many > not_three'3"
       ]
     },
     "crosses_are_followed_by_noughts": {
-      "y": "y/src/tic_tac_toe.test.y:234",
+      "y": "y/src/tic_tac_toe.test.y:236",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::crosses_are_followed_by_noughts",
       "covers": [
         "other > current.cross"
       ]
     },
     "noughts_are_followed_by_crosses": {
-      "y": "y/src/tic_tac_toe.test.y:243",
+      "y": "y/src/tic_tac_toe.test.y:245",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::noughts_are_followed_by_crosses",
       "covers": [
         "other > current.nought"
       ]
     },
     "every_square_of_a_new_game_is_open": {
-      "y": "y/src/tic_tac_toe.test.y:252",
+      "y": "y/src/tic_tac_toe.test.y:254",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::every_square_of_a_new_game_is_open",
       "covers": [
         "open_squares > number'many > empty"
       ]
     },
     "a_full_board_has_no_open_square": {
-      "y": "y/src/tic_tac_toe.test.y:263",
+      "y": "y/src/tic_tac_toe.test.y:265",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_full_board_has_no_open_square",
       "covers": [
         "open_squares > number'many > marked"
       ]
     },
     "a_lost_game_costs_more_the_more_squares_are_left": {
-      "y": "y/src/tic_tac_toe.test.y:274",
+      "y": "y/src/tic_tac_toe.test.y:276",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_lost_game_costs_more_the_more_squares_are_left",
       "covers": [
         "value_of > now.lost"
       ]
     },
     "a_full_board_with_no_line_is_a_draw": {
-      "y": "y/src/tic_tac_toe.test.y:285",
+      "y": "y/src/tic_tac_toe.test.y:287",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_full_board_with_no_line_is_a_draw",
       "covers": [
         "value_of > now.drawn"
       ]
     },
     "a_last_square_that_makes_no_line_is_worth_nothing": {
-      "y": "y/src/tic_tac_toe.test.y:296",
+      "y": "y/src/tic_tac_toe.test.y:298",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_last_square_that_makes_no_line_is_worth_nothing",
       "covers": [
         "value_of > now.open > square"
       ]
     },
     "a_line_that_can_be_made_at_once_is_worth_most": {
-      "y": "y/src/tic_tac_toe.test.y:307",
+      "y": "y/src/tic_tac_toe.test.y:309",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_line_that_can_be_made_at_once_is_worth_most",
       "covers": [
         "value_of > now.open > square'many"
       ]
     },
     "the_board_shows_marks_and_numbers": {
-      "y": "y/src/tic_tac_toe.test.y:318",
+      "y": "y/src/tic_tac_toe.test.y:320",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::the_board_shows_marks_and_numbers",
       "covers": [
         "shown > first'many > number'many"
       ]
     },
     "an_empty_square_shows_its_number": {
-      "y": "y/src/tic_tac_toe.test.y:329",
+      "y": "y/src/tic_tac_toe.test.y:331",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::an_empty_square_shows_its_number",
       "covers": [
         "square_shown > held.empty"
       ]
     },
     "a_marked_square_shows_its_mark": {
-      "y": "y/src/tic_tac_toe.test.y:340",
+      "y": "y/src/tic_tac_toe.test.y:342",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_marked_square_shows_its_mark",
       "covers": [
         "square_shown > held.marked"
       ]
     },
     "a_full_board_is_over_at_once": {
-      "y": "y/src/tic_tac_toe.test.y:351",
+      "y": "y/src/tic_tac_toe.test.y:353",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_full_board_is_over_at_once",
       "covers": [
         "play > over_at_once"
       ]
     },
     "the_player_fills_the_last_square": {
-      "y": "y/src/tic_tac_toe.test.y:363",
+      "y": "y/src/tic_tac_toe.test.y:365",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::the_player_fills_the_last_square",
       "covers": [
         "play > playing > persons_turn"
       ]
     },
     "the_computer_fills_the_last_square": {
-      "y": "y/src/tic_tac_toe.test.y:375",
+      "y": "y/src/tic_tac_toe.test.y:377",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::the_computer_fills_the_last_square",
       "covers": [
         "play > playing > computers_turn"
       ]
     },
     "a_player_who_plays_perfectly_draws": {
-      "y": "y/src/tic_tac_toe.test.y:387",
+      "y": "y/src/tic_tac_toe.test.y:389",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_player_who_plays_perfectly_draws",
       "covers": [
         "play > playing'many > persons_turn"
       ]
     },
     "a_player_who_plays_carelessly_loses": {
-      "y": "y/src/tic_tac_toe.test.y:399",
+      "y": "y/src/tic_tac_toe.test.y:401",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_player_who_plays_carelessly_loses",
       "covers": [
         "play > playing'many > computers_turn"
       ]
     },
     "a_console_that_cannot_greet_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:411",
+      "y": "y/src/tic_tac_toe.test.y:413",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_console_that_cannot_greet_ends_play",
       "covers": [
         "play > write_line'1'fails"
       ]
     },
     "a_failing_console_ends_the_game": {
-      "y": "y/src/tic_tac_toe.test.y:423",
+      "y": "y/src/tic_tac_toe.test.y:425",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_failing_console_ends_the_game",
       "covers": [
         "play > playing > persons_turn > persons_move'fails"
       ]
     },
     "input_that_closes_after_a_wrong_move_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:435",
+      "y": "y/src/tic_tac_toe.test.y:437",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::input_that_closes_after_a_wrong_move_ends_play",
       "covers": [
         "play > playing'many > persons_turn > persons_move'fails"
       ]
     },
     "a_console_that_cannot_tell_the_computers_last_move_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:447",
+      "y": "y/src/tic_tac_toe.test.y:449",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_console_that_cannot_tell_the_computers_last_move_ends_play",
       "covers": [
         "play > playing > computers_turn > write_line'2'fails"
       ]
     },
     "a_console_that_cannot_tell_the_computers_move_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:459",
+      "y": "y/src/tic_tac_toe.test.y:461",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_console_that_cannot_tell_the_computers_move_ends_play",
       "covers": [
         "play > playing'many > computers_turn > write_line'2'fails"
       ]
     },
     "a_console_that_cannot_announce_at_once_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:471",
+      "y": "y/src/tic_tac_toe.test.y:473",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_console_that_cannot_announce_at_once_ends_play",
       "covers": [
         "play > over_at_once > announce'fails"
       ]
     },
     "a_console_that_cannot_announce_the_players_last_move_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:483",
+      "y": "y/src/tic_tac_toe.test.y:485",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_console_that_cannot_announce_the_players_last_move_ends_play",
       "covers": [
         "play > playing > persons_turn > announce'fails"
       ]
     },
     "a_console_that_cannot_announce_the_computers_last_move_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:495",
+      "y": "y/src/tic_tac_toe.test.y:497",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_console_that_cannot_announce_the_computers_last_move_ends_play",
       "covers": [
         "play > playing > computers_turn > announce'fails"
       ]
     },
     "a_console_that_cannot_announce_after_a_retyped_last_move_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:507",
+      "y": "y/src/tic_tac_toe.test.y:509",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_console_that_cannot_announce_after_a_retyped_last_move_ends_play",
       "covers": [
         "play > playing'many > persons_turn > announce'fails"
       ]
     },
     "a_console_that_cannot_announce_after_both_have_moved_ends_play": {
-      "y": "y/src/tic_tac_toe.test.y:519",
+      "y": "y/src/tic_tac_toe.test.y:521",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_console_that_cannot_announce_after_both_have_moved_ends_play",
       "covers": [
         "play > playing'many > computers_turn > announce'fails"
       ]
     },
     "a_players_move_is_made": {
-      "y": "y/src/tic_tac_toe.test.y:531",
+      "y": "y/src/tic_tac_toe.test.y:533",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_players_move_is_made",
       "covers": [
         "persons_move > line_read > attempted.valid"
       ]
     },
     "a_player_is_told_what_was_wrong": {
-      "y": "y/src/tic_tac_toe.test.y:546",
+      "y": "y/src/tic_tac_toe.test.y:548",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_player_is_told_what_was_wrong",
       "covers": [
         "persons_move > line_read > attempted.invalid"
       ]
     },
     "a_move_cannot_be_asked_for_without_the_board": {
-      "y": "y/src/tic_tac_toe.test.y:561",
+      "y": "y/src/tic_tac_toe.test.y:563",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_move_cannot_be_asked_for_without_the_board",
       "covers": [
         "persons_move > write_line'1'fails"
       ]
     },
     "a_move_cannot_be_asked_for": {
-      "y": "y/src/tic_tac_toe.test.y:575",
+      "y": "y/src/tic_tac_toe.test.y:577",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_move_cannot_be_asked_for",
       "covers": [
         "persons_move > write'fails"
       ]
     },
     "a_move_cannot_be_read_from_a_failing_console": {
-      "y": "y/src/tic_tac_toe.test.y:589",
+      "y": "y/src/tic_tac_toe.test.y:591",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_move_cannot_be_read_from_a_failing_console",
       "covers": [
         "persons_move > typed'fails"
       ]
     },
     "a_closed_console_gives_no_move": {
-      "y": "y/src/tic_tac_toe.test.y:603",
+      "y": "y/src/tic_tac_toe.test.y:605",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_closed_console_gives_no_move",
       "covers": [
         "persons_move > closed"
       ]
     },
     "a_wrong_move_cannot_be_complained_of": {
-      "y": "y/src/tic_tac_toe.test.y:617",
+      "y": "y/src/tic_tac_toe.test.y:619",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_wrong_move_cannot_be_complained_of",
       "covers": [
         "persons_move > line_read > attempted.invalid > write_line'2'fails"
       ]
     },
     "a_player_who_types_no_number_is_asked_for_one": {
-      "y": "y/src/tic_tac_toe.test.y:631",
+      "y": "y/src/tic_tac_toe.test.y:633",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_player_who_types_no_number_is_asked_for_one",
       "covers": [
         "complaint > wrong.not_a_move"
       ]
     },
     "a_player_who_names_no_square_is_told_so": {
-      "y": "y/src/tic_tac_toe.test.y:640",
+      "y": "y/src/tic_tac_toe.test.y:642",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_player_who_names_no_square_is_told_so",
       "covers": [
         "complaint > wrong.no_square"
       ]
     },
     "a_player_who_names_a_taken_square_is_told_so": {
-      "y": "y/src/tic_tac_toe.test.y:649",
+      "y": "y/src/tic_tac_toe.test.y:651",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_player_who_names_a_taken_square_is_told_so",
       "covers": [
         "complaint > wrong.taken"
       ]
     },
     "a_draw_is_announced": {
-      "y": "y/src/tic_tac_toe.test.y:658",
+      "y": "y/src/tic_tac_toe.test.y:660",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_draw_is_announced",
       "covers": [
         "announce > drawn"
       ]
     },
     "a_win_is_announced": {
-      "y": "y/src/tic_tac_toe.test.y:671",
+      "y": "y/src/tic_tac_toe.test.y:673",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_win_is_announced",
       "covers": [
         "announce > won"
       ]
     },
     "an_end_cannot_be_shown_without_the_board": {
-      "y": "y/src/tic_tac_toe.test.y:684",
+      "y": "y/src/tic_tac_toe.test.y:686",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::an_end_cannot_be_shown_without_the_board",
       "covers": [
         "announce > write_line'1'fails"
       ]
     },
     "a_draw_cannot_be_announced": {
-      "y": "y/src/tic_tac_toe.test.y:697",
+      "y": "y/src/tic_tac_toe.test.y:699",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_draw_cannot_be_announced",
       "covers": [
         "announce > drawn > write_line'2'fails"
       ]
     },
     "a_win_cannot_be_announced": {
-      "y": "y/src/tic_tac_toe.test.y:710",
+      "y": "y/src/tic_tac_toe.test.y:712",
       "rust": "tic_tac_toe_example::tic_tac_toe::tests::a_win_cannot_be_announced",
       "covers": [
         "announce > won > write_line'3'fails"

@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "55tjscbh",
+      "id": "shatterbelt.standing.best_ten_kept",
       "title": "Best ten kept",
       "summary": "The best ten are the ten best games, and they last.",
       "statement": "The best ten are the ten best games, and they last.",
@@ -21,10 +21,10 @@
       ],
       "realizedBy": [
         {
-          "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case/qwn5k4rr"
+          "ref": "examples/shatterbelt/domains/shatterbelt/standing#use-case/shatterbelt.standing.keep_a_best_score"
         },
         {
-          "ref": "examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h"
+          "ref": "examples/shatterbelt/domains/shatterbelt/standing#feature/shatterbelt.standing.best_ten"
         }
       ],
       "status": "proposed",
@@ -37,15 +37,15 @@
       ],
       "x-y-criteria": [
         {
-          "id": "xyek6mcw",
+          "id": "shatterbelt.standing.best_ten_kept.good_enough_is_kept",
           "name": "good_enough_is_kept"
         },
         {
-          "id": "ecfd7u2q",
+          "id": "shatterbelt.standing.best_ten_kept.ten_best_first",
           "name": "ten_best_first"
         },
         {
-          "id": "nwpnyhd6",
+          "id": "shatterbelt.standing.best_ten_kept.lasts_between_runs",
           "name": "lasts_between_runs"
         }
       ],

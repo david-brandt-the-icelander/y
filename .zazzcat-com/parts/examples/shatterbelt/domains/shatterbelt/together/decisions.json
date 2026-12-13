@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "js8z5uyk",
+      "id": "shatterbelt.together.match_transport",
       "title": "Match transport",
       "summary": "How a desktop program reaches the games hub's relay.",
       "status": "open",
@@ -36,10 +36,10 @@
       ],
       "blocks": [
         {
-          "ref": "examples/shatterbelt/domains/shatterbelt/together#plan/dqu2d4n2"
+          "ref": "examples/shatterbelt/domains/shatterbelt/together#plan/shatterbelt.together.fly_with_friends"
         },
         {
-          "ref": "examples/shatterbelt/domains/shatterbelt/together#plan/scbssvzd"
+          "ref": "examples/shatterbelt/domains/shatterbelt/together#plan/shatterbelt.together.join_a_match"
         }
       ]
     }

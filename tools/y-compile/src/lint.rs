@@ -33,6 +33,8 @@ pub const LINTS: &[Lint] = &[
     Lint { code: "Y2006", name: "repeated_call", suppressible: true, what: "the same call in more than one condition of a `conditional` (Y § 3.5)" },
     Lint { code: "Y2007", name: "shadowing", suppressible: false, what: "a name bound again where it is already bound (Y § 3.15: an official lint)" },
     Lint { code: "Y2008", name: "abbreviation", suppressible: false, what: "an abbreviation in a name the file declares, not in the project's glossary (Y § 3.1: an official lint)" },
+    Lint { code: "Y2009", name: "public_first", suppressible: true, what: "a warning: a private declaration before a public one in the same component (Y § 3.2)" },
+    Lint { code: "Y2010", name: "undocumented_component", suppressible: false, what: "a component without documentation above it (Y § 3.2)" },
 ];
 
 /// English words of 2 to 6 letters (`src/words.txt`, from a public-domain list): a part of a name that short and no
@@ -199,7 +201,7 @@ impl Words {
 /// The node kinds whose `name` the file declares: a name used is judged where it is declared, and a name the runtime
 /// gives (a method, a type argument) is the standard library's.
 const DECLARING: &[&str] = &[
-    "module", "facet", "function", "rule", "transition", "handler", "workflow", "test", "param", "field", "derived",
+    "module", "component", "function", "rule", "transition", "handler", "workflow", "test", "param", "field", "derived",
     "invariant", "case", "structure", "type_decl", "enumeration", "state", "trait", "command", "schema", "constants",
     "constant", "unit", "service", "let", "for", "while", "if", "else", "condition", "conditional", "compare", "region",
     "task", "assert", "assume", "where", "ensures", "binding", "arena", "metric",
@@ -327,6 +329,30 @@ pub fn lint(file: &str, source: &str, tree: &Node, module: bool, words: &Words) 
             found.push(Finding { line: n.line, lint: find("redundant_parentheses"), message: format!("parentheses around a single element, a {}", n.kind), warning: false });
         }
     });
+
+    // public comes first, in the file's component and in each inside it; and every component is documented
+    let documented = |d: &Node| d.str("comment").is_some() || d.node("doc").is_some();
+    let mut groups: Vec<Vec<&Node>> = vec![tree.nodes("decls")];
+    groups.extend(tree.nodes("decls").into_iter().filter(|d| d.kind == "component").map(|d| d.nodes("decls")));
+    for g in groups {
+        let mut private = None;
+        for d in g.iter().filter(|d| d.str("visibility").is_some()) {
+            match (d.str("visibility"), private) {
+                (Some("private"), None) => private = Some(d.line),
+                (Some("public"), Some(at)) => {
+                    found.push(Finding { line: d.line, lint: find("public_first"), message: format!("`{}` is public, and comes after the private declaration on line {at}: the public section comes first", d.str("name").unwrap_or("")), warning: true });
+                    break;
+                }
+                _ => {}
+            }
+        }
+    }
+    for d in tree.nodes("decls").into_iter().flat_map(|d| if d.kind == "component" { vec![d] } else if d.kind == "header" && d.str("construct") == Some("component") { vec![d] } else { vec![] }) {
+        if !documented(d) {
+            let what = if d.kind == "header" { format!("the component `{}`", d.str("name").unwrap_or("")) } else { format!("the component `{}` inside it", d.str("name").unwrap_or("")) };
+            found.push(Finding { line: d.line, lint: find("undocumented_component"), message: format!("{what} has no documentation: write what it is for above it"), warning: false });
+        }
+    }
 
     // TODO and FIXME
     for c in tree.nodes("comments") {

@@ -1,7 +1,13 @@
-module main
+-- The program: Checkers in a window, against the computer.
+component main
 
-from checkers import drawing.layout, window_play.play
-from standard.console import console_error
+
+import:
+    standard:
+        console: console_error
+    checkers:
+        drawing: layout
+        window_play: play
 
 
 ----------------------------------------------------------------------------------------------------

@@ -1,0 +1,82 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/space_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    { "kind": "function", "name": "shatterbelt_example::game::space_tests::a_point_wraps", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::space_tests::before_the_start_wraps",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::space_tests::past_the_end_wraps",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::space_tests::on_the_side_stays", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::space_tests::vectors_add", "params": [] },
+    { "kind": "function", "name": "shatterbelt_example::game::space_tests::a_vector_scales", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::space_tests::a_vector_has_a_length",
+      "params": []
+    },
+    { "kind": "function", "name": "shatterbelt_example::game::space_tests::a_unit_vector", "params": [] },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::space_tests::the_distance_is_straight",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::space_tests::a_point_wraps": {
+      "locals": { "kneg10_0_f64": "f64", "k810_0_f64": "f64", "k1270_0_f64": "f64", "k10_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::space_tests::before_the_start_wraps": {
+      "locals": { "kneg1_0_f64": "f64", "k1280_0_f64": "f64", "k1279_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::space_tests::past_the_end_wraps": {
+      "locals": { "k1280_0_f64": "f64", "k1280_0_f64_2": "f64", "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::space_tests::on_the_side_stays": {
+      "locals": { "k10_0_f64": "f64", "k1280_0_f64": "f64", "k10_0_f64_2": "f64" }
+    },
+    "shatterbelt_example::game::space_tests::vectors_add": {
+      "locals": {
+        "k1_0_f64": "f64",
+        "k2_0_f64": "f64",
+        "k3_0_f64": "f64",
+        "k4_0_f64": "f64",
+        "k4_0_f64_2": "f64",
+        "k6_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::space_tests::a_vector_scales": {
+      "locals": {
+        "k1_0_f64": "f64",
+        "kneg2_0_f64": "f64",
+        "k3_0_f64": "f64",
+        "k3_0_f64_2": "f64",
+        "kneg6_0_f64": "f64"
+      }
+    },
+    "shatterbelt_example::game::space_tests::a_vector_has_a_length": {
+      "locals": { "k3_0_f64": "f64", "k4_0_f64": "f64", "k5_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::space_tests::a_unit_vector": {
+      "locals": { "k0_0_f64": "f64", "k5_0_f64": "f64", "k0_0_f64_2": "f64", "k1_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::space_tests::the_distance_is_straight": {
+      "locals": {
+        "k1_0_f64": "f64",
+        "k1_0_f64_2": "f64",
+        "k4_0_f64": "f64",
+        "k5_0_f64": "f64",
+        "k5_0_f64_2": "f64"
+      }
+    }
+  }
+}

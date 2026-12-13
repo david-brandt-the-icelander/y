@@ -1,0 +1,105 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/session_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::kept",
+      "params": [{ "name": "place", "type": "u32" }, { "name": "score", "type": "u32" }],
+      "result": { "type": "KeptScore" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::full_ten",
+      "params": [],
+      "result": { "type": "list<element_type=KeptScore> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::ten_lines",
+      "params": [],
+      "result": { "type": "list<element_type=string as 'YString'> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::fake_cockpit",
+      "params": [{ "name": "frames", "type": "list<element_type=Frame> as 'List'" }],
+      "result": { "type": "Cockpit" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::thrusting_and_firing",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::thrusting_then_going_on",
+      "params": [{ "name": "count", "type": "u32" }],
+      "result": { "type": "list<element_type=Frame> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::the_title_shows_the_best_ten",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::an_unreadable_best_ten_is_not_shown",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::a_window_closed_at_the_title",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::space_at_the_title_launches_a_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::a_game_is_flown_to_its_end",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::a_window_closed_during_a_game",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::after_a_game_the_score_is_shown",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::after_a_game_a_score_not_kept_is_shown_alone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::the_pilot_is_told_the_best_ten_could_not_be_read",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::the_pilot_is_told_the_best_ten_could_not_be_saved",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::play_ends_at_the_first_title",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::session_tests::play_goes_on_game_after_game",
+      "params": []
+    }
+  ]
+}

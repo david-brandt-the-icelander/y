@@ -2,7 +2,7 @@
 
 A fact in bare/y-facts.json names its places as `file:line`. After an edit those numbers are stale. Each kind of fact
 says enough to find its line again: a claim's `because "…"` is a node of the Y's tree and in the `// y:` marker of its
-bare line, a facet's line is its `facet` node's, a capability's is its function's head, and so on. `anchors` turns a
+bare line, a component's line is its `component` node's, a capability's is its function's head, and so on. `anchors` turns a
 fact into one finder per place; a finder gives the lines of a file that it finds. A place in the Y source is found in
 the file's tree (`ytree.py`, from `tools/y-parse`); a place in a bare body, by its line's text.
 
@@ -56,8 +56,8 @@ def anchors(kind, fact):
     """{field: (key, finder)} for the fact's places. Facts with the same key share the lines their finder finds."""
     last = fact.get("subject", "").rsplit("::", 1)[-1]
     out = {}
-    if kind == "facets":
-        out["y"] = _nodes(lambda n: n["kind"] == "facet" and n["name"] == fact["facet"])
+    if kind == "components":
+        out["y"] = _nodes(lambda n: n["kind"] == "component" and n["name"] == fact["component"])
     elif kind == "capabilities":
         out["y"] = _nodes(heads(last))
     elif kind == "units":
@@ -90,7 +90,7 @@ def anchors(kind, fact):
         what = fact["what"]
         out["bare"] = _lines(lambda l: _bare_marker(l) is not None and _bare_marker(l).strip().startswith("a copy") and f"{what}.clone()" in l)
     # the key: what the facts that share a finder have in common
-    keys = {"facets": ("facet",), "capabilities": ("subject",), "units": ("subject", "param", "constraint"),
+    keys = {"components": ("component",), "capabilities": ("subject",), "units": ("subject", "param", "constraint"),
             "claims": ("claim", "because"), "suspensions": ("point",), "deadlines": ("bound",), "compiled": ("call",),
             "copies": ("what",)}[kind]
     key = (kind,) + tuple(fact.get(k) for k in keys)
@@ -114,7 +114,7 @@ def locate(group, lines, tree=None):
     return [min(hits, key=lambda i: abs(i - n)) for n, _ in group]
 
 
-DECLARATIONS = ("facet", "function", "rule", "test", "structure", "schema", "constants", "service", "type_decl", "migrate")
+DECLARATIONS = ("component", "function", "rule", "test", "structure", "schema", "constants", "service", "type_decl", "migrate")
 
 
 def ident(node):
@@ -183,6 +183,32 @@ def same_node(old, new, n):
             if len(was) == len(hits):
                 return hits[next(i for i, m in enumerate(was) if m is node)]
             return min(hits, key=lambda i: (abs(i - n), i))
+    return None
+
+
+def renamed(line):
+    """A line of Y as it reads in the component form (proposal 2026-12-13): `module m` and `facet f:` are components, a
+    bare `else name` opens a block. For a source whose old text the parser no longer reads."""
+    m = re.match(r"^(\s*)(?:public |private )?facet (\w+):$", line)
+    if m:
+        return f"{m.group(1)}component {m.group(2)}:"
+    m = re.match(r"^module ([\w.]+)$", line)
+    if m:
+        return f"component {m.group(1)}"
+    m = re.match(r"^(\s*)else (\w+)$", line)
+    if m:
+        return f"{m.group(1)}else {m.group(2)}:"
+    return line
+
+
+def by_y_text(old, new, n):
+    """The line of a Y source `new` with the text the old source `old` had at line `n`, read in the component form
+    (`renamed`); for a source whose old text no longer parses. None when no line has it."""
+    text = renamed(old[n - 1]) if n - 1 < len(old) else ""
+    for same in (lambda l: l == text, lambda l: l.strip() == text.strip() and text.strip()):
+        hits = [i for i, l in enumerate(new, 1) if same(l)]
+        if hits:
+            return min(hits, key=lambda i: abs(i - n))
     return None
 
 

@@ -181,7 +181,7 @@ pub fn check(ex: &Example) -> Vec<Finding> {
     out
 }
 
-/// Each claim with its scenario and route, and each bound operation by its facet and name: what `route.py` reads.
+/// Each claim with its scenario and route, and each bound operation by its component and name: what `route.py` reads.
 pub fn routes(ex: &Example) -> Result<Value, String> {
     let scenarios = scenarios(ex);
     let mut tests = vec![];
@@ -197,7 +197,7 @@ pub fn routes(ex: &Example) -> Result<Value, String> {
     for f in ex.all().into_iter().filter(|d| d.construct == "feature" && !d.planned) {
         for o in f.section("operations") {
             if let Some(d) = ex.current(o.key()) {
-                operations.insert(d.q.clone(), json!({"module": d.module, "facet": d.facet, "name": d.name, "feature": f.q}));
+                operations.insert(d.q.clone(), json!({"module": d.module, "component": d.component, "name": d.name, "feature": f.q}));
             }
         }
     }

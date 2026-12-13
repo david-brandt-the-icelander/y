@@ -1,6 +1,9 @@
-module main
+-- The program: uses `decimals`, so that it is built and run.
+component main
 
-from decimals import sums.total_of
+
+import:
+    decimals: total_of
 
 
 ----------------------------------------------------------------------------

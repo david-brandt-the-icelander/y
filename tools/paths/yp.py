@@ -217,6 +217,8 @@ class Module:
         self.path = path
         self.tree = ytree.tree(path)
         self.fields, self.constants, self.values, self.results, self.params = {}, {}, {}, {}, {}
+        # each structure's fields: what `x.f` is when x's type is known; `fields` is the first field of each name
+        self.structures = {}
         self.contracts = {}
         # a refined type's constraints on its values' counts: {type: [(op, n)]}
         self.refinements = {}
@@ -231,6 +233,7 @@ class Module:
                 for m in d["members"]:
                     if m["kind"] == "field":
                         self.fields.setdefault(m["name"], m["type"])
+                        self.structures.setdefault(d["name"], {})[m["name"]] = m["type"]
             elif d["kind"] == "constants":
                 for c in d["items"]:
                     key = f"{d['name']}.{c['name']}"
@@ -324,13 +327,21 @@ class Module:
             return element(self.type_of(inner, env))
         if k == "call" and e["callee"]["kind"] == "name" and e["callee"]["name"] in self.results:
             return self.results[e["callee"]["name"]][1]
+        if k == "call" and e["callee"]["kind"] == "name" and e["callee"]["name"] in self.structures:
+            # a structure's constructor makes one of the structure
+            return ty(e["callee"]["name"])
         key = text(e)
         if key in env:
             return env[key]
         if key in self.constants:
             return self.constants[key]
-        if k == "member" and simple(e["object"]) and e["name"] in self.fields:
-            return self.fields[e["name"]]
+        if k == "member" and simple(e["object"]):
+            # the field of the object's structure, when its type is known; else the first field of that name
+            own = self.structures.get(type_text(self.type_of(e["object"], env)), {})
+            if e["name"] in own:
+                return own[e["name"]]
+            if e["name"] in self.fields:
+                return self.fields[e["name"]]
         return None
 
 

@@ -1,6 +1,9 @@
-module main
+-- The program: uses `ensures`, so that it is built and run.
+component main
 
-from ensures import bounded.clamped
+
+import:
+    ensures: clamped
 
 
 ----------------------------------------------------------------------------

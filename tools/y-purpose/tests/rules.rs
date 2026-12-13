@@ -1,9 +1,8 @@
 //! The purpose rules, each broken once in a copy of the Shatterbelt example: the copy must not pass, and the error
-//! must be the rule's. The example itself passes; and `fix` keeps identities, carries one over a declared rename,
-//! and refuses an edit it cannot read.
+//! must be the rule's. The example itself passes, and its zspace names each record by its path.
 use std::fs;
 use std::path::{Path, PathBuf};
-use y_purpose::{check::check, identity, model::Example};
+use y_purpose::{check::check, model::Example};
 
 fn example() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/shatterbelt")
@@ -86,7 +85,7 @@ fn p5_a_capability_no_feature_holds() {
 
 #[test]
 fn p7_code_that_belongs_to_nothing() {
-    refused("p7", &[("shatterbelt/game.y", "    -- Why a game ended", "    structure stray:\n        x is uint32\n\n\n    -- Why a game ended")], "P7", "stray` belongs to no feature");
+    refused("p7", &[("shatterbelt/game/flight.y", "    -- Why a game ended", "    structure stray:\n        x is uint32\n\n\n    -- Why a game ended")], "P7", "stray` belongs to no feature");
 }
 
 #[test]
@@ -94,12 +93,12 @@ fn p6_a_tool_nothing_reaches() {
     refused(
         "p6",
         &[(
-            "shatterbelt/game.y",
+            "shatterbelt/game/piloting.y",
             "    function either(held, one, other) returns down:",
             "    function unused_tool(n) returns m:\n        return m = n\n\n\n    function either(held, one, other) returns down:",
         )],
         "P6",
-        "unused_tool` of `shatterbelt.game.belt_rules` is reached from no feature",
+        "unused_tool` of `shatterbelt.game.step.belt_rules` is reached from no feature",
     );
 }
 
@@ -108,12 +107,12 @@ fn l4_a_tool_that_holds_a_capability() {
     refused(
         "l4",
         &[(
-            "shatterbelt/game.y",
+            "shatterbelt/game/piloting.y",
             "    function either(held, one, other) returns down:",
             "    function either(held, one, other, injected cockpit) returns down:",
         )],
         "tool_holds_capability",
-        "tool `shatterbelt.game.rules.either`",
+        "tool `shatterbelt.game.piloting.either`",
     );
 }
 
@@ -122,7 +121,7 @@ fn l3_a_tool_that_calls_a_capability() {
     refused(
         "l3-tool",
         &[(
-            "shatterbelt/game.y",
+            "shatterbelt/game/piloting.y",
             "    function either(held, one, other) returns down:",
             "    function peek(window) returns seen:\n        return seen = window.keys_held()\n\n\n    function either(held, one, other) returns down:",
         )],
@@ -135,11 +134,10 @@ fn l3_a_tool_that_calls_a_capability() {
 fn l3_a_capability_that_calls_a_feature() {
     refused(
         "l3-capability",
-        &[(
-            "shatterbelt/game.y",
-            "            return held = me.window.keys_held()",
-            "            started = launch()\n            return held = me.window.keys_held()",
-        )],
+        &[
+            ("shatterbelt/game/devices.y", "    shatterbelt.game:\n        drawing:", "    shatterbelt.game:\n        flight: launch\n        drawing:"),
+            ("shatterbelt/game/devices.y", "            return held = me.window.keys_held()", "            started = launch()\n            return held = me.window.keys_held()"),
+        ],
         "layer_inverted",
         "calls the feature's operation `launch`",
     );
@@ -150,7 +148,7 @@ fn a_feature_that_does_not_turn_its_role_in_code() {
     refused(
         "turns",
         &[(
-            "shatterbelt/game.y",
+            "shatterbelt/game/flight.y",
             "onlooker.turned_into(player.pilot)",
             "onlooker",
         )],
@@ -212,7 +210,7 @@ fn an_alternative_for_a_failure_the_operation_does_not_have() {
 
 #[test]
 fn a_documented_failure_its_type_does_not_have() {
-    refused("failure", &[("shatterbelt/game.y", "    fails flight_end.window_closed:", "    fails flight_end.crashed:")], "failure_undeclared", "no case `crashed`");
+    refused("failure", &[("shatterbelt/game/flight.y", "    fails flight_end.window_closed:", "    fails flight_end.crashed:")], "failure_undeclared", "no case `crashed`");
 }
 
 #[test]
@@ -228,52 +226,6 @@ fn a_missing_ranking() {
 #[test]
 fn a_citation_that_does_not_exist() {
     refused("cites", &[(STANDING, "cites: browser_game.high_score_table\n----", "cites: browser_game.leaderboard\n----")], "citation_unresolved", "leaderboard");
-}
-
-#[test]
-fn a_declaration_without_an_identity() {
-    refused("identity", &[(STANDING, "requirement best_ten_kept:", "requirement best_ten_lasts:")], "identity_missing", "best_ten_lasts");
-}
-
-#[test]
-fn fix_keeps_identities_and_refuses_an_unclear_rename() {
-    let dir = broken("fix", &[(STANDING, "requirement best_ten_kept:", "requirement best_ten_lasts:")]);
-    let ex = Example::load(&dir).unwrap();
-    let before = identity::table(&ex);
-    // a removed name and an added one of the same kind: a rename or a removal?
-    let f = identity::fix(&ex, &[], &[]);
-    assert!(f.errors.iter().any(|e| e.contains("identity_unclear") && e.contains("best_ten_kept")), "{:?}", f.errors);
-    // said to be a rename: the identity carries over, and nothing else changes
-    let old = "shatterbelt.standing.best_ten_kept".to_string();
-    let new = "shatterbelt.standing.best_ten_lasts".to_string();
-    let f = identity::fix(&ex, &[(old.clone(), new.clone())], &[]);
-    assert!(f.errors.is_empty(), "{:?}", f.errors);
-    for (p, t) in &f.files {
-        fs::write(p, t).unwrap();
-    }
-    let after = identity::table(&Example::load(&dir).unwrap());
-    assert_eq!(after[&new], before[&old]);
-    assert!(before.iter().filter(|(n, _)| !n.starts_with(&old)).all(|(n, i)| after.get(n.as_str()) == Some(i)));
-    // said to be a removal: the old identity is retired, never reused, and the new name gets a new one
-    let dir2 = broken("fix-retire", &[(STANDING, "requirement best_ten_kept:", "requirement best_ten_lasts:")]);
-    let ex2 = Example::load(&dir2).unwrap();
-    let f = identity::fix(&ex2, &[], &[old.clone()]);
-    assert!(f.errors.is_empty(), "{:?}", f.errors);
-    let text = &f.files.iter().find(|(p, _)| p.ends_with("standing.identities")).unwrap().1;
-    assert!(text.contains(&format!("{} retired {old}", before[&old])));
-    let _ = fs::remove_dir_all(&dir);
-    let _ = fs::remove_dir_all(&dir2);
-}
-
-/// The example's identities are pinned: `fix` would change nothing.
-#[test]
-fn the_example_is_fixed() {
-    let ex = Example::load(&example()).unwrap();
-    let f = identity::fix(&ex, &[], &[]);
-    assert!(f.errors.is_empty() && f.added == 0, "{:?}", f.errors);
-    for (p, t) in f.files {
-        assert_eq!(fs::read_to_string(&p).unwrap(), t, "{}", p.display());
-    }
 }
 
 /// The zspace committed for the example is what `zspace` writes from its Y files now.
@@ -294,6 +246,9 @@ fn the_committed_zspace_is_current() {
         let committed = fs::read_to_string(repo.join(rel)).unwrap_or_default();
         assert_eq!(fs::read_to_string(p).unwrap(), committed, "{} is stale: run `y-purpose zspace examples/shatterbelt --repo .`", rel.display());
     }
+    // a record is named by the path of what it describes: the path is the identity, and nothing is pinned
+    let standing = fs::read_to_string(parts.join("examples/shatterbelt/domains/shatterbelt/standing/requirements.json")).unwrap();
+    assert!(standing.contains("\"id\": \"shatterbelt.standing.best_ten_kept\""), "{standing}");
     let _ = fs::remove_dir_all(&tmp);
 }
 

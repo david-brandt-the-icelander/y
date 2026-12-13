@@ -31,8 +31,8 @@ def tree(p):
 
 
 def functions(p):
-    """The functions of a Y file, each with the facet it is in or None."""
-    return [(facet, d) for facet, d in ytree.declarations(tree(p)) if d["kind"] == "function"]
+    """The functions of a Y file, each with the component it is in or None."""
+    return [(component, d) for component, d in ytree.declarations(tree(p)) if d["kind"] == "function"]
 
 
 old = {}
@@ -63,6 +63,8 @@ def moved(place):
     path, n = place.rsplit(":", 1)
     if path.startswith("y/"):
         hit = places.same_node(old_tree(path), tree(path), int(n))
+        if hit is None and old_tree(path) is None:
+            hit = places.by_y_text(old_lines(path), lines(path), int(n))
         if hit is None and len(old_lines(path)) == len(lines(path)):
             hit = int(n)
     else:
@@ -164,7 +166,7 @@ if "copies" in facts:
             if "// y: a copy" in l and f"{m['bare']}:{i}" not in listed_bare:
                 print(f"WARNING: {m['bare']}:{i} is marked a copy, and no entry in `copies` lists it: {l.strip()}")
 for key in list(facts):
-    if key in ("facets", "units", "capabilities", "claims", "suspensions", "deadlines", "compiled"):
+    if key in ("components", "units", "capabilities", "claims", "suspensions", "deadlines", "compiled"):
         facts[key] = find(key, facts[key])
     elif key not in ("decisions", "tests", "paths", "modules", "format", "about", "copies"):
         facts[key] = relocate(facts[key])

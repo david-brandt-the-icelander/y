@@ -44,15 +44,19 @@ def params(sig):
     return names
 
 
-def wrap(source, facet, name, qualified):
-    """The module's source with the operation `facet::name` renamed, and a recording function in its place."""
+def wrap(source, component, name, qualified):
+    """The module's source with the operation `name` renamed, and a recording function in its place. An operation
+    declared in a file's component is at the top of the Rust module; one in a component inside it, `component`, is in
+    that component's module, `pub mod flight {`."""
     pattern = re.compile(r"^(\s*)pub (async )?fn " + re.escape(name) + r"\((.*)\)( -> (.*))? \{$", re.M)
     found = [m for m in pattern.finditer(source)]
-    # the facet's module, `pub mod flight {`, holds the operation
-    start = source.find(f"pub mod {facet} {{")
-    found = [m for m in found if m.start() > start >= 0]
+    if component:
+        start = source.find(f"pub mod {component} {{")
+        found = [m for m in found if m.start() > start >= 0]
+    else:
+        found = [m for m in found if m.group(1) == ""]
     if not found:
-        raise SystemExit(f"route.py: `{facet}::{name}` not found")
+        raise SystemExit(f"route.py: `{component + '::' if component else ''}{name}` not found")
     m = found[0]
     indent, is_async, sig, returns = m.group(1), m.group(2) or "", m.group(3), m.group(5)
     args = ", ".join(params(sig))
@@ -99,7 +103,7 @@ def main():
     rs = os.path.join(work, "src", f"{module}.rs")
     source = open(rs).read()
     for q, op in data["operations"].items():
-        source = wrap(source, op["facet"], op["name"], q)
+        source = wrap(source, op["component"], op["name"], q)
     open(rs, "w").write(source)
 
     out = os.path.join(work, "routes.txt")

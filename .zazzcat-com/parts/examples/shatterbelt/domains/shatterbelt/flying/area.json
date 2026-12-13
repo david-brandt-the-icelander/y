@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "kpf3yjm6",
+      "id": "shatterbelt.flying",
       "title": "domain shatterbelt.flying",
       "summary": "Flying a ship through the belt: the rules of the game, and playing one.",
       "purpose": "Flying a ship through the belt: the rules of the game, and playing one.",
@@ -22,7 +22,7 @@
       ],
       "evidenceStatus": "documented",
       "x-y-importance": "core",
-      "details": "Journeys: [fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/jgphpxgz)."
+      "details": "Journeys: [fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/shatterbelt.flying.fly_alone)."
     }
   ]
 }

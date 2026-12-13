@@ -85,8 +85,9 @@ alternative, the steps up to the one that fails, which ends in the failure's cas
 in turn, a journey stage's included.
 
 `P6`, `L3` and `L4` are about tools and code bodies; while an example declares no toolbox, or every body is `fail
-not_implemented`, `check` says they were not checked. A toolbox's `includes:` names facets (`facet a.b.c`), as the
-compiler takes one code module per program.
+not_implemented`, `check` says they were not checked. A toolbox's `includes:` names facets (`facet a.b.c.d`), which may
+be in several modules. What a declaration uses, and what it calls, is followed into the module that declares it: its
+own, or one it imports from.
 
 ## The zspace
 
@@ -98,8 +99,10 @@ compiler takes one code module per program.
   `user-journey`, `use-case`, `feature`, `requirements`, `quality-requirements`, `limitations` (from `cannot:`),
   `decisions`, and `plan` (each planned version with its gap, `x-y-gap`); and the domain's `glossary` and
   `references`, from its terminology and citations modules;
-- for each code module, at its file's folder: `capability` and `operation` (the features' operations and the declared
-  capabilities' operations; tools and the program's entry are not operations).
+- for each code module, at its file without `.y` (`<example>/y/src/shatterbelt/game/devices` for `game/devices.y`), so
+  that the modules of a folder have an area each: `capability` and `operation` (the features' operations and the
+  declared capabilities' operations; tools and the program's entry are not operations), each written only when the
+  module has some.
 
 Every record's id is its declaration's identity, and journeys and use cases carry `x-y-ranking`, their weight per day
 (§ 7.4). A document under those areas that the run did not write is removed.

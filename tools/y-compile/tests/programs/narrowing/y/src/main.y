@@ -1,6 +1,9 @@
-module main
+-- The program: uses `narrowing`, so that it is built and run.
+component main
 
-from narrowing import narrowed.letters_of
+
+import:
+    narrowing: letters_of
 
 
 ----------------------------------------------------------------------------

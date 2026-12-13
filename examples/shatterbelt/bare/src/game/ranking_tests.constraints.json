@@ -1,0 +1,126 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/ranking_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::kept",
+      "params": [{ "name": "place", "type": "u32" }, { "name": "score", "type": "u32" }],
+      "result": { "type": "KeptScore" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::full_ten",
+      "params": [],
+      "result": { "type": "list<element_type=KeptScore> as 'List'" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_score_takes_its_place",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_score_takes_tenth_place",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::nothing_scored_is_not_kept",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_score_below_the_tenth_is_not_kept",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::with_none_kept_a_score_is_first",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_tie_is_placed_below",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_lower_score_is_placed_below",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_higher_score_is_placed_above",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_tie_with_the_last_is_placed_last",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_score_below_two",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_score_between_two",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_score_goes_in_alone",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::the_tenth_drops_out",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::the_ninth_becomes_tenth",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_score_above_keeps_its_place",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::of_ten_the_last_drops_out",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::of_two_the_second_becomes_tenth",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::of_two_above_both_stay",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_place_above_stays",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::the_place_taken_moves_down",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ranking_tests::a_place_below_moves_down",
+      "params": []
+    }
+  ]
+}

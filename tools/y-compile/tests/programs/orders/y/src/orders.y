@@ -1,8 +1,8 @@
-module orders
-
-
 -- Orders: how urgent they are, their life from creation to payment, and the commands that charge for them.
-public facet ordering:
+component orders
+
+
+public:
     -- How urgent an order is, from least to most.
     enumeration priority:
         low
@@ -10,6 +10,25 @@ public facet ordering:
         high
 
 
+    ------------------------------------------------------------------------------------------------------------------------
+    How many priorities are above one.
+
+    level: The priority, as priority.
+
+    above: How many are above it, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function priorities_above(level) returns above:
+        mutable found = 0
+
+        for each in priority:
+            if higher = (each > level):
+                found := found + 1
+            else not_higher:
+                continue
+        return above = found
+
+
+private:
     -- An order's life, from creation to payment.
     state order:
         id is uint32
@@ -79,24 +98,6 @@ public facet ordering:
             retry: backoff(first: 1ms, factor: 1, attempts: 1)
             deadline: 1s
             on_abandon: park
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    How many priorities are above one.
-
-    level: The priority, as priority.
-
-    above: How many are above it, as uint32.
-    ------------------------------------------------------------------------------------------------------------------------
-    function priorities_above(level) returns above:
-        mutable found = 0
-
-        for each in priority:
-            if higher = (each > level):
-                found := found + 1
-            else not_higher:
-                continue
-        return above = found
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -296,4 +297,3 @@ public facet ordering:
         region filing is atomic:
             sales.put(sale(order: id, amount: total))
             return filed = sales.read_all().count()
-

@@ -1,6 +1,9 @@
-module main
+-- The program: uses `regions`, so that it is built and run.
+component main
 
-from regions import counting.add_one, counting.counter
+
+import:
+    regions: add_one, counter
 
 
 ----------------------------------------------------------------------------

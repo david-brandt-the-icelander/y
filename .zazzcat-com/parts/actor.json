@@ -105,7 +105,7 @@
       ]
     },
     {
-      "id": "h9qxyb73",
+      "id": "shatterbelt.player",
       "name": "Player",
       "description": "A person playing Shatterbelt on their own computer.",
       "sources": [
@@ -120,31 +120,31 @@
       "x-y-name": "shatterbelt.player",
       "x-y-roles": [
         {
-          "id": "jmyry9qt",
+          "id": "shatterbelt.player.onlooker",
           "name": "onlooker",
           "summary": "At the title screen, between games: not flying."
         },
         {
-          "id": "jfc4ej93",
+          "id": "shatterbelt.player.pilot",
           "name": "pilot",
           "summary": "Flying a game: has ships, or is waiting for the next one."
         }
       ],
-      "details": "An actor of domain `shatterbelt`, declared in `domain shatterbelt`. Its roles: **onlooker**, at the title screen, between games: not flying; **pilot**, flying a game: has ships, or is waiting for the next one. The feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut) turns `player.onlooker` into `player.pilot`.",
+      "details": "An actor of domain `shatterbelt`, declared in `domain shatterbelt`. Its roles: **onlooker**, at the title screen, between games: not flying; **pilot**, flying a game: has ships, or is waiting for the next one. The feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/shatterbelt.flying.solo_flight) turns `player.onlooker` into `player.pilot`.",
       "goals": [
-        "Break as much rock as they can before the last ship goes. ([fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/jgphpxgz))",
-        "A game starts. ([launch a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/y76msw9x))",
-        "Break as much rock as possible before the last ship is lost. ([fly a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/3pbunr2d))",
-        "Do better than they did before. ([beat my best](examples/shatterbelt/domains/shatterbelt/standing#user-journey/ppya57qd))",
-        "Know the score to beat. ([look up the best ten](examples/shatterbelt/domains/shatterbelt/standing#use-case/wwbbtwru))",
-        "See how the game compares with the best before it. ([keep a best score](examples/shatterbelt/domains/shatterbelt/standing#use-case/qwn5k4rr))"
+        "Break as much rock as they can before the last ship goes. ([fly alone](examples/shatterbelt/domains/shatterbelt/flying#user-journey/shatterbelt.flying.fly_alone))",
+        "A game starts. ([launch a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/shatterbelt.flying.launch_a_game))",
+        "Break as much rock as possible before the last ship is lost. ([fly a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/shatterbelt.flying.fly_a_game))",
+        "Do better than they did before. ([beat my best](examples/shatterbelt/domains/shatterbelt/standing#user-journey/shatterbelt.standing.beat_my_best))",
+        "Know the score to beat. ([look up the best ten](examples/shatterbelt/domains/shatterbelt/standing#use-case/shatterbelt.standing.look_up_the_best_ten))",
+        "See how the game compares with the best before it. ([keep a best score](examples/shatterbelt/domains/shatterbelt/standing#use-case/shatterbelt.standing.keep_a_best_score))"
       ],
       "reach": [
         "The game's window and the keyboard, on their own computer."
       ]
     },
     {
-      "id": "envk6rc5",
+      "id": "shatterbelt.visitor",
       "name": "Visitor",
       "description": "Someone reading the public high-score table, who may never have played.",
       "sources": [
@@ -166,7 +166,7 @@
       ]
     },
     {
-      "id": "yav2nsbk",
+      "id": "shatterbelt.scores_service",
       "name": "Scores service",
       "description": "The browser game's server, which issues each game's seed, replays every submitted game, and keeps the public table. It answers only players signed in to icelander.net with the role games:play.",
       "sources": [
@@ -182,7 +182,7 @@
       "details": "An actor of domain `shatterbelt`, declared in `domain shatterbelt`. It cannot accept `signed_out_submissions` ([limitations](examples/shatterbelt/domains/shatterbelt#limitations))."
     },
     {
-      "id": "ehw28dgv",
+      "id": "shatterbelt.games_hub",
       "name": "Games hub",
       "description": "The games hub's lobby and relay, where friends meet and their controls are passed between them in lockstep.",
       "sources": [

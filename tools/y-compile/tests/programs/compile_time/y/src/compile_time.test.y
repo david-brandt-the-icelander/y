@@ -1,6 +1,3 @@
-module compile_time
-
-
 -- No squares up to 0.
 test there_are_no_squares_up_to_zero
         covers squares > none:

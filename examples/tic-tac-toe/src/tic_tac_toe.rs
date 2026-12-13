@@ -1,5 +1,5 @@
 //! Lowered from `y/src/tic_tac_toe.y`, the Y module `tic_tac_toe`.
-//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet: `tic_tac_toe::moves::read_move`.
+//! Each Y component inside the file's is a Rust module of the same name, so a member's path keeps it: `tic_tac_toe::moves::read_move`.
 //! Each named decision of the Y source is marked `// y: #name` where its condition is tested, and each named `condition`
 //! of a `conditional` on its `match` arm.
 
@@ -10,7 +10,7 @@ use self::{console_play::*, moves::*, setup::*};
 #[cfg(test)]
 mod tests;
 
-/// The Y facet `setup`: the board, the marks on it, and how a game starts.
+/// The Y component `setup`: the board, the marks on it, and how a game starts.
 pub mod setup {
     use super::*;
 
@@ -57,7 +57,7 @@ pub mod setup {
     }
 }
 
-/// The Y facet `moves`: reading moves, making them, and choosing one.
+/// The Y component `moves`: reading moves, making them, and choosing one.
 pub mod moves {
     use super::*;
 
@@ -238,7 +238,7 @@ fn square_shown(game: &Game, number: u32) -> YString {
     })
 }
 
-/// The Y facet `console_play`: playing a whole game at the console.
+/// The Y component `console_play`: playing a whole game at the console.
 pub mod console_play {
     use super::*;
 

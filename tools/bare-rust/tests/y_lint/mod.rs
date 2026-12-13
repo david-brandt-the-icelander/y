@@ -27,11 +27,11 @@ enum Kind {
     Unknown,
 }
 
-/// The names the module declares with a declaration of one of `kinds`, in a facet or not.
+/// The names the module declares with a declaration of one of `kinds`, in a component or not.
 fn declared(tree: &Node, kinds: &[&str]) -> Vec<String> {
     let mut out = vec![];
     for d in tree.nodes("decls") {
-        let inner = if d.kind == "facet" { d.nodes("decls") } else { vec![d] };
+        let inner = if d.kind == "component" { d.nodes("decls") } else { vec![d] };
         out.extend(inner.into_iter().filter(|x| kinds.contains(&x.kind)).map(|x| x.str("name").unwrap().to_string()));
     }
     out

@@ -139,13 +139,13 @@
         {
           "kind": "ensure",
           "text": "ensure playing : result.standing is Playing",
-          "source": "y/src/snake.y:76",
+          "source": "y/src/snake.y:189",
           "status": { "lifted": "src/snake.rs: y_runtime::ensure" }
         },
-        { "kind": "effects", "text": "effects only random", "source": "y/src/snake.y:75" },
-        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:75" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:75" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:75" }
+        { "kind": "effects", "text": "effects only random", "source": "y/src/snake.y:188" },
+        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:188" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:188" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:188" }
       ]
     },
     { "kind": "module", "name": "snake_example::snake::rules", "visible": "public", "level": "effects" },
@@ -162,7 +162,7 @@
         { "name": "pressed", "type": "Key" }
       ],
       "result": { "type": "Direction" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:103" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:216" }]
     },
     {
       "kind": "function",
@@ -185,14 +185,14 @@
         {
           "kind": "require",
           "text": "require still_playing : game.standing is Playing",
-          "source": "y/src/snake.y:126",
+          "source": "y/src/snake.y:239",
           "status": { "lifted": "src/snake.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "effects only random", "source": "y/src/snake.y:125" },
-        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:125" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:125" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:125" },
-        { "kind": "access", "text": "mutates only game", "source": "y/src/snake.y:125" }
+        { "kind": "effects", "text": "effects only random", "source": "y/src/snake.y:238" },
+        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:238" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:238" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:238" },
+        { "kind": "access", "text": "mutates only game", "source": "y/src/snake.y:238" }
       ]
     },
     {
@@ -207,14 +207,14 @@
         { "name": "toward", "type": "Direction" }
       ],
       "result": { "type": "Direction" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:156" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:269" }]
     },
     {
       "kind": "function",
       "name": "snake_example::snake::opposite",
       "params": [{ "name": "heading", "type": "Direction" }],
       "result": { "type": "Direction" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:170" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:283" }]
     },
     {
       "kind": "function",
@@ -228,7 +228,7 @@
         { "name": "heading", "type": "Direction" }
       ],
       "result": { "type": "Cell" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:190" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:303" }]
     },
     {
       "kind": "function",
@@ -241,7 +241,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:209" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:322" }]
     },
     {
       "kind": "function",
@@ -254,7 +254,7 @@
         }
       ],
       "result": { "type": "list<element_type=Cell> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:220" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:333" }]
     },
     {
       "kind": "function",
@@ -273,11 +273,11 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only random", "source": "y/src/snake.y:241" },
-        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:241" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:241" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:241" },
-        { "kind": "access", "text": "mutates only game", "source": "y/src/snake.y:241" }
+        { "kind": "effects", "text": "effects only random", "source": "y/src/snake.y:354" },
+        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:354" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:354" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:354" },
+        { "kind": "access", "text": "mutates only game", "source": "y/src/snake.y:354" }
       ]
     },
     { "kind": "module", "name": "snake_example::snake::drawing", "visible": "public", "level": "effects" },
@@ -366,7 +366,7 @@
         { "name": "highest", "type": "u32" }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:281" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/snake.y:46" }]
     },
     {
       "kind": "function",
@@ -387,10 +387,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/snake.y:301" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:301" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/snake.y:301" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:301" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/snake.y:66" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:66" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/snake.y:66" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:66" }
       ]
     },
     {
@@ -411,10 +411,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/snake.y:323" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:323" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/snake.y:323" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:323" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/snake.y:371" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:371" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/snake.y:371" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:371" }
       ]
     },
     {
@@ -455,8 +455,8 @@
       ],
       "result": { "type": "u32" },
       "clauses": [
-        { "kind": "effects", "text": "effects only window, clock, random", "source": "y/src/snake.y:342" },
-        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:342" }
+        { "kind": "effects", "text": "effects only window, clock, random", "source": "y/src/snake.y:94" },
+        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:94" }
       ]
     },
     {
@@ -466,7 +466,7 @@
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the game waits until it is shown\"",
-          "source": "y/src/snake.y:362"
+          "source": "y/src/snake.y:114"
         }
       ]
     },
@@ -486,11 +486,11 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:374" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:374" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/snake.y:374" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:374" },
-        { "kind": "access", "text": "mutates only game", "source": "y/src/snake.y:374" }
+        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:383" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:383" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/snake.y:383" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:383" },
+        { "kind": "access", "text": "mutates only game", "source": "y/src/snake.y:383" }
       ]
     },
     {
@@ -513,11 +513,11 @@
       ],
       "result": { "type": "Instant" },
       "clauses": [
-        { "kind": "effects", "text": "effects only random", "source": "y/src/snake.y:392" },
-        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:392" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:392" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:392" },
-        { "kind": "access", "text": "mutates only game", "source": "y/src/snake.y:392" }
+        { "kind": "effects", "text": "effects only random", "source": "y/src/snake.y:402" },
+        { "kind": "effects", "text": "no io", "source": "y/src/snake.y:402" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/snake.y:402" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/snake.y:402" },
+        { "kind": "access", "text": "mutates only game", "source": "y/src/snake.y:402" }
       ]
     }
   ]

@@ -1,6 +1,9 @@
-module main
+-- The program: uses `generics`, so that it is built and run.
+component main
 
-from generics import kept.larger
+
+import:
+    generics: larger
 
 
 ----------------------------------------------------------------------------

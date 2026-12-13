@@ -24,6 +24,12 @@ node that started on that line in git's `HEAD`, found again in the tree by its k
 declarations it is in (`places.same_node`); in a bare body, the line with the text it had. So run the scripts on
 uncommitted edits, as `rebare.sh` does, and commit the result with the edits.
 
+When the module is the modules of a folder (`y/src/shatterbelt/game/*.y`, which y-compile lowers together to the Rust
+module `game`), `trace.py` reads their functions as one module's, and the claims of every test file in the folder.
+`yp.py` and the enumerator in bare-rust's `tests/y_paths` type a field read, `x.f`, by the structure `x` is when they
+know it, a structure's constructor included, and otherwise by the first field of that name; so a module's paths do not
+change with the order its structures are read in.
+
 `trace.py` works on a copy of the example in `$YTRACE_WORK` (by default `y-trace` in the system's temporary folder) and
 keeps its cargo target folder there between runs. It exits with status 1 if it reports anything. `route.py` does the
 same in `$YROUTE_WORK` (by default `y-route`).

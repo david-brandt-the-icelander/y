@@ -21,13 +21,13 @@
       "rust": "src/main.rs"
     }
   ],
-  "facets": [
+  "components": [
     {
       "module": "warehouse",
-      "facet": "catalogue",
+      "component": "catalogue",
       "path": "warehouse.catalogue",
       "visible": "public",
-      "y": "y/src/warehouse.y:8",
+      "y": "y/src/warehouse.y:13",
       "rust": "warehouse_example::warehouse::catalogue",
       "members": [
         "sku",
@@ -39,10 +39,10 @@
     },
     {
       "module": "warehouse",
-      "facet": "pricing",
+      "component": "pricing",
       "path": "warehouse.pricing",
       "visible": "public",
-      "y": "y/src/warehouse.y:69",
+      "y": "y/src/warehouse.y:75",
       "rust": "warehouse_example::warehouse::pricing",
       "members": [
         "line",
@@ -56,10 +56,10 @@
     },
     {
       "module": "warehouse",
-      "facet": "stock",
+      "component": "stock",
       "path": "warehouse.stock",
       "visible": "public",
-      "y": "y/src/warehouse.y:148",
+      "y": "y/src/warehouse.y:155",
       "rust": "warehouse_example::warehouse::stock",
       "members": [
         "holdings",
@@ -70,10 +70,10 @@
     },
     {
       "module": "warehouse",
-      "facet": "packing",
+      "component": "packing",
       "path": "warehouse.packing",
       "visible": "public",
-      "y": "y/src/warehouse.y:194",
+      "y": "y/src/warehouse.y:202",
       "rust": "warehouse_example::warehouse::packing",
       "members": [
         "packing_error",
@@ -84,10 +84,10 @@
     },
     {
       "module": "warehouse",
-      "facet": "receipts",
+      "component": "receipts",
       "path": "warehouse.receipts",
       "visible": "public",
-      "y": "y/src/warehouse.y:253",
+      "y": "y/src/warehouse.y:263",
       "rust": "warehouse_example::warehouse::receipts",
       "members": [
         "receipt",
@@ -105,7 +105,7 @@
         "items as items"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/warehouse.y:54"
+      "y": "y/src/warehouse.y:30"
     },
     {
       "subject": "warehouse_example::warehouse::stock::reserve",
@@ -113,7 +113,7 @@
         "holdings as holdings"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/warehouse.y:171"
+      "y": "y/src/warehouse.y:178"
     },
     {
       "subject": "warehouse_example::warehouse::stock::units_on_shelf",
@@ -121,16 +121,7 @@
         "holdings as holdings"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/warehouse.y:188"
-    },
-    {
-      "subject": "warehouse_example::warehouse::packing::pack_orders",
-      "injected": [
-        "holdings as holdings",
-        "sold as sold"
-      ],
-      "lowered": "as the last two parameters, in order",
-      "y": "y/src/warehouse.y:219"
+      "y": "y/src/warehouse.y:196"
     },
     {
       "subject": "warehouse_example::warehouse::packing::pack_day",
@@ -139,7 +130,16 @@
         "sold as sold"
       ],
       "lowered": "as the last two parameters, in order",
-      "y": "y/src/warehouse.y:244"
+      "y": "y/src/warehouse.y:219"
+    },
+    {
+      "subject": "warehouse_example::warehouse::packing::pack_orders",
+      "injected": [
+        "holdings as holdings",
+        "sold as sold"
+      ],
+      "lowered": "as the last two parameters, in order",
+      "y": "y/src/warehouse.y:247"
     },
     {
       "subject": "warehouse_example::warehouse::receipts::file_receipts",
@@ -147,7 +147,7 @@
         "filed as filed"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/warehouse.y:295"
+      "y": "y/src/warehouse.y:294"
     },
     {
       "subject": "warehouse_example::main",
@@ -155,7 +155,7 @@
         "system as system"
       ],
       "lowered": "System::root(), made by the entry point",
-      "y": "y/src/main.y:41"
+      "y": "y/src/main.y:48"
     }
   ],
   "claims": [],
@@ -165,13 +165,13 @@
     {
       "what": "wanted",
       "why": "the backorder keeps the line, and the caller still reads it",
-      "y": "y/src/warehouse.y:176",
+      "y": "y/src/warehouse.y:183",
       "bare": "bare/src/warehouse.brs:244"
     },
     {
       "what": "order.lines",
       "why": "the order still holds its lines",
-      "y": "y/src/warehouse.y:208",
+      "y": "y/src/warehouse.y:236",
       "bare": "bare/src/warehouse.brs:294"
     }
   ],
@@ -182,12 +182,12 @@
         "branches": [
           {
             "name": "record",
-            "y": "y/src/warehouse.y:57",
+            "y": "y/src/warehouse.y:33",
             "bare": "bare/src/warehouse.brs:89"
           },
           {
             "name": "nothing_stored",
-            "y": "y/src/warehouse.y:63",
+            "y": "y/src/warehouse.y:39",
             "bare": "bare/src/warehouse.brs:101"
           }
         ]
@@ -195,16 +195,16 @@
       {
         "kind": "conditional",
         "label": "stored",
-        "y": "y/src/warehouse.y:58",
+        "y": "y/src/warehouse.y:34",
         "branches": [
           {
             "name": "stored.readable",
-            "y": "y/src/warehouse.y:59",
+            "y": "y/src/warehouse.y:35",
             "bare": "bare/src/warehouse.brs:92"
           },
           {
             "name": "stored.unreadable",
-            "y": "y/src/warehouse.y:61",
+            "y": "y/src/warehouse.y:37",
             "bare": "bare/src/warehouse.brs:95"
           }
         ]
@@ -216,12 +216,12 @@
         "branches": [
           {
             "name": "even",
-            "y": "y/src/warehouse.y:140",
+            "y": "y/src/warehouse.y:120",
             "bare": "bare/src/warehouse.brs:192"
           },
           {
             "name": "uneven",
-            "y": "y/src/warehouse.y:142",
+            "y": "y/src/warehouse.y:122",
             "bare": "bare/src/warehouse.brs:194"
           }
         ]
@@ -233,12 +233,12 @@
         "branches": [
           {
             "name": "take_from_shelf",
-            "y": "y/src/warehouse.y:172",
+            "y": "y/src/warehouse.y:179",
             "bare": "bare/src/warehouse.brs:232"
           },
           {
             "name": "put_on_backorder",
-            "y": "y/src/warehouse.y:175",
+            "y": "y/src/warehouse.y:182",
             "bare": "bare/src/warehouse.brs:242"
           }
         ]
@@ -250,12 +250,12 @@
         "branches": [
           {
             "name": "wanted",
-            "y": "y/src/warehouse.y:222",
+            "y": "y/src/warehouse.y:250",
             "bare": "bare/src/warehouse.brs:303"
           },
           {
             "name": "no_lines",
-            "y": "y/src/warehouse.y:230",
+            "y": "y/src/warehouse.y:258",
             "bare": "bare/src/warehouse.brs:303"
           }
         ]
@@ -265,12 +265,12 @@
         "branches": [
           {
             "name": "shelved",
-            "y": "y/src/warehouse.y:225",
+            "y": "y/src/warehouse.y:253",
             "bare": "bare/src/warehouse.brs:305"
           },
           {
             "name": "backordered",
-            "y": "y/src/warehouse.y:228",
+            "y": "y/src/warehouse.y:256",
             "bare": "bare/src/warehouse.brs:316"
           }
         ]
@@ -282,12 +282,12 @@
         "branches": [
           {
             "name": "wanted",
-            "y": "y/src/warehouse.y:279",
+            "y": "y/src/warehouse.y:277",
             "bare": "bare/src/warehouse.brs:413"
           },
           {
             "name": "no_lines",
-            "y": "y/src/warehouse.y:281",
+            "y": "y/src/warehouse.y:279",
             "bare": "bare/src/warehouse.brs:413"
           }
         ]
@@ -299,12 +299,12 @@
         "branches": [
           {
             "name": "order",
-            "y": "y/src/warehouse.y:299",
+            "y": "y/src/warehouse.y:298",
             "bare": "bare/src/warehouse.brs:430"
           },
           {
             "name": "no_orders",
-            "y": "y/src/warehouse.y:301",
+            "y": "y/src/warehouse.y:300",
             "bare": "bare/src/warehouse.brs:430"
           }
         ]
@@ -316,7 +316,7 @@
         "branches": [
           {
             "name": "order",
-            "y": "y/src/main.y:54",
+            "y": "y/src/main.y:61",
             "bare": "bare/src/main.brs:101"
           }
         ]
@@ -326,7 +326,7 @@
         "branches": [
           {
             "name": "order",
-            "y": "y/src/main.y:61",
+            "y": "y/src/main.y:68",
             "bare": "bare/src/main.brs:110"
           }
         ]
@@ -355,14 +355,6 @@
       "ends": "returns"
     },
     {
-      "path": "net_of",
-      "ends": "returns"
-    },
-    {
-      "path": "vat_of",
-      "ends": "returns"
-    },
-    {
       "path": "order_total",
       "ends": "returns"
     },
@@ -375,6 +367,14 @@
       "ends": "returns"
     },
     {
+      "path": "net_of",
+      "ends": "returns"
+    },
+    {
+      "path": "vat_of",
+      "ends": "returns"
+    },
+    {
       "path": "reserve > take_from_shelf",
       "ends": "returns"
     },
@@ -384,6 +384,10 @@
     },
     {
       "path": "units_on_shelf",
+      "ends": "returns"
+    },
+    {
+      "path": "pack_day",
       "ends": "returns"
     },
     {
@@ -408,10 +412,6 @@
     },
     {
       "path": "pack_orders > wanted'many > backordered",
-      "ends": "returns"
-    },
-    {
-      "path": "pack_day",
       "ends": "returns"
     },
     {

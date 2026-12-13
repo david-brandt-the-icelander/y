@@ -3016,7 +3016,7 @@ pub fn with_fields(e: &Node, fields: &[String], obj: &str) -> Node {
 
 /// An expression of Y text, from the parser: the value of `return r = <text>` in a function of its own.
 pub fn parse_expression(text: &str) -> Node {
-    let src = format!("module x\n\n\nfunction f() returns r:\n    return r = {text}\n");
+    let src = format!("-- An expression.\ncomponent x\n\n\nfunction f() returns r:\n    return r = {text}\n");
     y_parse::parse(&src)
         .ok()
         .and_then(|t| t.nodes("decls").into_iter().find(|d| d.kind == "function").and_then(|f| f.nodes("body").first().and_then(|r| r.node("value").cloned())))

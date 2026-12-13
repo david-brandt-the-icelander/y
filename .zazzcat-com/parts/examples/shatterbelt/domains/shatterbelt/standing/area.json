@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "mnb27enp",
+      "id": "shatterbelt.standing",
       "title": "domain shatterbelt.standing",
       "summary": "How a pilot's scores are kept and compared: the best ten on this computer, and the public table.",
       "purpose": "How a pilot's scores are kept and compared: the best ten on this computer, and the public table.",
@@ -22,7 +22,7 @@
       ],
       "evidenceStatus": "documented",
       "x-y-importance": "supporting",
-      "details": "Journeys: [beat my best](examples/shatterbelt/domains/shatterbelt/standing#user-journey/ppya57qd)."
+      "details": "Journeys: [beat my best](examples/shatterbelt/domains/shatterbelt/standing#user-journey/shatterbelt.standing.beat_my_best)."
     }
   ]
 }

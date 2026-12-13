@@ -1847,7 +1847,7 @@ prints it under the file's `module` line:
   effects of § 6.3 that a lower level implies (`pure`, `no io`, `effects none`), which are checked as those are.
 - **Harvested:** from the Y compiler's inferred level, and for other hosts from the effect manifests and the bodies:
   the level a module was seen to need is proposed as its ceiling, for a person to pin.
-- **For bare Rust:** a module subject's `level` covers the module, the modules inside it (Y's facets) and its files,
+- **For bare Rust:** a module subject's `level` covers the module, the modules inside it (Y's components inside a file) and its files,
   but not its `tests`. `bare-rust` reads what each needs from the bare bodies and the constraint data: a function body
   is `calculations`; a loop, an assignment, `&mut`, a parameter the function changes (write access: Y's `mutable`) or
   recursion, direct or through other functions, is `structured`; a parameter the lowering marks `"injected": true`
@@ -1884,7 +1884,7 @@ prints it under the file's `module` line:
   <crate>…` checks the table against a library crate's MIR: a public function that calls a library at a higher level
   than the table gives the function, or one the table does not list, fails. The table's `trusted` lets a function make
   the calls it lists, with why, and no others; an entry whose calls the function no longer makes fails too. Every module of the examples is pinned at the level it needs, by either reading, and the examples' checks hold
-  each facet's pin to a second inference made from the Y source alone.
+  each component's pin to a second inference made from the Y source alone.
 
 ### 6.23 Regions: how a piece of code may execute
 

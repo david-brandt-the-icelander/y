@@ -323,6 +323,8 @@ type Env = HashMap<String, Option<Node>>;
 pub struct Module {
     tree: Node,
     fields: HashMap<String, Node>,
+    /// each structure's fields: what `x.f` is when x's type is known; `fields` is the first field of each name
+    structures: HashMap<String, HashMap<String, Node>>,
     constants: HashMap<String, Node>,
     values: HashMap<String, Node>,
     results: HashMap<String, (Option<String>, Option<Node>)>,
@@ -333,9 +335,9 @@ pub struct Module {
     groups: HashSet<String>,
 }
 
-/// Each declaration of a file, in a facet or not.
+/// Each declaration of a file, in a component or not.
 fn declarations(tree: &Node) -> Vec<&Node> {
-    tree.nodes("decls").into_iter().flat_map(|d| if d.kind == "facet" { d.nodes("decls") } else { vec![d] }).collect()
+    tree.nodes("decls").into_iter().flat_map(|d| if d.kind == "component" { d.nodes("decls") } else { vec![d] }).collect()
 }
 
 impl Module {
@@ -344,6 +346,7 @@ impl Module {
         let mut m = Module {
             tree: Node::new("file", 1),
             fields: HashMap::new(),
+            structures: HashMap::new(),
             constants: HashMap::new(),
             values: HashMap::new(),
             results: HashMap::new(),
@@ -365,6 +368,7 @@ impl Module {
                 "structure" => {
                     for f in d.nodes("members").into_iter().filter(|f| f.kind == "field") {
                         self.fields.entry(s(f, "name").to_string()).or_insert_with(|| n(f, "type").clone());
+                        self.structures.entry(name.to_string()).or_default().insert(s(f, "name").to_string(), n(f, "type").clone());
                     }
                 }
                 "constants" => {
@@ -510,6 +514,10 @@ impl Module {
             if let Some((_, rtype)) = self.results.get(s(n(e, "callee"), "name")) {
                 return rtype.clone();
             }
+            // a structure's constructor makes one of the structure
+            if self.structures.contains_key(s(n(e, "callee"), "name")) {
+                return Some(ty(s(n(e, "callee"), "name")));
+            }
         }
         let key = t(e);
         if let Some(found) = env.get(&key) {
@@ -519,6 +527,11 @@ impl Module {
             return Some(c.clone());
         }
         if k == "member" && simple(n(e, "object")) {
+            // the field of the object's structure, when its type is known; else the first field of that name
+            let object = self.type_of(n(e, "object"), env);
+            if let Some(f) = type_text(&object).and_then(|t| self.structures.get(t)).and_then(|fs| fs.get(s(e, "name"))) {
+                return Some(f.clone());
+            }
             if let Some(f) = self.fields.get(s(e, "name")) {
                 return Some(f.clone());
             }

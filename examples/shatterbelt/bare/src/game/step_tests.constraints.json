@@ -1,0 +1,46 @@
+{
+  "format": "y-constraints/0",
+  "host": "rust",
+  "crate": "shatterbelt-example 0.0.0",
+  "module": "src/game/step_tests.rs",
+  "status": { "assumed": "lowered from y/src by y-compile" },
+  "subjects": [
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::step_tests::flying",
+      "params": [],
+      "result": { "type": "Game" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::step_tests::nothing_held",
+      "params": [],
+      "result": { "type": "Controls" }
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::step_tests::a_new_game_waits_for_wave_one",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::step_tests::a_step_moves_the_game_on",
+      "params": []
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::step_tests::drifting_moves_shots_and_rock",
+      "params": []
+    }
+  ],
+  "holes": {
+    "shatterbelt_example::game::step_tests::flying": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::step_tests::a_new_game_waits_for_wave_one": {
+      "locals": { "k1_5_f64": "f64" }
+    },
+    "shatterbelt_example::game::step_tests::a_step_moves_the_game_on": { "locals": { "k1_5_f64": "f64" } },
+    "shatterbelt_example::game::step_tests::drifting_moves_shots_and_rock": {
+      "locals": { "k101_0_f64": "f64", "k100_0_f64": "f64", "k200_0_f64": "f64", "k201_0_f64": "f64" }
+    }
+  }
+}

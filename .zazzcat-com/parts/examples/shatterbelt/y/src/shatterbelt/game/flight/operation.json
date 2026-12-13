@@ -1,0 +1,63 @@
+{
+  "kind": "operation",
+  "title": "Operations of component shatterbelt.game.flight",
+  "description": "The features' operations, which use-case steps bind, and the declared capabilities' operations.",
+  "sources": [
+    {
+      "path": "examples/shatterbelt/y/src/shatterbelt/game/flight.y",
+      "symbol": "component shatterbelt.game.flight"
+    }
+  ],
+  "entities": [
+    {
+      "id": "shatterbelt.game.flight.launch",
+      "name": "launch",
+      "description": "Starts a game alone, from a new seed: wave 1 comes 1.5 s later, with three ships and no score.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/flight.y",
+          "symbol": "shatterbelt.game.flight.launch"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/flight.y",
+        "symbol": "shatterbelt.game.flight.launch"
+      },
+      "action": "command",
+      "transport": "An operation of the feature solo_flight, bound by use-case steps.",
+      "authorization": "The caller holds `acting<role=player.onlooker>`, and the capabilities `random`, as injected parameters.",
+      "result": "`started`: The new game and its pilot, as launched.",
+      "failures": [],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "shatterbelt.game.flight.fly",
+      "name": "fly",
+      "description": "Flies a game, a step of 1/60 s at a time, each step drawn, until every ship is lost.",
+      "sources": [
+        {
+          "path": "examples/shatterbelt/y/src/shatterbelt/game/flight.y",
+          "symbol": "shatterbelt.game.flight.fly"
+        }
+      ],
+      "entrypoint": {
+        "path": "examples/shatterbelt/y/src/shatterbelt/game/flight.y",
+        "symbol": "shatterbelt.game.flight.fly"
+      },
+      "action": "command",
+      "transport": "An operation of the feature solo_flight, bound by use-case steps.",
+      "authorization": "The caller holds `acting<role=player.pilot>`, and the capabilities `cockpit`, as injected parameters.",
+      "result": "`ended`: What the game ended with, as summary.",
+      "failures": [
+        "`flight_end.window_closed`: The window was closed during the game."
+      ],
+      "evidenceStatus": "proposed"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "examples/shatterbelt/domains/shatterbelt/flying#use-case",
+      "relationship": "Use cases whose steps bind these operations."
+    }
+  ]
+}

@@ -12,11 +12,13 @@ function marked(crosses, noughts, to_move) returns made:
 
     for square in crosses:
         squares.set_number(square, optional.some(mark.cross))
-    else no_crosses
+    else no_crosses:
+        pass
 
     for square in noughts:
         squares.set_number(square, optional.some(mark.nought))
-    else no_noughts
+    else no_noughts:
+        pass
     return made = game(squares: squares, to_move: to_move)
 
 

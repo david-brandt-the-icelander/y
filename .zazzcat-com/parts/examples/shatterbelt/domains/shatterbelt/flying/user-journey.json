@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "jgphpxgz",
+      "id": "shatterbelt.flying.fly_alone",
       "name": "Fly alone",
       "description": "A player launches a game alone and flies it until every ship is lost.",
       "sources": [
@@ -23,10 +23,10 @@
       "goal": "Break as much rock as they can before the last ship goes.",
       "stages": [
         {
-          "id": "c9hhcnrb",
+          "id": "shatterbelt.flying.fly_alone.launch",
           "context": "At the title screen, which shows how to play.",
           "touchpoint": "The game's window.",
-          "action": "Launches a game. ([launch a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/y76msw9x))",
+          "action": "Launches a game. ([launch a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/shatterbelt.flying.launch_a_game))",
           "outcome": "A game has started in wave 1 with three ships, and the player is its pilot.",
           "sources": [
             {
@@ -36,10 +36,10 @@
           ]
         },
         {
-          "id": "q3yzmt3a",
+          "id": "shatterbelt.flying.fly_alone.fly",
           "context": "In the belt, with rock drifting at the ship.",
           "touchpoint": "The game's window and the keyboard.",
-          "action": "Flies, wave after wave, until every ship is lost. ([fly a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/3pbunr2d))",
+          "action": "Flies, wave after wave, until every ship is lost. ([fly a game](examples/shatterbelt/domains/shatterbelt/flying#use-case/shatterbelt.flying.fly_a_game))",
           "outcome": "The game is over, with a score and the wave reached.",
           "sources": [
             {
@@ -49,7 +49,7 @@
           ]
         }
       ],
-      "actorRef": ".#actor/h9qxyb73",
+      "actorRef": ".#actor/shatterbelt.player",
       "evidenceStatus": "proposed",
       "x-y-ranking": {
         "impact": "major",
