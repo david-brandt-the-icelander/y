@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "jbn7jg53",
+      "id": "shatterbelt.terms.belt",
       "title": "belt",
       "summary": "The field of drifting rock the ships fly in, which wraps at every edge.",
       "sources": [
@@ -21,7 +21,7 @@
       ]
     },
     {
-      "id": "uduxmzpb",
+      "id": "shatterbelt.terms.rock",
       "title": "rock",
       "summary": "A drifting body in the belt, large, medium or small, which a shot breaks into smaller ones.",
       "sources": [
@@ -35,7 +35,7 @@
       ]
     },
     {
-      "id": "vp3anfwn",
+      "id": "shatterbelt.terms.stone",
       "title": "stone",
       "summary": "The kind of rock a rock is made of: stone, crystal or iron, which decides what it is worth and how it breaks.",
       "sources": [
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "id": "72eukdtx",
+      "id": "shatterbelt.terms.wave",
       "title": "wave",
       "summary": "One round of the belt: it starts with large rock at the edges and is cleared when no rock is left.",
       "sources": [
@@ -57,7 +57,7 @@
       ]
     },
     {
-      "id": "cm25wuhd",
+      "id": "shatterbelt.terms.ship",
       "title": "ship",
       "summary": "The player's craft in the belt. A pilot has several over a game, one at a time.",
       "sources": [
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "id": "pakh2jab",
+      "id": "shatterbelt.terms.pilot",
       "title": "pilot",
       "summary": "A player who is flying a game.",
       "sources": [
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "id": "6q4cu7bb",
+      "id": "shatterbelt.terms.onlooker",
       "title": "onlooker",
       "summary": "A player at the title screen, between games, who is not flying.",
       "sources": [
@@ -96,7 +96,7 @@
       ]
     },
     {
-      "id": "9h72tbpt",
+      "id": "shatterbelt.terms.shot",
       "title": "shot",
       "summary": "What a ship fires: it flies straight, wraps, and is spent on the first rock it hits.",
       "sources": [
@@ -107,7 +107,7 @@
       ]
     },
     {
-      "id": "n4rftwcw",
+      "id": "shatterbelt.terms.wrap",
       "title": "wrap",
       "summary": "To leave the field at one edge and come back at the opposite one.",
       "sources": [
@@ -118,7 +118,7 @@
       ]
     },
     {
-      "id": "6j2f6byc",
+      "id": "shatterbelt.terms.best_ten",
       "title": "best ten",
       "summary": "The ten best scores kept on this computer, each with the wave it reached.",
       "sources": [
@@ -132,7 +132,7 @@
       ]
     },
     {
-      "id": "swuq7dh9",
+      "id": "shatterbelt.terms.seed",
       "title": "seed",
       "summary": "The number a game starts from, which decides every random choice in it.",
       "sources": [

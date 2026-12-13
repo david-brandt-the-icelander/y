@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "tcdqak5h",
+      "id": "shatterbelt.standing.best_ten",
       "name": "Best ten",
       "description": "The best ten scores on this computer, kept between games and between runs.",
       "sources": [
@@ -29,15 +29,15 @@
       "implementation": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
-          "symbol": "shatterbelt.game.scores.scores.show_best"
+          "symbol": "shatterbelt.game.scores.show_best"
         },
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
-          "symbol": "shatterbelt.game.scores.scores.keep_score"
+          "symbol": "shatterbelt.game.scores.keep_score"
         }
       ],
       "evidenceStatus": "proposed",
-      "details": "Capabilities it holds: [best_ten_store](examples/shatterbelt/y/src/shatterbelt/game/devices#capability/h6t67c8b)."
+      "details": "Capabilities it holds: [best_ten_store](examples/shatterbelt/y/src/shatterbelt/game/devices#capability/shatterbelt.game.devices.best_ten_store)."
     }
   ],
   "relatedViews": [

@@ -1,6 +1,9 @@
-module main
+-- The program: uses `compile_time`, so that it is built and run.
+component main
 
-from compile_time import tables.table_rules, tables.words_of, tables.square_of
+
+import:
+    compile_time: square_of, table_rules, words_of
 
 
 ----------------------------------------------------------------------------

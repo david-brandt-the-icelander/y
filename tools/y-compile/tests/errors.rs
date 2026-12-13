@@ -2,7 +2,7 @@
 //! that names it, never Rust that fails to build.
 use std::path::PathBuf;
 
-/// A package of one module, `m`, its tests (none) and a `main` that does nothing, written to a folder of its own.
+/// A package of one component, `m`, its tests (none) and a `main` that does nothing, written to a folder of its own.
 fn package(name: &str, module: &str) -> PathBuf {
     let dir = std::env::temp_dir().join("y-compile-errors").join(name);
     let _ = std::fs::remove_dir_all(&dir);
@@ -14,13 +14,13 @@ fn package(name: &str, module: &str) -> PathBuf {
         format!("[package]\nname = \"m-{name}\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\ny-runtime = {{ path = \"{e}/y-runtime\" }}\ny-string = {{ path = \"{e}/y-string\" }}\ny-collections = {{ path = \"{e}/y-collections\" }}\n\n[workspace]\n"),
     )
     .unwrap();
-    std::fs::write(dir.join("y/src/m.y"), format!("module m\n\n\n{module}")).unwrap();
-    std::fs::write(dir.join("y/src/m.test.y"), "module m\n").unwrap();
-    std::fs::write(dir.join("y/src/main.y"), "module main\n\n\n-- Does nothing.\nfunction main():\n    return\n").unwrap();
+    std::fs::write(dir.join("y/src/m.y"), format!("-- What the test compiles.\ncomponent m\n\n\n{module}")).unwrap();
+    std::fs::write(dir.join("y/src/m.test.y"), "-- No tests.\n").unwrap();
+    std::fs::write(dir.join("y/src/main.y"), "-- The program.\ncomponent main\n\n\n-- Does nothing.\nfunction main():\n    pass\n").unwrap();
     dir
 }
 
-/// The error a module gives, which must contain each of `wanted`.
+/// The error a component gives, which must contain each of `wanted`.
 fn refused(name: &str, module: &str, wanted: &[&str]) {
     let dir = package(name, module);
     let out = std::env::temp_dir().join("y-compile-errors").join(format!("{name}-rust"));
@@ -123,7 +123,7 @@ fn a_compile_of_an_argument_not_known_while_building() {
 
 const RULE: &str = "------------------------------------------------------------------------------------------------------------------------";
 
-/// A function of the module, documented as the parser requires.
+/// A function of the component, documented as the parser requires.
 fn function(doc: &str, text: &str) -> String {
     format!("{RULE}\n{doc}\n{RULE}\n{text}")
 }
@@ -179,7 +179,7 @@ fn function_of(body: &str) -> String {
     format!("-------\nDoes it.\n\nn: A number, as uint32.\n\nm: Another, as uint32.\n-------\nfunction f(n) returns m:\n{}\n", body.join("\n"))
 }
 
-/// The report of a module that compiles.
+/// The report of a component that compiles.
 fn compiled(name: &str, module: &str) -> String {
     let dir = package(name, module);
     let out = std::env::temp_dir().join("y-compile-errors").join(format!("{name}-rust"));
@@ -324,4 +324,27 @@ fn a_local_named_by_the_word_it_shortens() {
     // a word made from the part, and the commonest words, abbreviate nothing
     compiled("lint_local_tenth", &module("The tenth reading, warmed.", "    ten = temperature + 1\n    return m = ten"));
     compiled("lint_local_to", &module("Warms it: told to add one.", "    to_add = temperature + 1\n    return m = to_add"));
+}
+
+/// A component with no documentation above it: an error, which no `allow` suppresses (Y § 3.2).
+#[test]
+fn a_component_without_documentation() {
+    let dir = package("undocumented", "");
+    std::fs::write(dir.join("y/src/m.y"), "component m\n\n\n-- Two.\nfunction two() returns n:\n    return n = 2\n").unwrap();
+    let opts = y_compile::Options { out: None, rust: Some(std::env::temp_dir().join("y-compile-errors").join("undocumented-rust")) };
+    let e = y_compile::compile(&dir, &opts).expect_err("undocumented: compiled, and should not have");
+    assert!(e.contains("undocumented_component (Y2010)") && e.contains("has no documentation"), "{e}");
+}
+
+/// A private declaration before a public one: a warning, so the program still compiles (Y § 3.2).
+#[test]
+fn a_private_declaration_before_a_public_one_is_a_warning() {
+    let report = compiled("public_first", "private:\n    -- Two.\n    constants two:\n        value = 2\n\n\npublic:\n    -- Three.\n    export constants three:\n        value = 3\n");
+    assert!(report.contains("public_first (Y2009)") && report.contains("the public section comes first"), "{report}");
+}
+
+/// An initializer is Y's, and the prototype does not lower it yet: it says so.
+#[test]
+fn an_initializer_is_not_lowered_yet() {
+    refused("initializer", "-- The table.\nlimit is constant uint32\n\n\ninitializer:\n    limit := 3\n", &["initializer"]);
 }

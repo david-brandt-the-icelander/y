@@ -1,8 +1,11 @@
-from standard.window import key
-from shatterbelt.game.scoring import losing.new_ship
-from shatterbelt.game.space import geometry.vector
-from shatterbelt.game.state import world.game, world.gun, world.shot
-from shatterbelt.game.step import stepping.new_game
+import:
+    standard:
+        window: key
+    shatterbelt.game:
+        scoring: new_ship
+        space: vector
+        state: game, gun, shot
+        step: new_game
 
 
 ------------------------------------------------------------------------------------------------------------------------

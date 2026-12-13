@@ -1,8 +1,0 @@
-# Identities of module shatterbelt.game.flight: pinned, one per declaration, never reused (proposal § 2.2).
-# Written by the toolchain, never by hand: <identity> <kind> <name>.
-qgzt34h2 facet shatterbelt.game.flight.flight
-bvvpvzdk function shatterbelt.game.flight.flight.catch_up
-838zf5wy type shatterbelt.game.flight.flight.flight_end
-9s8m5dgr function shatterbelt.game.flight.flight.fly
-vythszt6 function shatterbelt.game.flight.flight.launch
-nfctb2ad structure shatterbelt.game.flight.flight.launched

@@ -1,4 +1,4 @@
-//! The level each facet of a Y module needs (Y § 3.19), read from the Y source alone: a second inference, independent of
+//! The level each component of a Y module needs (Y § 3.19), read from the Y source alone: a second inference, independent of
 //! the one `bare_rust::level` makes from the bare bodies, so that the levels pinned in an example's constraint files
 //! are checked against what the Y says and not only against the tool that proposed them.
 //!
@@ -8,7 +8,7 @@
 //! `for`, `while`, and recursion. `shared` adds an injected parameter its documentation gives as `shared<…>`, an
 //! `atomic` region, an `arena`, and `shared.new(…)`. `effects` adds any other injected parameter, a region that is
 //! `within` a bound, waits `forever` or is detached, `waits until`, is `uncancellable`, a `task`, an `inject`, and the
-//! system's capabilities. A call of a function of the module needs what that function needs. A facet needs the most
+//! system's capabilities. A call of a function of the module needs what that function needs. A component needs the most
 //! its functions need.
 use std::collections::{BTreeMap, BTreeSet};
 use y_parse::Node;
@@ -16,7 +16,7 @@ use y_parse::Node;
 pub const LEVELS: [&str; 5] = ["data", "calculations", "structured", "shared", "effects"];
 
 struct Function {
-    facet: Option<String>,
+    component: Option<String>,
     level: usize,
     why: String,
     calls: BTreeSet<String>,
@@ -31,8 +31,8 @@ impl Function {
 }
 
 /// What a function, a rule or a derived value needs, from its parameters and the nodes inside it.
-fn function(d: &Node, facet: Option<&str>) -> Function {
-    let mut f = Function { facet: facet.map(str::to_string), level: 1, why: format!("a {}", d.kind), calls: BTreeSet::new() };
+fn function(d: &Node, component: Option<&str>) -> Function {
+    let mut f = Function { component: component.map(str::to_string), level: 1, why: format!("a {}", d.kind), calls: BTreeSet::new() };
     let doc = d.node("doc").map(|doc| doc.nodes("entries")).unwrap_or_default();
     for p in d.nodes("params") {
         let n = p.str("name").unwrap();
@@ -81,21 +81,21 @@ fn function(d: &Node, facet: Option<&str>) -> Function {
     f
 }
 
-/// The level each facet of the Y module `source` needs, with the function and the reason that set it.
-pub fn facet_levels(source: &str) -> BTreeMap<String, (usize, String)> {
+/// The level each component of the Y module `source` needs, with the function and the reason that set it.
+pub fn component_levels(source: &str) -> BTreeMap<String, (usize, String)> {
     let tree = y_parse::parse(source).unwrap_or_else(|e| panic!("the Y source does not parse: {e}"));
     let mut fns: Vec<(String, Function)> = vec![];
-    let mut add = |d: &Node, facet: Option<&str>| match d.kind {
-        "function" | "rule" => fns.push((d.str("name").unwrap().to_string(), function(d, facet))),
+    let mut add = |d: &Node, component: Option<&str>| match d.kind {
+        "function" | "rule" => fns.push((d.str("name").unwrap().to_string(), function(d, component))),
         "structure" => {
             for m in d.nodes("members").into_iter().filter(|m| m.kind == "derived") {
-                fns.push((m.str("name").unwrap().to_string(), function(m, facet)));
+                fns.push((m.str("name").unwrap().to_string(), function(m, component)));
             }
         }
         _ => {}
     };
     for d in tree.nodes("decls") {
-        if d.kind == "facet" {
+        if d.kind == "component" {
             d.nodes("decls").into_iter().for_each(|x| add(x, d.str("name")));
         } else {
             add(d, None);
@@ -122,9 +122,9 @@ pub fn facet_levels(source: &str) -> BTreeMap<String, (usize, String)> {
     }
     let mut out: BTreeMap<String, (usize, String)> = BTreeMap::new();
     for (name, f) in &fns {
-        if let Some(facet) = &f.facet {
-            if out.get(facet).is_none_or(|(l, _)| f.level > *l) {
-                out.insert(facet.clone(), (f.level, format!("{name}: {}", f.why)));
+        if let Some(component) = &f.component {
+            if out.get(component).is_none_or(|(l, _)| f.level > *l) {
+                out.insert(component.clone(), (f.level, format!("{name}: {}", f.why)));
             }
         }
     }

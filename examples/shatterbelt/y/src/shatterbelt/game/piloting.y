@@ -1,13 +1,17 @@
-module shatterbelt.game.piloting
-
-from standard.window import key
-from shatterbelt.game.space import geometry.length, geometry.plus, geometry.scaled, geometry.unit, geometry.vector
-from shatterbelt.game.space import geometry.wrapped
-from shatterbelt.game.state import world.game, world.gun, world.ship, world.shot
+-- Piloting the ship: what the pilot holds down, how the ship turns and thrusts, how it blinks ahead and recharges,
+-- and how it fires and its shots fly.
+component shatterbelt.game.piloting
 
 
--- What the pilot holds down, and how the ship turns and thrusts.
-public facet steering:
+import:
+    standard:
+        window: key
+    shatterbelt.game:
+        space: length, plus, scaled, unit, vector, wrapped
+        state: game, gun, ship, shot
+
+
+public:
     -- How a ship handles, and how it fires. A step is 1/60 s.
     constants handling:
         -- The length of a step, in seconds.
@@ -89,19 +93,6 @@ public facet steering:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Whether either of two keys is held.
-
-    held: The keys held, as list<element_type=key>.
-    one: A key, as key.
-    other: Another key, as key.
-
-    down: Whether one of them is held, as boolean.
-    ------------------------------------------------------------------------------------------------------------------------
-    function either(held, one, other) returns down:
-        return down = (held.contains(one) or held.contains(other))
-
-
-    ------------------------------------------------------------------------------------------------------------------------
     Turns, thrusts and moves the ship, if it is in the field.
 
     game: The game, which changes, as game.
@@ -112,6 +103,73 @@ public facet steering:
             game.ship := handled(game.ship, controls)
         else waiting:
             return
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Blinks the ship ahead when Down is pressed afresh, the ship is in the field and its blink has recharged; otherwise
+    the blink recharges a step.
+
+    game: The game, which changes, as game.
+    controls: What the pilot holds down, as controls.
+    ------------------------------------------------------------------------------------------------------------------------
+    function blink(mutable game, controls):
+        if blinking = (controls.blink and (not game.blink_held) and game.flying and (game.blink_steps == 0)):
+            game.ship := blinked(game.ship)
+            game.blink_steps := jumping.recharge
+        else recharging:
+            game.blink_steps := game.blink_steps.max(1) - 1
+        game.blink_held := controls.blink
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Fires a shot when Space is held and the ship may fire.
+
+    game: The game, which changes, as game.
+    controls: What the pilot holds down, as controls.
+    ------------------------------------------------------------------------------------------------------------------------
+    function fire(mutable game, controls):
+        if shooting = (controls.fire and may_shoot(game)):
+            game.shots.extend(volley(game.ship, game.gun))
+            game.since_shot := 0.0
+        else holding_fire:
+            game.since_shot := game.since_shot + handling.step
+        game.trigger_held := controls.fire
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Shots a step on, without those whose time is up.
+
+    shots: The shots, as list<element_type=shot>.
+
+    flying: The shots still flying, as list<element_type=shot>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function flown(shots) returns flying:
+        mutable kept = list.new()
+
+        for one in shots:
+            moved = shot(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, left: one.left - handling.step)
+
+            if spent = (moved.left <= 0.0):
+                continue
+            else lasting:
+                kept.push(moved)
+        else no_shots:
+            pass
+        return flying = kept
+
+
+private:
+    ------------------------------------------------------------------------------------------------------------------------
+    Whether either of two keys is held.
+
+    held: The keys held, as list<element_type=key>.
+    one: A key, as key.
+    other: Another key, as key.
+
+    down: Whether one of them is held, as boolean.
+    ------------------------------------------------------------------------------------------------------------------------
+    function either(held, one, other) returns down:
+        return down = (held.contains(one) or held.contains(other))
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -199,8 +257,6 @@ public facet steering:
             return now = velocity
 
 
--- How the ship blinks ahead, and recharges.
-public facet blinks:
     -- How a ship blinks.
     constants jumping:
         -- How far ahead a blink puts the ship, in pixels.
@@ -211,22 +267,6 @@ public facet blinks:
 
         -- How long nothing can hurt the ship after a blink, in seconds.
         guard is float64 = 0.5
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Blinks the ship ahead when Down is pressed afresh, the ship is in the field and its blink has recharged; otherwise
-    the blink recharges a step.
-
-    game: The game, which changes, as game.
-    controls: What the pilot holds down, as controls.
-    ------------------------------------------------------------------------------------------------------------------------
-    function blink(mutable game, controls):
-        if blinking = (controls.blink and (not game.blink_held) and game.flying and (game.blink_steps == 0)):
-            game.ship := blinked(game.ship)
-            game.blink_steps := jumping.recharge
-        else recharging:
-            game.blink_steps := game.blink_steps.max(1) - 1
-        game.blink_held := controls.blink
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -243,23 +283,6 @@ public facet blinks:
             heading: before.heading,
             guarded: before.guarded.max(jumping.guard),
         )
-
-
--- How the ship fires, and how its shots fly.
-public facet guns:
-    ------------------------------------------------------------------------------------------------------------------------
-    Fires a shot when Space is held and the ship may fire.
-
-    game: The game, which changes, as game.
-    controls: What the pilot holds down, as controls.
-    ------------------------------------------------------------------------------------------------------------------------
-    function fire(mutable game, controls):
-        if shooting = (controls.fire and may_shoot(game)):
-            game.shots.extend(volley(game.ship, game.gun))
-            game.since_shot := 0.0
-        else holding_fire:
-            game.since_shot := game.since_shot + handling.step
-        game.trigger_held := controls.fire
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -370,24 +393,3 @@ public facet guns:
             velocity: scaled(ship.heading, handling.shot_speed),
             left: handling.shot_life,
         )
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Shots a step on, without those whose time is up.
-
-    shots: The shots, as list<element_type=shot>.
-
-    flying: The shots still flying, as list<element_type=shot>.
-    ------------------------------------------------------------------------------------------------------------------------
-    function flown(shots) returns flying:
-        mutable kept = list.new()
-
-        for one in shots:
-            moved = shot(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, left: one.left - handling.step)
-
-            if spent = (moved.left <= 0.0):
-                continue
-            else lasting:
-                kept.push(moved)
-        else no_shots
-        return flying = kept

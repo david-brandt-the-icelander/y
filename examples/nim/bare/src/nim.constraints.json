@@ -41,7 +41,7 @@
       "visible": "public",
       "params": [],
       "result": { "type": "Game" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:31" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:19" }]
     },
     { "kind": "module", "name": "nim_example::nim::moves", "visible": "public", "level": "structured" },
     {
@@ -88,7 +88,7 @@
         }
       ],
       "result": { "type": "Move", "fails": "MoveError" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:60" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:108" }]
     },
     {
       "kind": "function",
@@ -107,7 +107,7 @@
         }
       ],
       "result": { "type": "Move", "fails": "MoveError" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:87" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:135" }]
     },
     {
       "kind": "function",
@@ -126,7 +126,7 @@
         }
       ],
       "result": { "type": "Move", "fails": "MoveError" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:115" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:163" }]
     },
     {
       "kind": "function",
@@ -148,13 +148,13 @@
         {
           "kind": "require",
           "text": "require allowed : check(game, chosen) is Ok(_)",
-          "source": "y/src/nim.y:127",
+          "source": "y/src/nim.y:175",
           "status": { "lifted": "src/nim.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/nim.y:126" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/nim.y:126" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/nim.y:126" },
-        { "kind": "access", "text": "mutates only game.heaps", "source": "y/src/nim.y:126" }
+        { "kind": "effects", "text": "no io", "source": "y/src/nim.y:174" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/nim.y:174" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/nim.y:174" },
+        { "kind": "access", "text": "mutates only game.heaps", "source": "y/src/nim.y:174" }
       ]
     },
     {
@@ -173,10 +173,10 @@
         {
           "kind": "require",
           "text": "require still_playing : counters_left(game) > 0",
-          "source": "y/src/nim.y:140",
+          "source": "y/src/nim.y:188",
           "status": { "lifted": "src/nim.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "pure", "source": "y/src/nim.y:139" }
+        { "kind": "effects", "text": "pure", "source": "y/src/nim.y:187" }
       ]
     },
     {
@@ -190,7 +190,7 @@
         }
       ],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:169" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:217" }]
     },
     {
       "kind": "function",
@@ -203,7 +203,7 @@
         }
       ],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:185" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:234" }]
     },
     {
       "kind": "function",
@@ -216,7 +216,7 @@
         }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:201" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:251" }]
     },
     { "kind": "module", "name": "nim_example::nim::console_play", "visible": "public", "level": "effects" },
     {
@@ -266,9 +266,9 @@
       ],
       "result": { "type": "()", "fails": "PlayError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only console", "source": "y/src/nim.y:233" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/nim.y:233" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/nim.y:233" }
+        { "kind": "effects", "text": "effects only console", "source": "y/src/nim.y:61" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/nim.y:61" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/nim.y:61" }
       ]
     },
     {
@@ -295,9 +295,9 @@
       ],
       "result": { "type": "Player", "fails": "PlayError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only console", "source": "y/src/nim.y:266" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/nim.y:266" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/nim.y:266" }
+        { "kind": "effects", "text": "effects only console", "source": "y/src/nim.y:277" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/nim.y:277" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/nim.y:277" }
       ]
     },
     {
@@ -305,7 +305,7 @@
       "name": "nim_example::nim::complaint",
       "params": [{ "name": "error", "type": "MoveError" }],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:289" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/nim.y:300" }]
     },
     {
       "kind": "function",
@@ -321,9 +321,9 @@
       ],
       "result": { "type": "()", "fails": "ConsoleError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only console", "source": "y/src/nim.y:310" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/nim.y:310" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/nim.y:310" }
+        { "kind": "effects", "text": "effects only console", "source": "y/src/nim.y:321" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/nim.y:321" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/nim.y:321" }
       ]
     }
   ],

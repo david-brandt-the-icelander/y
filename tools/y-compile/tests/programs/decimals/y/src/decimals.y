@@ -1,8 +1,8 @@
-module decimals
-
-
 -- Arithmetic whose results keep every digit, or round as named.
-public facet sums:
+component decimals
+
+
+public:
     ------------------------------------------------------------------------------------------------------------------------
     Adds two prices of different scales: the sum has the larger scale and room for a carry.
 
@@ -15,6 +15,7 @@ public facet sums:
         return total = price + fee
 
 
+private:
     ------------------------------------------------------------------------------------------------------------------------
     A price times a rate: the scales and the precisions add.
 

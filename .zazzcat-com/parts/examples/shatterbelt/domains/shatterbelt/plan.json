@@ -10,19 +10,19 @@
   ],
   "entities": [
     {
-      "id": "r78mztq4",
+      "id": "shatterbelt.playing",
       "title": "planned journey group playing",
       "summary": "Everything a player does in Shatterbelt, alone or with friends.",
       "goal": "Flying with friends, and the public table, are what the browser game adds to flying alone.",
       "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
       "steps": [
         {
-          "id": "r78mztq4-1",
+          "id": "shatterbelt.playing-1",
           "title": "The planned journey `shatterbelt.standing.climb_the_table` lands, so the group can contain it.",
           "status": "open"
         },
         {
-          "id": "r78mztq4-2",
+          "id": "shatterbelt.playing-2",
           "title": "The planned journey `shatterbelt.together.fly_with_friends` lands, so the group can contain it.",
           "status": "open"
         }
@@ -44,19 +44,19 @@
       ]
     },
     {
-      "id": "rzgq8h5u",
+      "id": "shatterbelt.competing",
       "title": "planned journey group competing",
       "summary": "Measuring oneself against other pilots.",
       "goal": "A group for the journeys where a score is compared with someone else's.",
       "approach": "A planned version, declared beside the current constructs (proposal § 14.4). Its steps are its gap: what is missing before it can land.",
       "steps": [
         {
-          "id": "rzgq8h5u-1",
+          "id": "shatterbelt.competing-1",
           "title": "The planned journey `shatterbelt.standing.climb_the_table` lands, so the group can contain it.",
           "status": "open"
         },
         {
-          "id": "rzgq8h5u-2",
+          "id": "shatterbelt.competing-2",
           "title": "The planned journey `shatterbelt.together.fly_with_friends` lands, so the group can contain it.",
           "status": "open"
         }

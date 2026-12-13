@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "b99h4pr6",
+      "id": "shatterbelt.standing.desktop_sign_in",
       "title": "Desktop sign in",
       "summary": "How a pilot on the desktop proves to the scores service who they are.",
       "status": "open",
@@ -36,10 +36,10 @@
       ],
       "blocks": [
         {
-          "ref": "examples/shatterbelt/domains/shatterbelt/standing#plan/spyy6wrj"
+          "ref": "examples/shatterbelt/domains/shatterbelt/standing#plan/shatterbelt.standing.climb_the_table"
         },
         {
-          "ref": "examples/shatterbelt/domains/shatterbelt/standing#plan/u3eez2yb"
+          "ref": "examples/shatterbelt/domains/shatterbelt/standing#plan/shatterbelt.standing.enter_the_public_table"
         }
       ]
     }

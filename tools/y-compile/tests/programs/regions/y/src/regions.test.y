@@ -1,6 +1,3 @@
-module regions
-
-
 -- The count is read in one snapshot.
 test the_count_is_read
         covers counted:

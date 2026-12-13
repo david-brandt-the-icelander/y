@@ -1,15 +1,17 @@
-module shatterbelt.game.rocks
-
-from shatterbelt.game.piloting import steering.handling
-from shatterbelt.game.pods import pickups.drop_pod
-from shatterbelt.game.scoring import losing.exposed, losing.hurt, scoring.award_ships, scoring.score_hit
-from shatterbelt.game.space import geometry.distance, geometry.plus, geometry.scaled, geometry.vector, geometry.wrapped
-from shatterbelt.game.state import rolling.random_direction, rolling.rolled, world.game, world.material, world.rock
-from shatterbelt.game.state import world.rock_size, world.shot
-
-
 -- How rock drifts, is hit and breaks into smaller pieces, and what it does to a ship that rams it.
-public facet breaking:
+component shatterbelt.game.rocks
+
+
+import:
+    shatterbelt.game:
+        piloting: handling
+        pods: drop_pod
+        scoring: award_ships, exposed, hurt, score_hit
+        space: distance, plus, scaled, vector, wrapped
+        state: game, material, random_direction, rock, rock_size, rolled, shot
+
+
+public:
     -- How the belt comes.
     constants belt:
         -- How many large rocks wave 1 has.
@@ -46,18 +48,6 @@ public facet breaking:
         iron_hits is uint32 = 2
 
 
-    -- What a size of rock is like.
-    structure rock_kind:
-        -- How far from its centre it is hit, in pixels.
-        radius is float64
-
-        -- What breaking it is worth.
-        worth is uint32
-
-        -- How fast its pieces fly at the least, in pixels a second.
-        speed is float64
-
-
     ------------------------------------------------------------------------------------------------------------------------
     Rocks a step on.
 
@@ -70,7 +60,8 @@ public facet breaking:
 
         for one in rocks:
             out.push(rock(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, size: one.size, made_of: one.made_of, hits_left: one.hits_left))
-        else no_rock
+        else no_rock:
+            pass
         return moved = out
 
 
@@ -89,9 +80,67 @@ public facet breaking:
                 hit(mutable game, one)
             else missed:
                 game.rocks.push(one)
-        else no_rock
+        else no_rock:
+            pass
 
 
+    ------------------------------------------------------------------------------------------------------------------------
+    A new rock of a size at a point, flying off in a random direction, at up to half again its size's least speed.
+
+    game: The game, whose dice are rolled, as game.
+    at: Where the rock is, as vector.
+    size: Its size, as rock_size.
+    made_of: What it is made of, as material.
+
+    made: The rock, as rock.
+    ------------------------------------------------------------------------------------------------------------------------
+    function piece(mutable game, at, size, made_of) returns made:
+        speed = kind_of(size).speed * (1.0 + 0.5 * rolled(mutable game))
+        return made = rock(at: at, velocity: scaled(random_direction(mutable game), speed), size: size, made_of: made_of, hits_left: hits_for(made_of))
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What a size of rock is like: large rock is slow, and small rock fast and worth the most.
+
+    size: The size, as rock_size.
+
+    kind: Its radius, worth and speed, as rock_kind.
+    ------------------------------------------------------------------------------------------------------------------------
+    function kind_of(size) returns kind:
+        conditional sized = size:
+            condition sized.large = (sized == rock_size.large):
+                return kind = rock_kind(radius: 46.0, worth: 25, speed: 40.0)
+            condition sized.medium = (sized == rock_size.medium):
+                return kind = rock_kind(radius: 24.0, worth: 60, speed: 70.0)
+            else sized.small:
+                return kind = rock_kind(radius: 12.0, worth: 120, speed: 100.0)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Loses the ship to a rock that touches it, unless it is still guarded.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function ram_rocks(mutable game):
+        if exposed = (game.flying and (game.ship.guarded <= 0.0)):
+            crash(mutable game)
+        else safe:
+            return
+
+
+    -- What a size of rock is like.
+    structure rock_kind:
+        -- How far from its centre it is hit, in pixels.
+        radius is float64
+
+        -- What breaking it is worth.
+        worth is uint32
+
+        -- How fast its pieces fly at the least, in pixels a second.
+        speed is float64
+
+
+private:
     ------------------------------------------------------------------------------------------------------------------------
     Hits a rock with a shot: it breaks if that was its last hit, and is otherwise left in the field with a hit fewer to go.
 
@@ -123,7 +172,8 @@ public facet breaking:
                 return touched = true
             else passed:
                 continue
-        else no_shots
+        else no_shots:
+            pass
         return touched = false
 
 
@@ -143,7 +193,8 @@ public facet breaking:
                 continue
             else passed:
                 kept.push(one)
-        else no_shots
+        else no_shots:
+            pass
         return left = kept
 
 
@@ -243,50 +294,6 @@ public facet breaking:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    A new rock of a size at a point, flying off in a random direction, at up to half again its size's least speed.
-
-    game: The game, whose dice are rolled, as game.
-    at: Where the rock is, as vector.
-    size: Its size, as rock_size.
-    made_of: What it is made of, as material.
-
-    made: The rock, as rock.
-    ------------------------------------------------------------------------------------------------------------------------
-    function piece(mutable game, at, size, made_of) returns made:
-        speed = kind_of(size).speed * (1.0 + 0.5 * rolled(mutable game))
-        return made = rock(at: at, velocity: scaled(random_direction(mutable game), speed), size: size, made_of: made_of, hits_left: hits_for(made_of))
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    What a size of rock is like: large rock is slow, and small rock fast and worth the most.
-
-    size: The size, as rock_size.
-
-    kind: Its radius, worth and speed, as rock_kind.
-    ------------------------------------------------------------------------------------------------------------------------
-    function kind_of(size) returns kind:
-        conditional sized = size:
-            condition sized.large = (sized == rock_size.large):
-                return kind = rock_kind(radius: 46.0, worth: 25, speed: 40.0)
-            condition sized.medium = (sized == rock_size.medium):
-                return kind = rock_kind(radius: 24.0, worth: 60, speed: 70.0)
-            else sized.small:
-                return kind = rock_kind(radius: 12.0, worth: 120, speed: 100.0)
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Loses the ship to a rock that touches it, unless it is still guarded.
-
-    game: The game, which changes, as game.
-    ------------------------------------------------------------------------------------------------------------------------
-    function ram_rocks(mutable game):
-        if exposed = (game.flying and (game.ship.guarded <= 0.0)):
-            crash(mutable game)
-        else safe:
-            return
-
-
-    ------------------------------------------------------------------------------------------------------------------------
     Hurts the ship with the first rock that touches it, which breaks as if shot; a ship its shield has just guarded is
     hurt by no other rock in the same step.
 
@@ -302,4 +309,5 @@ public facet breaking:
                 break_up(mutable game, one)
             else clear:
                 game.rocks.push(one)
-        else no_rock
+        else no_rock:
+            pass

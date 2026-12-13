@@ -20,8 +20,8 @@ fn lines(files: &Files, rel: &str) -> Vec<String> {
 
 /// The Rust path of a function the module declares.
 pub fn rust_path(krate: &str, m: &Module, f: &str) -> String {
-    match m.facet_of(f) {
-        Some(facet) => format!("{krate}::{}::{facet}::{f}", m.name),
+    match m.component_of(f) {
+        Some(component) => format!("{krate}::{}::{component}::{f}", m.name),
         None => format!("{krate}::{}::{f}", m.name),
     }
 }
@@ -55,22 +55,22 @@ pub fn facts(dir: &Path, m: &Module, tree: &Node, tests_of: &[(String, String, &
     }
     modules.push(json!({"y": "y/src/main.y", "module": "main", "bare": "bare/src/main.brs", "rust": "src/main.rs"}));
     f.insert("modules".into(), Value::Array(modules));
-    let facets: Vec<Value> = m
-        .facets
+    let components: Vec<Value> = m
+        .components
         .iter()
-        .map(|(facet, line, vis, members)| {
-            json!({"module": name, "facet": facet, "path": format!("{name}.{facet}"), "visible": vis, "y": format!("{y}:{line}"), "rust": format!("{krate}::{name}::{facet}"), "members": members})
+        .map(|(component, line, vis, members)| {
+            json!({"module": name, "component": component, "path": format!("{name}.{component}"), "visible": vis, "y": format!("{y}:{line}"), "rust": format!("{krate}::{name}::{component}"), "members": members})
         })
         .collect();
-    f.insert("facets".into(), Value::Array(facets));
+    f.insert("components".into(), Value::Array(components));
     // the units the lowering erases: of each constant, and of each parameter, whose type has one
     let mut units = vec![];
     let unit_of = |t: &Node| t.str("text").filter(|x| x.contains("unit_type=") || *x == "duration").map(str::to_string);
-    for (facet, d) in declarations(tree) {
+    for (component, d) in declarations(tree) {
         if d.kind == "constants" && !m.types.contains_key(d.str("name").unwrap()) {
             for i in d.nodes("items") {
                 if let Some(u) = i.node("type").and_then(unit_of) {
-                    let path = match &facet {
+                    let path = match &component {
                         Some(fc) => format!("{krate}::{name}::{fc}::{}::{}", d.str("name").unwrap(), i.str("name").unwrap().to_uppercase()),
                         None => format!("{krate}::{name}::{}::{}", d.str("name").unwrap(), i.str("name").unwrap().to_uppercase()),
                     };
@@ -133,13 +133,13 @@ pub fn facts(dir: &Path, m: &Module, tree: &Node, tests_of: &[(String, String, &
         let mut points = vec![];
         // the functions, and the operations of the declared capabilities, which lower to methods of their type
         let mut callables: Vec<(String, &Node, Option<String>)> = vec![];
-        for (facet, d) in declarations(t) {
+        for (component, d) in declarations(t) {
             if d.kind == "function" {
                 callables.push((d.str("name").unwrap().to_string(), d, None));
             } else if d.kind == "capability" {
                 for op in d.nodes("operations") {
                     let owner = crate::ty::pascal(d.str("name").unwrap());
-                    let path = match &facet {
+                    let path = match &component {
                         Some(fc) => format!("{krate}::{}::{fc}::{owner}::{}", m.name, op.str("name").unwrap()),
                         None => format!("{krate}::{}::{owner}::{}", m.name, op.str("name").unwrap()),
                     };

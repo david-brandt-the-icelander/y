@@ -1,6 +1,3 @@
-module narrowing
-
-
 -- A word that is there and has letters is long.
 test a_present_word_with_letters_is_long
         covers present_and_long > long:

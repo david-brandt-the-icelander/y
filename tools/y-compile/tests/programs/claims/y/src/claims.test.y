@@ -1,6 +1,3 @@
-module claims
-
-
 -- The CRC-32 of a known text is the standard one; a native function has no paths, so this test claims none.
 test the_checksum_of_a_known_text:
     when:

@@ -1,10 +1,13 @@
-module shatterbelt.game.ranking
-
-from shatterbelt.game.state import world.summary
-
-
 -- Where a score stands among the best ten.
-public facet ranking:
+component shatterbelt.game.ranking
+
+
+import:
+    shatterbelt.game:
+        state: summary
+
+
+public:
     -- A score as kept, version 1.
     schema kept_score v1:
         key place is uint32
@@ -39,6 +42,7 @@ public facet ranking:
             return after = standing(best: best, place: optional.none)
 
 
+private:
     ------------------------------------------------------------------------------------------------------------------------
     The place a score would take among the best ten: below every kept score as good or better, so that a tie places
     it below the older one.
@@ -56,7 +60,8 @@ public facet ranking:
                 place := place + 1
             else behind:
                 continue
-        else none_kept
+        else none_kept:
+            pass
         return position = place
 
 
@@ -79,7 +84,8 @@ public facet ranking:
                 out.push(moved)
             else dropped:
                 continue
-        else none_kept
+        else none_kept:
+            pass
         out.push(kept_score(place: position, score: ended.score, wave: ended.wave))
         return now = out.sorted()
 

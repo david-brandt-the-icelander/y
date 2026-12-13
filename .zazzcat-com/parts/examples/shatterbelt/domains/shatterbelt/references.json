@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "r9u83rr7",
+      "id": "shatterbelt.references.browser_game",
       "title": "Shatterbelt (README)",
       "summary": "The browser game this example is made after: its rules, its controls, its tables and its online play, as its README tells players.",
       "url": "https://github.com/david-brandt-the-icelander/retro-games/blob/8f41d0fe454b9528fbb65e96de97a7bf1fa412db/games/shatterbelt/README.md",
@@ -24,34 +24,34 @@
       ],
       "x-y-parts": [
         {
-          "id": "5rkz9tzs",
+          "id": "shatterbelt.references.browser_game.how_to_play",
           "name": "how_to_play",
           "locator": "How to play"
         },
         {
-          "id": "mtef99kg",
+          "id": "shatterbelt.references.browser_game.points",
           "name": "points",
           "locator": "How to play, the table of points"
         },
         {
-          "id": "p4raakxy",
+          "id": "shatterbelt.references.browser_game.controls",
           "name": "controls",
           "locator": "Controls"
         },
         {
-          "id": "t6qmsqg4",
+          "id": "shatterbelt.references.browser_game.playing_online",
           "name": "playing_online",
           "locator": "Playing online: each pilot on their own computer"
         },
         {
-          "id": "cdgwrd8n",
+          "id": "shatterbelt.references.browser_game.high_score_table",
           "name": "high_score_table",
           "locator": "The high-score table"
         }
       ]
     },
     {
-      "id": "ndkvssqh",
+      "id": "shatterbelt.references.browser_engine",
       "title": "Shatterbelt engine configuration (src/engine/config.ts)",
       "summary": "The browser game's tuning numbers, every one in one file.",
       "url": "https://github.com/david-brandt-the-icelander/retro-games/blob/8f41d0fe454b9528fbb65e96de97a7bf1fa412db/games/shatterbelt/src/engine/config.ts",
@@ -65,32 +65,32 @@
       ],
       "x-y-parts": [
         {
-          "id": "xf9qp9ma",
+          "id": "shatterbelt.references.browser_engine.waves",
           "name": "waves",
           "locator": "WAVE"
         },
         {
-          "id": "fwcw7c86",
+          "id": "shatterbelt.references.browser_engine.rocks",
           "name": "rocks",
           "locator": "ROCK"
         },
         {
-          "id": "ke8b8ju4",
+          "id": "shatterbelt.references.browser_engine.pods",
           "name": "pods",
           "locator": "POD"
         },
         {
-          "id": "wvkx4eh2",
+          "id": "shatterbelt.references.browser_engine.drones",
           "name": "drones",
           "locator": "DRONE"
         },
         {
-          "id": "bq3u63zv",
+          "id": "shatterbelt.references.browser_engine.blink",
           "name": "blink",
           "locator": "BLINK"
         },
         {
-          "id": "3r6kenft",
+          "id": "shatterbelt.references.browser_engine.streaks",
           "name": "streaks",
           "locator": "COMBO"
         }

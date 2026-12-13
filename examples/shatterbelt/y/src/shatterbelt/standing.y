@@ -111,10 +111,10 @@ constraints: At most ten are kept. A tie places the new score below the older on
 -------------------------------------------------------------------------------------------------------
 feature best_ten:
     operations:
-        shatterbelt.game.scores.scores.show_best
-        shatterbelt.game.scores.scores.keep_score
+        shatterbelt.game.scores.show_best
+        shatterbelt.game.scores.keep_score
     capabilities:
-        shatterbelt.game.devices.devices.best_ten_store
+        shatterbelt.game.devices.best_ten_store
 
 
 -------------------------------------------------------------------------------------------------------
@@ -241,7 +241,7 @@ planned feature public_table:
         shatterbelt.game.public_scores.public_scores.submit_game
         shatterbelt.game.public_scores.public_scores.show_table
     capabilities:
-        shatterbelt.game.devices.devices.scores_connection
+        shatterbelt.game.devices.scores_connection
 
 
 -------------------------------------------------------------------------------------------------------

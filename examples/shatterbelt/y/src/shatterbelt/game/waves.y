@@ -1,14 +1,17 @@
-module shatterbelt.game.waves
-
-from shatterbelt.game.drones import raids.drone_wait
-from shatterbelt.game.piloting import steering.handling
-from shatterbelt.game.rocks import breaking.belt, breaking.piece
-from shatterbelt.game.space import geometry.distance, geometry.field, geometry.vector, geometry.wrapped_across
-from shatterbelt.game.state import rolling.rolled, world.game, world.material, world.rock, world.rock_size
-
-
 -- How a wave is cleared, when the next comes, and where its rock appears.
-public facet waves:
+component shatterbelt.game.waves
+
+
+import:
+    shatterbelt.game:
+        drones: drone_wait
+        piloting: handling
+        rocks: belt, piece
+        space: distance, field, vector, wrapped_across
+        state: game, material, rock, rock_size, rolled
+
+
+public:
     ------------------------------------------------------------------------------------------------------------------------
     When no rock is left and no wave is on its way, the next wave is due 2.5 s later.
 
@@ -43,6 +46,7 @@ public facet waves:
             return
 
 
+private:
     ------------------------------------------------------------------------------------------------------------------------
     How many large rocks a wave has: four in wave 1, and one more each wave, up to fourteen.
 
@@ -69,7 +73,8 @@ public facet waves:
             spot = edge_spot(mutable game)
             made_of = material_of(rolled(mutable game), iron_share(game.wave))
             out.push(piece(mutable game, clear_of(spot, game.ship.at), rock_size.large, made_of))
-        else none
+        else none:
+            pass
         return made = out
 
 

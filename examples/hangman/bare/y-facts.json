@@ -21,13 +21,13 @@
       "rust": "src/main.rs"
     }
   ],
-  "facets": [
+  "components": [
     {
       "module": "hangman",
-      "facet": "setup",
+      "component": "setup",
       "path": "hangman.setup",
       "visible": "public",
-      "y": "y/src/hangman.y:9",
+      "y": "y/src/hangman.y:14",
       "rust": "hangman_example::hangman::setup",
       "members": [
         "game_rules",
@@ -38,10 +38,10 @@
     },
     {
       "module": "hangman",
-      "facet": "rounds",
+      "component": "rounds",
       "path": "hangman.rounds",
       "visible": "public",
-      "y": "y/src/hangman.y:66",
+      "y": "y/src/hangman.y:112",
       "rust": "hangman_example::hangman::rounds",
       "members": [
         "game",
@@ -55,10 +55,10 @@
     },
     {
       "module": "hangman",
-      "facet": "display",
+      "component": "display",
       "path": "hangman.display",
       "visible": "public",
-      "y": "y/src/hangman.y:180",
+      "y": "y/src/hangman.y:226",
       "rust": "hangman_example::hangman::display",
       "members": [
         "masked",
@@ -67,10 +67,10 @@
     },
     {
       "module": "hangman",
-      "facet": "console_play",
+      "component": "console_play",
       "path": "hangman.console_play",
       "visible": "public",
-      "y": "y/src/hangman.y:255",
+      "y": "y/src/hangman.y:71",
       "rust": "hangman_example::hangman::console_play",
       "members": [
         "play_error",
@@ -82,19 +82,19 @@
     {
       "subject": "hangman_example::hangman::setup::game_rules::ALLOWED_MISSES",
       "unit": "count<unit_type=rune>",
-      "y": "y/src/hangman.y:16"
+      "y": "y/src/hangman.y:21"
     },
     {
       "subject": "hangman_example::hangman::display::gallows",
       "param": "misses",
       "unit": "count<unit_type=rune>",
-      "y": "y/src/hangman.y:203"
+      "y": "y/src/hangman.y:249"
     },
     {
       "subject": "hangman_example::hangman::setup::Word",
       "constraint": "long_enough",
       "unit": "count<unit_type=rune>",
-      "y": "y/src/hangman.y:26"
+      "y": "y/src/hangman.y:61"
     }
   ],
   "capabilities": [
@@ -106,7 +106,7 @@
         "forever as forever"
       ],
       "lowered": "as the last three parameters, in order",
-      "y": "y/src/hangman.y:274"
+      "y": "y/src/hangman.y:90"
     },
     {
       "subject": "hangman_example::hangman::show_turn",
@@ -114,7 +114,7 @@
         "console as console"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/hangman.y:303"
+      "y": "y/src/hangman.y:309"
     },
     {
       "subject": "hangman_example::hangman::show_end",
@@ -122,7 +122,7 @@
         "console as console"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/hangman.y:344"
+      "y": "y/src/hangman.y:350"
     },
     {
       "subject": "hangman_example::main",
@@ -130,7 +130,7 @@
         "system as system"
       ],
       "lowered": "System::root(), made by the entry point",
-      "y": "y/src/main.y:14"
+      "y": "y/src/main.y:19"
     }
   ],
   "claims": [
@@ -138,7 +138,7 @@
       "claim": "forever",
       "because": "a player may think for as long as they like",
       "requires": "Forever",
-      "y": "y/src/hangman.y:282",
+      "y": "y/src/hangman.y:98",
       "bare": "bare/src/hangman.brs:307"
     }
   ],
@@ -148,7 +148,7 @@
       "call": "parse_word_list(game_rules.word_list)",
       "value": "hangman_example::COMPILED_WORD_LIST",
       "check": "hangman_example::tests::compiled_word_list_matches_run_time",
-      "y": "y/src/main.y:15",
+      "y": "y/src/main.y:20",
       "bare": "bare/src/main.brs:12"
     }
   ],
@@ -156,7 +156,7 @@
     {
       "what": "words[chosen]",
       "why": "new_game keeps its word, and words is still read",
-      "y": "y/src/hangman.y:277",
+      "y": "y/src/hangman.y:93",
       "bare": "bare/src/hangman.brs:301"
     }
   ],
@@ -167,7 +167,7 @@
         "branches": [
           {
             "name": "piece",
-            "y": "y/src/hangman.y:49",
+            "y": "y/src/hangman.y:38",
             "bare": "bare/src/hangman.brs:74"
           }
         ]
@@ -177,12 +177,12 @@
         "branches": [
           {
             "name": "blank",
-            "y": "y/src/hangman.y:50",
+            "y": "y/src/hangman.y:39",
             "bare": "bare/src/hangman.brs:75"
           },
           {
             "name": "has_text",
-            "y": "y/src/hangman.y:52",
+            "y": "y/src/hangman.y:41",
             "bare": "bare/src/hangman.brs:75"
           }
         ]
@@ -190,16 +190,16 @@
       {
         "kind": "conditional",
         "label": "checked",
-        "y": "y/src/hangman.y:53",
+        "y": "y/src/hangman.y:42",
         "branches": [
           {
             "name": "checked.valid",
-            "y": "y/src/hangman.y:54",
+            "y": "y/src/hangman.y:43",
             "bare": "bare/src/hangman.brs:79"
           },
           {
             "name": "checked.invalid",
-            "y": "y/src/hangman.y:56",
+            "y": "y/src/hangman.y:45",
             "bare": "bare/src/hangman.brs:80"
           }
         ]
@@ -209,13 +209,45 @@
         "branches": [
           {
             "name": "empty",
-            "y": "y/src/hangman.y:59",
+            "y": "y/src/hangman.y:48",
             "bare": "bare/src/hangman.brs:83"
           },
           {
             "name": "has_words",
-            "y": "y/src/hangman.y:61",
+            "y": "y/src/hangman.y:50",
             "bare": "bare/src/hangman.brs:83"
+          }
+        ]
+      }
+    ],
+    "hangman.play": [
+      {
+        "kind": "while",
+        "branches": [
+          {
+            "name": "playing",
+            "y": "y/src/hangman.y:96",
+            "bare": "bare/src/hangman.brs:304"
+          },
+          {
+            "name": "over_at_once",
+            "y": "y/src/hangman.y:105",
+            "bare": "bare/src/hangman.brs:315"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "closed",
+            "y": "y/src/hangman.y:100",
+            "bare": "bare/src/hangman.brs:308"
+          },
+          {
+            "name": "line_read",
+            "y": "y/src/hangman.y:102",
+            "bare": "bare/src/hangman.brs:308"
           }
         ]
       }
@@ -224,21 +256,21 @@
       {
         "kind": "conditional",
         "label": "judged",
-        "y": "y/src/hangman.y:134",
+        "y": "y/src/hangman.y:180",
         "branches": [
           {
             "name": "judged.hanged",
-            "y": "y/src/hangman.y:135",
+            "y": "y/src/hangman.y:181",
             "bare": "bare/src/hangman.brs:160"
           },
           {
             "name": "judged.solved",
-            "y": "y/src/hangman.y:137",
+            "y": "y/src/hangman.y:183",
             "bare": "bare/src/hangman.brs:162"
           },
           {
             "name": "judged.undecided",
-            "y": "y/src/hangman.y:139",
+            "y": "y/src/hangman.y:185",
             "bare": "bare/src/hangman.brs:164"
           }
         ]
@@ -248,36 +280,36 @@
       {
         "kind": "conditional",
         "label": "judged",
-        "y": "y/src/hangman.y:160",
+        "y": "y/src/hangman.y:206",
         "branches": [
           {
             "name": "judged.nothing_typed",
-            "y": "y/src/hangman.y:161",
+            "y": "y/src/hangman.y:207",
             "bare": "bare/src/hangman.brs:182"
           },
           {
             "name": "judged.not_one_rune",
-            "y": "y/src/hangman.y:163",
+            "y": "y/src/hangman.y:209",
             "bare": "bare/src/hangman.brs:185"
           },
           {
             "name": "judged.not_a_letter",
-            "y": "y/src/hangman.y:167",
+            "y": "y/src/hangman.y:213",
             "bare": "bare/src/hangman.brs:188"
           },
           {
             "name": "judged.repeated",
-            "y": "y/src/hangman.y:169",
+            "y": "y/src/hangman.y:215",
             "bare": "bare/src/hangman.brs:190"
           },
           {
             "name": "judged.in_word",
-            "y": "y/src/hangman.y:171",
+            "y": "y/src/hangman.y:217",
             "bare": "bare/src/hangman.brs:192"
           },
           {
             "name": "judged.not_in_word",
-            "y": "y/src/hangman.y:174",
+            "y": "y/src/hangman.y:220",
             "bare": "bare/src/hangman.brs:195"
           }
         ]
@@ -289,7 +321,7 @@
         "branches": [
           {
             "name": "letter",
-            "y": "y/src/hangman.y:191",
+            "y": "y/src/hangman.y:237",
             "bare": "bare/src/hangman.brs:213"
           }
         ]
@@ -301,12 +333,12 @@
         "branches": [
           {
             "name": "known",
-            "y": "y/src/hangman.y:232",
+            "y": "y/src/hangman.y:278",
             "bare": "bare/src/hangman.brs:252"
           },
           {
             "name": "unknown",
-            "y": "y/src/hangman.y:234",
+            "y": "y/src/hangman.y:280",
             "bare": "bare/src/hangman.brs:254"
           }
         ]
@@ -318,45 +350,13 @@
         "branches": [
           {
             "name": "reached",
-            "y": "y/src/hangman.y:248",
+            "y": "y/src/hangman.y:294",
             "bare": "bare/src/hangman.brs:266"
           },
           {
             "name": "not_yet",
-            "y": "y/src/hangman.y:250",
+            "y": "y/src/hangman.y:296",
             "bare": "bare/src/hangman.brs:268"
-          }
-        ]
-      }
-    ],
-    "hangman.play": [
-      {
-        "kind": "while",
-        "branches": [
-          {
-            "name": "playing",
-            "y": "y/src/hangman.y:280",
-            "bare": "bare/src/hangman.brs:304"
-          },
-          {
-            "name": "over_at_once",
-            "y": "y/src/hangman.y:289",
-            "bare": "bare/src/hangman.brs:315"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "closed",
-            "y": "y/src/hangman.y:284",
-            "bare": "bare/src/hangman.brs:308"
-          },
-          {
-            "name": "line_read",
-            "y": "y/src/hangman.y:286",
-            "bare": "bare/src/hangman.brs:308"
           }
         ]
       }
@@ -365,31 +365,31 @@
       {
         "kind": "conditional",
         "label": "said",
-        "y": "y/src/hangman.y:322",
+        "y": "y/src/hangman.y:328",
         "branches": [
           {
             "name": "said.hit",
-            "y": "y/src/hangman.y:323",
+            "y": "y/src/hangman.y:329",
             "bare": "bare/src/hangman.brs:346"
           },
           {
             "name": "said.miss",
-            "y": "y/src/hangman.y:325",
+            "y": "y/src/hangman.y:331",
             "bare": "bare/src/hangman.brs:347"
           },
           {
             "name": "said.typed_nothing",
-            "y": "y/src/hangman.y:327",
+            "y": "y/src/hangman.y:333",
             "bare": "bare/src/hangman.brs:348"
           },
           {
             "name": "said.typed_other",
-            "y": "y/src/hangman.y:329",
+            "y": "y/src/hangman.y:335",
             "bare": "bare/src/hangman.brs:349"
           },
           {
             "name": "said.typed_again",
-            "y": "y/src/hangman.y:331",
+            "y": "y/src/hangman.y:337",
             "bare": "bare/src/hangman.brs:350"
           }
         ]
@@ -401,12 +401,12 @@
         "branches": [
           {
             "name": "won",
-            "y": "y/src/hangman.y:348",
+            "y": "y/src/hangman.y:354",
             "bare": "bare/src/hangman.brs:362"
           },
           {
             "name": "hanged",
-            "y": "y/src/hangman.y:350",
+            "y": "y/src/hangman.y:356",
             "bare": "bare/src/hangman.brs:364"
           }
         ]
@@ -441,6 +441,62 @@
     {
       "path": "parse_word_list > piece'many > blank > has_words",
       "ends": "returns"
+    },
+    {
+      "path": "play > playing > line_read",
+      "ends": "returns"
+    },
+    {
+      "path": "play > playing'many > line_read",
+      "ends": "returns"
+    },
+    {
+      "path": "play > write_line'1'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > over_at_once",
+      "ends": "not_reachable"
+    },
+    {
+      "path": "play > playing > show_turn'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing > typed'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing > closed",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing > line_read > write_line'2'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > show_turn'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > typed'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > closed",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > line_read > write_line'2'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing > line_read > show_end'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > playing'many > line_read > show_end'fails",
+      "ends": "fails"
     },
     {
       "path": "new_game",
@@ -509,62 +565,6 @@
     {
       "path": "part > not_yet",
       "ends": "returns"
-    },
-    {
-      "path": "play > playing > line_read",
-      "ends": "returns"
-    },
-    {
-      "path": "play > playing'many > line_read",
-      "ends": "returns"
-    },
-    {
-      "path": "play > write_line'1'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > over_at_once",
-      "ends": "not_reachable"
-    },
-    {
-      "path": "play > playing > show_turn'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing > typed'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing > closed",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing > line_read > write_line'2'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > show_turn'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > typed'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > closed",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > line_read > write_line'2'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing > line_read > show_end'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > playing'many > line_read > show_end'fails",
-      "ends": "fails"
     },
     {
       "path": "show_turn",

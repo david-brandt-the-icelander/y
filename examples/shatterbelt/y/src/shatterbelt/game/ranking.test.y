@@ -1,4 +1,6 @@
-from shatterbelt.game.state import world.summary
+import:
+    shatterbelt.game:
+        state: summary
 
 
 ------------------------------------------------------------------------------------------------------------------------

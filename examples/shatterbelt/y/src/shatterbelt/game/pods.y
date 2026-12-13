@@ -1,13 +1,15 @@
-module shatterbelt.game.pods
-
-from shatterbelt.game.piloting import steering.handling
-from shatterbelt.game.space import geometry.distance, geometry.plus, geometry.scaled, geometry.vector, geometry.wrapped
-from shatterbelt.game.state import rolling.random_direction, rolling.rolled, world.game, world.gun, world.material
-from shatterbelt.game.state import world.pod, world.pod_kind, world.rock
-
-
 -- How a pod is dropped, drifts, is collected and wears off.
-public facet pickups:
+component shatterbelt.game.pods
+
+
+import:
+    shatterbelt.game:
+        piloting: handling
+        space: distance, plus, scaled, vector, wrapped
+        state: game, gun, material, pod, pod_kind, random_direction, rock, rolled
+
+
+public:
     -- What broken crystal leaves behind.
     constants pods:
         -- The share of broken crystal rocks that leaves a pod.
@@ -62,6 +64,61 @@ public facet pickups:
 
 
     ------------------------------------------------------------------------------------------------------------------------
+    Pods a step on, across edges that wrap, without those whose time is up.
+
+    pods: The pods, as list<element_type=pod>.
+
+    lasting: The pods still in the field, as list<element_type=pod>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function pods_on(pods) returns lasting:
+        mutable kept = list.new()
+
+        for one in pods:
+            left = one.steps_left.max(1) - 1
+
+            if gone = (left == 0):
+                continue
+            else drifting:
+                kept.push(pod(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, holds: one.holds, steps_left: left))
+        else no_pod:
+            pass
+        return lasting = kept
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Collects every pod the ship touches.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function collect_pods(mutable game):
+        drifting = game.pods
+        game.pods := list.new()
+
+        for one in drifting:
+            if touched = (game.flying and (distance(game.ship.at, one.at) < pods.radius + handling.ship_radius)):
+                take(mutable game, one.holds)
+            else missed:
+                game.pods.push(one)
+        else no_pod:
+            pass
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Wears a power down a step: when its 10 s are up, the gun is plain again.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function wear_off(mutable game):
+        game.power_steps := game.power_steps.max(1) - 1
+
+        if worn = (game.power_steps == 0):
+            game.gun := gun.plain
+        else lasting:
+            return
+
+
+private:
+    ------------------------------------------------------------------------------------------------------------------------
     What a pod holds, from a roll of the dice: rapid fire, spread shot or a shield, a third of the rolls each.
 
     roll: The roll, from 0 up to 1, as float64.
@@ -81,44 +138,6 @@ public facet pickups:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Pods a step on, across edges that wrap, without those whose time is up.
-
-    pods: The pods, as list<element_type=pod>.
-
-    lasting: The pods still in the field, as list<element_type=pod>.
-    ------------------------------------------------------------------------------------------------------------------------
-    function pods_on(pods) returns lasting:
-        mutable kept = list.new()
-
-        for one in pods:
-            left = one.steps_left.max(1) - 1
-
-            if gone = (left == 0):
-                continue
-            else drifting:
-                kept.push(pod(at: wrapped(plus(one.at, scaled(one.velocity, handling.step))), velocity: one.velocity, holds: one.holds, steps_left: left))
-        else no_pod
-        return lasting = kept
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Collects every pod the ship touches.
-
-    game: The game, which changes, as game.
-    ------------------------------------------------------------------------------------------------------------------------
-    function collect_pods(mutable game):
-        drifting = game.pods
-        game.pods := list.new()
-
-        for one in drifting:
-            if touched = (game.flying and (distance(game.ship.at, one.at) < pods.radius + handling.ship_radius)):
-                take(mutable game, one.holds)
-            else missed:
-                game.pods.push(one)
-        else no_pod
-
-
-    ------------------------------------------------------------------------------------------------------------------------
     Gives the ship what a pod holds: a shield, or rapid fire or spread shot for 10 s in place of any power it had.
 
     game: The game, which changes, as game.
@@ -134,17 +153,3 @@ public facet pickups:
                 game.gun := gun.rapid
             else spread:
                 game.gun := gun.spread
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Wears a power down a step: when its 10 s are up, the gun is plain again.
-
-    game: The game, which changes, as game.
-    ------------------------------------------------------------------------------------------------------------------------
-    function wear_off(mutable game):
-        game.power_steps := game.power_steps.max(1) - 1
-
-        if worn = (game.power_steps == 0):
-            game.gun := gun.plain
-        else lasting:
-            return

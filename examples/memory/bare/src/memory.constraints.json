@@ -268,23 +268,23 @@
         {
           "kind": "ensure",
           "text": "ensure playing : result is Ok(started) implies standing(started) is Playing",
-          "source": "y/src/memory.y:130",
+          "source": "y/src/memory.y:136",
           "status": { "lifted": "src/memory.rs: y_runtime::ensure" }
         },
         {
           "kind": "ensure",
           "text": "ensure nothing_turned : result is Ok(started) implies count(started.turned) == 0",
-          "source": "y/src/memory.y:131",
+          "source": "y/src/memory.y:137",
           "status": { "lifted": "src/memory.rs: y_runtime::ensure" }
         },
-        { "kind": "effects", "text": "effects only random, clock, site", "source": "y/src/memory.y:129" }
+        { "kind": "effects", "text": "effects only random, clock, site", "source": "y/src/memory.y:135" }
       ]
     },
     {
       "kind": "region",
       "name": "memory_example::memory::setup::new_game#fetch",
       "clauses": [
-        { "kind": "region", "text": "within game_rules.fetch_time", "source": "y/src/memory.y:135" }
+        { "kind": "region", "text": "within game_rules.fetch_time", "source": "y/src/memory.y:141" }
       ]
     },
     { "kind": "module", "name": "memory_example::memory::rules", "visible": "public", "level": "structured" },
@@ -301,7 +301,7 @@
         { "name": "place", "type": "Point" }
       ],
       "result": { "type": "u32?" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:170" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:319" }]
     },
     {
       "kind": "function",
@@ -320,14 +320,14 @@
         {
           "kind": "require",
           "text": "require may_turn : game.sides[number - 1] is FaceDown and count(game.turned) < 2",
-          "source": "y/src/memory.y:193",
+          "source": "y/src/memory.y:342",
           "status": { "lifted": "src/memory.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/memory.y:192" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:192" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:192" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:192" },
-        { "kind": "access", "text": "mutates only game", "source": "y/src/memory.y:192" }
+        { "kind": "effects", "text": "no io", "source": "y/src/memory.y:341" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:341" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:341" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:341" },
+        { "kind": "access", "text": "mutates only game", "source": "y/src/memory.y:341" }
       ]
     },
     {
@@ -345,14 +345,14 @@
         {
           "kind": "require",
           "text": "require two_turned : count(game.turned) == 2",
-          "source": "y/src/memory.y:216",
+          "source": "y/src/memory.y:365",
           "status": { "lifted": "src/memory.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/memory.y:215" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:215" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:215" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:215" },
-        { "kind": "access", "text": "mutates only game", "source": "y/src/memory.y:215" }
+        { "kind": "effects", "text": "no io", "source": "y/src/memory.y:364" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:364" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:364" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:364" },
+        { "kind": "access", "text": "mutates only game", "source": "y/src/memory.y:364" }
       ]
     },
     {
@@ -367,7 +367,7 @@
         }
       ],
       "result": { "type": "Outcome" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:229" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:378" }]
     },
     {
       "kind": "function",
@@ -381,28 +381,28 @@
         }
       ],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:247" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:396" }]
     },
     {
       "kind": "function",
       "name": "memory_example::memory::time_bonus",
       "params": [{ "name": "elapsed", "type": "Duration" }],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:263" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:412" }]
     },
     {
       "kind": "function",
       "name": "memory_example::memory::card_at",
       "params": [{ "name": "place", "type": "Point" }],
       "result": { "type": "u32?" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:277" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:426" }]
     },
     {
       "kind": "function",
       "name": "memory_example::memory::corner_of",
       "params": [{ "name": "row", "type": "i32" }, { "name": "column", "type": "i32" }],
       "result": { "type": "Point" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:302" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:451" }]
     },
     { "kind": "module", "name": "memory_example::memory::drawing", "visible": "public", "level": "effects" },
     {
@@ -520,7 +520,7 @@
         { "name": "highest", "type": "u32" }
       ],
       "result": { "type": "list<element_type=string as 'YString'> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:352" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/memory.y:212" }]
     },
     {
       "kind": "function",
@@ -541,10 +541,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:381" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:381" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:381" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:381" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:241" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:241" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:241" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:241" }
       ]
     },
     {
@@ -566,10 +566,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:406" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:406" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:406" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:406" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:464" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:464" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:464" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:464" }
       ]
     },
     {
@@ -586,10 +586,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:426" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:426" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:426" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:426" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:484" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:484" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:484" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:484" }
       ]
     },
     {
@@ -611,10 +611,10 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:439" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:439" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:439" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:439" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:497" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:497" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:497" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:497" }
       ]
     },
     {
@@ -635,9 +635,9 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:450" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:450" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:450" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/memory.y:508" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:508" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:508" }
       ]
     },
     {
@@ -647,7 +647,7 @@
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the game waits until it is shown\"",
-          "source": "y/src/memory.y:455"
+          "source": "y/src/memory.y:513"
         }
       ]
     },
@@ -698,7 +698,7 @@
         {
           "kind": "effects",
           "text": "effects only window, clock, random, site",
-          "source": "y/src/memory.y:477"
+          "source": "y/src/memory.y:275"
         }
       ]
     },
@@ -709,7 +709,7 @@
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the game waits until it is shown\"",
-          "source": "y/src/memory.y:502"
+          "source": "y/src/memory.y:300"
         }
       ]
     },
@@ -730,11 +730,11 @@
         { "name": "now", "type": "Instant" }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/memory.y:515" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:515" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:515" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:515" },
-        { "kind": "access", "text": "mutates only game", "source": "y/src/memory.y:515" }
+        { "kind": "effects", "text": "no io", "source": "y/src/memory.y:524" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/memory.y:524" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/memory.y:524" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/memory.y:524" },
+        { "kind": "access", "text": "mutates only game", "source": "y/src/memory.y:524" }
       ]
     }
   ]

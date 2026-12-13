@@ -1,6 +1,11 @@
-module main
+-- The program: Hangman at the console.
+component main
 
-from hangman import setup.game_rules, setup.parse_word_list, console_play.play, console_play.play_error
+
+import:
+    hangman:
+        console_play: play, play_error
+        setup: game_rules, parse_word_list
 
 
 --------------------------------------------------------------------------------------------------------

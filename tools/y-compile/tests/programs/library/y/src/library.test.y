@@ -1,6 +1,3 @@
-module library
-
-
 -- A list is emptied.
 test a_list_is_emptied
         covers emptied:

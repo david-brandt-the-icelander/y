@@ -1,5 +1,5 @@
 //! Lowered from `y/src/memory.y`, the Y module `memory`.
-//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet: `memory::rules::turn_over`.
+//! Each Y component inside the file's is a Rust module of the same name, so a member's path keeps it: `memory::rules::turn_over`.
 //! Each named decision of the Y source is marked `// y: #name` where its condition is tested, and each named `condition`
 //! of a `conditional` on its `match` arm or its `if`.
 //! `new_game` may suspend, because `site.get()` may, and `play` may, because it calls `new_game` and
@@ -16,7 +16,7 @@ use self::{drawing::*, rules::*, setup::*};
 #[cfg(test)]
 mod tests;
 
-/// The Y facet `setup`: the board, the rules, the pictures, and how a game starts.
+/// The Y component `setup`: the board, the rules, the pictures, and how a game starts.
 pub mod setup {
     use super::*;
 
@@ -176,7 +176,7 @@ pub mod setup {
     }
 }
 
-/// The Y facet `rules`: turning cards over, and how a game ends and is scored.
+/// The Y component `rules`: turning cards over, and how a game ends and is scored.
 pub mod rules {
     use super::*;
 
@@ -306,7 +306,7 @@ fn corner_of(row: i32, column: i32) -> Point {
     Point { x: layout::GAP + column * layout::STEP, y: layout::GAP + row * layout::STEP }
 }
 
-/// The Y facet `drawing`: what the player sees of a game.
+/// The Y component `drawing`: what the player sees of a game.
 pub mod drawing {
     use super::*;
 
@@ -440,7 +440,7 @@ async fn show_fetching(window: &mut Window, forever: &Forever) {
     window.next_frame(forever).await; // y: region frame_shown is forever because "a hidden window shows no frames, and the game waits until it is shown"
 }
 
-/// The Y facet `window_play`: playing in a window, one game after another, until the window is closed.
+/// The Y component `window_play`: playing in a window, one game after another, until the window is closed.
 pub mod window_play {
     use super::*;
 

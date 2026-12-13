@@ -206,7 +206,7 @@ vocabulary.
 | Tracebacks with every non-sensitive local, the context, transactions begun and committed, the build's git hash and a unique ID; a 12-word encoding of that ID for users to read out | 2024 (49) | Adapted | § 3.4 fault reports |
 | Catching an exception that no reachable code can raise is a compile error | 2024 (49) | Adapted | § 3.5 — unreachable `match` arms are errors |
 | Module path = directory path; no `..` imports; no wildcards; cycles reported with the whole cycle; import order enforced | 2024 (100, 124, 148) | Adopted | § 3.1 |
-| No free code at module level; deterministic static initialisation order | 2024 (22, 72) | Adapted | § 3.1 — no module initialisation at all |
+| No free code at module level; deterministic static initialisation order | 2024 (22, 72) | Adopted | § 3.1, § 3.2 — no code at file scope; one `initializer` per component, run in import order |
 | Callable length: lint warning at 30 lines, error at 60 | 2024 (80, 113) | Adapted | § 3.1 — 60 and 120 lines, to be calibrated (§ 8) |
 | "Official YAPL linting rules, which cannot be suppressed" | 2024 (11) | Adopted | § 3.15 — for a small set of lints |
 | Dependency contracts, including capability contracts ("a dependency cannot e.g. access the file system or the network, if your contract doesn't allow it"); consumer-driven tests run on every update | 2020 (98xx); 2024 (11) | Adapted | § 3.7 — dependencies declare their authority; contract tests deferred to package tooling |

@@ -1,6 +1,8 @@
-from shatterbelt.game.piloting import steering.controls
-from shatterbelt.game.space import geometry.vector
-from shatterbelt.game.state import world.game, world.material, world.rock, world.rock_size, world.shot
+import:
+    shatterbelt.game:
+        piloting: controls
+        space: vector
+        state: game, material, rock, rock_size, shot
 
 
 ------------------------------------------------------------------------------------------------------------------------

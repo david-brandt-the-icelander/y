@@ -1,5 +1,5 @@
 //! Lowered from `y/src/hangman.y`, the Y module `hangman`.
-//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet: `hangman::setup::parse_word_list`.
+//! Each Y component inside the file's is a Rust module of the same name, so a member's path keeps it: `hangman::setup::parse_word_list`.
 //! Each named decision of the Y source is marked `// y: #name` where its condition is tested, and each named `condition`
 //! of a `conditional` on its `match` arm.
 
@@ -12,7 +12,7 @@ use self::{display::*, rounds::*, setup::*};
 #[cfg(test)]
 mod tests;
 
-/// The Y facet `setup`: the words a game can be played with, and the rules it is played by.
+/// The Y component `setup`: the words a game can be played with, and the rules it is played by.
 pub mod setup {
     use super::*;
 
@@ -87,7 +87,7 @@ pub mod setup {
     }
 }
 
-/// The Y facet `rounds`: one game, and what a guess does to it.
+/// The Y component `rounds`: one game, and what a guess does to it.
 pub mod rounds {
     use super::*;
 
@@ -200,7 +200,7 @@ pub mod rounds {
     }
 }
 
-/// The Y facet `display`: what the player sees of a game.
+/// The Y component `display`: what the player sees of a game.
 pub mod display {
     use super::*;
 
@@ -270,7 +270,7 @@ fn part(misses: usize, needed: usize, mark: &YString) -> YString {
     }
 }
 
-/// The Y facet `console_play`: playing a whole game at the console.
+/// The Y component `console_play`: playing a whole game at the console.
 pub mod console_play {
     use super::*;
 

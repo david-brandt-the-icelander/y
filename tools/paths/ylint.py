@@ -25,7 +25,7 @@ ALLOW = 'lint: allow type_argument_name because "'
 
 
 def declared(tree, kinds):
-    """The names the module declares with a declaration of one of `kinds`, in a facet or not."""
+    """The names the module declares with a declaration of one of `kinds`, in a component or not."""
     return {d["name"] for _, d in ytree.declarations(tree) if d["kind"] in kinds}
 
 

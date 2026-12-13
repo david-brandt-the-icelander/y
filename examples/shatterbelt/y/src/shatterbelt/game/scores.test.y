@@ -1,6 +1,8 @@
-from shatterbelt.game.devices import devices.best_ten_store
-from shatterbelt.game.ranking import ranking.kept_score, ranking.standing
-from shatterbelt.game.state import world.summary
+import:
+    shatterbelt.game:
+        devices: best_ten_store
+        ranking: kept_score, standing
+        state: summary
 
 
 ------------------------------------------------------------------------------------------------------------------------

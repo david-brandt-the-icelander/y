@@ -1,10 +1,12 @@
-from standard.window import key
-from shatterbelt.game.ranking import ranking.kept_score
-from shatterbelt.game.scoring import losing.new_ship
-from shatterbelt.game.space import geometry.vector
-from shatterbelt.game.state import world.drone, world.game, world.material, world.pod, world.pod_kind, world.rock
-from shatterbelt.game.state import world.rock_size, world.shot, world.summary
-from shatterbelt.game.step import stepping.new_game
+import:
+    standard:
+        window: key
+    shatterbelt.game:
+        ranking: kept_score
+        scoring: new_ship
+        space: vector
+        state: drone, game, material, pod, pod_kind, rock, rock_size, shot, summary
+        step: new_game
 
 
 ------------------------------------------------------------------------------------------------------------------------

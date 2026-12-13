@@ -1,29 +1,19 @@
-module shatterbelt.game.flight
-
-from standard.random import random
-from standard.time import instant
-from shatterbelt.game.devices import devices.cockpit, devices.pacing
-from shatterbelt.game.piloting import steering.controls, steering.controls_from
-from shatterbelt.game.state import world.game, world.summary
-from shatterbelt.game.step import stepping.advance, stepping.new_game
-
-
 -- Flying one game alone.
-public facet flight:
-    -- A game just started, and the player who now flies it.
-    structure launched:
-        -- The new game.
-        game is game
-
-        -- The player, now its pilot.
-        pilot is acting<role=player.pilot>
+component shatterbelt.game.flight
 
 
-    -- Why a game ended before its last ship was lost.
-    type flight_end:
-        case window_closed
+import:
+    standard:
+        random: random
+        time: instant
+    shatterbelt.game:
+        devices: cockpit, pacing
+        piloting: controls, controls_from
+        state: game, summary
+        step: advance, new_game
 
 
+public:
     ------------------------------------------------------------------------------------------------------------------------
     Starts a game alone, from a new seed: wave 1 comes 1.5 s later, with three ships and no score.
 
@@ -59,8 +49,26 @@ public facet flight:
                 held = controls_from(cockpit.keys_held())
                 last_step := catch_up(mutable game, held, last_step, cockpit.now())
                 cockpit.show(game)
-        else over_already
+        else over_already:
+            pass
         return ended = summary(score: game.score, wave: game.wave)
+
+
+    -- A game just started, and the player who now flies it.
+    structure launched:
+        -- The new game.
+        game is game
+
+        -- The player, now its pilot.
+        pilot is acting<role=player.pilot>
+
+
+    -- Why a game ended before its last ship was lost.
+    type flight_end:
+        case window_closed
+
+
+private:
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -80,5 +88,6 @@ public facet flight:
         while due = ((not game.over) and (now - step >= pacing.step_time)):
             advance(mutable game, held)
             step := step + pacing.step_time
-        else not_due
+        else not_due:
+            pass
         return stepped = step

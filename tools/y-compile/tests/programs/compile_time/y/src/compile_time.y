@@ -1,35 +1,14 @@
-module compile_time
+-- Tables computed while the program is built, and values of every kind the build writes as data.
+component compile_time
 
 
--- Tables computed while the program is built.
-public facet tables:
+public:
     -- What a table is made of.
     constants table_rules:
         -- How many squares the table holds.
         size is uint32 = 5
         -- The words a list is made of.
         words = "ash elm oak"
-
-
-    -- Why a word list could not be made.
-    constants list_error:
-        empty = "empty"
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    The squares of the numbers from 1 to a limit.
-
-    limit: The largest number, as uint32.
-
-    squares: Each square, in order, as list<element_type=uint32>.
-    ------------------------------------------------------------------------------------------------------------------------
-    function squares(limit) returns squares:
-        mutable found = list.new()
-
-        for n in range(from: 1, through: limit):
-            found.push(n * n)
-        else none
-        return squares = found
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -62,6 +41,29 @@ public facet tables:
         return square = table.at_number(n)
 
 
+    -- Why a word list could not be made.
+    constants list_error:
+        empty = "empty"
+
+
+private:
+    ------------------------------------------------------------------------------------------------------------------------
+    The squares of the numbers from 1 to a limit.
+
+    limit: The largest number, as uint32.
+
+    squares: Each square, in order, as list<element_type=uint32>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function squares(limit) returns squares:
+        mutable found = list.new()
+
+        for n in range(from: 1, through: limit):
+            found.push(n * n)
+        else none:
+            pass
+        return squares = found
+
+
     ------------------------------------------------------------------------------------------------------------------------
     How many squares the table holds, from a count the build computed of a table it computed.
 
@@ -72,8 +74,6 @@ public facet tables:
         return count = table.count()
 
 
--- Values of every kind the build writes as data: a structure, a closed type with payloads, a set and a map.
-public facet shapes:
     -- A spot on a board, with its name.
     structure spot:
         column is uint32

@@ -1,10 +1,9 @@
 //! The purpose rules (proposal § 3): names resolve; `P1`–`P10`; the roles of each journey in order (`Y0910`), and each
 //! feature that turns one role into another doing so in its code; `L1`, `L3` and `L4`; alternatives that match each
-//! bound operation's failure cases exactly; rankings; citations; and every declaration's pinned identity.
+//! bound operation's failure cases exactly; rankings; and citations.
 //!
 //! The program's entry, the `main` module and the code only it reaches, has no place in the chain: it is accepted, and
 //! `notes` lists it, as the proposal does not say what it belongs to.
-use crate::identity::{members, table};
 use crate::model::{Decl, Example, Item};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -54,16 +53,16 @@ pub fn notes(ex: &Example) -> Vec<String> {
 }
 
 /// What the code reaches: from the features' operations and capabilities (`chain`), and from the program's entry,
-/// `main` (`entry`); and which declarations are tools, by the toolbox whose facets hold them.
+/// `main` (`entry`); and which declarations are tools, by the toolbox whose components hold them.
 struct Reach {
     chain: BTreeSet<String>,
     entry: BTreeSet<String>,
     tools: BTreeMap<String, String>,
 }
 
-/// The declarations in code: neither purpose, nor a facet, nor a toolbox.
+/// The declarations in code: neither purpose, nor a component, nor a toolbox.
 fn in_code(ex: &Example) -> Vec<&Decl> {
-    ex.all().into_iter().filter(|d| !d.is_purpose() && d.construct != "facet" && d.construct != "toolbox").collect()
+    ex.all().into_iter().filter(|d| !d.is_purpose() && d.construct != "component" && d.construct != "toolbox").collect()
 }
 
 fn reach(ex: &Example) -> Reach {
@@ -102,14 +101,14 @@ fn reach(ex: &Example) -> Reach {
     }
     let chain = from(start);
     let entry = from(code.iter().filter(|d| d.module == "main" && d.name == "main").copied().collect());
-    // a toolbox's `includes:` names facets, `facet a.b.c`, or modules
+    // a toolbox's `includes:` names components, `component a.b.c`: a file's, or one inside a file
     let mut tools = BTreeMap::new();
     for b in ex.all().into_iter().filter(|d| d.construct == "toolbox") {
         for i in b.section("includes") {
-            let shelf = i.key().trim_start_matches("facet ").trim_start_matches("area ").trim();
+            let shelf = i.key().trim_start_matches("component ").trim_start_matches("area ").trim();
             for d in &code {
-                let facet = d.facet.as_ref().map(|f| format!("{}.{f}", d.module));
-                if facet.as_deref() == Some(shelf) || d.module == shelf {
+                let component = d.component.as_ref().map(|f| format!("{}.{f}", d.module));
+                if component.as_deref() == Some(shelf) || d.module == shelf {
                     tools.insert(d.q.clone(), b.q.clone());
                 }
             }
@@ -163,21 +162,6 @@ impl<'a> Ck<'a> {
 pub fn check(ex: &Example) -> Vec<Finding> {
     let mut c = Ck { ex, out: vec![] };
     let all = ex.all();
-    let ids = table(ex);
-
-    // identities: every declaration and member has one
-    for d in &all {
-        if d.construct == "operation" {
-            continue;
-        }
-        let mut names = vec![d.q.clone()];
-        names.extend(members(d).into_iter().map(|(_, n)| format!("{}.{n}", d.q)));
-        for n in names {
-            if !ids.contains_key(&n) {
-                c.err(d, d.line, "identity_missing", format!("`{n}` has no pinned identity: run `y-purpose fix`"));
-            }
-        }
-    }
 
     let mut users: BTreeMap<String, Vec<bool>> = BTreeMap::new(); // name -> the planned flag of each user
     let used_by = |users: &mut BTreeMap<String, Vec<bool>>, q: &str, planned: bool| users.entry(q.to_string()).or_default().push(planned);

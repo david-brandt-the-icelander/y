@@ -1,5 +1,5 @@
 //! Lowered from `y/src/warehouse.y`, the Y module `warehouse`.
-//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet: `warehouse::stock::reserve`.
+//! Each Y component inside the file's is a Rust module of the same name, so a member's path keeps it: `warehouse::stock::reserve`.
 //! Each named decision of the Y source is marked `// y: #name` where its condition is tested, each named `condition` of a
 //! `conditional` on its `match` arm, and each alternative of an `orelse` on its closure. A region's execution
 //! constraints are marked `// y: region …` where the region starts.
@@ -7,7 +7,7 @@
 #[cfg(test)]
 mod tests;
 
-/// The Y facet `catalogue`: what the warehouse sells, as its catalogue stores them.
+/// The Y component `catalogue`: what the warehouse sells, as its catalogue stores them.
 pub mod catalogue {
     use y_collections::SortedMap;
     use y_runtime::decimal::Decimal;
@@ -105,7 +105,7 @@ pub mod catalogue {
     }
 }
 
-/// The Y facet `pricing`: orders, what they cost, and who pays.
+/// The Y component `pricing`: orders, what they cost, and who pays.
 pub mod pricing {
     use super::catalogue::{Price, Rate, Sku};
     use y_collections::List;
@@ -197,7 +197,7 @@ pub mod pricing {
     }
 }
 
-/// The Y facet `stock`: what the warehouse holds, shared by every task that packs.
+/// The Y component `stock`: what the warehouse holds, shared by every task that packs.
 pub mod stock {
     use super::catalogue::Sku;
     use super::pricing::Line;
@@ -267,7 +267,7 @@ pub mod stock {
     }
 }
 
-/// The Y facet `packing`: packing the day's orders, two tasks at a time.
+/// The Y component `packing`: packing the day's orders, two tasks at a time.
 pub mod packing {
     use super::catalogue::Sku;
     use super::pricing::{Line, Order};
@@ -347,7 +347,7 @@ pub mod packing {
     }
 }
 
-/// The Y facet `receipts`: written for each order, and filed in the store.
+/// The Y component `receipts`: written for each order, and filed in the store.
 pub mod receipts {
     use super::pricing::{order_total, Order};
     use std::time::Duration;

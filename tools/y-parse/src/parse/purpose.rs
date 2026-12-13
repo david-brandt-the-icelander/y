@@ -1,6 +1,6 @@
-//! The purpose declarations (proposal `behaviour-in-the-language.md`): the module kinds that hold them (`domain`,
+//! The purpose declarations (proposal `behaviour-in-the-language.md`): the file kinds that hold them (`domain`,
 //! `terminology`, `citations`, `stewards`), the declarations themselves (`journey`, `use case`, `feature`, …), and a
-//! code facet's `capability`.
+//! component's `capability`.
 //!
 //! A purpose declaration is a head (its construct, its name, whether it is `planned`, and the words its construct
 //! takes: `by` roles, `turns … into …`, `is … for service …`) and sections. A section is `name:` with one item per
@@ -31,7 +31,7 @@ const CONSTRUCTS: [&str; 15] = [
     "toolbox",
 ];
 
-/// The kinds of module that hold purpose declarations, as their first line names them.
+/// The kinds of file that hold purpose declarations, as their first line names them.
 pub(super) const MODULE_KINDS: [&str; 4] = ["domain", "terminology", "citations", "stewards"];
 
 /// The construct the line starts with, after `planned` if any, and the number of tokens it takes; `None` when it
@@ -45,20 +45,20 @@ pub(super) fn construct_at(p: &P) -> Option<(&'static str, usize)> {
     })
 }
 
-/// A purpose module's first line: `domain shatterbelt.flying`, `planned domain together`, `terminology x.terms`.
+/// A purpose file's first line: `domain shatterbelt.flying`, `planned domain together`, `terminology x.terms`.
 pub(super) fn module_line(p: &mut P, line: usize) -> Result<Node, Error> {
     let planned = p.eat("planned");
     let kind = p.ident()?;
     let name = p.dotted()?;
     p.finish(false)?;
-    let mut n = Node::new("module", line).with("name", name).with("construct", kind);
+    let mut n = Node::new("header", line).with("name", name).with("construct", kind);
     if planned {
         n.set("planned", true);
     }
     Ok(n)
 }
 
-/// Whether the entry is a purpose module's first line: a module kind and a name, opening no block.
+/// Whether the entry is a purpose file's first line: a file kind and a name, opening no block.
 pub(super) fn is_module_line(p: &P, e: &Entry) -> bool {
     let skip = usize::from(p.is("planned") && p.is_at(1, "domain"));
     MODULE_KINDS.iter().any(|k| p.is_at(skip, k)) && !e.line.opens_block() && e.children.is_empty()
@@ -201,7 +201,7 @@ fn item(e: &Entry, src: &str) -> Result<Node, Error> {
     Ok(declared(n, e, None))
 }
 
-/// A capability in a code facet: its fields, `name is type`, and its operations, each a function of `me`.
+/// A capability in a component: its fields, `name is type`, and its operations, each a function of `me`.
 pub(super) fn capability(p: &mut P, e: &Entry, src: &str, line: usize) -> Result<Node, Error> {
     p.i += 1;
     let name = p.ident()?;

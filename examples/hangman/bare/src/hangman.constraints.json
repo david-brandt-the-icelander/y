@@ -44,13 +44,13 @@
         {
           "kind": "invariant",
           "text": "invariant letters_only : self.0 matches /^[a-z]*$/",
-          "source": "y/src/hangman.y:25",
+          "source": "y/src/hangman.y:49",
           "status": { "lifted": "src/hangman.rs: Word::new" }
         },
         {
           "kind": "invariant",
           "text": "invariant long_enough : count(scalars(self.0)) >= 4",
-          "source": "y/src/hangman.y:26",
+          "source": "y/src/hangman.y:50",
           "status": { "lifted": "src/hangman.rs: Word::new" }
         }
       ]
@@ -61,7 +61,7 @@
       "visible": "public",
       "params": [{ "name": "value", "type": "string as 'YString'" }],
       "result": { "type": "Word", "fails": "ConstraintViolation" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:24" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:48" }]
     },
     {
       "kind": "function",
@@ -115,7 +115,7 @@
         }
       ],
       "result": { "type": "list<element_type=Word> as 'List'", "fails": "WordListError" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:46" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:35" }]
     },
     {
       "kind": "module",
@@ -154,7 +154,7 @@
         {
           "kind": "invariant",
           "text": "invariant within_allowance : count(self.misses) <= ALLOWED_MISSES",
-          "source": "y/src/hangman.y:75",
+          "source": "y/src/hangman.y:144",
           "status": { "lifted": "src/hangman.rs: guess, after the one write to misses" }
         }
       ]
@@ -171,7 +171,7 @@
         }
       ],
       "result": { "type": "u64 as 'usize'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:73" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:119" }]
     },
     {
       "kind": "type",
@@ -197,7 +197,7 @@
       "visible": "public",
       "params": [{ "name": "word", "type": "Word" }],
       "result": { "type": "Game" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:105" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:151" }]
     },
     {
       "kind": "function",
@@ -211,7 +211,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:114" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:160" }]
     },
     {
       "kind": "function",
@@ -225,7 +225,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:122" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:168" }]
     },
     {
       "kind": "function",
@@ -239,7 +239,7 @@
         }
       ],
       "result": { "type": "Outcome" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:133" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:179" }]
     },
     {
       "kind": "function",
@@ -262,13 +262,13 @@
         {
           "kind": "require",
           "text": "require still_playing : outcome_of(game) is Playing",
-          "source": "y/src/hangman.y:156",
+          "source": "y/src/hangman.y:202",
           "status": { "lifted": "src/hangman.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/hangman.y:155" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/hangman.y:155" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/hangman.y:155" },
-        { "kind": "access", "text": "mutates only game.hits, game.misses", "source": "y/src/hangman.y:155" }
+        { "kind": "effects", "text": "no io", "source": "y/src/hangman.y:201" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/hangman.y:201" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/hangman.y:201" },
+        { "kind": "access", "text": "mutates only game.hits, game.misses", "source": "y/src/hangman.y:201" }
       ]
     },
     {
@@ -289,7 +289,7 @@
         }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:188" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:234" }]
     },
     {
       "kind": "function",
@@ -301,10 +301,10 @@
         {
           "kind": "require",
           "text": "require within_allowance : misses <= ALLOWED_MISSES",
-          "source": "y/src/hangman.y:204",
+          "source": "y/src/hangman.y:250",
           "status": { "lifted": "src/hangman.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "pure", "source": "y/src/hangman.y:203" }
+        { "kind": "effects", "text": "pure", "source": "y/src/hangman.y:249" }
       ]
     },
     {
@@ -319,7 +319,7 @@
         }
       ],
       "result": { "type": "Rune" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:231" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:277" }]
     },
     {
       "kind": "function",
@@ -334,7 +334,7 @@
         }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:247" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:293" }]
     },
     {
       "kind": "module",
@@ -405,11 +405,11 @@
         {
           "kind": "require",
           "text": "require has_words : count(words) > 0",
-          "source": "y/src/hangman.y:275",
+          "source": "y/src/hangman.y:91",
           "status": { "lifted": "src/hangman.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "effects only console, random", "source": "y/src/hangman.y:274" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/hangman.y:274" }
+        { "kind": "effects", "text": "effects only console, random", "source": "y/src/hangman.y:90" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/hangman.y:90" }
       ]
     },
     {
@@ -430,9 +430,9 @@
       ],
       "result": { "type": "()", "fails": "ConsoleError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only console", "source": "y/src/hangman.y:303" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/hangman.y:303" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/hangman.y:303" }
+        { "kind": "effects", "text": "effects only console", "source": "y/src/hangman.y:309" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/hangman.y:309" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/hangman.y:309" }
       ]
     },
     {
@@ -451,7 +451,7 @@
         }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:321" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/hangman.y:327" }]
     },
     {
       "kind": "function",
@@ -471,9 +471,9 @@
       ],
       "result": { "type": "()", "fails": "ConsoleError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only console", "source": "y/src/hangman.y:344" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/hangman.y:344" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/hangman.y:344" }
+        { "kind": "effects", "text": "effects only console", "source": "y/src/hangman.y:350" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/hangman.y:350" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/hangman.y:350" }
       ]
     }
   ],

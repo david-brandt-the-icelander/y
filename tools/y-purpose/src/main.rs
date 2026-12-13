@@ -1,18 +1,17 @@
 //! `y-purpose <command> <example folder>`:
 //!
-//! - `fix [--renamed old=new]… [--retire name]…`: pins identities, writing `<module>.identities` beside each module.
 //! - `check`: checks the purpose rules; prints each error, and exits 1 if there is any.
 //! - `status`: the planned versions, each with its gap, and the rules not checked.
 //! - `routes`: each acceptance test's claim, the scenario it resolves to and the route it must take, as JSON.
 //! - `zspace --repo <root>`: checks, then writes the example's zspace documents under `<root>/.zazzcat-com/parts`.
 use std::path::PathBuf;
 use std::process::exit;
-use y_purpose::{check, gap, identity, model::Example, zspace};
+use y_purpose::{check, gap, model::Example, zspace};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let usage = || {
-        eprintln!("usage: y-purpose fix|check|status|routes|zspace <example folder> [--renamed old=new] [--retire name] [--repo <root>]");
+        eprintln!("usage: y-purpose check|status|routes|zspace <example folder> [--repo <root>]");
         exit(2)
     };
     if args.len() < 2 {
@@ -25,20 +24,6 @@ fn main() {
         exit(1)
     });
     match cmd {
-        "fix" => {
-            let renamed: Vec<(String, String)> = flag("--renamed").iter().filter_map(|r| r.split_once('=').map(|(a, b)| (a.to_string(), b.to_string()))).collect();
-            let f = identity::fix(&ex, &renamed, &flag("--retire"));
-            if !f.errors.is_empty() {
-                f.errors.iter().for_each(|e| eprintln!("{e}"));
-                exit(1);
-            }
-            for (p, text) in &f.files {
-                if std::fs::read_to_string(p).ok().as_deref() != Some(text.as_str()) {
-                    std::fs::write(p, text).unwrap();
-                }
-            }
-            println!("{} identities pinned, {} new", y_purpose::identity::table(&Example::load(&folder).unwrap()).len(), f.added);
-        }
         "check" | "zspace" => {
             let found = check::check(&ex);
             if !found.is_empty() {

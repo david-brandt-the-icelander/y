@@ -5,22 +5,16 @@
   "module": "src/game.rs",
   "status": { "assumed": "lowered from y/src by y-compile" },
   "subjects": [
-    { "kind": "module", "name": "shatterbelt_example::game::devices", "visible": "public" },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::devices::pacing",
-      "visible": "public",
-      "level": "data"
-    },
+    { "kind": "module", "name": "shatterbelt_example::game::pacing", "visible": "public", "level": "data" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::devices::pacing::STEP_TIME",
+      "name": "shatterbelt_example::game::pacing::STEP_TIME",
       "visible": "public",
       "type": "Duration"
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::devices::BestTenError",
+      "name": "shatterbelt_example::game::BestTenError",
       "visible": "public",
       "variants": [
         {
@@ -33,23 +27,23 @@
         }
       ],
       "implements": [
-        { "trait": "From<StoreError>", "impl": "shatterbelt_example::game::devices::BestTenError as From" }
+        { "trait": "From<StoreError>", "impl": "shatterbelt_example::game::BestTenError as From" }
       ]
     },
     {
       "kind": "impl",
-      "name": "shatterbelt_example::game::devices::BestTenError as From",
+      "name": "shatterbelt_example::game::BestTenError as From",
       "trait": "From<StoreError>"
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::BestTenError as From::from",
+      "name": "shatterbelt_example::game::BestTenError as From::from",
       "params": [{ "name": "error", "type": "StoreError" }],
       "result": { "type": "BestTenError" }
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::devices::Cockpit",
+      "name": "shatterbelt_example::game::Cockpit",
       "visible": "public",
       "fields": [
         { "name": "window", "visible": "public", "type": "Window", "hold": { "kind": "owns" } },
@@ -59,7 +53,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::Cockpit::keys_held",
+      "name": "shatterbelt_example::game::Cockpit::keys_held",
       "visible": "public",
       "params": [
         {
@@ -72,7 +66,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::Cockpit::now",
+      "name": "shatterbelt_example::game::Cockpit::now",
       "visible": "public",
       "params": [
         {
@@ -85,7 +79,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::Cockpit::show",
+      "name": "shatterbelt_example::game::Cockpit::show",
       "visible": "public",
       "params": [
         {
@@ -102,18 +96,18 @@
     },
     {
       "kind": "region",
-      "name": "shatterbelt_example::game::devices::Cockpit::show#frame_shown",
+      "name": "shatterbelt_example::game::Cockpit::show#frame_shown",
       "clauses": [
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the game waits until it is shown\"",
-          "source": "y/src/shatterbelt/game/devices.y:68"
+          "source": "y/src/shatterbelt/game/devices.y:72"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::Cockpit::closed",
+      "name": "shatterbelt_example::game::Cockpit::closed",
       "visible": "public",
       "params": [
         {
@@ -126,7 +120,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::Cockpit::title",
+      "name": "shatterbelt_example::game::Cockpit::title",
       "visible": "public",
       "params": [
         {
@@ -144,18 +138,18 @@
     },
     {
       "kind": "region",
-      "name": "shatterbelt_example::game::devices::Cockpit::title#frame_shown",
+      "name": "shatterbelt_example::game::Cockpit::title#frame_shown",
       "clauses": [
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the title waits until it is shown\"",
-          "source": "y/src/shatterbelt/game/devices.y:97"
+          "source": "y/src/shatterbelt/game/devices.y:101"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::Cockpit::after",
+      "name": "shatterbelt_example::game::Cockpit::after",
       "visible": "public",
       "params": [
         {
@@ -184,18 +178,18 @@
     },
     {
       "kind": "region",
-      "name": "shatterbelt_example::game::devices::Cockpit::after#frame_shown",
+      "name": "shatterbelt_example::game::Cockpit::after#frame_shown",
       "clauses": [
         {
           "kind": "region",
           "text": "forever because \"a hidden window shows no frames, and the scores wait until they are shown\"",
-          "source": "y/src/shatterbelt/game/devices.y:122"
+          "source": "y/src/shatterbelt/game/devices.y:127"
         }
       ]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::devices::BestTenStore",
+      "name": "shatterbelt_example::game::BestTenStore",
       "visible": "public",
       "fields": [
         { "name": "kept", "visible": "public", "type": "Store<KeptScore>", "hold": { "kind": "owns" } }
@@ -203,7 +197,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::BestTenStore::read",
+      "name": "shatterbelt_example::game::BestTenStore::read",
       "visible": "public",
       "params": [
         {
@@ -216,7 +210,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::devices::BestTenStore::write",
+      "name": "shatterbelt_example::game::BestTenStore::write",
       "visible": "public",
       "params": [
         {
@@ -232,129 +226,22 @@
       ],
       "result": { "type": "()", "fails": "BestTenError" }
     },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::drawing",
-      "visible": "public",
-      "level": "effects"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::drawing::screen",
-      "visible": "public",
-      "level": "data"
-    },
+    { "kind": "module", "name": "shatterbelt_example::game::screen", "visible": "public", "level": "data" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::drawing::screen::WIDTH",
+      "name": "shatterbelt_example::game::screen::WIDTH",
       "visible": "public",
       "type": "i32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::drawing::screen::HEIGHT",
+      "name": "shatterbelt_example::game::screen::HEIGHT",
       "visible": "public",
       "type": "i32"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::drawing::palette",
-      "visible": "public",
-      "level": "data"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::SPACE",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::ROCK",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::ROCK_CORE",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::CRYSTAL",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::CRYSTAL_CORE",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::IRON",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::IRON_CORE",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::SHIP",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::SHOT",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::TEXT",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::MARKED",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::RAPID",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::SPREAD",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::SHIELD",
-      "visible": "public",
-      "type": "Colour"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::drawing::palette::DRONE",
-      "visible": "public",
-      "type": "Colour"
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::pressed_go",
+      "name": "shatterbelt_example::game::pressed_go",
       "visible": "public",
       "params": [
         {
@@ -364,11 +251,11 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drawing.y:46" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drawing.y:30" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_game",
+      "name": "shatterbelt_example::game::draw_game",
       "visible": "public",
       "params": [
         {
@@ -384,16 +271,164 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game/drawing.y:58" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:58" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:58" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:58" }
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game/drawing.y:42" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:42" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:42" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:42" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_blink_bar",
+      "name": "shatterbelt_example::game::draw_title",
       "visible": "public",
+      "params": [
+        {
+          "name": "best",
+          "type": "ref<target_type=list<element_type=KeptScore> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        {
+          "name": "window",
+          "type": "ref<target_type=Window>",
+          "access": { "rights": "write", "guarantee": "exclusive" },
+          "injected": true
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game/drawing.y:61" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:61" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:61" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:61" }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::draw_standing",
+      "visible": "public",
+      "params": [
+        {
+          "name": "ended",
+          "type": "ref<target_type=Summary>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        {
+          "name": "best",
+          "type": "ref<target_type=list<element_type=KeptScore> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        { "name": "place", "type": "u32?" },
+        {
+          "name": "warning",
+          "type": "ref<target_type=string as 'YString'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        {
+          "name": "window",
+          "type": "ref<target_type=Window>",
+          "access": { "rights": "write", "guarantee": "exclusive" },
+          "injected": true
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game/drawing.y:79" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:79" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:79" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:79" }
+      ]
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::SPACE",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::ROCK",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::ROCK_CORE",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::CRYSTAL",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::CRYSTAL_CORE",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::IRON",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::IRON_CORE",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::SHIP",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::SHOT",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::TEXT",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::MARKED",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::RAPID",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::SPREAD",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::SHIELD",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::palette::DRONE",
+      "visible": "public",
+      "type": "Colour"
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::draw_blink_bar",
       "params": [
         {
           "name": "game",
@@ -408,16 +443,19 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game/drawing.y:77" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:77" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:77" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:77" }
+        {
+          "kind": "effects",
+          "text": "effects only window",
+          "source": "y/src/shatterbelt/game/drawing.y:114"
+        },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:114" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:114" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:114" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_rocks",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_rocks",
       "params": [
         {
           "name": "rocks",
@@ -432,16 +470,19 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "effects only window", "source": "y/src/shatterbelt/game/drawing.y:91" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:91" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:91" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:91" }
+        {
+          "kind": "effects",
+          "text": "effects only window",
+          "source": "y/src/shatterbelt/game/drawing.y:128"
+        },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:128" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:128" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:128" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_shots",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_shots",
       "params": [
         {
           "name": "shots",
@@ -459,17 +500,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:104"
+          "source": "y/src/shatterbelt/game/drawing.y:142"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:104" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:104" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:104" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:142" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:142" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:142" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_ship_if_shown",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_ship_if_shown",
       "params": [
         {
           "name": "game",
@@ -487,17 +527,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:117"
+          "source": "y/src/shatterbelt/game/drawing.y:156"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:117" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:117" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:117" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:156" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:156" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:156" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_shield",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_shield",
       "params": [
         {
           "name": "game",
@@ -515,17 +554,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:132"
+          "source": "y/src/shatterbelt/game/drawing.y:171"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:132" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:132" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:132" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:171" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:171" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:171" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_drones",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_drones",
       "params": [
         {
           "name": "crossing",
@@ -543,17 +581,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:148"
+          "source": "y/src/shatterbelt/game/drawing.y:187"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:148" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:148" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:148" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:187" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:187" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:187" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_zaps",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_zaps",
       "params": [
         {
           "name": "zaps",
@@ -571,17 +608,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:161"
+          "source": "y/src/shatterbelt/game/drawing.y:201"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:161" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:161" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:161" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:201" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:201" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:201" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_pods",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_pods",
       "params": [
         {
           "name": "pods",
@@ -599,25 +635,23 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:174"
+          "source": "y/src/shatterbelt/game/drawing.y:215"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:174" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:174" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:174" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:215" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:215" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:215" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::pod_colour",
-      "visible": "public",
+      "name": "shatterbelt_example::game::pod_colour",
       "params": [{ "name": "holds", "type": "PodKind" }],
       "result": { "type": "Colour" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drawing.y:187" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drawing.y:229" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_rock",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_rock",
       "params": [
         {
           "name": "rock",
@@ -635,17 +669,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:204"
+          "source": "y/src/shatterbelt/game/drawing.y:246"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:204" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:204" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:204" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:246" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:246" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:246" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_crack",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_crack",
       "params": [
         {
           "name": "rock",
@@ -666,17 +699,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:232"
+          "source": "y/src/shatterbelt/game/drawing.y:274"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:232" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:232" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:232" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:274" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:274" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:274" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_ship",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_ship",
       "params": [
         {
           "name": "ship",
@@ -694,17 +726,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:248"
+          "source": "y/src/shatterbelt/game/drawing.y:290"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:248" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:248" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:248" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:290" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:290" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:290" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::edge",
-      "visible": "public",
+      "name": "shatterbelt_example::game::edge",
       "params": [
         {
           "name": "from",
@@ -727,17 +758,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:267"
+          "source": "y/src/shatterbelt/game/drawing.y:309"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:267" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:267" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:267" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:309" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:309" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:309" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::shown_now",
-      "visible": "public",
+      "name": "shatterbelt_example::game::shown_now",
       "params": [
         {
           "name": "ship",
@@ -746,79 +776,11 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drawing.y:278" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drawing.y:320" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_title",
-      "visible": "public",
-      "params": [
-        {
-          "name": "best",
-          "type": "ref<target_type=list<element_type=KeptScore> as 'List'>",
-          "access": { "rights": "read", "guarantee": "readers" }
-        },
-        {
-          "name": "window",
-          "type": "ref<target_type=Window>",
-          "access": { "rights": "write", "guarantee": "exclusive" },
-          "injected": true
-        }
-      ],
-      "clauses": [
-        {
-          "kind": "effects",
-          "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:292"
-        },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:292" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:292" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:292" }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_standing",
-      "visible": "public",
-      "params": [
-        {
-          "name": "ended",
-          "type": "ref<target_type=Summary>",
-          "access": { "rights": "read", "guarantee": "readers" }
-        },
-        {
-          "name": "best",
-          "type": "ref<target_type=list<element_type=KeptScore> as 'List'>",
-          "access": { "rights": "read", "guarantee": "readers" }
-        },
-        { "name": "place", "type": "u32?" },
-        {
-          "name": "warning",
-          "type": "ref<target_type=string as 'YString'>",
-          "access": { "rights": "read", "guarantee": "readers" }
-        },
-        {
-          "name": "window",
-          "type": "ref<target_type=Window>",
-          "access": { "rights": "write", "guarantee": "exclusive" },
-          "injected": true
-        }
-      ],
-      "clauses": [
-        {
-          "kind": "effects",
-          "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:310"
-        },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:310" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:310" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:310" }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::drawing::draw_best",
-      "visible": "public",
+      "name": "shatterbelt_example::game::draw_best",
       "params": [
         {
           "name": "best",
@@ -838,17 +800,16 @@
         {
           "kind": "effects",
           "text": "effects only window",
-          "source": "y/src/shatterbelt/game/drawing.y:327"
+          "source": "y/src/shatterbelt/game/drawing.y:336"
         },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:327" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:327" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:327" }
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drawing.y:336" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drawing.y:336" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drawing.y:336" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::drawing::shade_of",
-      "visible": "public",
+      "name": "shatterbelt_example::game::shade_of",
       "params": [
         {
           "name": "one",
@@ -858,190 +819,144 @@
         { "name": "place", "type": "u32?" }
       ],
       "result": { "type": "Colour" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drawing.y:344" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drawing.y:354" }]
     },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::raids",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::raids::drones",
-      "visible": "public",
-      "level": "data"
-    },
+    { "kind": "module", "name": "shatterbelt_example::game::drones", "visible": "public", "level": "data" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::LARGE_RADIUS",
+      "name": "shatterbelt_example::game::drones::LARGE_RADIUS",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::HUNTER_RADIUS",
+      "name": "shatterbelt_example::game::drones::HUNTER_RADIUS",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::LARGE_SPEED",
+      "name": "shatterbelt_example::game::drones::LARGE_SPEED",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::HUNTER_SPEED",
+      "name": "shatterbelt_example::game::drones::HUNTER_SPEED",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::LARGE_WORTH",
+      "name": "shatterbelt_example::game::drones::LARGE_WORTH",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::HUNTER_WORTH",
+      "name": "shatterbelt_example::game::drones::HUNTER_WORTH",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::LARGE_RELOAD",
+      "name": "shatterbelt_example::game::drones::LARGE_RELOAD",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::HUNTER_RELOAD",
+      "name": "shatterbelt_example::game::drones::HUNTER_RELOAD",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::FIRST_SHOT",
+      "name": "shatterbelt_example::game::drones::FIRST_SHOT",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::SHOT_SPEED",
+      "name": "shatterbelt_example::game::drones::SHOT_SPEED",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::SHOT_LIFE",
+      "name": "shatterbelt_example::game::drones::SHOT_LIFE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::HUNTER_FROM",
+      "name": "shatterbelt_example::game::drones::HUNTER_FROM",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::HUNTER_FIRST",
+      "name": "shatterbelt_example::game::drones::HUNTER_FIRST",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::HUNTER_MORE",
+      "name": "shatterbelt_example::game::drones::HUNTER_MORE",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::HUNTER_MOST",
+      "name": "shatterbelt_example::game::drones::HUNTER_MOST",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::POD_SHARE",
+      "name": "shatterbelt_example::game::drones::POD_SHARE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::SHORTEST_WAIT",
+      "name": "shatterbelt_example::game::drones::SHORTEST_WAIT",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::LONGER_WAIT",
+      "name": "shatterbelt_example::game::drones::LONGER_WAIT",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::COMING_IN",
+      "name": "shatterbelt_example::game::drones::COMING_IN",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::GONE_BEYOND",
+      "name": "shatterbelt_example::game::drones::GONE_BEYOND",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::WIDEST_MISS",
+      "name": "shatterbelt_example::game::drones::WIDEST_MISS",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::raids::drones::NARROWEST_MISS",
+      "name": "shatterbelt_example::game::drones::NARROWEST_MISS",
       "visible": "public",
       "type": "f64"
-    },
-    {
-      "kind": "type",
-      "name": "shatterbelt_example::game::raids::DroneKind",
-      "visible": "public",
-      "fields": [
-        {
-          "name": "radius",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "speed",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "worth",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "reload",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        }
-      ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::drone_wait",
+      "name": "shatterbelt_example::game::drone_wait",
       "visible": "public",
       "params": [
         {
@@ -1052,36 +967,28 @@
       ],
       "result": { "type": "f64" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:96" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:96" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:96" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:96" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:90" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:90" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:90" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:90" },
         {
           "kind": "access",
           "text": "mutates only game.dice",
-          "source": "y/src/shatterbelt/game/drones.y:96"
+          "source": "y/src/shatterbelt/game/drones.y:90"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::hunter_share",
-      "visible": "public",
-      "params": [{ "name": "wave", "type": "u32" }],
-      "result": { "type": "f64" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drones.y:110" }]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::raids::kind_of_drone",
+      "name": "shatterbelt_example::game::kind_of_drone",
       "visible": "public",
       "params": [{ "name": "hunter", "type": "bool" }],
       "result": { "type": "DroneKind" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drones.y:126" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drones.y:104" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::fly_drones",
+      "name": "shatterbelt_example::game::fly_drones",
       "visible": "public",
       "params": [
         {
@@ -1091,20 +998,20 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:139" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:139" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:139" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:139" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:117" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:117" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:117" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:117" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.drone_in, game.drones, game.zaps",
-          "source": "y/src/shatterbelt/game/drones.y:139"
+          "source": "y/src/shatterbelt/game/drones.y:117"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::send_drone",
+      "name": "shatterbelt_example::game::shoot_drones",
       "visible": "public",
       "params": [
         {
@@ -1114,21 +1021,106 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:162" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:162" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:162" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:162" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:140" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:140" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:140" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:140" },
         {
           "kind": "access",
-          "text": "mutates only game.dice, game.drone_in, game.drones",
-          "source": "y/src/shatterbelt/game/drones.y:162"
+          "text": "mutates only game.dice, game.drones, game.next_extra, game.pods, game.score, game.shots, game.since_hit, game.spare, game.streak",
+          "source": "y/src/shatterbelt/game/drones.y:140"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::new_drone",
+      "name": "shatterbelt_example::game::ram_drones",
       "visible": "public",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:161" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:161" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:161" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:161" },
+        {
+          "kind": "access",
+          "text": "mutates only game.back_in, game.coming_back, game.dice, game.drones, game.flying, game.gun, game.next_extra, game.over, game.pods, game.power_steps, game.score, game.shielded, game.ship.guarded, game.since_hit, game.spare, game.streak",
+          "source": "y/src/shatterbelt/game/drones.y:161"
+        }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::zap_ship",
+      "visible": "public",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:180" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:180" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:180" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:180" },
+        {
+          "kind": "access",
+          "text": "mutates only game.back_in, game.coming_back, game.flying, game.gun, game.over, game.power_steps, game.shielded, game.ship.guarded, game.spare, game.streak, game.zaps",
+          "source": "y/src/shatterbelt/game/drones.y:180"
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "shatterbelt_example::game::DroneKind",
+      "visible": "public",
+      "fields": [
+        { "name": "radius", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } },
+        { "name": "speed", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } },
+        { "name": "worth", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "reload", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::hunter_share",
+      "params": [{ "name": "wave", "type": "u32" }],
+      "result": { "type": "f64" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drones.y:210" }]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::send_drone",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:224" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:224" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:224" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:224" },
+        {
+          "kind": "access",
+          "text": "mutates only game.dice, game.drone_in, game.drones",
+          "source": "y/src/shatterbelt/game/drones.y:224"
+        }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::new_drone",
       "params": [
         {
           "name": "game",
@@ -1138,21 +1130,20 @@
       ],
       "result": { "type": "Drone" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:184" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:184" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:184" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:184" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:246" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:246" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:246" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:246" },
         {
           "kind": "access",
           "text": "mutates only game.dice",
-          "source": "y/src/shatterbelt/game/drones.y:184"
+          "source": "y/src/shatterbelt/game/drones.y:246"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::drone_fire",
-      "visible": "public",
+      "name": "shatterbelt_example::game::drone_fire",
       "params": [
         {
           "name": "game",
@@ -1167,21 +1158,20 @@
       ],
       "result": { "type": "Drone" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:203" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:203" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:203" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:203" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:265" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:265" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:265" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:265" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.zaps",
-          "source": "y/src/shatterbelt/game/drones.y:203"
+          "source": "y/src/shatterbelt/game/drones.y:265"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::aim",
-      "visible": "public",
+      "name": "shatterbelt_example::game::aim",
       "params": [
         {
           "name": "game",
@@ -1196,44 +1186,20 @@
       ],
       "result": { "type": "Vector" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:223" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:223" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:223" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:223" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:285" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:285" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:285" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:285" },
         {
           "kind": "access",
           "text": "mutates only game.dice",
-          "source": "y/src/shatterbelt/game/drones.y:223"
+          "source": "y/src/shatterbelt/game/drones.y:285"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::shoot_drones",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        }
-      ],
-      "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:238" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:238" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:238" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:238" },
-        {
-          "kind": "access",
-          "text": "mutates only game.dice, game.drones, game.next_extra, game.pods, game.score, game.shots, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/drones.y:238"
-        }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::raids::shot_near",
-      "visible": "public",
+      "name": "shatterbelt_example::game::shot_near",
       "params": [
         {
           "name": "shots",
@@ -1248,12 +1214,11 @@
         { "name": "reach", "type": "f64" }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drones.y:262" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drones.y:304" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::shots_away",
-      "visible": "public",
+      "name": "shatterbelt_example::game::shots_away",
       "params": [
         {
           "name": "shots",
@@ -1268,12 +1233,11 @@
         { "name": "reach", "type": "f64" }
       ],
       "result": { "type": "list<element_type=Shot> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drones.y:281" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/drones.y:324" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::down",
-      "visible": "public",
+      "name": "shatterbelt_example::game::down",
       "params": [
         {
           "name": "game",
@@ -1287,99 +1251,20 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:299" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:299" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:299" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:299" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:343" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:343" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:343" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:343" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.next_extra, game.pods, game.score, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/drones.y:299"
+          "source": "y/src/shatterbelt/game/drones.y:343"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::raids::ram_drones",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        }
-      ],
-      "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:315" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:315" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:315" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:315" },
-        {
-          "kind": "access",
-          "text": "mutates only game.back_in, game.coming_back, game.dice, game.drones, game.flying, game.gun, game.next_extra, game.over, game.pods, game.power_steps, game.score, game.shielded, game.ship.guarded, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/drones.y:315"
-        }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::raids::zap_ship",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        }
-      ],
-      "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/drones.y:333" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/drones.y:333" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/drones.y:333" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/drones.y:333" },
-        {
-          "kind": "access",
-          "text": "mutates only game.back_in, game.coming_back, game.flying, game.gun, game.over, game.power_steps, game.shielded, game.ship.guarded, game.spare, game.streak, game.zaps",
-          "source": "y/src/shatterbelt/game/drones.y:333"
-        }
-      ]
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::flight",
-      "visible": "public",
-      "level": "effects"
-    },
-    {
-      "kind": "type",
-      "name": "shatterbelt_example::game::flight::Launched",
-      "visible": "public",
-      "fields": [
-        {
-          "name": "game",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Game",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "pilot",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Acting",
-          "hold": { "kind": "owns" }
-        }
-      ]
-    },
-    {
-      "kind": "type",
-      "name": "shatterbelt_example::game::flight::FlightEnd",
-      "visible": "public",
-      "variants": [{ "name": "WindowClosed" }]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::flight::launch",
+      "name": "shatterbelt_example::game::launch",
       "visible": "public",
       "params": [
         {
@@ -1400,16 +1285,16 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, random",
-          "source": "y/src/shatterbelt/game/flight.y:35"
+          "source": "y/src/shatterbelt/game/flight.y:25"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/flight.y:35" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/flight.y:35" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/flight.y:35" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/flight.y:25" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/flight.y:25" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/flight.y:25" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::flight::fly",
+      "name": "shatterbelt_example::game::fly",
       "visible": "public",
       "params": [
         {
@@ -1435,22 +1320,36 @@
         {
           "kind": "effects",
           "text": "effects only pilot, cockpit",
-          "source": "y/src/shatterbelt/game/flight.y:52"
+          "source": "y/src/shatterbelt/game/flight.y:42"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/flight.y:52" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/flight.y:52" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/flight.y:52" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/flight.y:42" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/flight.y:42" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/flight.y:42" },
         {
           "kind": "access",
           "text": "mutates only game, game.back_in, game.blink_held, game.blink_steps, game.coming_back, game.dice, game.drone_in, game.drones, game.flying, game.gun, game.next_extra, game.over, game.pods, game.power_steps, game.rocks, game.score, game.shielded, game.ship, game.ship.guarded, game.shots, game.since_hit, game.since_shot, game.spare, game.streak, game.trigger_held, game.wave, game.wave_due, game.wave_in, game.zaps",
-          "source": "y/src/shatterbelt/game/flight.y:52"
+          "source": "y/src/shatterbelt/game/flight.y:42"
         }
       ]
     },
     {
-      "kind": "function",
-      "name": "shatterbelt_example::game::flight::catch_up",
+      "kind": "type",
+      "name": "shatterbelt_example::game::Launched",
       "visible": "public",
+      "fields": [
+        { "name": "game", "visible": "crate", "type": "Game", "hold": { "kind": "owns" } },
+        { "name": "pilot", "visible": "crate", "type": "Acting", "hold": { "kind": "owns" } }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "shatterbelt_example::game::FlightEnd",
+      "visible": "public",
+      "variants": [{ "name": "WindowClosed" }]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::catch_up",
       "params": [
         {
           "name": "game",
@@ -1467,176 +1366,135 @@
       ],
       "result": { "type": "Instant" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/flight.y:77" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/flight.y:77" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/flight.y:77" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/flight.y:77" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/flight.y:85" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/flight.y:85" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/flight.y:85" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/flight.y:85" },
         {
           "kind": "access",
           "text": "mutates only game, game.back_in, game.blink_held, game.blink_steps, game.coming_back, game.dice, game.drone_in, game.drones, game.flying, game.gun, game.next_extra, game.over, game.pods, game.power_steps, game.rocks, game.score, game.shielded, game.ship, game.ship.guarded, game.shots, game.since_hit, game.since_shot, game.spare, game.streak, game.trigger_held, game.wave, game.wave_due, game.wave_in, game.zaps",
-          "source": "y/src/shatterbelt/game/flight.y:77"
+          "source": "y/src/shatterbelt/game/flight.y:85"
         }
       ]
     },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::steering",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::steering::handling",
-      "visible": "public",
-      "level": "data"
-    },
+    { "kind": "module", "name": "shatterbelt_example::game::handling", "visible": "public", "level": "data" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::STEP",
+      "name": "shatterbelt_example::game::handling::STEP",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::TURN_COSINE",
+      "name": "shatterbelt_example::game::handling::TURN_COSINE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::TURN_SINE",
+      "name": "shatterbelt_example::game::handling::TURN_SINE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::THRUST",
+      "name": "shatterbelt_example::game::handling::THRUST",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::TOP_SPEED",
+      "name": "shatterbelt_example::game::handling::TOP_SPEED",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::DRAG",
+      "name": "shatterbelt_example::game::handling::DRAG",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::SHIP_RADIUS",
+      "name": "shatterbelt_example::game::handling::SHIP_RADIUS",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::SHOT_SPEED",
+      "name": "shatterbelt_example::game::handling::SHOT_SPEED",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::SHOT_LIFE",
+      "name": "shatterbelt_example::game::handling::SHOT_LIFE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::FRESH_FIRE",
+      "name": "shatterbelt_example::game::handling::FRESH_FIRE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::HELD_FIRE",
+      "name": "shatterbelt_example::game::handling::HELD_FIRE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::MOST_SHOTS",
+      "name": "shatterbelt_example::game::handling::MOST_SHOTS",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::RAPID_FIRE",
+      "name": "shatterbelt_example::game::handling::RAPID_FIRE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::MOST_RAPID_SHOTS",
+      "name": "shatterbelt_example::game::handling::MOST_RAPID_SHOTS",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::MOST_SPREAD_SHOTS",
+      "name": "shatterbelt_example::game::handling::MOST_SPREAD_SHOTS",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::SPREAD_COSINE",
+      "name": "shatterbelt_example::game::handling::SPREAD_COSINE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::steering::handling::SPREAD_SINE",
+      "name": "shatterbelt_example::game::handling::SPREAD_SINE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::steering::Controls",
+      "name": "shatterbelt_example::game::Controls",
       "visible": "public",
       "fields": [
-        {
-          "name": "left",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "right",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "thrust",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "fire",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "blink",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "left", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "right", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "thrust", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "fire", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "blink", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::steering::controls_from",
+      "name": "shatterbelt_example::game::controls_from",
       "visible": "public",
       "params": [
         {
@@ -1646,27 +1504,11 @@
         }
       ],
       "result": { "type": "Controls" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:81" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:85" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::steering::either",
-      "visible": "public",
-      "params": [
-        {
-          "name": "held",
-          "type": "ref<target_type=list<element_type=Key> as 'List'>",
-          "access": { "rights": "read", "guarantee": "readers" }
-        },
-        { "name": "one", "type": "Key" },
-        { "name": "other", "type": "Key" }
-      ],
-      "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:100" }]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::steering::steer",
+      "name": "shatterbelt_example::game::steer",
       "visible": "public",
       "params": [
         {
@@ -1681,21 +1523,105 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/piloting.y:110" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/piloting.y:110" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/piloting.y:110" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/piloting.y:110" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/piloting.y:101" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/piloting.y:101" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/piloting.y:101" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/piloting.y:101" },
         {
           "kind": "access",
           "text": "mutates only game.ship",
-          "source": "y/src/shatterbelt/game/piloting.y:110"
+          "source": "y/src/shatterbelt/game/piloting.y:101"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::steering::handled",
+      "name": "shatterbelt_example::game::blink",
       "visible": "public",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        },
+        {
+          "name": "controls",
+          "type": "ref<target_type=Controls>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/piloting.y:115" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/piloting.y:115" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/piloting.y:115" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/piloting.y:115" },
+        {
+          "kind": "access",
+          "text": "mutates only game.blink_held, game.blink_steps, game.ship",
+          "source": "y/src/shatterbelt/game/piloting.y:115"
+        }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::fire",
+      "visible": "public",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        },
+        {
+          "name": "controls",
+          "type": "ref<target_type=Controls>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/piloting.y:130" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/piloting.y:130" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/piloting.y:130" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/piloting.y:130" },
+        {
+          "kind": "access",
+          "text": "mutates only game.since_shot, game.trigger_held",
+          "source": "y/src/shatterbelt/game/piloting.y:130"
+        }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::flown",
+      "visible": "public",
+      "params": [
+        {
+          "name": "shots",
+          "type": "ref<target_type=list<element_type=Shot> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        }
+      ],
+      "result": { "type": "list<element_type=Shot> as 'List'" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:146" }]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::either",
+      "params": [
+        {
+          "name": "held",
+          "type": "ref<target_type=list<element_type=Key> as 'List'>",
+          "access": { "rights": "read", "guarantee": "readers" }
+        },
+        { "name": "one", "type": "Key" },
+        { "name": "other", "type": "Key" }
+      ],
+      "result": { "type": "bool" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:171" }]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::handled",
       "params": [
         {
           "name": "before",
@@ -1709,12 +1635,11 @@
         }
       ],
       "result": { "type": "Ship" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:125" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:183" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::steering::turned_left",
-      "visible": "public",
+      "name": "shatterbelt_example::game::turned_left",
       "params": [
         {
           "name": "heading",
@@ -1724,12 +1649,11 @@
         { "name": "turning", "type": "bool" }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:144" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:202" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::steering::turned_right",
-      "visible": "public",
+      "name": "shatterbelt_example::game::turned_right",
       "params": [
         {
           "name": "heading",
@@ -1739,12 +1663,11 @@
         { "name": "turning", "type": "bool" }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:161" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:219" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::steering::thrusted",
-      "visible": "public",
+      "name": "shatterbelt_example::game::thrusted",
       "params": [
         {
           "name": "velocity",
@@ -1759,12 +1682,11 @@
         { "name": "thrusting", "type": "bool" }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:179" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:237" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::steering::capped",
-      "visible": "public",
+      "name": "shatterbelt_example::game::capped",
       "params": [
         {
           "name": "velocity",
@@ -1773,70 +1695,29 @@
         }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:193" }]
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::blinks",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::blinks::jumping",
-      "visible": "public",
-      "level": "data"
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:251" }]
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::blinks::jumping::DISTANCE",
+      "name": "shatterbelt_example::game::jumping::DISTANCE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::blinks::jumping::RECHARGE",
+      "name": "shatterbelt_example::game::jumping::RECHARGE",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::blinks::jumping::GUARD",
+      "name": "shatterbelt_example::game::jumping::GUARD",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::blinks::blink",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        },
-        {
-          "name": "controls",
-          "type": "ref<target_type=Controls>",
-          "access": { "rights": "read", "guarantee": "readers" }
-        }
-      ],
-      "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/piloting.y:223" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/piloting.y:223" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/piloting.y:223" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/piloting.y:223" },
-        {
-          "kind": "access",
-          "text": "mutates only game.blink_held, game.blink_steps, game.ship",
-          "source": "y/src/shatterbelt/game/piloting.y:223"
-        }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::blinks::blinked",
-      "visible": "public",
+      "name": "shatterbelt_example::game::blinked",
       "params": [
         {
           "name": "before",
@@ -1845,46 +1726,11 @@
         }
       ],
       "result": { "type": "Ship" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:239" }]
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::guns",
-      "visible": "public",
-      "level": "structured"
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:279" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::guns::fire",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        },
-        {
-          "name": "controls",
-          "type": "ref<target_type=Controls>",
-          "access": { "rights": "read", "guarantee": "readers" }
-        }
-      ],
-      "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/piloting.y:256" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/piloting.y:256" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/piloting.y:256" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/piloting.y:256" },
-        {
-          "kind": "access",
-          "text": "mutates only game.since_shot, game.trigger_held",
-          "source": "y/src/shatterbelt/game/piloting.y:256"
-        }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::guns::may_shoot",
-      "visible": "public",
+      "name": "shatterbelt_example::game::may_shoot",
       "params": [
         {
           "name": "game",
@@ -1893,28 +1739,25 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:273" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:296" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::guns::volley_size",
-      "visible": "public",
+      "name": "shatterbelt_example::game::volley_size",
       "params": [{ "name": "firing", "type": "Gun" }],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:286" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:309" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::guns::most_in_flight",
-      "visible": "public",
+      "name": "shatterbelt_example::game::most_in_flight",
       "params": [{ "name": "firing", "type": "Gun" }],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:300" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:323" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::guns::volley",
-      "visible": "public",
+      "name": "shatterbelt_example::game::volley",
       "params": [
         {
           "name": "ship",
@@ -1924,12 +1767,11 @@
         { "name": "firing", "type": "Gun" }
       ],
       "result": { "type": "list<element_type=Shot> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:319" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:342" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::guns::turned_by",
-      "visible": "public",
+      "name": "shatterbelt_example::game::turned_by",
       "params": [
         {
           "name": "before",
@@ -1940,20 +1782,18 @@
         { "name": "sine", "type": "f64" }
       ],
       "result": { "type": "Ship" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:337" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:360" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::guns::reload_time",
-      "visible": "public",
+      "name": "shatterbelt_example::game::reload_time",
       "params": [{ "name": "held", "type": "bool" }, { "name": "firing", "type": "Gun" }],
       "result": { "type": "f64" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:350" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:373" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::guns::shot_from",
-      "visible": "public",
+      "name": "shatterbelt_example::game::shot_from",
       "params": [
         {
           "name": "ship",
@@ -1962,73 +1802,38 @@
         }
       ],
       "result": { "type": "Shot" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:367" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:390" }]
     },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::guns::flown",
-      "visible": "public",
-      "params": [
-        {
-          "name": "shots",
-          "type": "ref<target_type=list<element_type=Shot> as 'List'>",
-          "access": { "rights": "read", "guarantee": "readers" }
-        }
-      ],
-      "result": { "type": "list<element_type=Shot> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/piloting.y:382" }]
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::pickups",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::pickups::pods",
-      "visible": "public",
-      "level": "data"
-    },
+    { "kind": "module", "name": "shatterbelt_example::game::pods", "visible": "public", "level": "data" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::pickups::pods::DROP_SHARE",
+      "name": "shatterbelt_example::game::pods::DROP_SHARE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::pickups::pods::RADIUS",
+      "name": "shatterbelt_example::game::pods::RADIUS",
       "visible": "public",
       "type": "f64"
     },
+    { "kind": "const", "name": "shatterbelt_example::game::pods::SPEED", "visible": "public", "type": "f64" },
+    { "kind": "const", "name": "shatterbelt_example::game::pods::LASTS", "visible": "public", "type": "u32" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::pickups::pods::SPEED",
-      "visible": "public",
-      "type": "f64"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::pickups::pods::LASTS",
+      "name": "shatterbelt_example::game::pods::POWER_LASTS",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::pickups::pods::POWER_LASTS",
-      "visible": "public",
-      "type": "u32"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::pickups::pods::SHIELD_GUARD",
+      "name": "shatterbelt_example::game::pods::SHIELD_GUARD",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::pickups::drop_pod",
+      "name": "shatterbelt_example::game::drop_pod",
       "visible": "public",
       "params": [
         {
@@ -2043,20 +1848,20 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:39" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:39" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:39" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:39" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:41" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:41" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:41" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:41" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.pods",
-          "source": "y/src/shatterbelt/game/pods.y:39"
+          "source": "y/src/shatterbelt/game/pods.y:41"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::pickups::new_pod",
+      "name": "shatterbelt_example::game::new_pod",
       "visible": "public",
       "params": [
         {
@@ -2068,24 +1873,16 @@
       ],
       "result": { "type": "Pod" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:58" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:58" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:58" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:58" },
-        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game/pods.y:58" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:60" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:60" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:60" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:60" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game/pods.y:60" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::pickups::pod_kind_of",
-      "visible": "public",
-      "params": [{ "name": "roll", "type": "f64" }],
-      "result": { "type": "PodKind" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/pods.y:71" }]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::pickups::pods_on",
+      "name": "shatterbelt_example::game::pods_on",
       "visible": "public",
       "params": [
         {
@@ -2095,11 +1892,11 @@
         }
       ],
       "result": { "type": "list<element_type=Pod> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/pods.y:90" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/pods.y:73" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::pickups::collect_pods",
+      "name": "shatterbelt_example::game::collect_pods",
       "visible": "public",
       "params": [
         {
@@ -2109,21 +1906,50 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:109" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:109" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:109" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:109" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:93" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:93" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:93" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:93" },
         {
           "kind": "access",
           "text": "mutates only game.gun, game.pods, game.power_steps, game.shielded",
-          "source": "y/src/shatterbelt/game/pods.y:109"
+          "source": "y/src/shatterbelt/game/pods.y:93"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::pickups::take",
+      "name": "shatterbelt_example::game::wear_off",
       "visible": "public",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:111" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:111" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:111" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:111" },
+        {
+          "kind": "access",
+          "text": "mutates only game.gun, game.power_steps",
+          "source": "y/src/shatterbelt/game/pods.y:111"
+        }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::pod_kind_of",
+      "params": [{ "name": "roll", "type": "f64" }],
+      "result": { "type": "PodKind" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/pods.y:128" }]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::take",
       "params": [
         {
           "name": "game",
@@ -2133,93 +1959,40 @@
         { "name": "holds", "type": "PodKind" }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:127" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:127" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:127" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:127" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:146" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:146" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:146" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:146" },
         {
           "kind": "access",
           "text": "mutates only game.gun, game.power_steps, game.shielded",
-          "source": "y/src/shatterbelt/game/pods.y:127"
+          "source": "y/src/shatterbelt/game/pods.y:146"
         }
       ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::pickups::wear_off",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        }
-      ],
-      "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/pods.y:144" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/pods.y:144" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/pods.y:144" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/pods.y:144" },
-        {
-          "kind": "access",
-          "text": "mutates only game.gun, game.power_steps",
-          "source": "y/src/shatterbelt/game/pods.y:144"
-        }
-      ]
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::ranking",
-      "visible": "public",
-      "level": "structured"
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::ranking::KeptScore",
+      "name": "shatterbelt_example::game::KeptScore",
       "visible": "public",
       "fields": [
-        {
-          "name": "place",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "score",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "wave",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "place", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "score", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "wave", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } }
       ],
-      "implements": [
-        { "trait": "Schema", "impl": "shatterbelt_example::game::ranking::KeptScore as Schema" }
-      ]
+      "implements": [{ "trait": "Schema", "impl": "shatterbelt_example::game::KeptScore as Schema" }]
     },
-    { "kind": "impl", "name": "shatterbelt_example::game::ranking::KeptScore as Schema" },
+    { "kind": "impl", "name": "shatterbelt_example::game::KeptScore as Schema" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::ranking::KeptScore as Schema::NAME",
+      "name": "shatterbelt_example::game::KeptScore as Schema::NAME",
       "type": "ref<target_type=string>",
       "access": { "rights": "read", "guarantee": "readers" },
       "hold": { "kind": "borrows", "lifetime": "'static" }
     },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::ranking::KeptScore as Schema::VERSION",
-      "type": "u32"
-    },
+    { "kind": "const", "name": "shatterbelt_example::game::KeptScore as Schema::VERSION", "type": "u32" },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::ranking::KeptScore as Schema::key",
+      "name": "shatterbelt_example::game::KeptScore as Schema::key",
       "params": [
         {
           "name": "self",
@@ -2231,7 +2004,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::ranking::KeptScore as Schema::encode",
+      "name": "shatterbelt_example::game::KeptScore as Schema::encode",
       "params": [
         {
           "name": "self",
@@ -2243,7 +2016,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::ranking::KeptScore as Schema::decode",
+      "name": "shatterbelt_example::game::KeptScore as Schema::decode",
       "params": [
         {
           "name": "key",
@@ -2261,28 +2034,21 @@
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::ranking::Standing",
+      "name": "shatterbelt_example::game::Standing",
       "visible": "public",
       "fields": [
         {
           "name": "best",
-          "visible": "path",
-          "visible_path": "super",
+          "visible": "crate",
           "type": "list<element_type=KeptScore> as 'List'",
           "hold": { "kind": "owns" }
         },
-        {
-          "name": "place",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32?",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "place", "visible": "crate", "type": "u32?", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::ranking::placed",
+      "name": "shatterbelt_example::game::placed",
       "visible": "public",
       "params": [
         { "name": "best", "type": "list<element_type=KeptScore> as 'List'" },
@@ -2293,12 +2059,11 @@
         }
       ],
       "result": { "type": "Standing" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/ranking.y:33" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/ranking.y:36" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::ranking::place_among",
-      "visible": "public",
+      "name": "shatterbelt_example::game::place_among",
       "params": [
         {
           "name": "best",
@@ -2308,12 +2073,11 @@
         { "name": "score", "type": "u32" }
       ],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/ranking.y:51" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/ranking.y:55" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::ranking::inserted",
-      "visible": "public",
+      "name": "shatterbelt_example::game::inserted",
       "params": [
         {
           "name": "best",
@@ -2328,125 +2092,85 @@
         }
       ],
       "result": { "type": "list<element_type=KeptScore> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/ranking.y:72" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/ranking.y:77" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::ranking::moved_down",
-      "visible": "public",
+      "name": "shatterbelt_example::game::moved_down",
       "params": [{ "name": "place", "type": "u32" }, { "name": "position", "type": "u32" }],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/ranking.y:95" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/ranking.y:101" }]
     },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::breaking",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::breaking::belt",
-      "visible": "public",
-      "level": "data"
-    },
+    { "kind": "module", "name": "shatterbelt_example::game::belt", "visible": "public", "level": "data" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::FIRST_ROCKS",
+      "name": "shatterbelt_example::game::belt::FIRST_ROCKS",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::MOST_ROCKS",
+      "name": "shatterbelt_example::game::belt::MOST_ROCKS",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::CLEAR_DISTANCE",
+      "name": "shatterbelt_example::game::belt::CLEAR_DISTANCE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::FIRST_DELAY",
+      "name": "shatterbelt_example::game::belt::FIRST_DELAY",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::NEXT_DELAY",
+      "name": "shatterbelt_example::game::belt::NEXT_DELAY",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::CRYSTAL_SHARE",
+      "name": "shatterbelt_example::game::belt::CRYSTAL_SHARE",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::IRON_FROM",
+      "name": "shatterbelt_example::game::belt::IRON_FROM",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::IRON_FIRST",
+      "name": "shatterbelt_example::game::belt::IRON_FIRST",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::IRON_MORE",
+      "name": "shatterbelt_example::game::belt::IRON_MORE",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::IRON_MOST",
+      "name": "shatterbelt_example::game::belt::IRON_MOST",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::breaking::belt::IRON_HITS",
+      "name": "shatterbelt_example::game::belt::IRON_HITS",
       "visible": "public",
       "type": "u32"
-    },
-    {
-      "kind": "type",
-      "name": "shatterbelt_example::game::breaking::RockKind",
-      "visible": "public",
-      "fields": [
-        {
-          "name": "radius",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "worth",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "speed",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        }
-      ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::drifted",
+      "name": "shatterbelt_example::game::drifted",
       "visible": "public",
       "params": [
         {
@@ -2456,11 +2180,11 @@
         }
       ],
       "result": { "type": "list<element_type=Rock> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:68" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:58" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::shoot_rocks",
+      "name": "shatterbelt_example::game::shoot_rocks",
       "visible": "public",
       "params": [
         {
@@ -2470,21 +2194,84 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:82" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:82" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:82" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:82" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:73" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:73" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:73" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:73" },
         {
           "kind": "access",
           "text": "mutates only game, game.dice, game.next_extra, game.pods, game.rocks, game.score, game.shots, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/rocks.y:82"
+          "source": "y/src/shatterbelt/game/rocks.y:73"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::hit",
+      "name": "shatterbelt_example::game::piece",
       "visible": "public",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        },
+        { "name": "at", "type": "Vector" },
+        { "name": "size", "type": "RockSize" },
+        { "name": "made_of", "type": "Material" }
+      ],
+      "result": { "type": "Rock" },
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:97" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:97" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:97" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:97" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game/rocks.y:97" }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::kind_of",
+      "visible": "public",
+      "params": [{ "name": "size", "type": "RockSize" }],
+      "result": { "type": "RockKind" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:109" }]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::ram_rocks",
+      "visible": "public",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:124" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:124" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:124" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:124" },
+        {
+          "kind": "access",
+          "text": "mutates only game, game.back_in, game.coming_back, game.dice, game.flying, game.gun, game.next_extra, game.over, game.pods, game.power_steps, game.rocks, game.score, game.shielded, game.ship.guarded, game.since_hit, game.spare, game.streak",
+          "source": "y/src/shatterbelt/game/rocks.y:124"
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "shatterbelt_example::game::RockKind",
+      "visible": "public",
+      "fields": [
+        { "name": "radius", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } },
+        { "name": "worth", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "speed", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::hit",
       "params": [
         {
           "name": "game",
@@ -2498,21 +2285,20 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:101" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:101" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:101" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:101" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:150" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:150" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:150" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:150" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.next_extra, game.pods, game.rocks, game.score, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/rocks.y:101"
+          "source": "y/src/shatterbelt/game/rocks.y:150"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::touched_by",
-      "visible": "public",
+      "name": "shatterbelt_example::game::touched_by",
       "params": [
         {
           "name": "shots",
@@ -2526,12 +2312,11 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:120" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:169" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::missing",
-      "visible": "public",
+      "name": "shatterbelt_example::game::missing",
       "params": [
         {
           "name": "shots",
@@ -2545,12 +2330,11 @@
         }
       ],
       "result": { "type": "list<element_type=Shot> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:138" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:188" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::within_reach",
-      "visible": "public",
+      "name": "shatterbelt_example::game::within_reach",
       "params": [
         {
           "name": "point",
@@ -2565,12 +2349,11 @@
         { "name": "margin", "type": "f64" }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:159" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:210" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::break_up",
-      "visible": "public",
+      "name": "shatterbelt_example::game::break_up",
       "params": [
         {
           "name": "game",
@@ -2584,21 +2367,20 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:169" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:169" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:169" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:169" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:220" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:220" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:220" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:220" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.next_extra, game.pods, game.score, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/rocks.y:169"
+          "source": "y/src/shatterbelt/game/rocks.y:220"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::pieces_of",
-      "visible": "public",
+      "name": "shatterbelt_example::game::pieces_of",
       "params": [
         {
           "name": "game",
@@ -2613,21 +2395,20 @@
       ],
       "result": { "type": "list<element_type=Rock> as 'List'" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:185" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:185" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:185" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:185" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:236" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:236" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:236" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:236" },
         {
           "kind": "access",
           "text": "mutates only game.dice",
-          "source": "y/src/shatterbelt/game/rocks.y:185"
+          "source": "y/src/shatterbelt/game/rocks.y:236"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::split",
-      "visible": "public",
+      "name": "shatterbelt_example::game::split",
       "params": [
         {
           "name": "game",
@@ -2643,49 +2424,6 @@
       ],
       "result": { "type": "list<element_type=Rock> as 'List'" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:204" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:204" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:204" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:204" },
-        {
-          "kind": "access",
-          "text": "mutates only game.dice",
-          "source": "y/src/shatterbelt/game/rocks.y:204"
-        }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::breaking::worth_times",
-      "visible": "public",
-      "params": [{ "name": "made_of", "type": "Material" }],
-      "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:221" }]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::breaking::hits_for",
-      "visible": "public",
-      "params": [{ "name": "made_of", "type": "Material" }],
-      "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:238" }]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::breaking::piece",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        },
-        { "name": "at", "type": "Vector" },
-        { "name": "size", "type": "RockSize" },
-        { "name": "made_of", "type": "Material" }
-      ],
-      "result": { "type": "Rock" },
-      "clauses": [
         { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:255" },
         { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:255" },
         { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:255" },
@@ -2699,16 +2437,21 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::kind_of",
-      "visible": "public",
-      "params": [{ "name": "size", "type": "RockSize" }],
-      "result": { "type": "RockKind" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:267" }]
+      "name": "shatterbelt_example::game::worth_times",
+      "params": [{ "name": "made_of", "type": "Material" }],
+      "result": { "type": "u32" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:272" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::breaking::ram_rocks",
-      "visible": "public",
+      "name": "shatterbelt_example::game::hits_for",
+      "params": [{ "name": "made_of", "type": "Material" }],
+      "result": { "type": "u32" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/rocks.y:289" }]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::crash",
       "params": [
         {
           "name": "game",
@@ -2717,49 +2460,20 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:282" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:282" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:282" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:282" },
-        {
-          "kind": "access",
-          "text": "mutates only game, game.back_in, game.coming_back, game.dice, game.flying, game.gun, game.next_extra, game.over, game.pods, game.power_steps, game.rocks, game.score, game.shielded, game.ship.guarded, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/rocks.y:282"
-        }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::breaking::crash",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        }
-      ],
-      "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:295" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:295" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:295" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:295" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/rocks.y:302" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/rocks.y:302" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/rocks.y:302" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/rocks.y:302" },
         {
           "kind": "access",
           "text": "mutates only game.back_in, game.coming_back, game.dice, game.flying, game.gun, game.next_extra, game.over, game.pods, game.power_steps, game.rocks, game.score, game.shielded, game.ship.guarded, game.since_hit, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/rocks.y:295"
+          "source": "y/src/shatterbelt/game/rocks.y:302"
         }
       ]
     },
     {
-      "kind": "module",
-      "name": "shatterbelt_example::game::scores",
-      "visible": "public",
-      "level": "effects"
-    },
-    {
       "kind": "function",
-      "name": "shatterbelt_example::game::scores::show_best",
+      "name": "shatterbelt_example::game::show_best",
       "visible": "public",
       "params": [
         {
@@ -2780,17 +2494,17 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, store",
-          "source": "y/src/shatterbelt/game/scores.y:20"
+          "source": "y/src/shatterbelt/game/scores.y:23"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scores.y:20" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scores.y:20" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scores.y:20" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scores.y:20" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scores.y:23" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scores.y:23" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scores.y:23" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scores.y:23" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::scores::keep_score",
+      "name": "shatterbelt_example::game::keep_score",
       "visible": "public",
       "params": [
         {
@@ -2816,41 +2530,17 @@
         {
           "kind": "effects",
           "text": "effects only pilot, store",
-          "source": "y/src/shatterbelt/game/scores.y:40"
+          "source": "y/src/shatterbelt/game/scores.y:43"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scores.y:40" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scores.y:40" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scores.y:40" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scores.y:40" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scores.y:43" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scores.y:43" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scores.y:43" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scores.y:43" }
       ]
     },
     {
-      "kind": "module",
-      "name": "shatterbelt_example::game::scoring",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::scoring::streaking",
-      "visible": "public",
-      "level": "data"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::scoring::streaking::WINDOW",
-      "visible": "public",
-      "type": "u32"
-    },
-    {
-      "kind": "const",
-      "name": "shatterbelt_example::game::scoring::streaking::HITS_A_LEVEL",
-      "visible": "public",
-      "type": "u32"
-    },
-    {
       "kind": "function",
-      "name": "shatterbelt_example::game::scoring::score_hit",
+      "name": "shatterbelt_example::game::score_hit",
       "visible": "public",
       "params": [
         {
@@ -2861,28 +2551,20 @@
         { "name": "worth", "type": "u32" }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:27" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:27" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:27" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:27" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:22" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:22" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:22" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:22" },
         {
           "kind": "access",
           "text": "mutates only game.score, game.since_hit, game.streak",
-          "source": "y/src/shatterbelt/game/scoring.y:27"
+          "source": "y/src/shatterbelt/game/scoring.y:22"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::scoring::multiplier",
-      "visible": "public",
-      "params": [{ "name": "streak", "type": "u32" }],
-      "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/scoring.y:43" }]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::scoring::award_ships",
+      "name": "shatterbelt_example::game::award_ships",
       "visible": "public",
       "params": [
         {
@@ -2892,64 +2574,53 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:61" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:61" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:61" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:61" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:36" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:36" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:36" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:36" },
         {
           "kind": "access",
           "text": "mutates only game.next_extra, game.spare",
-          "source": "y/src/shatterbelt/game/scoring.y:61"
+          "source": "y/src/shatterbelt/game/scoring.y:36"
         }
       ]
     },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::losing",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::losing::lives",
-      "visible": "public",
-      "level": "data"
-    },
+    { "kind": "module", "name": "shatterbelt_example::game::lives", "visible": "public", "level": "data" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::losing::lives::SHIPS",
+      "name": "shatterbelt_example::game::lives::SHIPS",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::losing::lives::BACK_AFTER",
+      "name": "shatterbelt_example::game::lives::BACK_AFTER",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::losing::lives::GUARDED_FOR",
+      "name": "shatterbelt_example::game::lives::GUARDED_FOR",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::losing::lives::EXTRA_EVERY",
+      "name": "shatterbelt_example::game::lives::EXTRA_EVERY",
       "visible": "public",
       "type": "u32"
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::losing::new_ship",
+      "name": "shatterbelt_example::game::new_ship",
       "visible": "public",
       "params": [],
       "result": { "type": "Ship" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/scoring.y:91" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/scoring.y:64" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::losing::exposed",
+      "name": "shatterbelt_example::game::exposed",
       "visible": "public",
       "params": [
         {
@@ -2959,11 +2630,11 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/scoring.y:107" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/scoring.y:80" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::losing::hurt",
+      "name": "shatterbelt_example::game::hurt",
       "visible": "public",
       "params": [
         {
@@ -2973,20 +2644,20 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:117" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:117" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:117" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:117" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:90" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:90" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:90" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:90" },
         {
           "kind": "access",
           "text": "mutates only game.back_in, game.coming_back, game.flying, game.gun, game.over, game.power_steps, game.shielded, game.ship.guarded, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/scoring.y:117"
+          "source": "y/src/shatterbelt/game/scoring.y:90"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::losing::lose_ship",
+      "name": "shatterbelt_example::game::bring_back",
       "visible": "public",
       "params": [
         {
@@ -2996,49 +2667,61 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:131" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:131" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:131" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:131" },
-        {
-          "kind": "access",
-          "text": "mutates only game.back_in, game.coming_back, game.flying, game.gun, game.over, game.power_steps, game.shielded, game.spare, game.streak",
-          "source": "y/src/shatterbelt/game/scoring.y:131"
-        }
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "shatterbelt_example::game::losing::bring_back",
-      "visible": "public",
-      "params": [
-        {
-          "name": "game",
-          "type": "ref<target_type=Game>",
-          "access": { "rights": "write", "guarantee": "exclusive" }
-        }
-      ],
-      "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:151" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:151" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:151" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:151" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:103" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:103" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:103" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:103" },
         {
           "kind": "access",
           "text": "mutates only game.back_in, game.coming_back, game.flying, game.ship",
-          "source": "y/src/shatterbelt/game/scoring.y:151"
+          "source": "y/src/shatterbelt/game/scoring.y:103"
         }
       ]
     },
     {
-      "kind": "module",
-      "name": "shatterbelt_example::game::session",
+      "kind": "const",
+      "name": "shatterbelt_example::game::streaking::WINDOW",
       "visible": "public",
-      "level": "effects"
+      "type": "u32"
+    },
+    {
+      "kind": "const",
+      "name": "shatterbelt_example::game::streaking::HITS_A_LEVEL",
+      "visible": "public",
+      "type": "u32"
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::session::play",
+      "name": "shatterbelt_example::game::multiplier",
+      "params": [{ "name": "streak", "type": "u32" }],
+      "result": { "type": "u32" },
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/scoring.y:134" }]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::lose_ship",
+      "params": [
+        {
+          "name": "game",
+          "type": "ref<target_type=Game>",
+          "access": { "rights": "write", "guarantee": "exclusive" }
+        }
+      ],
+      "clauses": [
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/scoring.y:153" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/scoring.y:153" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/scoring.y:153" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/scoring.y:153" },
+        {
+          "kind": "access",
+          "text": "mutates only game.back_in, game.coming_back, game.flying, game.gun, game.over, game.power_steps, game.shielded, game.spare, game.streak",
+          "source": "y/src/shatterbelt/game/scoring.y:153"
+        }
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "shatterbelt_example::game::play",
       "visible": "public",
       "params": [
         {
@@ -3070,16 +2753,15 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, cockpit, store, random",
-          "source": "y/src/shatterbelt/game/session.y:22"
+          "source": "y/src/shatterbelt/game/session.y:26"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:22" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:22" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:26" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:26" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::session::one_round",
-      "visible": "public",
+      "name": "shatterbelt_example::game::one_round",
       "params": [
         {
           "name": "onlooker",
@@ -3111,16 +2793,15 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, cockpit, store, random",
-          "source": "y/src/shatterbelt/game/session.y:39"
+          "source": "y/src/shatterbelt/game/session.y:44"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:39" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:39" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:44" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:44" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::session::best_or_nothing",
-      "visible": "public",
+      "name": "shatterbelt_example::game::best_or_nothing",
       "params": [
         {
           "name": "onlooker",
@@ -3140,18 +2821,17 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, store",
-          "source": "y/src/shatterbelt/game/session.y:56"
+          "source": "y/src/shatterbelt/game/session.y:61"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:56" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:56" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/session.y:56" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/session.y:56" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:61" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:61" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/session.y:61" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/session.y:61" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::session::one_game",
-      "visible": "public",
+      "name": "shatterbelt_example::game::one_game",
       "params": [
         {
           "name": "onlooker",
@@ -3183,16 +2863,15 @@
         {
           "kind": "effects",
           "text": "effects only onlooker, cockpit, store, random",
-          "source": "y/src/shatterbelt/game/session.y:74"
+          "source": "y/src/shatterbelt/game/session.y:79"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:74" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:74" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:79" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:79" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::session::afterwards",
-      "visible": "public",
+      "name": "shatterbelt_example::game::afterwards",
       "params": [
         {
           "name": "ended",
@@ -3223,17 +2902,16 @@
         {
           "kind": "effects",
           "text": "effects only pilot, cockpit, store",
-          "source": "y/src/shatterbelt/game/session.y:99"
+          "source": "y/src/shatterbelt/game/session.y:104"
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:99" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:99" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/session.y:99" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/session.y:104" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/session.y:104" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/session.y:104" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::session::complaint",
-      "visible": "public",
+      "name": "shatterbelt_example::game::complaint",
       "params": [
         {
           "name": "error",
@@ -3242,56 +2920,33 @@
         }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/session.y:114" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/session.y:119" }]
     },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::geometry",
-      "visible": "public",
-      "level": "calculations"
-    },
-    {
-      "kind": "module",
-      "name": "shatterbelt_example::game::geometry::field",
-      "visible": "public",
-      "level": "data"
-    },
+    { "kind": "module", "name": "shatterbelt_example::game::field", "visible": "public", "level": "data" },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::geometry::field::WIDTH",
+      "name": "shatterbelt_example::game::field::WIDTH",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "const",
-      "name": "shatterbelt_example::game::geometry::field::HEIGHT",
+      "name": "shatterbelt_example::game::field::HEIGHT",
       "visible": "public",
       "type": "f64"
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::geometry::Vector",
+      "name": "shatterbelt_example::game::Vector",
       "visible": "public",
       "fields": [
-        {
-          "name": "x",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "y",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "x", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } },
+        { "name": "y", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::geometry::plus",
+      "name": "shatterbelt_example::game::plus",
       "visible": "public",
       "params": [
         {
@@ -3310,7 +2965,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::geometry::scaled",
+      "name": "shatterbelt_example::game::scaled",
       "visible": "public",
       "params": [
         {
@@ -3325,7 +2980,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::geometry::length",
+      "name": "shatterbelt_example::game::length",
       "visible": "public",
       "params": [
         {
@@ -3339,7 +2994,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::geometry::unit",
+      "name": "shatterbelt_example::game::unit",
       "visible": "public",
       "params": [
         {
@@ -3353,7 +3008,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::geometry::distance",
+      "name": "shatterbelt_example::game::distance",
       "visible": "public",
       "params": [
         {
@@ -3372,7 +3027,7 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::geometry::wrapped",
+      "name": "shatterbelt_example::game::wrapped",
       "visible": "public",
       "params": [
         {
@@ -3386,459 +3041,169 @@
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::geometry::wrapped_across",
+      "name": "shatterbelt_example::game::wrapped_across",
       "visible": "public",
       "params": [{ "name": "value", "type": "f64" }, { "name": "size", "type": "f64" }],
       "result": { "type": "f64" },
       "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/space.y:95" }]
     },
-    { "kind": "module", "name": "shatterbelt_example::game::world", "visible": "public" },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::RockSize",
+      "name": "shatterbelt_example::game::RockSize",
       "visible": "public",
       "variants": [{ "name": "Large" }, { "name": "Medium" }, { "name": "Small" }]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Material",
+      "name": "shatterbelt_example::game::Material",
       "visible": "public",
       "variants": [{ "name": "Stone" }, { "name": "Crystal" }, { "name": "Iron" }]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::PodKind",
+      "name": "shatterbelt_example::game::PodKind",
       "visible": "public",
       "variants": [{ "name": "Rapid" }, { "name": "Spread" }, { "name": "Shield" }]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Gun",
+      "name": "shatterbelt_example::game::Gun",
       "visible": "public",
       "variants": [{ "name": "Plain" }, { "name": "Rapid" }, { "name": "Spread" }]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Rock",
+      "name": "shatterbelt_example::game::Rock",
       "visible": "public",
       "fields": [
-        {
-          "name": "at",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "velocity",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "size",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "RockSize",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "made_of",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Material",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "hits_left",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "at", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "velocity", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "size", "visible": "crate", "type": "RockSize", "hold": { "kind": "owns" } },
+        { "name": "made_of", "visible": "crate", "type": "Material", "hold": { "kind": "owns" } },
+        { "name": "hits_left", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Shot",
+      "name": "shatterbelt_example::game::Shot",
       "visible": "public",
       "fields": [
-        {
-          "name": "at",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "velocity",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "left",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "at", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "velocity", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "left", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Pod",
+      "name": "shatterbelt_example::game::Pod",
       "visible": "public",
       "fields": [
-        {
-          "name": "at",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "velocity",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "holds",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "PodKind",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "steps_left",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "at", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "velocity", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "holds", "visible": "crate", "type": "PodKind", "hold": { "kind": "owns" } },
+        { "name": "steps_left", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Drone",
+      "name": "shatterbelt_example::game::Drone",
       "visible": "public",
       "fields": [
-        {
-          "name": "at",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "velocity",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "hunter",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "fire_steps",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "at", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "velocity", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "hunter", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "fire_steps", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Ship",
+      "name": "shatterbelt_example::game::Ship",
       "visible": "public",
       "fields": [
-        {
-          "name": "at",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "velocity",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "heading",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Vector",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "guarded",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "at", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "velocity", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "heading", "visible": "crate", "type": "Vector", "hold": { "kind": "owns" } },
+        { "name": "guarded", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Dice",
+      "name": "shatterbelt_example::game::Dice",
       "visible": "public",
-      "fields": [
-        {
-          "name": "state",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u64",
-          "hold": { "kind": "owns" }
-        }
-      ]
+      "fields": [{ "name": "state", "visible": "crate", "type": "u64", "hold": { "kind": "owns" } }]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Game",
+      "name": "shatterbelt_example::game::Game",
       "visible": "public",
       "fields": [
-        {
-          "name": "seed",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "dice",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Dice",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "ship",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Ship",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "flying",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "spare",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "score",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "next_extra",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "wave",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "wave_due",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "wave_in",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "coming_back",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "back_in",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "since_shot",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "trigger_held",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "blink_steps",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "blink_held",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
+        { "name": "seed", "visible": "crate", "type": "u64", "hold": { "kind": "owns" } },
+        { "name": "dice", "visible": "crate", "type": "Dice", "hold": { "kind": "owns" } },
+        { "name": "ship", "visible": "crate", "type": "Ship", "hold": { "kind": "owns" } },
+        { "name": "flying", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "spare", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "score", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "next_extra", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "wave", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "wave_due", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "wave_in", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } },
+        { "name": "coming_back", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "back_in", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } },
+        { "name": "since_shot", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } },
+        { "name": "trigger_held", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
+        { "name": "blink_steps", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "blink_held", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
         {
           "name": "shots",
-          "visible": "path",
-          "visible_path": "super",
+          "visible": "crate",
           "type": "list<element_type=Shot> as 'List'",
           "hold": { "kind": "owns" }
         },
         {
           "name": "rocks",
-          "visible": "path",
-          "visible_path": "super",
+          "visible": "crate",
           "type": "list<element_type=Rock> as 'List'",
           "hold": { "kind": "owns" }
         },
         {
           "name": "pods",
-          "visible": "path",
-          "visible_path": "super",
+          "visible": "crate",
           "type": "list<element_type=Pod> as 'List'",
           "hold": { "kind": "owns" }
         },
-        {
-          "name": "gun",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "Gun",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "power_steps",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "shielded",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        },
+        { "name": "gun", "visible": "crate", "type": "Gun", "hold": { "kind": "owns" } },
+        { "name": "power_steps", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "shielded", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } },
         {
           "name": "drones",
-          "visible": "path",
-          "visible_path": "super",
+          "visible": "crate",
           "type": "list<element_type=Drone> as 'List'",
           "hold": { "kind": "owns" }
         },
         {
           "name": "zaps",
-          "visible": "path",
-          "visible_path": "super",
+          "visible": "crate",
           "type": "list<element_type=Shot> as 'List'",
           "hold": { "kind": "owns" }
         },
-        {
-          "name": "drone_in",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "f64",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "streak",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "since_hit",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "over",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "bool",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "drone_in", "visible": "crate", "type": "f64", "hold": { "kind": "owns" } },
+        { "name": "streak", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "since_hit", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "over", "visible": "crate", "type": "bool", "hold": { "kind": "owns" } }
       ]
     },
     {
       "kind": "type",
-      "name": "shatterbelt_example::game::world::Summary",
+      "name": "shatterbelt_example::game::Summary",
       "visible": "public",
       "fields": [
-        {
-          "name": "score",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        },
-        {
-          "name": "wave",
-          "visible": "path",
-          "visible_path": "super",
-          "type": "u32",
-          "hold": { "kind": "owns" }
-        }
+        { "name": "score", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } },
+        { "name": "wave", "visible": "crate", "type": "u32", "hold": { "kind": "owns" } }
       ]
     },
     {
-      "kind": "module",
-      "name": "shatterbelt_example::game::rolling",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
       "kind": "function",
-      "name": "shatterbelt_example::game::rolling::rolled",
+      "name": "shatterbelt_example::game::rolled",
       "visible": "public",
       "params": [
         {
@@ -3849,20 +3214,20 @@
       ],
       "result": { "type": "f64" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/state.y:186" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/state.y:186" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/state.y:186" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/state.y:186" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/state.y:188" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/state.y:188" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/state.y:188" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/state.y:188" },
         {
           "kind": "access",
           "text": "mutates only game.dice",
-          "source": "y/src/shatterbelt/game/state.y:186"
+          "source": "y/src/shatterbelt/game/state.y:188"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::rolling::random_direction",
+      "name": "shatterbelt_example::game::random_direction",
       "visible": "public",
       "params": [
         {
@@ -3873,34 +3238,28 @@
       ],
       "result": { "type": "Vector" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/state.y:199" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/state.y:199" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/state.y:199" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/state.y:199" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/state.y:201" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/state.y:201" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/state.y:201" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/state.y:201" },
         {
           "kind": "access",
           "text": "mutates only game.dice",
-          "source": "y/src/shatterbelt/game/state.y:199"
+          "source": "y/src/shatterbelt/game/state.y:201"
         }
       ]
     },
     {
-      "kind": "module",
-      "name": "shatterbelt_example::game::stepping",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
       "kind": "function",
-      "name": "shatterbelt_example::game::stepping::new_game",
+      "name": "shatterbelt_example::game::new_game",
       "visible": "public",
       "params": [{ "name": "seed", "type": "u64" }],
       "result": { "type": "Game" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/step.y:41" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/step.y:40" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::stepping::advance",
+      "name": "shatterbelt_example::game::advance",
       "visible": "public",
       "params": [
         {
@@ -3918,24 +3277,23 @@
         {
           "kind": "require",
           "text": "require playing : not game.over",
-          "source": "y/src/shatterbelt/game/step.y:82",
+          "source": "y/src/shatterbelt/game/step.y:81",
           "status": { "lifted": "src/game.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/step.y:81" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/step.y:81" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/step.y:81" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/step.y:81" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/step.y:80" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/step.y:80" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/step.y:80" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/step.y:80" },
         {
           "kind": "access",
           "text": "mutates only game, game.back_in, game.blink_held, game.blink_steps, game.coming_back, game.dice, game.drone_in, game.drones, game.flying, game.gun, game.next_extra, game.over, game.pods, game.power_steps, game.rocks, game.score, game.shielded, game.ship, game.ship.guarded, game.shots, game.since_hit, game.since_shot, game.spare, game.streak, game.trigger_held, game.wave, game.wave_due, game.wave_in, game.zaps",
-          "source": "y/src/shatterbelt/game/step.y:81"
+          "source": "y/src/shatterbelt/game/step.y:80"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::stepping::drift",
-      "visible": "public",
+      "name": "shatterbelt_example::game::drift",
       "params": [
         {
           "name": "game",
@@ -3956,14 +3314,8 @@
       ]
     },
     {
-      "kind": "module",
-      "name": "shatterbelt_example::game::waves",
-      "visible": "public",
-      "level": "structured"
-    },
-    {
       "kind": "function",
-      "name": "shatterbelt_example::game::waves::clear_wave",
+      "name": "shatterbelt_example::game::clear_wave",
       "visible": "public",
       "params": [
         {
@@ -3973,20 +3325,20 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/waves.y:17" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/waves.y:17" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/waves.y:17" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/waves.y:17" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/waves.y:20" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/waves.y:20" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/waves.y:20" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/waves.y:20" },
         {
           "kind": "access",
           "text": "mutates only game.wave_due, game.wave_in",
-          "source": "y/src/shatterbelt/game/waves.y:17"
+          "source": "y/src/shatterbelt/game/waves.y:20"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::waves::start_wave_when_due",
+      "name": "shatterbelt_example::game::start_wave_when_due",
       "visible": "public",
       "params": [
         {
@@ -3996,29 +3348,27 @@
         }
       ],
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/waves.y:30" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/waves.y:30" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/waves.y:30" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/waves.y:30" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/waves.y:33" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/waves.y:33" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/waves.y:33" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/waves.y:33" },
         {
           "kind": "access",
           "text": "mutates only game.dice, game.drone_in, game.wave, game.wave_due, game.wave_in",
-          "source": "y/src/shatterbelt/game/waves.y:30"
+          "source": "y/src/shatterbelt/game/waves.y:33"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::waves::rocks_in_wave",
-      "visible": "public",
+      "name": "shatterbelt_example::game::rocks_in_wave",
       "params": [{ "name": "wave", "type": "u32" }],
       "result": { "type": "u32" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/waves.y:53" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/waves.y:57" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::waves::new_rocks",
-      "visible": "public",
+      "name": "shatterbelt_example::game::new_rocks",
       "params": [
         {
           "name": "game",
@@ -4029,33 +3379,30 @@
       ],
       "result": { "type": "list<element_type=Rock> as 'List'" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/waves.y:65" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/waves.y:65" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/waves.y:65" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/waves.y:65" },
-        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game/waves.y:65" }
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/waves.y:69" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/waves.y:69" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/waves.y:69" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/waves.y:69" },
+        { "kind": "access", "text": "mutates only game.dice", "source": "y/src/shatterbelt/game/waves.y:69" }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::waves::material_of",
-      "visible": "public",
+      "name": "shatterbelt_example::game::material_of",
       "params": [{ "name": "roll", "type": "f64" }, { "name": "iron", "type": "f64" }],
       "result": { "type": "Material" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/waves.y:85" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/waves.y:90" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::waves::iron_share",
-      "visible": "public",
+      "name": "shatterbelt_example::game::iron_share",
       "params": [{ "name": "wave", "type": "u32" }],
       "result": { "type": "f64" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/waves.y:103" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/waves.y:108" }]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::waves::edge_spot",
-      "visible": "public",
+      "name": "shatterbelt_example::game::edge_spot",
       "params": [
         {
           "name": "game",
@@ -4065,21 +3412,20 @@
       ],
       "result": { "type": "Vector" },
       "clauses": [
-        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/waves.y:118" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/waves.y:118" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/waves.y:118" },
-        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/waves.y:118" },
+        { "kind": "effects", "text": "no io", "source": "y/src/shatterbelt/game/waves.y:123" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/shatterbelt/game/waves.y:123" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/shatterbelt/game/waves.y:123" },
+        { "kind": "effects", "text": "no suspension", "source": "y/src/shatterbelt/game/waves.y:123" },
         {
           "kind": "access",
           "text": "mutates only game.dice",
-          "source": "y/src/shatterbelt/game/waves.y:118"
+          "source": "y/src/shatterbelt/game/waves.y:123"
         }
       ]
     },
     {
       "kind": "function",
-      "name": "shatterbelt_example::game::waves::clear_of",
-      "visible": "public",
+      "name": "shatterbelt_example::game::clear_of",
       "params": [
         {
           "name": "spot",
@@ -4093,49 +3439,49 @@
         }
       ],
       "result": { "type": "Vector" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/waves.y:136" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/shatterbelt/game/waves.y:141" }]
     }
   ],
   "holes": {
-    "shatterbelt_example::game::drawing::draw_shots": {
+    "shatterbelt_example::game::draw_shots": {
       "locals": {
         "round_i32": { "type": "i32", "cast": true },
         "round_i32_2": { "type": "i32", "cast": true }
       }
     },
-    "shatterbelt_example::game::drawing::draw_shield": {
+    "shatterbelt_example::game::draw_shield": {
       "locals": {
         "round_i32": { "type": "i32", "cast": true },
         "round_i32_2": { "type": "i32", "cast": true }
       }
     },
-    "shatterbelt_example::game::drawing::draw_drones": {
+    "shatterbelt_example::game::draw_drones": {
       "locals": {
         "round_i32": { "type": "i32", "cast": true },
         "round_i32_2": { "type": "i32", "cast": true },
         "round_i32_3": { "type": "i32", "cast": true }
       }
     },
-    "shatterbelt_example::game::drawing::draw_zaps": {
+    "shatterbelt_example::game::draw_zaps": {
       "locals": {
         "round_i32": { "type": "i32", "cast": true },
         "round_i32_2": { "type": "i32", "cast": true }
       }
     },
-    "shatterbelt_example::game::drawing::draw_pods": {
+    "shatterbelt_example::game::draw_pods": {
       "locals": {
         "round_i32": { "type": "i32", "cast": true },
         "round_i32_2": { "type": "i32", "cast": true }
       }
     },
-    "shatterbelt_example::game::drawing::draw_rock": {
+    "shatterbelt_example::game::draw_rock": {
       "locals": {
         "round_i32": { "type": "i32", "cast": true },
         "round_i32_2": { "type": "i32", "cast": true },
         "round_i32_3": { "type": "i32", "cast": true }
       }
     },
-    "shatterbelt_example::game::drawing::draw_ship": {
+    "shatterbelt_example::game::draw_ship": {
       "locals": {
         "k0_0_f64": "f64",
         "k18_0_f64": "f64",
@@ -4144,7 +3490,7 @@
         "k11_0_f64": "f64"
       }
     },
-    "shatterbelt_example::game::drawing::edge": {
+    "shatterbelt_example::game::edge": {
       "locals": {
         "round_i32": { "type": "i32", "cast": true },
         "round_i32_2": { "type": "i32", "cast": true },
@@ -4152,18 +3498,18 @@
         "round_i32_4": { "type": "i32", "cast": true }
       }
     },
-    "shatterbelt_example::game::drawing::shown_now": {
+    "shatterbelt_example::game::shown_now": {
       "locals": { "k0_0_f64": "f64", "k8_0_f64": "f64", "round_i32": { "type": "i32", "cast": true } }
     },
-    "shatterbelt_example::game::raids::drone_wait": {
+    "shatterbelt_example::game::drone_wait": {
       "locals": { "value_f64": { "type": "f64", "cast": true }, "k100_0_f64": "f64" }
     },
-    "shatterbelt_example::game::raids::hunter_share": {
+    "shatterbelt_example::game::fly_drones": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::hunter_share": {
       "locals": { "k0_0_f64": "f64", "hundredths_f64": { "type": "f64", "cast": true }, "k100_0_f64": "f64" }
     },
-    "shatterbelt_example::game::raids::fly_drones": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::raids::send_drone": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::raids::new_drone": {
+    "shatterbelt_example::game::send_drone": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::new_drone": {
       "locals": {
         "k0_15_f64": "f64",
         "k0_7_f64": "f64",
@@ -4174,8 +3520,8 @@
         "k0_0_f64_4": "f64"
       }
     },
-    "shatterbelt_example::game::raids::drone_fire": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::raids::aim": {
+    "shatterbelt_example::game::drone_fire": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::aim": {
       "locals": {
         "k0_04_f64": "f64",
         "wave_f64": { "type": "f64", "cast": true },
@@ -4184,33 +3530,21 @@
         "k0_0_f64": "f64"
       }
     },
-    "shatterbelt_example::game::raids::shots_away": {
-      "locals": { "kept": "list<element_type=Shot> as 'List'" }
-    },
-    "shatterbelt_example::game::flight::launch": {
-      "locals": { "index_below_u64": { "type": "u64", "cast": true } }
-    },
-    "shatterbelt_example::game::steering::handled": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::guns::fire": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::guns::volley": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::guns::flown": {
+    "shatterbelt_example::game::shots_away": { "locals": { "kept": "list<element_type=Shot> as 'List'" } },
+    "shatterbelt_example::game::launch": { "locals": { "index_below_u64": { "type": "u64", "cast": true } } },
+    "shatterbelt_example::game::fire": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::flown": {
       "locals": { "kept": "list<element_type=Shot> as 'List'", "k0_0_f64": "f64" }
     },
-    "shatterbelt_example::game::pickups::pod_kind_of": {
+    "shatterbelt_example::game::handled": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::volley": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::pods_on": { "locals": { "kept": "list<element_type=Pod> as 'List'" } },
+    "shatterbelt_example::game::pod_kind_of": {
       "locals": { "k3_0_f64": "f64", "k1_0_f64": "f64", "k2_0_f64": "f64" }
     },
-    "shatterbelt_example::game::pickups::pods_on": {
-      "locals": { "kept": "list<element_type=Pod> as 'List'" }
-    },
-    "shatterbelt_example::game::breaking::drifted": {
-      "locals": { "out": "list<element_type=Rock> as 'List'" }
-    },
-    "shatterbelt_example::game::breaking::touched_by": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::breaking::missing": {
-      "locals": { "kept": "list<element_type=Shot> as 'List'", "k0_0_f64": "f64" }
-    },
-    "shatterbelt_example::game::breaking::piece": { "locals": { "k1_0_f64": "f64", "k0_5_f64": "f64" } },
-    "shatterbelt_example::game::breaking::kind_of": {
+    "shatterbelt_example::game::drifted": { "locals": { "out": "list<element_type=Rock> as 'List'" } },
+    "shatterbelt_example::game::piece": { "locals": { "k1_0_f64": "f64", "k0_5_f64": "f64" } },
+    "shatterbelt_example::game::kind_of": {
       "locals": {
         "k46_0_f64": "f64",
         "k40_0_f64": "f64",
@@ -4220,8 +3554,12 @@
         "k100_0_f64": "f64"
       }
     },
-    "shatterbelt_example::game::breaking::ram_rocks": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::losing::new_ship": {
+    "shatterbelt_example::game::ram_rocks": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::touched_by": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::missing": {
+      "locals": { "kept": "list<element_type=Shot> as 'List'", "k0_0_f64": "f64" }
+    },
+    "shatterbelt_example::game::new_ship": {
       "locals": {
         "k2_0_f64": "f64",
         "k2_0_f64_2": "f64",
@@ -4231,14 +3569,14 @@
         "kneg1_0_f64": "f64"
       }
     },
-    "shatterbelt_example::game::losing::exposed": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::losing::bring_back": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::geometry::unit": { "locals": { "k1_0_f64": "f64" } },
-    "shatterbelt_example::game::geometry::wrapped_across": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::rolling::rolled": {
+    "shatterbelt_example::game::exposed": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::bring_back": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::unit": { "locals": { "k1_0_f64": "f64" } },
+    "shatterbelt_example::game::wrapped_across": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::rolled": {
       "locals": { "value_f64": { "type": "f64", "cast": true }, "k2147483646_0_f64": "f64" }
     },
-    "shatterbelt_example::game::rolling::random_direction": {
+    "shatterbelt_example::game::random_direction": {
       "locals": {
         "k2_0_f64": "f64",
         "k1_0_f64": "f64",
@@ -4247,17 +3585,15 @@
         "k0_0_f64": "f64"
       }
     },
-    "shatterbelt_example::game::stepping::new_game": { "locals": { "k0_0_f64": "f64", "k1_0_f64": "f64" } },
-    "shatterbelt_example::game::waves::start_wave_when_due": { "locals": { "k0_0_f64": "f64" } },
-    "shatterbelt_example::game::waves::new_rocks": {
-      "locals": { "out": "list<element_type=Rock> as 'List'" }
-    },
-    "shatterbelt_example::game::waves::iron_share": {
+    "shatterbelt_example::game::new_game": { "locals": { "k0_0_f64": "f64", "k1_0_f64": "f64" } },
+    "shatterbelt_example::game::start_wave_when_due": { "locals": { "k0_0_f64": "f64" } },
+    "shatterbelt_example::game::new_rocks": { "locals": { "out": "list<element_type=Rock> as 'List'" } },
+    "shatterbelt_example::game::iron_share": {
       "locals": { "k0_0_f64": "f64", "hundredths_f64": { "type": "f64", "cast": true }, "k100_0_f64": "f64" }
     },
-    "shatterbelt_example::game::waves::edge_spot": {
+    "shatterbelt_example::game::edge_spot": {
       "locals": { "k0_5_f64": "f64", "k0_0_f64": "f64", "k0_0_f64_2": "f64" }
     },
-    "shatterbelt_example::game::waves::clear_of": { "locals": { "k2_0_f64": "f64", "k0_0_f64": "f64" } }
+    "shatterbelt_example::game::clear_of": { "locals": { "k2_0_f64": "f64", "k0_0_f64": "f64" } }
   }
 }

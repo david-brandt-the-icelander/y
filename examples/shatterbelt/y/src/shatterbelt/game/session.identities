@@ -1,9 +1,0 @@
-# Identities of module shatterbelt.game.session: pinned, one per declaration, never reused (proposal § 2.2).
-# Written by the toolchain, never by hand: <identity> <kind> <name>.
-9xck2t44 facet shatterbelt.game.session.session
-9kfuxrwg function shatterbelt.game.session.session.afterwards
-brk9r8w3 function shatterbelt.game.session.session.best_or_nothing
-5h9znvww function shatterbelt.game.session.session.complaint
-7jftdm2u function shatterbelt.game.session.session.one_game
-knr6hf2x function shatterbelt.game.session.session.one_round
-4arcy6g8 function shatterbelt.game.session.session.play

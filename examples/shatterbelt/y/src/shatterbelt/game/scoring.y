@@ -1,22 +1,17 @@
-module shatterbelt.game.scoring
-
-from shatterbelt.game.piloting import steering.handling
-from shatterbelt.game.pods import pickups.pods
-from shatterbelt.game.space import geometry.field, geometry.vector
-from shatterbelt.game.state import world.game, world.gun, world.ship
+-- What hits are worth, streaks included, and the ships high scores earn; and how the ship is hurt, lost and brought
+-- back.
+component shatterbelt.game.scoring
 
 
--- What hits are worth, streaks included, and the ships high scores earn.
-public facet scoring:
-    -- How hits in quick succession are worth more.
-    constants streaking:
-        -- The most steps between two hits of a streak: 1.6 s.
-        window is uint32 = 96
-
-        -- How many hits raise the multiplier by one.
-        hits_a_level is uint32 = 5
+import:
+    shatterbelt.game:
+        piloting: handling
+        pods: pods
+        space: field, vector
+        state: game, gun, ship
 
 
+public:
     ------------------------------------------------------------------------------------------------------------------------
     Scores a hit: it goes on the streak if it came within 1.6 s of the last, and starts a new one otherwise, and its
     worth is multiplied by what the streak has reached.
@@ -34,26 +29,6 @@ public facet scoring:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    What a streak multiplies a hit's worth by: one more for every five hits, up to four.
-
-    streak: The hits in the streak, as uint32.
-
-    times: The multiplier, as uint32.
-    ------------------------------------------------------------------------------------------------------------------------
-    function multiplier(streak) returns times:
-        if fourth = (streak > 3 * streaking.hits_a_level):
-            return times = 4
-        else below_fourth:
-            if third = (streak > 2 * streaking.hits_a_level):
-                return times = 3
-            else below_third:
-                if second = (streak > streaking.hits_a_level):
-                    return times = 2
-                else first:
-                    return times = 1
-
-
-    ------------------------------------------------------------------------------------------------------------------------
     Earns another ship for every 10,000 points.
 
     game: The game, which changes, as game.
@@ -66,8 +41,6 @@ public facet scoring:
             return
 
 
--- How the ship is hurt, lost and brought back.
-public facet losing:
     -- How a pilot's ships go.
     constants lives:
         -- The ships a game starts with.
@@ -123,6 +96,55 @@ public facet losing:
 
 
     ------------------------------------------------------------------------------------------------------------------------
+    Brings a lost ship back at the centre, when it is due.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function bring_back(mutable game):
+        if returning = game.coming_back:
+            game.back_in := game.back_in - handling.step
+
+            if due = (game.back_in <= 0.0):
+                game.coming_back := false
+                game.flying := true
+                game.ship := new_ship()
+            else not_yet:
+                return
+        else in_the_field:
+            return
+
+
+private:
+    -- How hits in quick succession are worth more.
+    constants streaking:
+        -- The most steps between two hits of a streak: 1.6 s.
+        window is uint32 = 96
+
+        -- How many hits raise the multiplier by one.
+        hits_a_level is uint32 = 5
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    What a streak multiplies a hit's worth by: one more for every five hits, up to four.
+
+    streak: The hits in the streak, as uint32.
+
+    times: The multiplier, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function multiplier(streak) returns times:
+        if fourth = (streak > 3 * streaking.hits_a_level):
+            return times = 4
+        else below_fourth:
+            if third = (streak > 2 * streaking.hits_a_level):
+                return times = 3
+            else below_third:
+                if second = (streak > streaking.hits_a_level):
+                    return times = 2
+                else first:
+                    return times = 1
+
+
+    ------------------------------------------------------------------------------------------------------------------------
     Takes the ship out of the field, ending its streak: another comes back 2 s later if one is left, and otherwise the
     game is over.
 
@@ -141,22 +163,3 @@ public facet losing:
             game.back_in := lives.back_after
         else last:
             game.over := true
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Brings a lost ship back at the centre, when it is due.
-
-    game: The game, which changes, as game.
-    ------------------------------------------------------------------------------------------------------------------------
-    function bring_back(mutable game):
-        if returning = game.coming_back:
-            game.back_in := game.back_in - handling.step
-
-            if due = (game.back_in <= 0.0):
-                game.coming_back := false
-                game.flying := true
-                game.ship := new_ship()
-            else not_yet:
-                return
-        else in_the_field:
-            return

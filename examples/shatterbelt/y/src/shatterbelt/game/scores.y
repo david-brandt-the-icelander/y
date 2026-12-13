@@ -1,12 +1,15 @@
-module shatterbelt.game.scores
-
-from shatterbelt.game.devices import devices.best_ten_error, devices.best_ten_store
-from shatterbelt.game.ranking import ranking.kept_score, ranking.placed, ranking.standing
-from shatterbelt.game.state import world.summary
-
-
 -- The best ten, as this computer keeps them.
-public facet scores:
+component shatterbelt.game.scores
+
+
+import:
+    shatterbelt.game:
+        devices: best_ten_error, best_ten_store
+        ranking: kept_score, placed, standing
+        state: summary
+
+
+public:
     ------------------------------------------------------------------------------------------------------------------------
     Reads the best ten, best first, to show on the title screen.
 

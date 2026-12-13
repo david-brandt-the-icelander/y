@@ -1,39 +1,23 @@
-module shatterbelt.game.drawing
-
-from standard.window import colour, key, window
-from shatterbelt.game.drones import raids.kind_of_drone
-from shatterbelt.game.ranking import ranking.kept_score
-from shatterbelt.game.rocks import breaking.belt, breaking.kind_of
-from shatterbelt.game.space import geometry.plus, geometry.scaled, geometry.vector
-from shatterbelt.game.state import world.drone, world.game, world.material, world.pod, world.pod_kind, world.rock
-from shatterbelt.game.state import world.ship, world.shot, world.summary
-
-
 -- What is drawn in the window: the field in flight, the title screen and the scores.
-public facet drawing:
+component shatterbelt.game.drawing
+
+
+import:
+    standard:
+        window: colour, key, window
+    shatterbelt.game:
+        drones: kind_of_drone
+        ranking: kept_score
+        rocks: belt, kind_of
+        space: plus, scaled, vector
+        state: drone, game, material, pod, pod_kind, rock, ship, shot, summary
+
+
+public:
     -- The window's size, in pixels: the field's.
     constants screen:
         width is int32 = 1280
         height is int32 = 800
-
-
-    -- The colours of what is drawn.
-    constants palette:
-        space is colour = colour(red: 8, green: 10, blue: 20)
-        rock is colour = colour(red: 120, green: 112, blue: 102)
-        rock_core is colour = colour(red: 86, green: 80, blue: 74)
-        crystal is colour = colour(red: 110, green: 176, blue: 255)
-        crystal_core is colour = colour(red: 64, green: 120, blue: 210)
-        iron is colour = colour(red: 224, green: 112, blue: 74)
-        iron_core is colour = colour(red: 48, green: 22, blue: 16)
-        ship is colour = colour(red: 230, green: 236, blue: 245)
-        shot is colour = colour(red: 255, green: 214, blue: 120)
-        text is colour = colour(red: 220, green: 224, blue: 232)
-        marked is colour = colour(red: 255, green: 214, blue: 120)
-        rapid is colour = colour(red: 255, green: 120, blue: 90)
-        spread is colour = colour(red: 120, green: 230, blue: 140)
-        shield is colour = colour(red: 120, green: 200, blue: 255)
-        drone is colour = colour(red: 255, green: 59, blue: 59)
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -68,6 +52,59 @@ public facet drawing:
 
 
     ------------------------------------------------------------------------------------------------------------------------
+    Draws the title screen: the name, how to play, and the best ten.
+
+    best: The best ten, best first, as list<element_type=kept_score>.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_title(best, injected window):
+        window.clear(palette.space)
+        window.write(text: "SHATTERBELT", x: 460, y: 160, size: 64, colour: palette.text)
+        window.write(text: "Left and Right, or A and D, turn. Up or W thrusts. Space fires.", x: 300, y: 230, size: 26, colour: palette.text)
+        window.write(text: "Press Space or Enter to launch.", x: 470, y: 280, size: 26, colour: palette.marked)
+        draw_best(best, optional.none, 360)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Draws how a game ended, and the best ten with its score marked.
+
+    ended: What the game ended with, as summary.
+    best: The best ten to show, best first, as list<element_type=kept_score>.
+    place: Where the game's score is among them, if it is, as optional<value_type=uint32>.
+    warning: What went wrong keeping the score, or nothing, as string.
+
+    window: Where it is drawn, as window.
+    ------------------------------------------------------------------------------------------------------------------------
+    function draw_standing(ended, best, place, warning, injected window):
+        window.clear(palette.space)
+        window.write(text: "GAME OVER", x: 500, y: 160, size: 56, colour: palette.text)
+        window.write(text: "Score {ended.score}, in wave {ended.wave}. Press Space or Enter.", x: 400, y: 220, size: 28, colour: palette.text)
+        window.write(text: warning, x: 400, y: 260, size: 24, colour: palette.marked)
+        draw_best(best, place, 320)
+
+
+private:
+    -- The colours of what is drawn.
+    constants palette:
+        space is colour = colour(red: 8, green: 10, blue: 20)
+        rock is colour = colour(red: 120, green: 112, blue: 102)
+        rock_core is colour = colour(red: 86, green: 80, blue: 74)
+        crystal is colour = colour(red: 110, green: 176, blue: 255)
+        crystal_core is colour = colour(red: 64, green: 120, blue: 210)
+        iron is colour = colour(red: 224, green: 112, blue: 74)
+        iron_core is colour = colour(red: 48, green: 22, blue: 16)
+        ship is colour = colour(red: 230, green: 236, blue: 245)
+        shot is colour = colour(red: 255, green: 214, blue: 120)
+        text is colour = colour(red: 220, green: 224, blue: 232)
+        marked is colour = colour(red: 255, green: 214, blue: 120)
+        rapid is colour = colour(red: 255, green: 120, blue: 90)
+        spread is colour = colour(red: 120, green: 230, blue: 140)
+        shield is colour = colour(red: 120, green: 200, blue: 255)
+        drone is colour = colour(red: 255, green: 59, blue: 59)
+
+
+    ------------------------------------------------------------------------------------------------------------------------
     Draws a bar under the score when the ship can blink.
 
     game: The game, as game.
@@ -91,7 +128,8 @@ public facet drawing:
     function draw_rocks(rocks, injected window):
         for one in rocks:
             draw_rock(one)
-        else no_rock
+        else no_rock:
+            pass
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -104,7 +142,8 @@ public facet drawing:
     function draw_shots(shots, injected window):
         for one in shots:
             window.circle(x: one.at.x.to_int32_nearest(), y: one.at.y.to_int32_nearest(), radius: 2, colour: palette.shot)
-        else no_shots
+        else no_shots:
+            pass
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -148,7 +187,8 @@ public facet drawing:
     function draw_drones(crossing, injected window):
         for one in crossing:
             window.circle(x: one.at.x.to_int32_nearest(), y: one.at.y.to_int32_nearest(), radius: kind_of_drone(one.hunter).radius.to_int32_nearest(), colour: palette.drone)
-        else no_drone
+        else no_drone:
+            pass
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -161,7 +201,8 @@ public facet drawing:
     function draw_zaps(zaps, injected window):
         for one in zaps:
             window.circle(x: one.at.x.to_int32_nearest(), y: one.at.y.to_int32_nearest(), radius: 3, colour: palette.drone)
-        else no_zap
+        else no_zap:
+            pass
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -174,7 +215,8 @@ public facet drawing:
     function draw_pods(pods, injected window):
         for one in pods:
             window.circle(x: one.at.x.to_int32_nearest(), y: one.at.y.to_int32_nearest(), radius: 9, colour: pod_colour(one.holds))
-        else no_pod
+        else no_pod:
+            pass
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -283,39 +325,6 @@ public facet drawing:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Draws the title screen: the name, how to play, and the best ten.
-
-    best: The best ten, best first, as list<element_type=kept_score>.
-
-    window: Where it is drawn, as window.
-    ------------------------------------------------------------------------------------------------------------------------
-    function draw_title(best, injected window):
-        window.clear(palette.space)
-        window.write(text: "SHATTERBELT", x: 460, y: 160, size: 64, colour: palette.text)
-        window.write(text: "Left and Right, or A and D, turn. Up or W thrusts. Space fires.", x: 300, y: 230, size: 26, colour: palette.text)
-        window.write(text: "Press Space or Enter to launch.", x: 470, y: 280, size: 26, colour: palette.marked)
-        draw_best(best, optional.none, 360)
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Draws how a game ended, and the best ten with its score marked.
-
-    ended: What the game ended with, as summary.
-    best: The best ten to show, best first, as list<element_type=kept_score>.
-    place: Where the game's score is among them, if it is, as optional<value_type=uint32>.
-    warning: What went wrong keeping the score, or nothing, as string.
-
-    window: Where it is drawn, as window.
-    ------------------------------------------------------------------------------------------------------------------------
-    function draw_standing(ended, best, place, warning, injected window):
-        window.clear(palette.space)
-        window.write(text: "GAME OVER", x: 500, y: 160, size: 56, colour: palette.text)
-        window.write(text: "Score {ended.score}, in wave {ended.wave}. Press Space or Enter.", x: 400, y: 220, size: 28, colour: palette.text)
-        window.write(text: warning, x: 400, y: 260, size: 24, colour: palette.marked)
-        draw_best(best, place, 320)
-
-
-    ------------------------------------------------------------------------------------------------------------------------
     Draws the best ten, one line each, from a height down, marking one place.
 
     best: The best ten, best first, as list<element_type=kept_score>.
@@ -330,7 +339,8 @@ public facet drawing:
         for one in best:
             window.write(text: "{one.place}.  {one.score}   wave {one.wave}", x: 540, y: y, size: 26, colour: shade_of(one, place))
             y := y + 32
-        else none_kept
+        else none_kept:
+            pass
 
 
     ------------------------------------------------------------------------------------------------------------------------

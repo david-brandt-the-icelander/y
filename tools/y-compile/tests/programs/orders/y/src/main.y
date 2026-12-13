@@ -1,6 +1,9 @@
-module main
+-- The program: uses `orders`, so that it is built and run.
+component main
 
-from orders import ordering.priorities_above, ordering.priority
+
+import:
+    orders: priorities_above, priority
 
 
 ----------------------------------------------------------------------------

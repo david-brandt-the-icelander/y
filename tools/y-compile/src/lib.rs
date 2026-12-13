@@ -37,7 +37,8 @@ pub fn y_path(name: &str, ext: &str) -> String {
 /// Whether a file holds code: its first line is `module …`. A purpose module starts with what it is instead
 /// (`domain …`, `terminology …`), and is read by `y-purpose`, not compiled.
 fn holds_code(p: &Path) -> bool {
-    read(p).map(|t| t.lines().find(|l| !l.trim().is_empty()).is_some_and(|l| l.starts_with("module "))).unwrap_or(false)
+    // its first declaration, under its documentation, is `component a.b`
+    read(p).ok().and_then(|t| y_parse::parse(&t).ok()).is_some_and(|t| header_name(&t).is_some())
 }
 
 /// The acceptance tests under `y/src`: each `<domain>.test.y` whose `<domain>.y` declares a `domain` module, as a path
@@ -147,6 +148,11 @@ pub fn compile(dir: &Path, opts: &Options) -> Result<String, String> {
     done
 }
 
+/// The name a file's `component` line gives it.
+fn header_name(tree: &y_parse::Node) -> Option<String> {
+    tree.nodes("decls").into_iter().find(|d| d.kind == "header" && d.str("construct") == Some("component")).and_then(|d| d.str("name")).map(str::to_string)
+}
+
 fn compile_in(dir: &Path, opts: &Options) -> Result<String, String> {
     let src = dir.join("y/src");
     let found = code_files(&src)?;
@@ -229,7 +235,7 @@ fn compile_in(dir: &Path, opts: &Options) -> Result<String, String> {
         lint_errors.extend(e);
         warnings.extend(w);
     }
-    // the imports among a folder's modules: what each uses of another it imports, from a public facet, with no cycle
+    // the imports among a folder's modules: what each uses of another it imports, from a public component, with no cycle
     if let Some(u) = &the_unit {
         let of_module: Vec<(String, String, y_parse::Node)> = unit_tests
             .iter()
@@ -237,13 +243,38 @@ fn compile_in(dir: &Path, opts: &Options) -> Result<String, String> {
             .collect();
         lint_errors.extend(unit::check(u, &part_trees, &of_module));
     }
+    // public means used (Y § 3.2): by another component's code or tests, or by `main`
+    {
+        let components: Vec<(String, String, &y_parse::Node)> = match &the_unit {
+            Some(_) => part_trees.iter().map(|(p, t)| (p.y.clone(), p.module.clone(), t)).collect(),
+            None => vec![(format!("y/src/{module_y}"), header_name(&tree).unwrap_or_else(|| name.clone()), &tree)],
+        };
+        let mut users: Vec<(String, &y_parse::Node)> = components.iter().map(|(_, p, t)| (p.clone(), *t)).collect();
+        if let Some(u) = &the_unit {
+            users.extend(unit_tests.iter().map(|(_, rust, t)| (u.parts.iter().find(|p| format!("{}_tests", p.stem) == *rust).unwrap().module.clone(), t)));
+        }
+        users.push(("main".to_string(), &main_tree));
+        users.extend(acceptance_trees.iter().map(|(f, _, t)| (f.clone(), t)));
+        lint_errors.extend(unit::unused_public(&components, &users));
+    }
+    // what the prototype does not lower yet
+    for (f, t) in std::iter::once((format!("y/src/{module_y}"), &tree)).chain(part_trees.iter().map(|(p, t)| (p.y.clone(), t))) {
+        for d in t.nodes("decls") {
+            match d.kind {
+                "initializer" => lint_errors.push(unit::relocate(&format!("{f}:{}: the prototype does not lower an `initializer` yet (Y § 3.2)", d.line))),
+                "constant" => lint_errors.push(unit::relocate(&format!("{f}:{}: the prototype lowers constants in groups, `constants name:`, and not one alone yet", d.line))),
+                "component" if d.nodes("decls").iter().any(|x| x.kind == "component") => lint_errors.push(unit::relocate(&format!("{f}:{}: the prototype lowers one level of components inside a file", d.line))),
+                _ => {}
+            }
+        }
+    }
     if !lint_errors.is_empty() {
         return Err(lint_errors.join("\n"));
     }
     let warned = |report: String| if warnings.is_empty() { report } else { format!("{}\n{report}", warnings.iter().map(|w| format!("warning: {w}")).collect::<Vec<_>>().join("\n")) };
     let mut m = model::Module::new(&tree);
-    // the names `main` imports: `from warehouse import pricing.line, …`
-    for d in main_tree.nodes("decls").into_iter().filter(|d| d.kind == "import") {
+    // the names `main` imports: `pricing: line, order` under `warehouse:`
+    for d in unit::imports(&main_tree) {
         if let Some(y_parse::Value::List(ns)) = d.get("names") {
             for n in ns {
                 if let y_parse::Value::Str(n) = n {

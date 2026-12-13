@@ -12,7 +12,7 @@ had in git's HEAD, found again in the tree (`places.same_node`). It prints the f
 them some with `extra`.
 
 It reads the Y source through its tree (`ytree.py`, from `tools/y-parse`): the functions, rules and derived values and
-their facets, their `where` and `ensures` clauses, types' `where` clauses and structures' invariants, `injected`
+their components, their `where` and `ensures` clauses, types' `where` clauses and structures' invariants, `injected`
 parameters, and regions with their constraints as written."""
 import json, os, re, shutil, subprocess, sys
 import places, ytree
@@ -20,10 +20,10 @@ root, stripped = sys.argv[1], sys.argv[2]
 extra = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
 ys = [f"y/src/{f}" for f in sorted(os.listdir(f"{root}/y/src")) if f.endswith(".y") and not f.endswith(".test.y")]
 src = {y: open(f"{root}/{y}").read().split("\n") for y in ys}
-# the Y source's trees (`ytree`), and in them: each function, rule and derived value, with its file and facet; and the
+# the Y source's trees (`ytree`), and in them: each function, rule and derived value, with its file and component; and the
 # `where` clauses of types, which are invariants
 TREES = {y: t for y, t in zip(ys, ytree.trees([f"{root}/{y}" for y in ys]).values())}
-HEADS = [(y, facet, n) for y in ys for facet, d in ytree.declarations(TREES[y])
+HEADS = [(y, component, n) for y in ys for component, d in ytree.declarations(TREES[y])
          for n in ([d] if d["kind"] in ("function", "rule") else [m for m in ytree.nodes(d, "members") if m["kind"] == "derived"])]
 HEAD_AT = {(y, d["line"]): d for y, _, d in HEADS}
 INVARIANT_WHERES = {id(w) for y in ys for n in ytree.walk(TREES[y]) if n["kind"] == "type_decl" for w in ytree.nodes(n, "where")}
@@ -38,17 +38,21 @@ def moved(source):
     if y not in old_src:
         shown = subprocess.run(["git", "show", f"HEAD:examples/{ex}/{y}"], capture_output=True, text=True)
         # a file not committed yet, in a new example, has not moved
-        old_src[y] = ytree.parse_text(shown.stdout) if shown.returncode == 0 else TREES[y]
-    hit = places.same_node(old_src[y], TREES[y], int(n))
+        old_src[y] = (ytree.parse_text(shown.stdout), shown.stdout.split("\n")) if shown.returncode == 0 else (TREES[y], src[y])
+    old_tree, old_text = old_src[y]
+    hit = places.same_node(old_tree, TREES[y], int(n))
+    # an old source the parser no longer reads: the line with its text, as the component form reads it
+    if hit is None and old_tree is None:
+        hit = places.by_y_text(old_text, src[y], int(n))
     return f"{y}:{hit}" if hit else None
 
 def heads(subject):
-    """The Y lines where the subject's function, rule or derived value starts; in its facet, when the subject names
-    one (`crate::module::facet::function`)."""
+    """The Y lines where the subject's function, rule or derived value starts; in its component, when the subject names
+    one (`crate::module::component::function`)."""
     fn = subject.rsplit("::", 1)[1]
-    facet = subject.split("::")[-2] if subject.count("::") >= 3 else None
+    component = subject.split("::")[-2] if subject.count("::") >= 3 else None
     found = [(y, d["line"], f) for y, f, d in HEADS if d["name"] == fn]
-    inside = [(y, i) for y, i, f in found if facet and f == facet]
+    inside = [(y, i) for y, i, f in found if component and f == component]
     return inside or [(y, i) for y, i, _ in found]
 
 
@@ -63,7 +67,7 @@ def place(subject, c):
     """The Y line of a clause, found by what it says: a `require` at its `where name = `, an `ensure` at its `ensures
     name = `, both in the function the subject names; an invariant at its `name = ` (or the old line's text); any
     other clause at the head of its function, rule or derived value. When the subject's name is in more than one
-    facet, the head nearest the clause's old line."""
+    component, the head nearest the clause's old line."""
     source = c.get("source")
     fn = subject.rsplit("::", 1)[1]
     name = c["text"].split()[1] if c["kind"] in ("require", "ensure", "invariant") else None
@@ -89,23 +93,23 @@ def place(subject, c):
 
 
 def y_functions():
-    """Each function and rule of the Y source: (file, facet or None, name, its injected parameters, its regions as
+    """Each function and rule of the Y source: (file, component or None, name, its injected parameters, its regions as
     (line, name, constraints' texts)), each `orelse region` after the region before it."""
     out = []
     for y in ys:
-        for facet, d in ytree.declarations(TREES[y]):
+        for component, d in ytree.declarations(TREES[y]):
             if d["kind"] not in ("function", "rule"):
                 continue
             # the walk visits each `orelse region` too, after the region before it
             regions = [(r["line"], r["name"], [c["text"] for c in r["constraints"]]) for r in ytree.walk(d) if r["kind"] == "region"]
             injected = [p["name"] for p in d["params"] if p["injected"]]
-            out.append((y, facet, d["name"], injected, regions))
+            out.append((y, component, d["name"], injected, regions))
     return out
 
 
-def subject_of(subjects, facet, fn):
-    """The function subject a Y function lowers to: its name ends in `::facet::fn`, or `::fn` outside a facet."""
-    tail = f"::{facet}::{fn}" if facet else f"::{fn}"
+def subject_of(subjects, component, fn):
+    """The function subject a Y function lowers to: its name ends in `::component::fn`, or `::fn` outside a component."""
+    tail = f"::{component}::{fn}" if component else f"::{fn}"
     hits = [s for s in subjects if s["kind"] == "function" and s["name"].endswith(tail)]
     return hits[0] if hits else None
 
@@ -145,8 +149,8 @@ for dirpath, _, files in os.walk(f"{stripped}/src"):
         # the Y lowering's own, which strip cannot see: each `injected` parameter is marked so, and each region of a
         # function is a `region` subject after the function's (language 6.23), its clauses at the region's header
         injected, regions = set(), {}
-        for y, facet, fn, injected_params, regions_of_fn in Y_FUNCTIONS:
-            sub = subject_of(js["subjects"], facet, fn)
+        for y, component, fn, injected_params, regions_of_fn in Y_FUNCTIONS:
+            sub = subject_of(js["subjects"], component, fn)
             if sub is None:
                 continue
             injected |= {(sub["name"], p) for p in injected_params}

@@ -3,7 +3,7 @@
 
     import ytree
     t = ytree.tree("examples/nim/y/src/nim.y")
-    for facet, f in ytree.declarations(t): ..."""
+    for component, f in ytree.declarations(t): ..."""
 import json, os, subprocess, sys
 
 MANIFEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "y-parse", "Cargo.toml")
@@ -56,9 +56,9 @@ def walk(node):
 
 
 def declarations(t):
-    """Each declaration of a file, with the facet it is in or None: those in a facet in place of the facet."""
+    """Each declaration of a file, with the component it is in or None: those in a component in place of the component."""
     for d in nodes(t, "decls"):
-        if d["kind"] == "facet":
+        if d["kind"] == "component":
             for x in nodes(d, "decls"):
                 yield d["name"], x
         else:

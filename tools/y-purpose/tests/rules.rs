@@ -1,9 +1,8 @@
 //! The purpose rules, each broken once in a copy of the Shatterbelt example: the copy must not pass, and the error
-//! must be the rule's. The example itself passes; and `fix` keeps identities, carries one over a declared rename,
-//! and refuses an edit it cannot read.
+//! must be the rule's. The example itself passes, and its zspace names each record by its path.
 use std::fs;
 use std::path::{Path, PathBuf};
-use y_purpose::{check::check, identity, model::Example};
+use y_purpose::{check::check, model::Example};
 
 fn example() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/shatterbelt")
@@ -81,7 +80,7 @@ fn p4_a_feature_no_use_case_uses() {
 
 #[test]
 fn p5_a_capability_no_feature_holds() {
-    refused("p5", &[(FLYING, "    capabilities:\n        shatterbelt.game.devices.devices.cockpit\n", "    capabilities:\n        random\n")], "P5", "cockpit` is used by no current feature");
+    refused("p5", &[(FLYING, "    capabilities:\n        shatterbelt.game.devices.cockpit\n", "    capabilities:\n        random\n")], "P5", "cockpit` is used by no current feature");
 }
 
 #[test]
@@ -113,7 +112,7 @@ fn l4_a_tool_that_holds_a_capability() {
             "    function either(held, one, other, injected cockpit) returns down:",
         )],
         "tool_holds_capability",
-        "tool `shatterbelt.game.piloting.steering.either`",
+        "tool `shatterbelt.game.piloting.either`",
     );
 }
 
@@ -136,7 +135,7 @@ fn l3_a_capability_that_calls_a_feature() {
     refused(
         "l3-capability",
         &[
-            ("shatterbelt/game/devices.y", "from shatterbelt.game.drawing", "from shatterbelt.game.flight import flight.launch\nfrom shatterbelt.game.drawing"),
+            ("shatterbelt/game/devices.y", "    shatterbelt.game:\n        drawing:", "    shatterbelt.game:\n        flight: launch\n        drawing:"),
             ("shatterbelt/game/devices.y", "            return held = me.window.keys_held()", "            started = launch()\n            return held = me.window.keys_held()"),
         ],
         "layer_inverted",
@@ -191,7 +190,7 @@ fn y0910_an_actor_step_in_a_role_not_held() {
 
 #[test]
 fn l1_a_step_that_binds_a_capability() {
-    refused("l1", &[(FLYING, "        play uses solo_flight.fly\n", "        play uses shatterbelt.game.devices.devices.cockpit.show\n")], "layer_bypassed", "capability");
+    refused("l1", &[(FLYING, "        play uses solo_flight.fly\n", "        play uses shatterbelt.game.devices.cockpit.show\n")], "layer_bypassed", "capability");
 }
 
 #[test]
@@ -229,52 +228,6 @@ fn a_citation_that_does_not_exist() {
     refused("cites", &[(STANDING, "cites: browser_game.high_score_table\n----", "cites: browser_game.leaderboard\n----")], "citation_unresolved", "leaderboard");
 }
 
-#[test]
-fn a_declaration_without_an_identity() {
-    refused("identity", &[(STANDING, "requirement best_ten_kept:", "requirement best_ten_lasts:")], "identity_missing", "best_ten_lasts");
-}
-
-#[test]
-fn fix_keeps_identities_and_refuses_an_unclear_rename() {
-    let dir = broken("fix", &[(STANDING, "requirement best_ten_kept:", "requirement best_ten_lasts:")]);
-    let ex = Example::load(&dir).unwrap();
-    let before = identity::table(&ex);
-    // a removed name and an added one of the same kind: a rename or a removal?
-    let f = identity::fix(&ex, &[], &[]);
-    assert!(f.errors.iter().any(|e| e.contains("identity_unclear") && e.contains("best_ten_kept")), "{:?}", f.errors);
-    // said to be a rename: the identity carries over, and nothing else changes
-    let old = "shatterbelt.standing.best_ten_kept".to_string();
-    let new = "shatterbelt.standing.best_ten_lasts".to_string();
-    let f = identity::fix(&ex, &[(old.clone(), new.clone())], &[]);
-    assert!(f.errors.is_empty(), "{:?}", f.errors);
-    for (p, t) in &f.files {
-        fs::write(p, t).unwrap();
-    }
-    let after = identity::table(&Example::load(&dir).unwrap());
-    assert_eq!(after[&new], before[&old]);
-    assert!(before.iter().filter(|(n, _)| !n.starts_with(&old)).all(|(n, i)| after.get(n.as_str()) == Some(i)));
-    // said to be a removal: the old identity is retired, never reused, and the new name gets a new one
-    let dir2 = broken("fix-retire", &[(STANDING, "requirement best_ten_kept:", "requirement best_ten_lasts:")]);
-    let ex2 = Example::load(&dir2).unwrap();
-    let f = identity::fix(&ex2, &[], &[old.clone()]);
-    assert!(f.errors.is_empty(), "{:?}", f.errors);
-    let text = &f.files.iter().find(|(p, _)| p.ends_with("standing.identities")).unwrap().1;
-    assert!(text.contains(&format!("{} retired {old}", before[&old])));
-    let _ = fs::remove_dir_all(&dir);
-    let _ = fs::remove_dir_all(&dir2);
-}
-
-/// The example's identities are pinned: `fix` would change nothing.
-#[test]
-fn the_example_is_fixed() {
-    let ex = Example::load(&example()).unwrap();
-    let f = identity::fix(&ex, &[], &[]);
-    assert!(f.errors.is_empty() && f.added == 0, "{:?}", f.errors);
-    for (p, t) in f.files {
-        assert_eq!(fs::read_to_string(&p).unwrap(), t, "{}", p.display());
-    }
-}
-
 /// The zspace committed for the example is what `zspace` writes from its Y files now.
 #[test]
 fn the_committed_zspace_is_current() {
@@ -293,6 +246,9 @@ fn the_committed_zspace_is_current() {
         let committed = fs::read_to_string(repo.join(rel)).unwrap_or_default();
         assert_eq!(fs::read_to_string(p).unwrap(), committed, "{} is stale: run `y-purpose zspace examples/shatterbelt --repo .`", rel.display());
     }
+    // a record is named by the path of what it describes: the path is the identity, and nothing is pinned
+    let standing = fs::read_to_string(parts.join("examples/shatterbelt/domains/shatterbelt/standing/requirements.json")).unwrap();
+    assert!(standing.contains("\"id\": \"shatterbelt.standing.best_ten_kept\""), "{standing}");
     let _ = fs::remove_dir_all(&tmp);
 }
 

@@ -1,15 +1,17 @@
-module shatterbelt.game.drones
-
-from shatterbelt.game.piloting import guns.flown, steering.handling
-from shatterbelt.game.pods import pickups.new_pod
-from shatterbelt.game.scoring import losing.exposed, losing.hurt, scoring.award_ships, scoring.score_hit
-from shatterbelt.game.space import geometry.distance, geometry.field, geometry.plus, geometry.scaled, geometry.unit
-from shatterbelt.game.space import geometry.vector
-from shatterbelt.game.state import rolling.random_direction, rolling.rolled, world.drone, world.game, world.shot
-
-
 -- How drones come, fly, fire and are shot down, and what they do to the ship.
-public facet raids:
+component shatterbelt.game.drones
+
+
+import:
+    shatterbelt.game:
+        piloting: flown, handling
+        pods: new_pod
+        scoring: award_ships, exposed, hurt, score_hit
+        space: distance, field, plus, scaled, unit, vector
+        state: drone, game, random_direction, rolled, shot
+
+
+public:
     -- The drones that cross the field and shoot.
     constants drones:
         -- How far from its centre a large drone is hit, in pixels.
@@ -77,14 +79,6 @@ public facet raids:
         narrowest_miss is float64 = 0.06
 
 
-    -- What a drone is like: how big, how fast, what it is worth, and how many steps it waits between two shots.
-    structure drone_kind:
-        radius is float64
-        speed is float64
-        worth is uint32
-        reload is uint32
-
-
     ------------------------------------------------------------------------------------------------------------------------
     How long a wave waits for its next drone: 13 to 22 s in wave 1, six hundredths less each wave after, down to 0.45 of
     that.
@@ -97,22 +91,6 @@ public facet raids:
         sooner = (6 * (game.wave.max(1) - 1)).min(55)
         pace = (100 - sooner).to_float64() / 100.0
         return wait = (drones.shortest_wait + rolled(mutable game) * drones.longer_wait) * pace
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    The share of a wave's drones that are hunters: none before wave 3, a fifth in wave 3, and eight hundredths more each
-    wave after, to at most seven tenths.
-
-    wave: The wave, from 1, as uint32.
-
-    share: The share, from 0 up to 1, as float64.
-    ------------------------------------------------------------------------------------------------------------------------
-    function hunter_share(wave) returns share:
-        if early = (wave < drones.hunter_from):
-            return share = 0.0
-        else hunting:
-            hundredths = (drones.hunter_first + drones.hunter_more * (wave - drones.hunter_from)).min(drones.hunter_most)
-            return share = hundredths.to_float64() / 100.0
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -150,7 +128,91 @@ public facet raids:
             else across:
                 fired = drone_fire(mutable game, moved)
                 game.drones.push(fired)
-        else no_drone
+        else no_drone:
+            pass
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Shoots down every drone a shot touches, and uses the shots up.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function shoot_drones(mutable game):
+        crossing = game.drones
+        game.drones := list.new()
+
+        for one in crossing:
+            reach = kind_of_drone(one.hunter).radius
+
+            if struck = shot_near(game.shots, one.at, reach):
+                game.shots := shots_away(game.shots, one.at, reach)
+                down(mutable game, one)
+            else missed:
+                game.drones.push(one)
+        else no_drone:
+            pass
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Hurts the ship with every drone that touches it, and downs the drone, as if shot.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function ram_drones(mutable game):
+        crossing = game.drones
+        game.drones := list.new()
+
+        for one in crossing:
+            if rammed = (exposed(game) and (distance(game.ship.at, one.at) < kind_of_drone(one.hunter).radius + handling.ship_radius)):
+                hurt(mutable game)
+                down(mutable game, one)
+            else clear:
+                game.drones.push(one)
+        else no_drone:
+            pass
+
+
+    ------------------------------------------------------------------------------------------------------------------------
+    Hurts the ship with a drone's shot that touches it, which is used up.
+
+    game: The game, which changes, as game.
+    ------------------------------------------------------------------------------------------------------------------------
+    function zap_ship(mutable game):
+        flying = game.zaps
+        game.zaps := list.new()
+
+        for one in flying:
+            if struck = (exposed(game) and (distance(game.ship.at, one.at) < handling.ship_radius)):
+                hurt(mutable game)
+            else missed:
+                game.zaps.push(one)
+        else no_zap:
+            pass
+
+
+    -- What a drone is like: how big, how fast, what it is worth, and how many steps it waits between two shots.
+    structure drone_kind:
+        radius is float64
+        speed is float64
+        worth is uint32
+        reload is uint32
+
+
+private:
+    ------------------------------------------------------------------------------------------------------------------------
+    The share of a wave's drones that are hunters: none before wave 3, a fifth in wave 3, and eight hundredths more each
+    wave after, to at most seven tenths.
+
+    wave: The wave, from 1, as uint32.
+
+    share: The share, from 0 up to 1, as float64.
+    ------------------------------------------------------------------------------------------------------------------------
+    function hunter_share(wave) returns share:
+        if early = (wave < drones.hunter_from):
+            return share = 0.0
+        else hunting:
+            hundredths = (drones.hunter_first + drones.hunter_more * (wave - drones.hunter_from)).min(drones.hunter_most)
+            return share = hundredths.to_float64() / 100.0
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -231,26 +293,6 @@ public facet raids:
 
 
     ------------------------------------------------------------------------------------------------------------------------
-    Shoots down every drone a shot touches, and uses the shots up.
-
-    game: The game, which changes, as game.
-    ------------------------------------------------------------------------------------------------------------------------
-    function shoot_drones(mutable game):
-        crossing = game.drones
-        game.drones := list.new()
-
-        for one in crossing:
-            reach = kind_of_drone(one.hunter).radius
-
-            if struck = shot_near(game.shots, one.at, reach):
-                game.shots := shots_away(game.shots, one.at, reach)
-                down(mutable game, one)
-            else missed:
-                game.drones.push(one)
-        else no_drone
-
-
-    ------------------------------------------------------------------------------------------------------------------------
     Whether any of the shots is near a point.
 
     shots: The shots, as list<element_type=shot>.
@@ -265,7 +307,8 @@ public facet raids:
                 return near = true
             else far:
                 continue
-        else no_shots
+        else no_shots:
+            pass
         return near = false
 
 
@@ -286,7 +329,8 @@ public facet raids:
                 continue
             else far:
                 kept.push(one)
-        else no_shots
+        else no_shots:
+            pass
         return left = kept
 
 
@@ -305,38 +349,3 @@ public facet raids:
             game.pods.push(left_behind)
         else kept:
             return
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Hurts the ship with every drone that touches it, and downs the drone, as if shot.
-
-    game: The game, which changes, as game.
-    ------------------------------------------------------------------------------------------------------------------------
-    function ram_drones(mutable game):
-        crossing = game.drones
-        game.drones := list.new()
-
-        for one in crossing:
-            if rammed = (exposed(game) and (distance(game.ship.at, one.at) < kind_of_drone(one.hunter).radius + handling.ship_radius)):
-                hurt(mutable game)
-                down(mutable game, one)
-            else clear:
-                game.drones.push(one)
-        else no_drone
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Hurts the ship with a drone's shot that touches it, which is used up.
-
-    game: The game, which changes, as game.
-    ------------------------------------------------------------------------------------------------------------------------
-    function zap_ship(mutable game):
-        flying = game.zaps
-        game.zaps := list.new()
-
-        for one in flying:
-            if struck = (exposed(game) and (distance(game.ship.at, one.at) < handling.ship_radius)):
-                hurt(mutable game)
-            else missed:
-                game.zaps.push(one)
-        else no_zap

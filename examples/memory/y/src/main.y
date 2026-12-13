@@ -1,7 +1,14 @@
-module main
+-- The program: Memory in a window, with pictures fetched from OpenMoji.
+component main
 
-from memory import drawing.layout, setup.openmoji, setup.setup_error, window_play.play
-from standard.console import console_error
+
+import:
+    standard:
+        console: console_error
+    memory:
+        drawing: layout
+        setup: openmoji, setup_error
+        window_play: play
 
 
 -- Why the program ended early.

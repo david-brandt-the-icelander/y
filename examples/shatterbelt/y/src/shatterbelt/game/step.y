@@ -1,36 +1,35 @@
-module shatterbelt.game.step
+-- A new game, and what one step does to it, in order.
+component shatterbelt.game.step
 
-from shatterbelt.game.drones import raids.drones, raids.fly_drones, raids.ram_drones, raids.shoot_drones, raids.zap_ship
-from shatterbelt.game.piloting import blinks.blink, guns.fire, guns.flown, steering.controls, steering.steer
-from shatterbelt.game.pods import pickups.collect_pods, pickups.pods_on, pickups.wear_off
-from shatterbelt.game.rocks import breaking.belt, breaking.drifted, breaking.ram_rocks, breaking.shoot_rocks
-from shatterbelt.game.scoring import losing.bring_back, losing.lives, losing.new_ship
-from shatterbelt.game.state import world.dice, world.game, world.gun
-from shatterbelt.game.waves import waves.clear_wave, waves.start_wave_when_due
+
+import:
+    shatterbelt.game:
+        drones: drones, fly_drones, ram_drones, shoot_drones, zap_ship
+        piloting: blink, controls, fire, flown, steer
+        pods: collect_pods, pods_on, wear_off
+        rocks: belt, drifted, ram_rocks, shoot_rocks
+        scoring: bring_back, lives, new_ship
+        state: dice, game, gun
+        waves: clear_wave, start_wave_when_due
 
 
 -- The rules of the belt and of the best ten: what `solo_flight` and `best_ten` work with. None of it holds a
 -- capability.
 toolbox belt_rules:
     includes:
-        facet shatterbelt.game.space.geometry
-        facet shatterbelt.game.state.world
-        facet shatterbelt.game.state.rolling
-        facet shatterbelt.game.piloting.steering
-        facet shatterbelt.game.piloting.blinks
-        facet shatterbelt.game.piloting.guns
-        facet shatterbelt.game.pods.pickups
-        facet shatterbelt.game.scoring.scoring
-        facet shatterbelt.game.scoring.losing
-        facet shatterbelt.game.rocks.breaking
-        facet shatterbelt.game.drones.raids
-        facet shatterbelt.game.waves.waves
-        facet shatterbelt.game.step.stepping
-        facet shatterbelt.game.ranking.ranking
+        component shatterbelt.game.space
+        component shatterbelt.game.state
+        component shatterbelt.game.piloting
+        component shatterbelt.game.pods
+        component shatterbelt.game.scoring
+        component shatterbelt.game.rocks
+        component shatterbelt.game.drones
+        component shatterbelt.game.waves
+        component shatterbelt.game.step
+        component shatterbelt.game.ranking
 
 
--- A new game, and what one step does to it, in order.
-public facet stepping:
+public:
     ------------------------------------------------------------------------------------------------------------------------
     A new game from a seed: wave 1 is 1.5 s away, the ship is at the centre, and two more ships are waiting.
 
@@ -98,6 +97,7 @@ public facet stepping:
         start_wave_when_due(mutable game)
 
 
+private:
     ------------------------------------------------------------------------------------------------------------------------
     Moves the shots and the rock a step on, across edges that wrap; shots whose time is up are gone.
 

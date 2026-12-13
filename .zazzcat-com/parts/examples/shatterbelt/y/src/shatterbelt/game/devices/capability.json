@@ -1,16 +1,16 @@
 {
   "kind": "capability",
-  "title": "Declared capabilities of module shatterbelt.game.devices",
+  "title": "Declared capabilities of component shatterbelt.game.devices",
   "description": "The capabilities the module declares (proposal § 5): capability values that narrow the system's own.",
   "sources": [
     {
       "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-      "symbol": "module shatterbelt.game.devices"
+      "symbol": "component shatterbelt.game.devices"
     }
   ],
   "entities": [
     {
-      "id": "8sjd4p8r",
+      "id": "shatterbelt.game.devices.cockpit",
       "name": "Cockpit",
       "description": "The game's window, narrowed to what Shatterbelt needs: drawing a frame, reading the keys, and waiting for the next frame.",
       "sources": [
@@ -23,37 +23,37 @@
       "operations": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-          "symbol": "shatterbelt.game.devices.devices.cockpit.keys_held"
+          "symbol": "shatterbelt.game.devices.cockpit.keys_held"
         },
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-          "symbol": "shatterbelt.game.devices.devices.cockpit.now"
+          "symbol": "shatterbelt.game.devices.cockpit.now"
         },
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-          "symbol": "shatterbelt.game.devices.devices.cockpit.show"
+          "symbol": "shatterbelt.game.devices.cockpit.show"
         },
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-          "symbol": "shatterbelt.game.devices.devices.cockpit.closed"
+          "symbol": "shatterbelt.game.devices.cockpit.closed"
         },
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-          "symbol": "shatterbelt.game.devices.devices.cockpit.title"
+          "symbol": "shatterbelt.game.devices.cockpit.title"
         },
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-          "symbol": "shatterbelt.game.devices.devices.cockpit.after"
+          "symbol": "shatterbelt.game.devices.cockpit.after"
         }
       ],
       "access": [
-        "Held by the feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut), and made once, in `main`, from the system's capabilities."
+        "Held by the feature [solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/shatterbelt.flying.solo_flight), and made once, in `main`, from the system's capabilities."
       ],
       "evidenceStatus": "proposed",
       "details": "Holds `window is window`, `clock is clock`, `forever is forever`, which its holders cannot reach."
     },
     {
-      "id": "h6t67c8b",
+      "id": "shatterbelt.game.devices.best_ten_store",
       "name": "Best ten store",
       "description": "The best ten as this computer keeps them, and nothing else that is stored.",
       "sources": [
@@ -66,15 +66,15 @@
       "operations": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-          "symbol": "shatterbelt.game.devices.devices.best_ten_store.read"
+          "symbol": "shatterbelt.game.devices.best_ten_store.read"
         },
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/devices.y",
-          "symbol": "shatterbelt.game.devices.devices.best_ten_store.write"
+          "symbol": "shatterbelt.game.devices.best_ten_store.write"
         }
       ],
       "access": [
-        "Held by the feature [best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h), and made once, in `main`, from the system's capabilities."
+        "Held by the feature [best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/shatterbelt.standing.best_ten), and made once, in `main`, from the system's capabilities."
       ],
       "evidenceStatus": "proposed",
       "details": "Holds `kept is store<schema_type=kept_score>`, which its holders cannot reach."

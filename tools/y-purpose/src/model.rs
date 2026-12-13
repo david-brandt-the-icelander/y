@@ -62,13 +62,13 @@ pub struct Param {
     pub mutable: bool,
 }
 
-/// A declaration: a purpose construct (`journey`, `use case`, …), or a code declaration (`facet`, `capability`,
+/// A declaration: a purpose construct (`journey`, `use case`, …), or a code declaration (`component`, `capability`,
 /// `operation`, `function`, `structure`, `schema`, `type`, …).
 #[derive(Clone, Debug, Default)]
 pub struct Decl {
     pub construct: String,
     pub name: String,
-    /// Its qualified name: a domain's is its module's path; another's is its module's path, its facet's name if any,
+    /// Its qualified name: a domain's is its module's path; another's is its module's path, its component's name if any,
     /// and its own.
     pub q: String,
     pub planned: bool,
@@ -85,7 +85,7 @@ pub struct Decl {
     pub service: Option<String>,
     pub sections: Vec<Section>,
     // code
-    pub facet: Option<String>,
+    pub component: Option<String>,
     pub params: Vec<Param>,
     pub returns: Option<String>,
     pub fails: Vec<String>,
@@ -327,20 +327,20 @@ fn item(n: &Node) -> Item {
 
 fn module(tree: &Node, src: &str, file: &str) -> Option<Module> {
     let decls = tree.nodes("decls");
-    let first = decls.first().filter(|d| d.kind == "module")?;
+    let first = decls.first().filter(|d| d.kind == "header")?;
     let path = first.str("name")?.to_string();
-    let kind = first.str("construct").unwrap_or("module").to_string();
+    let kind = first.str("construct").unwrap_or("component").to_string();
     let mut m = Module { kind, path: path.clone(), planned: first.flag("planned"), file: file.to_string(), decls: vec![], imports: vec![], imported: vec![] };
     let lines: Vec<&str> = src.lines().collect();
     for d in &decls[1..] {
         match d.kind {
             "purpose" => m.decls.push(purpose(d, &m, file)),
-            "facet" => {
-                let facet = d.str("name").unwrap().to_string();
+            "component" => {
+                let component = d.str("name").unwrap().to_string();
                 m.decls.push(Decl {
-                    construct: "facet".into(),
-                    name: facet.clone(),
-                    q: format!("{path}.{facet}"),
+                    construct: "component".into(),
+                    name: component.clone(),
+                    q: format!("{path}.{component}"),
                     module: path.clone(),
                     file: file.into(),
                     line: d.line,
@@ -348,19 +348,28 @@ fn module(tree: &Node, src: &str, file: &str) -> Option<Module> {
                     ..Decl::default()
                 });
                 for c in d.nodes("decls") {
-                    m.decls.push(code(c, &path, Some(&facet), file, &lines));
+                    if c.kind == "imports" {
+                        imports(c, &mut m);
+                    } else {
+                        m.decls.push(code(c, &path, Some(&component), file, &lines));
+                    }
                 }
             }
-            "import" => {
-                let from = s(d, "from").unwrap_or_default();
-                m.imported.extend(strs(d, "names").into_iter().map(|n| (from.clone(), n)));
-                m.imports.extend(strs(d, "names"));
-            }
-            "test" => {}
+            "imports" => imports(d, &mut m),
+            "test" | "initializer" => {}
             _ => m.decls.push(code(d, &path, None, file, &lines)),
         }
     }
     Some(m)
+}
+
+/// An `import:` block's names, each with the component it comes from.
+fn imports(block: &Node, m: &mut Module) {
+    for i in block.nodes("imports") {
+        let from = s(i, "from").unwrap_or_default();
+        m.imported.extend(strs(i, "names").into_iter().map(|n| (from.clone(), n)));
+        m.imports.extend(strs(i, "names"));
+    }
 }
 
 fn purpose(n: &Node, m: &Module, file: &str) -> Decl {
@@ -389,9 +398,9 @@ fn purpose(n: &Node, m: &Module, file: &str) -> Decl {
     }
 }
 
-fn code(n: &Node, module: &str, facet: Option<&str>, file: &str, lines: &[&str]) -> Decl {
+fn code(n: &Node, module: &str, component: Option<&str>, file: &str, lines: &[&str]) -> Decl {
     let name = s(n, "name").unwrap_or_default();
-    let q = match facet {
+    let q = match component {
         Some(f) => format!("{module}.{f}.{name}"),
         None => format!("{module}.{name}"),
     };
@@ -400,7 +409,7 @@ fn code(n: &Node, module: &str, facet: Option<&str>, file: &str, lines: &[&str])
         k => k,
     }
     .to_string();
-    let mut d = Decl { construct, name, q: q.clone(), module: module.into(), file: file.into(), line: n.line, doc: doc(n), facet: facet.map(str::to_string), ..Decl::default() };
+    let mut d = Decl { construct, name, q: q.clone(), module: module.into(), file: file.into(), line: n.line, doc: doc(n), component: component.map(str::to_string), ..Decl::default() };
     callable(n, &mut d);
     for f in n.nodes("members").into_iter().chain(n.nodes("fields")) {
         if let Some(t) = f.node("type") {
@@ -428,7 +437,7 @@ fn code(n: &Node, module: &str, facet: Option<&str>, file: &str, lines: &[&str])
             file: file.into(),
             line: op.line,
             doc: doc(op),
-            facet: facet.map(str::to_string),
+            component: component.map(str::to_string),
             ..Decl::default()
         };
         callable(op, &mut o);

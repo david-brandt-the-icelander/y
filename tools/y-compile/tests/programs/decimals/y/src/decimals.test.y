@@ -1,6 +1,3 @@
-module decimals
-
-
 -- A sum keeps the fee's tenth of a cent.
 test a_sum_keeps_every_digit
         covers total_of:

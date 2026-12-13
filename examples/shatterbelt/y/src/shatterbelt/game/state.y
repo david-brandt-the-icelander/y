@@ -1,10 +1,14 @@
-module shatterbelt.game.state
+-- Everything a game holds (the ship, the rock, the shots, the pods, the drones, and the game itself), and its dice:
+-- every random number a game uses comes from them, so a seed gives the same game.
+component shatterbelt.game.state
 
-from shatterbelt.game.space import geometry.vector
+
+import:
+    shatterbelt.game:
+        space: vector
 
 
--- Everything a game holds: the ship, the rock, the shots, the pods and the drones, and the game itself.
-public facet world:
+public:
     -- The sizes of rock.
     constants rock_size:
         large = "large"
@@ -174,8 +178,6 @@ public facet world:
         wave is uint32
 
 
--- The game's dice: every random number a game uses comes from them, so a seed gives the same game.
-public facet rolling:
     ------------------------------------------------------------------------------------------------------------------------
     Rolls the game's dice: a number from 0 up to 1, and the dice moved on.
 

@@ -1,10 +1,13 @@
-from standard.store import record_failure, store_error
-from standard.time import clock
-from standard.wait import forever
-from standard.window import key, window
-from shatterbelt.game.devices import devices.best_ten_error, devices.best_ten_store, devices.cockpit
-from shatterbelt.game.ranking import ranking.kept_score
-from shatterbelt.game.state import world.summary
+import:
+    standard:
+        store: record_failure, store_error
+        time: clock
+        wait: forever
+        window: key, window
+    shatterbelt.game:
+        devices: best_ten_error, best_ten_store, cockpit
+        ranking: kept_score
+        state: summary
 
 
 ------------------------------------------------------------------------------------------------------------------------

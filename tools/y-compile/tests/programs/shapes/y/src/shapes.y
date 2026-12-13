@@ -1,54 +1,11 @@
-module shapes
-
-
 -- Shapes and what they measure, distances, and work that waits.
-public facet geometry:
-    -- A length in metres.
-    unit metre symbol m is uint32
+component shapes
 
 
-    -- A thousand metres.
-    unit kilometre symbol km is 1000 metre
-
-
-    -- Jobs waiting: taken from the front, in the order they were added at the back.
-    type backlog is collection:
-        ordered by position
-        offers back_add, front_take
-
-
-    -- Tags seen: no two the same, iterated smallest first.
-    type tags_seen is collection:
-        unique
-        ordered by value
-
-
-    -- What can be measured, and grown.
-    trait measured:
-        ----------------------------------------------------------------------------------------------------------------
-        The area it covers.
-
-        size: The area, as uint32.
-        ----------------------------------------------------------------------------------------------------------------
-        function area() returns size
-
-        ----------------------------------------------------------------------------------------------------------------
-        Makes it larger.
-
-        by: How much each side grows, as uint32.
-        ----------------------------------------------------------------------------------------------------------------
-        mutable function grow(by)
-
-
+public:
     -- A square, by its side.
     structure square:
         side is uint32
-
-
-    -- A rectangle, by its sides.
-    structure rectangle:
-        width is uint32
-        height is uint32
 
 
     -- A square measures its side squared.
@@ -70,6 +27,61 @@ public facet geometry:
             me.side := me.side + by
 
 
+    ------------------------------------------------------------------------------------------------------------------------
+    The area of anything measured.
+
+    shape: The shape, as measured.
+
+    size: Its area, as uint32.
+    ------------------------------------------------------------------------------------------------------------------------
+    function area_of(shape) returns size:
+        return size = shape.area()
+
+
+    -- What can be measured, and grown.
+    trait measured:
+        ----------------------------------------------------------------------------------------------------------------
+        The area it covers.
+
+        size: The area, as uint32.
+        ----------------------------------------------------------------------------------------------------------------
+        function area() returns size
+
+        ----------------------------------------------------------------------------------------------------------------
+        Makes it larger.
+
+        by: How much each side grows, as uint32.
+        ----------------------------------------------------------------------------------------------------------------
+        mutable function grow(by)
+
+
+private:
+    -- A length in metres.
+    unit metre symbol m is uint32
+
+
+    -- A thousand metres.
+    unit kilometre symbol km is 1000 metre
+
+
+    -- Jobs waiting: taken from the front, in the order they were added at the back.
+    type backlog is collection:
+        ordered by position
+        offers back_add, front_take
+
+
+    -- Tags seen: no two the same, iterated smallest first.
+    type tags_seen is collection:
+        unique
+        ordered by value
+
+
+    -- A rectangle, by its sides.
+    structure rectangle:
+        width is uint32
+        height is uint32
+
+
     -- A rectangle measures its width times its height.
     implementation measured for rectangle:
         ----------------------------------------------------------------------------------------------------------------
@@ -88,17 +100,6 @@ public facet geometry:
         mutable function grow(by):
             me.width := me.width + by
             me.height := me.height + by
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    The area of anything measured.
-
-    shape: The shape, as measured.
-
-    size: Its area, as uint32.
-    ------------------------------------------------------------------------------------------------------------------------
-    function area_of(shape) returns size:
-        return size = shape.area()
 
 
     ------------------------------------------------------------------------------------------------------------------------
@@ -145,7 +146,8 @@ public facet geometry:
 
         for each in squares:
             add(each)
-        else none
+        else none:
+            pass
         return total = sum
 
 

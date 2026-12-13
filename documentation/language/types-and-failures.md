@@ -38,7 +38,7 @@ told about, because the compiler enumerates the cases.
 - ⚠️ A case is always written with its type, `payment_result.approved(...)`, in an expression, a
   pattern, a `return` and a `fail` alike. Y has no `.name` shorthand, so a reader never works out which
   type a case belongs to.
-- ⚠️ A sum type is closed: its cases are fixed at declaration, and no other module adds one. Exhaustive
+- ⚠️ A sum type is closed: its cases are fixed at declaration, and no other component adds one. Exhaustive
   matching depends on this and Y does not offer an open variant.
 - ⚠️ `void` is the type of an expression that produces no value, and is an ordinary type: it may be
   written as a result's type; a function that produces nothing on success has no `returns`, and may still `fail`.

@@ -1,5 +1,0 @@
-# Identities of module shatterbelt.game.scores: pinned, one per declaration, never reused (proposal § 2.2).
-# Written by the toolchain, never by hand: <identity> <kind> <name>.
-52z3vqaz facet shatterbelt.game.scores.scores
-54jbj86q function shatterbelt.game.scores.scores.keep_score
-a39raudq function shatterbelt.game.scores.scores.show_best

@@ -1,5 +1,7 @@
-from shatterbelt.game.space import geometry.length
-from shatterbelt.game.step import stepping.new_game
+import:
+    shatterbelt.game:
+        space: length
+        step: new_game
 
 
 ------------------------------------------------------------------------------------------------------------------------

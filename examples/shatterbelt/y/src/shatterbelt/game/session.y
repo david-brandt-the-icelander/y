@@ -1,16 +1,20 @@
-module shatterbelt.game.session
-
-from standard.random import random
-from shatterbelt.game.devices import devices.best_ten_error, devices.best_ten_store, devices.cockpit
-from shatterbelt.game.flight import flight.fly, flight.launch
-from shatterbelt.game.ranking import ranking.kept_score
-from shatterbelt.game.scores import scores.keep_score, scores.show_best
-from shatterbelt.game.state import world.summary
-
-
 -- Playing in a window: the title screen, a game, and its score, one after another until the window is closed. What
 -- strings the use cases together at the touchpoint; `main` calls it.
-public facet session:
+component shatterbelt.game.session
+
+
+import:
+    standard:
+        random: random
+    shatterbelt.game:
+        devices: best_ten_error, best_ten_store, cockpit
+        flight: fly, launch
+        ranking: kept_score
+        scores: keep_score, show_best
+        state: summary
+
+
+public:
     ------------------------------------------------------------------------------------------------------------------------
     Plays Shatterbelt in a window, one game after another, until the window is closed.
 
@@ -26,6 +30,7 @@ public facet session:
             open := one_round()
 
 
+private:
     ------------------------------------------------------------------------------------------------------------------------
     The title screen, and a game if the player asks for one.
 

@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "wwbbtwru",
+      "id": "shatterbelt.standing.look_up_the_best_ten",
       "name": "Look up the best ten",
       "description": "A player sees the best ten scores kept on this computer.",
       "sources": [
@@ -20,7 +20,7 @@
         }
       ],
       "actor": "Player, as an onlooker",
-      "actorRef": ".#actor/h9qxyb73",
+      "actorRef": ".#actor/shatterbelt.player",
       "goal": "Know the score to beat.",
       "preconditions": [
         "The title screen is shown."
@@ -30,10 +30,10 @@
       ],
       "flow": [
         {
-          "id": "hyu4ph9w",
+          "id": "shatterbelt.standing.look_up_the_best_ten.show",
           "actor": "The system",
           "participantKind": "system",
-          "action": "Reads the kept scores and shows them on the title screen. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h): `shatterbelt.game.scores.scores.show_best`)",
+          "action": "Reads the kept scores and shows them on the title screen. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/shatterbelt.standing.best_ten): `shatterbelt.game.scores.show_best`)",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
@@ -42,10 +42,10 @@
           ]
         },
         {
-          "id": "za6hhyxz",
+          "id": "shatterbelt.standing.look_up_the_best_ten.read",
           "actor": "Player, as an onlooker",
           "participantKind": "actor",
-          "actorRef": ".#actor/h9qxyb73",
+          "actorRef": ".#actor/shatterbelt.player",
           "action": "Reads the best ten.",
           "sources": [
             {
@@ -57,7 +57,7 @@
       ],
       "alternatives": [
         {
-          "atStep": "hyu4ph9w",
+          "atStep": "shatterbelt.standing.look_up_the_best_ten.show",
           "condition": "`best_ten_error.unreadable`: A kept score could not be read.",
           "outcome": "The kept scores could not be read: the title screen shows no best ten, and games play as usual.",
           "sources": [
@@ -79,7 +79,7 @@
       "details": "Every failure case of each bound operation has exactly one alternative."
     },
     {
-      "id": "qwn5k4rr",
+      "id": "shatterbelt.standing.keep_a_best_score",
       "name": "Keep a best score",
       "description": "A pilot whose game has ended finds out whether it made the best ten.",
       "sources": [
@@ -89,7 +89,7 @@
         }
       ],
       "actor": "Player, as a pilot",
-      "actorRef": ".#actor/h9qxyb73",
+      "actorRef": ".#actor/shatterbelt.player",
       "goal": "See how the game compares with the best before it.",
       "preconditions": [
         "A game is over, with a score and the wave reached."
@@ -99,10 +99,10 @@
       ],
       "flow": [
         {
-          "id": "q8c7smdn",
+          "id": "shatterbelt.standing.keep_a_best_score.keep",
           "actor": "The system",
           "participantKind": "system",
-          "action": "Keeps the score among the best ten, if it is good enough, and shows them. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/tcdqak5h): `shatterbelt.game.scores.scores.keep_score`)",
+          "action": "Keeps the score among the best ten, if it is good enough, and shows them. ([best ten](examples/shatterbelt/domains/shatterbelt/standing#feature/shatterbelt.standing.best_ten): `shatterbelt.game.scores.keep_score`)",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/standing.y",
@@ -111,10 +111,10 @@
           ]
         },
         {
-          "id": "6xcdztxr",
+          "id": "shatterbelt.standing.keep_a_best_score.look",
           "actor": "Player, as a pilot",
           "participantKind": "actor",
-          "actorRef": ".#actor/h9qxyb73",
+          "actorRef": ".#actor/shatterbelt.player",
           "action": "Sees where the score stands, and presses Space or Enter to go back to the title screen.",
           "sources": [
             {
@@ -126,7 +126,7 @@
       ],
       "alternatives": [
         {
-          "atStep": "q8c7smdn",
+          "atStep": "shatterbelt.standing.keep_a_best_score.keep",
           "condition": "`best_ten_error.unreadable`: A kept score could not be read.",
           "outcome": "The kept scores could not be read: the score is shown alone, not kept, and the pilot is told why.",
           "sources": [
@@ -137,7 +137,7 @@
           ]
         },
         {
-          "atStep": "q8c7smdn",
+          "atStep": "shatterbelt.standing.keep_a_best_score.keep",
           "condition": "`best_ten_error.unwritable`: The best ten could not be written.",
           "outcome": "The best ten could not be written: the score is shown alone, and the pilot is told it will not be there next time.",
           "sources": [

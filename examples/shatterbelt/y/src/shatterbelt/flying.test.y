@@ -92,7 +92,8 @@ function tapping(count) returns frames:
     while more = (out.count() < count * 2):
         out.push(frame(keys: [key.space]))
         out.push(frame())
-    else done
+    else done:
+        pass
     return frames = out
 
 
@@ -110,7 +111,8 @@ function in_a_line(count) returns rocks:
     while more = (out.count() < count):
         out.push(resting_rock(640.0, y, rock_size.small))
         y := y - 24.0
-    else done
+    else done:
+        pass
     return rocks = out
 
 
@@ -190,7 +192,8 @@ function iron_in(rocks) returns count:
             found := found + 1
         else not_iron:
             continue
-    else no_rock
+    else no_rock:
+        pass
     return count = found
 
 
@@ -231,9 +234,11 @@ function a_grid_shot_at(made_of) returns started:
             rocks.push(one)
             shots.push(resting_shot(x, y))
             x := x + 60.0
-        else row_done
+        else row_done:
+            pass
         y := y + 60.0
-    else grid_done
+    else grid_done:
+        pass
     game.rocks := rocks
     game.shots := shots
     return started = game
@@ -311,7 +316,8 @@ function holding_pods(pods, holds) returns count:
             found := found + 1
         else other:
             continue
-    else no_pod
+    else no_pod:
+        pass
     return count = found
 
 
@@ -357,7 +363,8 @@ function drones_sent(mutable game, count) returns made:
     while more = (out.count() < count):
         one = new_drone(mutable game)
         out.push(one)
-    else done
+    else done:
+        pass
     return made = out
 
 
@@ -376,7 +383,8 @@ function hunters_in(crossing) returns count:
             found := found + 1
         else large:
             continue
-    else no_drone
+    else no_drone:
+        pass
     return count = found
 
 
@@ -395,7 +403,8 @@ function crystal_in(rocks) returns count:
             found := found + 1
         else stone:
             continue
-    else no_rock
+    else no_rock:
+        pass
     return count = found
 
 
@@ -467,7 +476,8 @@ function replayed(seed, keys, count) returns again:
     while going = ((not game.over) and (steps < count)):
         advance(mutable game, controls_from(keys))
         steps := steps + 1
-    else over
+    else over:
+        pass
     return again = game
 
 
@@ -489,7 +499,8 @@ function at_the_edges_clear_of(rocks, from) returns clear:
             all := false
         else right:
             continue
-    else no_rock
+    else no_rock:
+        pass
     return clear = all
 
 

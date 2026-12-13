@@ -1,5 +1,5 @@
 //! Lowered from `y/src/nim.y`, the Y module `nim`.
-//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet: `nim::moves::read_move`.
+//! Each Y component inside the file's is a Rust module of the same name, so a member's path keeps it: `nim::moves::read_move`.
 //! Each named decision of the Y source is marked `// y: #name` where its condition is tested, and each named `condition`
 //! of a `conditional` on its `match` arm.
 
@@ -11,7 +11,7 @@ use self::{console_play::*, moves::*, setup::*};
 #[cfg(test)]
 mod tests;
 
-/// The Y facet `setup`: a game, and how it starts.
+/// The Y component `setup`: a game, and how it starts.
 pub mod setup {
     use y_collections::List;
 
@@ -42,7 +42,7 @@ pub mod setup {
     }
 }
 
-/// The Y facet `moves`: reading moves, checking them, making them, and choosing one.
+/// The Y component `moves`: reading moves, checking them, making them, and choosing one.
 pub mod moves {
     use super::*;
 
@@ -196,7 +196,7 @@ fn shown(game: &Game) -> YString {
     YString::from(pieces.join("\n"))
 }
 
-/// The Y facet `console_play`: playing a whole game at the console.
+/// The Y component `console_play`: playing a whole game at the console.
 pub mod console_play {
     use super::*;
 

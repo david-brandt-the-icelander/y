@@ -124,8 +124,8 @@ planned feature match_flight turns player.onlooker into player.pilot:
         shatterbelt.game.matches.matches.start
         shatterbelt.game.matches.matches.fly
     capabilities:
-        shatterbelt.game.devices.devices.cockpit
-        shatterbelt.game.devices.devices.match_connection
+        shatterbelt.game.devices.cockpit
+        shatterbelt.game.devices.match_connection
 
 
 -------------------------------------------------------------------------------------------------------

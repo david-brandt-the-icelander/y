@@ -1,16 +1,20 @@
-module shatterbelt.game.devices
-
-from standard.store import record_failure, store, store_error
-from standard.time import clock, duration, instant
-from standard.wait import forever
-from standard.window import key, window
-from shatterbelt.game.drawing import drawing.draw_game, drawing.draw_standing, drawing.draw_title, drawing.pressed_go
-from shatterbelt.game.ranking import ranking.kept_score
-from shatterbelt.game.state import world.game, world.summary
-
-
 -- The window a pilot flies in, and the best ten as this computer keeps them.
-public facet devices:
+component shatterbelt.game.devices
+
+
+import:
+    standard:
+        store: record_failure, store, store_error
+        time: clock, duration, instant
+        wait: forever
+        window: key, window
+    shatterbelt.game:
+        drawing: draw_game, draw_standing, draw_title, pressed_go
+        ranking: kept_score
+        state: game, summary
+
+
+public:
     -- How long a step of the game is, as the clock counts it: 1/60 s, to the microsecond.
     constants pacing:
         step_time is duration = 16667us
@@ -96,7 +100,8 @@ public facet devices:
 
                         region frame_shown is forever because "a hidden window shows no frames, and the title waits until it is shown":
                             window.next_frame()
-                else closed_at_once
+                else closed_at_once:
+                    pass
                 return asked = false
 
 
@@ -121,7 +126,8 @@ public facet devices:
 
                         region frame_shown is forever because "a hidden window shows no frames, and the scores wait until they are shown":
                             window.next_frame()
-                else closed_at_once
+                else closed_at_once:
+                    pass
                 return open = false
 
 
@@ -150,7 +156,8 @@ public facet devices:
                         found.push(stored.value)
                     else stored.unreadable:
                         fail best_ten_error.unreadable(failure: stored.failure)
-            else nothing_kept
+            else nothing_kept:
+                pass
             return scores = found.sorted()
 
 
@@ -164,7 +171,8 @@ public facet devices:
         operation write(me, scores) fails best_ten_error:
             for one in scores:
                 me.kept.put(one)
-            else none_to_keep
+            else none_to_keep:
+                pass
 
             conditional saved = me.kept.save():
                 condition saved.done = (saved == result.ok):

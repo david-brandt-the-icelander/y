@@ -2,10 +2,9 @@
 //! under the example's `domains/` and code areas is written from the Y files, and one no longer written is removed;
 //! the example's actors go into the root `actor` document, as this repository keeps its actors (AGENTS.md).
 //!
-//! Areas: a domain `a.b` is `<example>/domains/a/b`; a code module is its file without `.y`, `<example>/y/src/a/game`
-//! for `y/src/a/game.y`, so that the modules of one folder have an area each; a terminology, citations or stewards
-//! module is its domain's area.
-use crate::identity::table;
+//! Areas: a domain `a.b` is `<example>/domains/a/b`; a code component is its file without `.y`, `<example>/y/src/a/game`
+//! for `y/src/a/game.y`, so that the components of one folder have an area each; a terminology, citations or stewards
+//! file is its domain's area. A record's id is the path of what it describes: the path is the identity.
 use crate::model::{Decl, Example, Item, Module};
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -15,7 +14,6 @@ pub struct Z<'a> {
     ex: &'a Example,
     /// The example's area, its folder relative to the repository: `examples/shatterbelt`.
     area: String,
-    ids: BTreeMap<String, String>,
     parts: PathBuf,
     pub written: Vec<PathBuf>,
 }
@@ -59,20 +57,21 @@ impl<'a> Z<'a> {
         let root = ex.root.canonicalize().map_err(|e| e.to_string())?;
         let repo = repo.canonicalize().map_err(|e| e.to_string())?;
         let area = root.strip_prefix(&repo).map_err(|_| format!("{} is not inside {}", root.display(), repo.display()))?.to_string_lossy().replace('\\', "/");
-        Ok(Z { ex, area, ids: table(ex), parts: repo.join(".zazzcat-com/parts"), written: vec![] })
+        Ok(Z { ex, area, parts: repo.join(".zazzcat-com/parts"), written: vec![] })
     }
 
+    /// A record's id: the path of what it describes, which is its identity (proposal § 2.2).
     fn id(&self, q: &str) -> String {
-        self.ids.get(q).cloned().unwrap_or_else(|| panic!("`{q}` has no identity: run `y-purpose fix`"))
+        q.to_string()
     }
 
-    /// A module's area.
+    /// A file's area, by the path its first line names.
     fn area_of(&self, path: &str) -> String {
         let m = self.ex.module(path);
         match m.map(|m| m.kind.as_str()) {
             Some("domain") => format!("{}/domains/{}", self.area, path.replace('.', "/")),
-            // a code module's area is its file without `.y`: the modules of a folder have one each
-            Some("module") => format!("{}/{}", self.area, m.unwrap().file.trim_end_matches(".y")),
+            // a code component's area is its file without `.y`: the components of a folder have one each
+            Some("component") => format!("{}/{}", self.area, m.unwrap().file.trim_end_matches(".y")),
             _ => self.ex.domain_of(path).map_or_else(|| format!("{}/domains/{}", self.area, path.replace('.', "/")), |d| self.area_of(&d.path)),
         }
     }
@@ -174,7 +173,7 @@ impl<'a> Z<'a> {
         for m in self.ex.modules.iter().filter(|m| m.kind == "citations") {
             self.references(m);
         }
-        for m in self.ex.modules.iter().filter(|m| m.kind == "module") {
+        for m in self.ex.modules.iter().filter(|m| m.kind == "component") {
             self.code(m);
         }
         self.prune();
@@ -699,11 +698,11 @@ impl<'a> Z<'a> {
             }
         }
         let area = self.area_of(&m.path);
-        let fsrc = json!([{"path": self.path(&m.file), "symbol": format!("module {}", m.path)}]);
+        let fsrc = json!([{"path": self.path(&m.file), "symbol": format!("component {}", m.path)}]);
         if !caps.is_empty() {
             let mut rel = vec![json!({"ref": format!("{area}#operation"), "relationship": "The operations through which each capability is reached."})];
             rel.extend(feature_areas.iter().map(|a| json!({"ref": format!("{a}#feature"), "relationship": "The features that hold them."})));
-            self.write(&area, json!({"kind": "capability", "title": format!("Declared capabilities of module {}", m.path),
+            self.write(&area, json!({"kind": "capability", "title": format!("Declared capabilities of component {}", m.path),
                                      "description": "The capabilities the module declares (proposal § 5): capability values that narrow the system's own.",
                                      "sources": fsrc.clone(), "entities": caps, "relatedViews": rel}));
         }
@@ -714,7 +713,7 @@ impl<'a> Z<'a> {
                 rel.push(json!({"ref": format!("{area}#capability"), "relationship": "The capabilities whose operations these are, in part."}));
             }
             rel.extend(feature_areas.iter().map(|a| json!({"ref": format!("{a}#use-case"), "relationship": "Use cases whose steps bind these operations."})));
-            self.write(&area, json!({"kind": "operation", "title": format!("Operations of module {}", m.path),
+            self.write(&area, json!({"kind": "operation", "title": format!("Operations of component {}", m.path),
                                      "description": "The features' operations, which use-case steps bind, and the declared capabilities' operations.",
                                      "sources": fsrc, "entities": ops, "relatedViews": rel}));
         }

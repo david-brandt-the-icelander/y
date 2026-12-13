@@ -1,6 +1,9 @@
-module main
+-- The program: uses `claims`, so that it is built and run.
+component main
 
-from claims import claimed.checksum
+
+import:
+    claims: checksum
 
 
 ----------------------------------------------------------------------------

@@ -1,6 +1,3 @@
-module shapes
-
-
 -- A square's area is its side squared, and a rectangle's its sides multiplied.
 test areas_are_measured
         covers area:

@@ -589,7 +589,7 @@ impl<'a> Lowerer<'a> {
         self.locals_fns.clear();
     }
 
-    fn type_item(&mut self, d: &Node, facet: bool) {
+    fn type_item(&mut self, d: &Node, vis: &str) {
         let name = d.str("name").unwrap();
         let m = self.m;
         let info = &m.types[name];
@@ -601,12 +601,10 @@ impl<'a> Lowerer<'a> {
             self.line(l);
         }
         if let TypeDef::Alias(base) = &info.def {
-            let vis = if facet { "pub " } else { "" };
             let t = self.rust_type(base);
             self.line(format!("{vis}type {} = {t};", pascal(name)));
             return;
         }
-        let vis = if facet { "pub " } else { "" };
         match &info.def {
             TypeDef::Enumeration { .. } => return self.enumeration_item(name, vis),
             TypeDef::State { .. } => return self.state_item(name, vis),
@@ -653,14 +651,13 @@ impl<'a> Lowerer<'a> {
         if !indexed {
             self.line(format!("#[derive({})]", derives.join(", ")));
         }
-        let vis = if facet { "pub " } else { "" };
         match &info.def {
             TypeDef::Struct { fields, derived, derived_values, .. } => {
                 // a structure that leaves types open has them as type parameters; their bounds are its implementations'
                 let params = m.open.get(name).map(|o| format!("<{}>", o.iter().map(|(g, _)| pascal(g)).collect::<Vec<_>>().join(", "))).unwrap_or_default();
                 self.line(format!("{vis}struct {}{params} {{", pascal(name)));
                 self.ind += 1;
-                let fvis = if m.exported.contains(name) { "pub " } else if facet { "pub(super) " } else { "" };
+                let fvis = if m.exported.contains(name) { "pub " } else if vis.is_empty() { "" } else { "pub(crate) " };
                 for (f, t) in fields {
                     let t = if *t == Ty::StrLit { "&'static str".to_string() } else { self.rust_type(t) };
                     self.line(format!("{fvis}{f}: {t},"));
@@ -852,18 +849,18 @@ impl<'a> Lowerer<'a> {
         }
     }
 
-    fn const_item(&mut self, d: &Node, facet: bool) {
+    fn const_item(&mut self, d: &Node, vis: &str) {
         let name = d.str("name").unwrap();
         for l in doc_lines(d, None) {
             self.line(l);
         }
-        let vis = if facet { "pub " } else { "" };
         self.line(format!("{vis}mod {name} {{"));
         self.ind += 1;
         self.in_group = Some(name.to_string());
         // a value that names anything but a literal reads the module around it
-        let plain = |v: &Node| { let mut p = true; v.walk(&mut |n: &Node| if !matches!(n.kind, "literal" | "list") || (n.kind == "literal" && !matches!(n.str("type"), Some("integer" | "string" | "boolean" | "character"))) { p = false; }); p };
-        if !d.nodes("items").iter().all(|i| i.node("value").is_none_or(plain)) {
+        // (a decimal literal is plain where it is a float: as a decimal it is built by a helper)
+        let plain = |v: &Node, float: bool| { let mut p = true; v.walk(&mut |n: &Node| if !matches!(n.kind, "literal" | "list") || (n.kind == "literal" && !matches!(n.str("type"), Some("integer" | "string" | "boolean" | "character")) && !(float && n.str("type") == Some("decimal"))) { p = false; }); p };
+        if !d.nodes("items").iter().all(|i| i.node("value").is_none_or(|v| plain(v, i.node("type").and_then(|t| t.str("text")).is_some_and(|t| t.starts_with("float"))))) {
             self.line("use super::*;");
             self.line("");
         }
@@ -945,37 +942,37 @@ impl<'a> Lowerer<'a> {
         }
     }
 
-    fn decl(&mut self, d: &Node, facet: bool) {
+    fn decl(&mut self, d: &Node, vis: &str) {
         match d.kind {
             "function" | "rule" | "transition" | "handler" | "workflow" => {
                 let f = self.m.fns[d.str("name").unwrap()].clone();
                 if f.kind == "workflow" {
                     self.workflow_check(&f);
                 }
-                self.function_item(d, &f, if facet { "pub " } else { "" });
+                self.function_item(d, &f, vis);
             }
             "structure" | "type_decl" | "enumeration" | "state" | "command" | "unit" => {
-                self.type_item(d, facet);
+                self.type_item(d, vis);
                 self.durable_item(d.str("name").unwrap());
             }
             "trait" => {
                 for l in doc_lines(d, None) {
                     self.line(l);
                 }
-                self.trait_item(d, if facet { "pub " } else { "" })
+                self.trait_item(d, vis)
             }
             "implementation" => self.implementation_item(d),
             "capability" => self.capability_item(d),
             // `allow(code) because "…"` above a declaration: a claim, kept as a marker
             "allow" => self.line(format!("// y: allow({}) because \"{}\"", d.str("code").unwrap_or(""), d.str("because").unwrap_or(""))),
             // a schema is its latest version's structure; the earlier versions are read by its `Schema` impl
-            "schema" if self.m.schemas.get(d.str("name").unwrap()).is_some_and(|s| s.versions.iter().map(|v| v.0).max() == d.str("version").and_then(|v| v.trim_start_matches('v').parse().ok())) => self.type_item(d, facet),
+            "schema" if self.m.schemas.get(d.str("name").unwrap()).is_some_and(|s| s.versions.iter().map(|v| v.0).max() == d.str("version").and_then(|v| v.trim_start_matches('v').parse().ok())) => self.type_item(d, vis),
             "constants" | "service" => {
                 if self.m.types.contains_key(d.str("name").unwrap()) {
-                    self.type_item(d, facet);
+                    self.type_item(d, vis);
                     self.durable_item(d.str("name").unwrap());
                 } else {
-                    self.const_item(d, facet)
+                    self.const_item(d, vis)
                 }
             }
             _ => {}
@@ -983,7 +980,20 @@ impl<'a> Lowerer<'a> {
     }
 }
 
-/// The module's file: its imports, its facets as Rust modules, and the declarations outside every facet.
+/// The Rust visibility of a declaration: `pub` when it is public (Y § 3.2); private when it is private to the file's
+/// own component, and the crate's when it is private inside a component of it, whose Rust module the rest of the file
+/// reads through a `use`.
+fn rust_visibility(d: &Node, nested: bool) -> &'static str {
+    // an exported declaration is part of the package's interface, for whatever uses it from outside Y too
+    let public = d.str("visibility") == Some("public") || d.get("export").is_some_and(|e| matches!(e, y_parse::Value::Bool(true)));
+    match (public, nested) {
+        (true, _) => "pub ",
+        (false, true) => "pub(crate) ",
+        (false, false) => "",
+    }
+}
+
+/// The component's file: its imports, the components inside it as Rust modules, and its other declarations.
 pub fn module_file(m: &Module, y_path: &str) -> String {
     module_out(m, y_path).0
 }
@@ -1015,35 +1025,35 @@ fn module_pass<'a>(m: &'a Module<'a>, _y_path: &str, display: std::collections::
     let mut first = true;
     for d in m.tree.nodes("decls") {
         match d.kind {
-            "module" | "import" => continue,
+            "header" | "imports" | "initializer" => continue,
             _ => {}
         }
         if !first {
             l.line("");
         }
         first = false;
-        if d.kind == "facet" {
+        if d.kind == "component" {
             let name = d.str("name").unwrap();
             let doc = d.str("comment").map(|c| c.lines().map(|l| l.trim_start_matches("--").trim()).collect::<Vec<_>>().join(" ")).unwrap_or_default();
             let doc = doc.trim_end_matches('.').to_string();
-            // `-- Moves: reading them, …` above `facet moves`: the facet's name is said once
+            // `-- Moves: reading them, …` above `component moves`: the component's name is said once
             let doc = match doc.split_once(": ") {
                 Some((head, rest)) if head.to_lowercase().replace(' ', "_") == name => rest.to_string(),
                 _ => doc,
             };
-            l.line(format!("/// The Y facet `{name}`: {}.", lower_first(&doc)));
-            l.line(format!("pub mod {name} {{"));
+            l.line(format!("/// The Y component `{name}`: {}.", lower_first(&doc)));
+            l.line(format!("{}mod {name} {{", rust_visibility(d, false)));
             l.ind += 1;
             l.line("use super::*;");
             for (k, x) in d.nodes("decls").iter().enumerate() {
                 l.line("");
                 let _ = k;
-                l.decl(x, true);
+                l.decl(x, rust_visibility(x, true));
             }
             l.ind -= 1;
             l.line("}");
         } else {
-            l.decl(d, false);
+            l.decl(d, rust_visibility(d, false));
         }
     }
     l
@@ -1054,21 +1064,21 @@ fn module_text(m: &Module, y_path: &str, mut l: Lowerer) -> String {
         l.rendered_helper(&e);
     }
     let mut out = vec![match crate::unit::current() {
-        Some(u) => format!("//! Lowered from the Y modules in `{}`, which lower together to the Rust module `{}`.", u.folder, m.name),
-        None => format!("//! Lowered from `{y_path}`, the Y module `{}`.", m.name),
+        Some(u) => format!("//! Lowered from the Y components in `{}`, which lower together to the Rust module `{}`.", u.folder, m.name),
+        None => format!("//! Lowered from `{y_path}`, the Y component `{}`.", m.name),
     }];
-    out.push("//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet.".into());
+    out.push("//! Each Y component inside the file's is a Rust module of the same name, so a member's path keeps it.".into());
     out.push("//! Each named decision of the Y source is marked `// y: #name` where its condition is tested.".into());
     out.push(String::new());
     let mut body = [l.statics.join("\n"), l.out.join("\n"), l.compile_tests.join("\n")].join("\n");
-    // the facets' own `use` lines name nothing
+    // the components' own `use` lines name nothing
     body = body.replace("use super::*;", "");
     let mut uses = imports_for(&body);
     // a type the module declares is its own, not the runtime's
     uses.retain(|u| !m.types.keys().any(|t| u.ends_with(&format!("::{}", pascal(t)))));
     out.extend(header(&uses));
-    if !m.facets.is_empty() {
-        let fs: Vec<String> = { let mut v: Vec<String> = m.facets.iter().map(|f| format!("{}::*", f.0)).collect(); v.sort(); v };
+    if !m.components.is_empty() {
+        let fs: Vec<String> = { let mut v: Vec<String> = m.components.iter().map(|f| format!("{}::*", f.0)).collect(); v.sort(); v };
         out.push(format!("use self::{{{}}};", fs.join(", ")));
     }
     out.push(String::new());
@@ -1126,7 +1136,7 @@ pub fn tests_file(m: &Module, test_tree: &Node, test_module: &Module, y_path: &s
     // the test file's own constants and functions, which its tests use
     for d in test_tree.nodes("decls").into_iter().filter(|d| d.kind == "constants") {
         l.line("");
-        l.const_item(d, false);
+        l.const_item(d, "");
     }
     for d in test_tree.nodes("decls").into_iter().filter(|d| d.kind == "function") {
         l.line("");
@@ -1255,41 +1265,42 @@ pub fn main_out(main: &Module, lib: &Module, lib_crate: &str, y_path: &str) -> (
     let mut l = Lowerer::new(main, Some(lib));
     l.file = y_path.to_string();
     let mut imports: Vec<String> = vec![];
-    for d in main.tree.nodes("decls").into_iter().filter(|d| d.kind == "import") {
+    // the library's component, by its whole name: `snake`, or `shatterbelt.game` for a folder's components
+    let lib_path = match crate::unit::current() {
+        Some(u) => u.module.clone(),
+        None => lib.tree.nodes("decls").into_iter().find(|d| d.kind == "header").and_then(|d| d.str("name")).unwrap_or(&lib.name).to_string(),
+    };
+    for d in crate::unit::imports(&main.tree) {
         let from = d.str("from").unwrap_or("");
         // the standard library's names are the runtime's, imported where the code uses them
         if from.starts_with("standard.") {
             continue;
         }
-        let mut by_facet: std::collections::BTreeMap<String, Vec<String>> = Default::default();
-        if let Some(y_parse::Value::List(ns)) = d.get("names") {
-            for n in ns {
-                if let y_parse::Value::Str(n) = n {
-                    let (facet, item) = n.rsplit_once('.').unwrap_or(("", n));
-                    let item = if lib.types.contains_key(item) { pascal(item) } else { item.to_string() };
-                    by_facet.entry(facet.replace('.', "::")).or_default().push(item);
-                }
-            }
+        // the component inside the library's file that the import names, if any: `window_play` of `snake.window_play`;
+        // a folder's components lower to one Rust module, so `shatterbelt.game.devices` names none
+        let rest = from.strip_prefix(&format!("{lib_path}.")).unwrap_or("");
+        let inner = if crate::unit::current().is_some() { rest.split_once('.').map(|(_, c)| c).unwrap_or("") } else { rest };
+        let mut items: Vec<String> = crate::unit::imports(&main.tree).into_iter().filter(|x| x.str("from") == Some(from)).flat_map(|x| match x.get("names") {
+            Some(y_parse::Value::List(ns)) => ns.iter().filter_map(|n| if let y_parse::Value::Str(n) = n { Some(n.clone()) } else { None }).collect::<Vec<_>>(),
+            _ => vec![],
+        }).map(|item| if lib.types.contains_key(&item) { pascal(&item) } else { item }).collect();
+        if !std::ptr::eq(d, crate::unit::imports(&main.tree).into_iter().find(|x| x.str("from") == Some(from)).unwrap()) {
+            continue;
         }
-        for (facet, mut items) in by_facet {
-            items.sort_by(|a, b| (a.chars().next().is_some_and(char::is_uppercase), a).cmp(&(b.chars().next().is_some_and(char::is_uppercase), b)));
-            // the library's one module, by its last name: `shatterbelt.game` is the Rust module `game`
-            // and a module of the folder whose modules lower together to it (`crate::unit`)
-            let from = if from.rsplit('.').next() == Some(lib.name.as_str()) || crate::unit::holds(from) { lib.name.as_str() } else { from };
-            let path = if facet.is_empty() { format!("{lib_crate}::{from}") } else { format!("{lib_crate}::{from}::{facet}") };
-            if items.len() == 1 {
-                imports.push(format!("use {path}::{};", items[0]));
-            } else {
-                imports.push(format!("use {path}::{{{}}};", items.join(", ")));
-            }
+        items.sort_by(|a, b| (a.chars().next().is_some_and(char::is_uppercase), a).cmp(&(b.chars().next().is_some_and(char::is_uppercase), b)));
+        let path = if inner.is_empty() { format!("{lib_crate}::{}", lib.name) } else { format!("{lib_crate}::{}::{}", lib.name, inner.replace('.', "::")) };
+        if items.len() == 1 {
+            imports.push(format!("use {path}::{};", items[0]));
+        } else {
+            imports.push(format!("use {path}::{{{}}};", items.join(", ")));
         }
     }
     for d in main.tree.nodes("decls").into_iter().filter(|d| matches!(d.kind, "type_decl" | "structure")) {
-        l.type_item(d, false);
+        l.type_item(d, "");
         l.line("");
     }
     for d in main.tree.nodes("decls").into_iter().filter(|d| d.kind == "constants") {
-        l.const_item(d, false);
+        l.const_item(d, "");
         l.line("");
     }
     for d in main.tree.nodes("decls").into_iter().filter(|d| d.kind == "function") {
@@ -1343,7 +1354,7 @@ pub fn main_out(main: &Module, lib: &Module, lib_crate: &str, y_path: &str) -> (
         l.ind -= 1;
         l.line("}");
     }
-    let mut out = vec![format!("//! Lowered from `{y_path}`, the Y module `main`: the entry point."), String::new()];
+    let mut out = vec![format!("//! Lowered from `{y_path}`, the Y component `main`: the entry point."), String::new()];
     imports.sort();
     let mut all: Vec<String> = imports;
     // the module's own names that main uses are imported above; the runtime's here
@@ -1355,7 +1366,7 @@ pub fn main_out(main: &Module, lib: &Module, lib_crate: &str, y_path: &str) -> (
         let rust = pascal(t);
         let named = statics.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == rust);
         if named && !all.iter().any(|a| a.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == rust)) {
-            let path = match &info.facet {
+            let path = match &info.component {
                 Some(f) => format!("{lib_crate}::{}::{f}::{rust}", lib.name),
                 None => format!("{lib_crate}::{}::{rust}", lib.name),
             };
@@ -1377,7 +1388,7 @@ pub fn main_out(main: &Module, lib: &Module, lib_crate: &str, y_path: &str) -> (
 }
 
 pub fn lib_file(module: &str) -> String {
-    format!("//! Lowered from the Y package in `y/`: its one library module, `{module}`. The entry point is `src/main.rs`.\n\npub mod {module};\n")
+    format!("//! Lowered from the Y package in `y/`: its one library component, `{module}`. The entry point is `src/main.rs`.\n\npub mod {module};\n")
 }
 
 pub fn emit(m: &Module, test_tree: &Node, test_module: &Module, main: &Module, lib_crate: &str, acceptance: &[Acceptance]) -> Emitted {

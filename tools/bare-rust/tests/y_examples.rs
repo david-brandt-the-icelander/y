@@ -279,7 +279,7 @@ fn constraint_files_are_valid(name: &str) {
         .collect();
     let errors = bare_rust::level::check(&bodies);
     assert!(errors.is_empty(), "{errors:#?}");
-    // and each facet's pinned level is the one its Y source needs, read from the Y alone (`y_levels`)
+    // and each component's pinned level is the one its Y source needs, read from the Y alone (`y_levels`)
     let pinned: BTreeMap<String, String> = bodies
         .iter()
         .flat_map(|(_, _, js)| js["subjects"].as_array().unwrap().clone())
@@ -289,14 +289,18 @@ fn constraint_files_are_valid(name: &str) {
     let y_dir = dir.join("y/src");
     let ys = y_files(&y_dir);
     let mut checked = 0;
+    let mut inner = 0;
     for y in ys.iter().filter(|p| p.extension().is_some_and(|e| e == "y") && !p.to_string_lossy().ends_with(".test.y")) {
-        for (facet, (level, why)) in y_levels::facet_levels(&read(y)) {
-            let Some((module, pin)) = pinned.iter().find(|(m, _)| m.ends_with(&format!("::{facet}"))) else { continue };
+        for (component, (level, why)) in y_levels::component_levels(&read(y)) {
+            inner += 1;
+            let Some((module, pin)) = pinned.iter().find(|(m, _)| m.ends_with(&format!("::{component}"))) else { continue };
             assert_eq!(pin, y_levels::LEVELS[level], "{module} is pinned at `{pin}`, and its Y source needs `{}` ({why})", y_levels::LEVELS[level]);
             checked += 1;
         }
     }
-    assert!(checked > 0 || !pinned.keys().any(|m| m.matches("::").count() > 1), "no facet's level was checked against the Y source");
+    // (a component inside a file is a Rust module; the files of a folder lower to one, and a constants group's module is
+    // pinned at `data` by what it is)
+    assert!(checked > 0 || inner == 0, "no component's level was checked against the Y source");
 }
 
 /// Warehouse's regions and levels are enforced, not only accepted: each change below is refused, by validation
@@ -563,7 +567,7 @@ fn facts_match_the_y_source_and_the_bare_bodies(name: &str) {
     assert_eq!(listed, in_source, "y-facts.json and the Y source name different decisions");
     // the layout rules of Y § 3.1, on the trees
     for y in &all {
-        let errors = layout(y, &y_parse::parse_file(&dir.join(y)).unwrap_or_else(|e| panic!("{e}")));
+        let errors = layout(y, &read(&dir.join(y)), &y_parse::parse_file(&dir.join(y)).unwrap_or_else(|e| panic!("{e}")));
         assert!(errors.is_empty(), "{errors:#?}");
     }
     // the paths of the module are the ones the facts list, with how each ends; every loop in every Y file that may never
@@ -577,11 +581,22 @@ fn facts_match_the_y_source_and_the_bare_bodies(name: &str) {
     let tested = facts["modules"].as_array().unwrap().iter().find(|m| m["y"].as_str().unwrap().ends_with(".test.y")).unwrap()["module"].as_str().unwrap().to_string();
     let tested_ys: Vec<&str> = facts["modules"].as_array().unwrap().iter().filter(|m| m["module"] == tested.as_str() && !m["y"].as_str().unwrap().ends_with(".test.y")).map(|m| m["y"].as_str().unwrap()).collect();
     let tested_y = tested_ys.join(", ");
-    // read together, as y-compile reads them: each file without its `module` line and imports, which name what the
-    // others declare
+    // read together, as y-compile reads them: the one source of a folder's components, with one component line and their
+    // import trees (y-compile's `unit`), or the one file
     let joined: String = tested_ys
         .iter()
-        .map(|y| read(&dir.join(y)).lines().filter(|l| !l.starts_with("module ") && !l.starts_with("from ")).collect::<Vec<_>>().join("\n"))
+        .enumerate()
+        .map(|(i, y)| {
+            let text = read(&dir.join(y));
+            if tested_ys.len() == 1 {
+                return text;
+            }
+            let tree = y_parse::parse(&text).unwrap();
+            let skip: BTreeSet<usize> = tree.nodes("decls").iter().filter(|d| matches!(d.kind, "header" | "imports")).flat_map(|d| if d.kind == "imports" { d.line..=d.num("end").unwrap_or(d.line) } else { 1..=d.line }).collect();
+            let kept: Vec<&str> = text.lines().enumerate().map(|(n, l)| if skip.contains(&(n + 1)) { "" } else { l }).collect();
+            let head = if i == 0 { format!("-- The components of {tested}.\ncomponent {tested}\n") } else { String::new() };
+            format!("{head}{}", kept.join("\n"))
+        })
         .collect::<Vec<_>>()
         .join("\n\n\n");
     let (paths, _) = y_paths::all_paths(&joined);
@@ -648,41 +663,42 @@ fn facts_match_the_y_source_and_the_bare_bodies(name: &str) {
 
 /// The layout rules of Y § 3.1 that the examples keep, read from a file's tree (the blank lines and comments it records):
 ///
-/// - two blank lines before every declaration after the imports, at module level and in a facet, never more, when any
-///   blank line comes before it; and so before its documentation block, and before a comment at that level;
+/// - two blank lines before every declaration after the imports, in the file's component and in one inside it, never
+///   more, when any blank line comes before it; and so before its documentation block, and before a comment at that
+///   level (a comment indented as the declaration after it);
 /// - a blank line before every flow-control statement that is not the first of its block (`if`, `while`, `for`,
 ///   `conditional`, `region`, `arena`, `inject`, `break`, `continue`, `retry`); comments about the statement may come
 ///   between;
 /// - a blank line before every comment line, unless the line above is a comment too or opens a block; the lines of a
 ///   documentation block are not comments in this sense.
-fn layout(y: &str, tree: &y_parse::Node) -> Vec<String> {
+fn layout(y: &str, text: &str, tree: &y_parse::Node) -> Vec<String> {
     let mut errors = vec![];
     let decls = tree.nodes("decls");
-    let module = decls.iter().find(|d| d.kind == "module").map(|d| d.line);
-    // a piece of the file that the first rule judges: what is above it is blank, or the `module` line, or more
+    let header = decls.iter().find(|d| d.kind == "header").map(|d| d.line);
+    // a piece of the file that the first rule judges: what is above it is blank, or the component line, or more
     let mut judge = |line: usize, blank: usize| {
         let above = line - blank - 1;
-        if blank > 0 && above != 0 && Some(above) != module && blank != 2 {
+        if blank > 0 && above != 0 && Some(above) != header && blank != 2 {
             errors.push(format!("{y}:{line}: {blank} blank lines before a declaration, not 2"));
         }
     };
-    let top: Vec<&y_parse::Node> = decls.iter().flat_map(|d| if d.kind == "facet" { [vec![*d], d.nodes("decls")].concat() } else { vec![*d] }).collect();
-    for d in top.iter().filter(|d| d.kind != "module" && d.kind != "import") {
+    let top: Vec<&y_parse::Node> = decls.iter().flat_map(|d| if d.kind == "component" { [vec![*d], d.nodes("decls")].concat() } else { vec![*d] }).collect();
+    for d in top.iter().filter(|d| !matches!(d.kind, "header" | "imports")) {
         if let Some(doc) = d.node("doc") {
             judge(doc.line, doc.num("blank").unwrap());
         }
-        judge(d.line, d.num("blank").unwrap());
+        if let Some(blank) = d.num("blank") {
+            judge(d.line, blank);
+        }
     }
-    // a comment at the level of the declarations: at the left edge, or indented once in a facet
-    let edge: Vec<(usize, bool)> = decls
-        .iter()
-        .map(|d| (d.line, d.kind == "facet"))
-        .chain(tree.nodes("comments").iter().filter(|c| c.flag("alone") && c.num("indent") == Some(0)).map(|c| (c.line, false)))
-        .collect();
-    let in_facet = |line: usize| edge.iter().filter(|(l, _)| *l <= line).max_by_key(|(l, _)| *l).is_some_and(|(_, facet)| *facet);
+    // a comment at the level of the declarations: indented as the declaration that comes next, with only comments between
+    let lines: Vec<&str> = text.lines().collect();
+    let indent_of = |l: usize| lines.get(l - 1).map_or(0, |t| t.len() - t.trim_start().len());
+    let starts: BTreeMap<usize, usize> = top.iter().map(|d| (d.node("doc").map_or(d.line, |doc| doc.line), indent_of(d.line))).collect();
     for c in tree.nodes("comments").into_iter().filter(|c| c.flag("alone")) {
         let indent = c.num("indent").unwrap();
-        if indent == 0 || (indent == 4 && in_facet(c.line)) {
+        let next = (c.line + 1..=lines.len()).find(|l| !lines[l - 1].trim_start().starts_with("--"));
+        if next.and_then(|l| starts.get(&l)).is_some_and(|i| *i == indent) || (indent == 0 && c.line < header.unwrap_or(0)) {
             judge(c.line, c.num("blank").unwrap());
         }
     }
@@ -804,7 +820,8 @@ function first_above(values, limit) returns found:
             return found = value
         else not_above:
             continue
-    else no_values
+    else no_values:
+        pass
 
     compare sign = limit with 0:
         condition sign.negative = less:
@@ -831,17 +848,20 @@ fn paths_name_the_outcomes_hidden_in_a_comparison_and_a_loop() {
 
 #[test]
 fn a_loop_that_may_never_run_needs_its_else_and_one_sure_to_run_has_none() {
-    let (_, problems) = y_paths::all_paths(&FIRST_ABOVE.replace("    else no_values\n", ""));
+    let (_, problems) = y_paths::all_paths(&FIRST_ABOVE.replace("    else no_values:\n        pass\n", ""));
     assert_eq!(problems["first_above"], ["`for value in values` may never run, and has no named else"]);
-    let sure = "function counted():\n    for attempt in [1, 2, 3]:\n        log(attempt)\n    else none\n";
+    let sure = "function counted():\n    for attempt in [1, 2, 3]:\n        log(attempt)\n    else none:\n        pass\n";
     let (paths, problems) = y_paths::all_paths(sure);
     assert_eq!(problems["counted"], ["`for attempt in [1, 2, 3]` runs for sure, and needs no else"]);
     // three elements: the loop runs more than once, and only so
     assert_eq!(paths.keys().collect::<Vec<_>>(), ["counted > attempt'many"]);
 }
 
-const DECIMAL_PATHS: &str = "module m
-public facet f:
+const DECIMAL_PATHS: &str = "-- Prices.
+component m
+
+
+public:
     ----------------------------------------------------------------------------------------------------------------
     Whether a price is below a limit.
 

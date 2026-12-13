@@ -1,10 +1,13 @@
-from standard.time import clock
-from standard.wait import forever
-from standard.window import window
-from shatterbelt.game.piloting import steering.controls, steering.handling
-from shatterbelt.game.space import geometry.vector
-from shatterbelt.game.state import world.game, world.material, world.rock, world.rock_size, world.summary
-from shatterbelt.game.step import stepping.new_game
+import:
+    standard:
+        time: clock
+        wait: forever
+        window: window
+    shatterbelt.game:
+        piloting: controls, handling
+        space: vector
+        state: game, material, rock, rock_size, summary
+        step: new_game
 
 
 ------------------------------------------------------------------------------------------------------------------------

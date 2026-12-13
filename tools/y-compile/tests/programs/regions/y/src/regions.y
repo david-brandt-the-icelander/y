@@ -1,15 +1,29 @@
-module regions
-
-from standard.wait import forever
-
-
 -- Regions over a shared counter, with the constraints that go together.
-public facet counting:
+component regions
+
+
+import:
+    standard:
+        wait: forever
+
+
+public:
     -- A count that tasks share.
     structure counter:
         count is uint32
 
 
+    ------------------------------------------------------------------------------------------------------------------------
+    Adds one to the count, and is not cancelled half done.
+
+    tally: The counter, as shared<value_type=counter>.
+    ------------------------------------------------------------------------------------------------------------------------
+    function add_one(injected tally):
+        region added is atomic, uncancellable, within 1s:
+            tally.count := tally.count + 1
+
+
+private:
     -- Why a region stopped.
     type region_error:
         case expired(deadline is expired)
@@ -39,16 +53,6 @@ public facet counting:
     function take_one(injected tally) fails region_error:
         region taken is atomic, waits until some = (tally.count > 0), within 1s or fail:
             tally.count := tally.count - 1
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    Adds one to the count, and is not cancelled half done.
-
-    tally: The counter, as shared<value_type=counter>.
-    ------------------------------------------------------------------------------------------------------------------------
-    function add_one(injected tally):
-        region added is atomic, uncancellable, within 1s:
-            tally.count := tally.count + 1
 
 
     ------------------------------------------------------------------------------------------------------------------------

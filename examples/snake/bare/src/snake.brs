@@ -1,5 +1,5 @@
 //! Lowered from `y/src/snake.y`, the Y module `snake`.
-//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet: `snake::rules::advance`.
+//! Each Y component inside the file's is a Rust module of the same name, so a member's path keeps it: `snake::rules::advance`.
 //! Each named decision of the Y source is marked `// y: #name` where its condition is tested, and each named `condition`
 //! of a `conditional` on its `match` arm or its `if`.
 //! `play` may suspend, because `window.next_frame()` may: Y has no `async`, and Rust's colouring makes it an `async fn`.
@@ -14,7 +14,7 @@ use self::{drawing::*, rules::*, setup::*};
 #[cfg(test)]
 mod tests;
 
-/// The Y facet `setup`: the board, the rules, and how a game starts.
+/// The Y component `setup`: the board, the rules, and how a game starts.
 mod setup {
     use super::*;
 
@@ -97,7 +97,7 @@ mod setup {
     }
 }
 
-/// The Y facet `rules`: how the player steers the snake, and how it moves.
+/// The Y component `rules`: how the player steers the snake, and how it moves.
 mod rules {
     use super::*;
 
@@ -228,7 +228,7 @@ fn place_food(game, random) {
     }
 }
 
-/// The Y facet `drawing`: what the player sees of a game.
+/// The Y component `drawing`: what the player sees of a game.
 mod drawing {
     use super::*;
 
@@ -300,7 +300,7 @@ fn fill_cell(place, shade, window) {
     window.fill(x, y, layout::CELL_SIZE - 2, layout::CELL_SIZE - 2, shade);
 }
 
-/// The Y facet `window_play`: playing in a window, one game after another, until the window is closed.
+/// The Y component `window_play`: playing in a window, one game after another, until the window is closed.
 mod window_play {
     use super::*;
 

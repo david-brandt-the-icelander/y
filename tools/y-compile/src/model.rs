@@ -1,4 +1,4 @@
-//! The names a Y module declares, resolved over its tree: its facets, types, constant groups, functions and rules, with
+//! The names a Y module declares, resolved over its tree: its components, types, constant groups, functions and rules, with
 //! the types their documentation gives.
 use crate::ty::{pascal, Ty};
 use std::collections::{BTreeMap, BTreeSet};
@@ -41,7 +41,7 @@ pub struct Schema {
 #[derive(Clone, Debug)]
 pub struct TypeInfo {
     pub name: String,
-    pub facet: Option<String>,
+    pub component: Option<String>,
     pub def: TypeDef,
     pub line: usize,
 }
@@ -49,7 +49,7 @@ pub struct TypeInfo {
 #[derive(Clone, Debug)]
 pub struct ConstGroup {
     pub name: String,
-    pub facet: Option<String>,
+    pub component: Option<String>,
     pub items: Vec<(String, Option<Ty>, Node)>,
 }
 
@@ -72,7 +72,7 @@ pub struct Param {
 #[derive(Clone, Debug)]
 pub struct FnInfo {
     pub name: String,
-    pub facet: Option<String>,
+    pub component: Option<String>,
     pub params: Vec<Param>,
     pub result: Option<(String, Ty)>,
     pub fails: Option<Ty>,
@@ -101,8 +101,8 @@ pub struct Module<'t> {
     pub types: BTreeMap<String, TypeInfo>,
     pub consts: BTreeMap<String, ConstGroup>,
     pub fns: BTreeMap<String, FnInfo>,
-    /// Each facet, in order, with its line, visibility and members' names.
-    pub facets: Vec<(String, usize, String, Vec<String>)>,
+    /// Each component, in order, with its line, visibility and members' names.
+    pub components: Vec<(String, usize, String, Vec<String>)>,
     /// The types `main` imports, whose fields it reads and makes: their fields are public.
     pub exported: BTreeSet<String>,
     /// Each schema: its key field, its versions with their fields, and its migrations.
@@ -143,11 +143,11 @@ pub fn capability_method(op: &Node) -> Node {
     x
 }
 
-/// The declarations of a file with the facet each is in.
+/// The declarations of a file with the component each is in.
 pub fn declarations(tree: &Node) -> Vec<(Option<String>, &Node)> {
     let mut out = vec![];
     for d in tree.nodes("decls") {
-        if d.kind == "facet" {
+        if d.kind == "component" {
             for m in d.nodes("decls") {
                 out.push((d.str("name").map(str::to_string), m));
             }
@@ -287,7 +287,7 @@ impl<'t> Module<'t> {
 
     /// A module that sees the types and constants of another: a test file, which is in the module it tests.
     pub fn new_in(tree: &'t Node, outer: Option<&Module>) -> Module<'t> {
-        let name = tree.nodes("decls").iter().find(|d| d.kind == "module").and_then(|d| d.str("name")).unwrap_or("main").rsplit('.').next().unwrap_or("main").to_string();
+        let name = tree.nodes("decls").iter().find(|d| d.kind == "header").and_then(|d| d.str("name")).unwrap_or("main").rsplit('.').next().unwrap_or("main").to_string();
         let decls = declarations(tree);
         // a constant group is a closed type when its name is used as a type
         let mut used_as_type = BTreeSet::new();
@@ -306,7 +306,7 @@ impl<'t> Module<'t> {
                 }
             }
         }
-        let mut m = Module { name, tree, types: BTreeMap::new(), consts: BTreeMap::new(), fns: BTreeMap::new(), facets: vec![], exported: BTreeSet::new(), schemas: BTreeMap::new(), suspending: BTreeSet::new(), traits: BTreeMap::new(), methods: BTreeMap::new(), implements: BTreeMap::new(), unit_symbols: BTreeMap::new(), open: BTreeMap::new(), declared: BTreeSet::new() };
+        let mut m = Module { name, tree, types: BTreeMap::new(), consts: BTreeMap::new(), fns: BTreeMap::new(), components: vec![], exported: BTreeSet::new(), schemas: BTreeMap::new(), suspending: BTreeSet::new(), traits: BTreeMap::new(), methods: BTreeMap::new(), implements: BTreeMap::new(), unit_symbols: BTreeMap::new(), open: BTreeMap::new(), declared: BTreeSet::new() };
         if let Some(o) = outer {
             m.types = o.types.clone();
             m.consts = o.consts.clone();
@@ -316,9 +316,9 @@ impl<'t> Module<'t> {
             m.unit_symbols = o.unit_symbols.clone();
         }
         for d in tree.nodes("decls") {
-            if d.kind == "facet" {
+            if d.kind == "component" {
                 let members = d.nodes("decls").iter().filter_map(|x| x.str("name").map(str::to_string)).collect();
-                m.facets.push((d.str("name").unwrap().to_string(), d.line, d.str("visibility").unwrap_or("private").to_string(), members));
+                m.components.push((d.str("name").unwrap().to_string(), d.line, d.str("visibility").unwrap_or("private").to_string(), members));
             }
         }
         // every name the module, or the one it is in, declares: a `…_type` among them is no open type
@@ -328,7 +328,7 @@ impl<'t> Module<'t> {
             m.open = o.open.clone();
         }
         let declared_types = m.declared.clone();
-        for (facet, d) in &decls {
+        for (component, d) in &decls {
             let name = d.str("name").unwrap_or("").to_string();
             match d.kind {
                 "structure" => {
@@ -367,20 +367,20 @@ impl<'t> Module<'t> {
                     if !open.is_empty() {
                         m.open.insert(name.clone(), open);
                     }
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Struct { fields, derived, derived_values, invariants }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Struct { fields, derived, derived_values, invariants }, line: d.line });
                 }
                 "type_decl" if d.str("native").is_some() => {
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Native { because: d.str("native").unwrap().to_string() }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Native { because: d.str("native").unwrap().to_string() }, line: d.line });
                 }
                 "type_decl" if !d.nodes("collection").is_empty() || d.node("type").and_then(|t| t.str("name")).is_some_and(|n| n == "collection" || n == "mapping") => {
                     let clauses: Vec<String> = d.nodes("collection").iter().map(|c| c.str("text").unwrap_or("").to_string()).collect();
                     let shape = d.node("type").and_then(|t| t.str("name")).unwrap_or("collection");
                     let kind = collection_kind(shape, &clauses);
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Collection { kind, clauses }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Collection { kind, clauses }, line: d.line });
                 }
                 "type_decl" if d.node("type").is_some_and(|t| !t.nodes("args").is_empty()) && d.nodes("cases").is_empty() && d.nodes("where").is_empty() => {
                     let base = Ty::from_node(d.node("type").unwrap());
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Alias(base), line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Alias(base), line: d.line });
                 }
                 // a schema, version by version: the latest is the structure; each earlier version is how a record of
                 // it is read, migrated by the `migrate` that names it
@@ -392,7 +392,7 @@ impl<'t> Module<'t> {
                     entry.versions.push((version, fields.clone()));
                     let latest = entry.versions.iter().map(|v| v.0).max().unwrap_or(version);
                     if version == latest {
-                        m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Struct { fields, derived: vec![], derived_values: vec![], invariants: vec![] }, line: d.line });
+                        m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Struct { fields, derived: vec![], derived_values: vec![], invariants: vec![] }, line: d.line });
                     }
                 }
                 "migrate" => {
@@ -403,7 +403,7 @@ impl<'t> Module<'t> {
                 "type_decl" if d.node("type").is_some() && d.nodes("cases").is_empty() => {
                     let base = Ty::from_node(d.node("type").unwrap());
                     let wheres = d.nodes("where").iter().map(|w| (w.str("name").unwrap().to_string(), w.line, w.node("condition").cloned().unwrap())).collect();
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Newtype { base, wheres }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Newtype { base, wheres }, line: d.line });
                 }
                 "type_decl" => {
                     let cases = d
@@ -414,46 +414,46 @@ impl<'t> Module<'t> {
                             (c.str("name").unwrap().to_string(), fs)
                         })
                         .collect();
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Enum { cases }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Enum { cases }, line: d.line });
                 }
                 "enumeration" => {
                     let items = d.nodes("items").iter().map(|i| (i.str("name").unwrap().to_string(), i.node("value").cloned())).collect();
                     let value = d.node("type").map(Ty::from_node);
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Enumeration { items, value }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Enumeration { items, value }, line: d.line });
                 }
                 "state" => {
                     let fields = d.nodes("members").iter().filter(|x| x.kind == "field").map(|f| (f.str("name").unwrap().to_string(), f.node("type").map(Ty::from_node).unwrap_or(Ty::Unknown))).collect();
                     let cases = d.nodes("cases").iter().map(|c| (c.str("name").unwrap().to_string(), c.nodes("fields").iter().map(|f| (f.str("name").unwrap().to_string(), f.node("type").map(Ty::from_node).unwrap_or(Ty::Unknown))).collect())).collect();
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::State { fields, cases }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::State { fields, cases }, line: d.line });
                 }
                 "command" => {
                     let fields = d.nodes("members").iter().filter(|x| x.kind == "field").map(|f| (f.str("name").unwrap().to_string(), f.node("type").map(Ty::from_node).unwrap_or(Ty::Unknown))).collect();
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Command { fields, policy: d.node("policy").cloned().unwrap() }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Command { fields, policy: d.node("policy").cloned().unwrap() }, line: d.line });
                 }
                 "unit" => {
                     let symbol = d.str("symbol").unwrap_or("").to_string();
                     m.unit_symbols.insert(symbol.clone(), name.clone());
                     let factor = d.str("factor").and_then(|f| f.replace('_', "").parse::<i128>().ok()).zip(d.str("of").map(str::to_string));
                     let base = d.node("type").map(Ty::from_node).unwrap_or(Ty::Unknown);
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Unit { symbol, base, factor }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Unit { symbol, base, factor }, line: d.line });
                 }
                 "trait" => {
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Trait, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Trait, line: d.line });
                 }
                 // a declared capability (behaviour in the language § 5): a structure of the capabilities it holds,
                 // whose operations are its methods
                 "capability" => {
                     let fields = d.nodes("fields").iter().filter(|x| x.kind == "field").map(|f| (f.str("name").unwrap().to_string(), f.node("type").map(Ty::from_node).unwrap_or(Ty::Unknown))).collect();
-                    m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Struct { fields, derived: vec![], derived_values: vec![], invariants: vec![] }, line: d.line });
+                    m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Struct { fields, derived: vec![], derived_values: vec![], invariants: vec![] }, line: d.line });
                 }
                 "constants" | "service" => {
                     let items: Vec<(String, Option<Ty>, Node)> =
                         d.nodes("items").iter().map(|i| (i.str("name").unwrap().to_string(), i.node("type").map(Ty::from_node), i.node("value").cloned().unwrap_or_else(|| Node::new("literal", i.line)))).collect();
                     if used_as_type.contains(&name) && d.kind == "constants" {
                         let cases = items.iter().map(|(n, _, _)| (n.clone(), vec![])).collect();
-                        m.types.insert(name.clone(), TypeInfo { name, facet: facet.clone(), def: TypeDef::Enum { cases }, line: d.line });
+                        m.types.insert(name.clone(), TypeInfo { name, component: component.clone(), def: TypeDef::Enum { cases }, line: d.line });
                     } else {
-                        m.consts.insert(name.clone(), ConstGroup { name, facet: facet.clone(), items });
+                        m.consts.insert(name.clone(), ConstGroup { name, component: component.clone(), items });
                     }
                 }
                 _ => {}
@@ -492,20 +492,20 @@ impl<'t> Module<'t> {
                 }
             }
         }
-        for (facet, d) in &decls {
+        for (component, d) in &decls {
             if matches!(d.kind, "function" | "rule" | "transition" | "handler" | "workflow") {
-                let f = m.function(d, facet.clone());
+                let f = m.function(d, component.clone());
                 m.fns.insert(f.name.clone(), f);
             }
             if d.kind == "trait" {
-                let sigs = d.nodes("decls").iter().filter(|x| x.kind == "function").map(|x| m.function(x, facet.clone())).collect();
+                let sigs = d.nodes("decls").iter().filter(|x| x.kind == "function").map(|x| m.function(x, component.clone())).collect();
                 m.traits.insert(d.str("name").unwrap().to_string(), sigs);
             }
             if d.kind == "capability" {
                 let ty = d.str("name").unwrap().to_string();
                 for op in d.nodes("operations") {
                     let x = capability_method(op);
-                    let mut f = m.function(&x, facet.clone());
+                    let mut f = m.function(&x, component.clone());
                     f.kind = "method".into();
                     f.me = Some((ty.clone(), true));
                     m.methods.entry(ty.clone()).or_default().insert(f.name.clone(), f);
@@ -515,7 +515,7 @@ impl<'t> Module<'t> {
                 let (tr, ty) = (d.str("trait").unwrap().to_string(), d.str("type").unwrap().to_string());
                 m.implements.entry(ty.clone()).or_default().push(tr);
                 for x in d.nodes("decls").into_iter().filter(|x| x.kind == "function") {
-                    let mut f = m.function(x, facet.clone());
+                    let mut f = m.function(x, component.clone());
                     f.kind = "method".into();
                     f.me = Some((ty.clone(), x.flag("mutable")));
                     m.methods.entry(ty.clone()).or_default().insert(f.name.clone(), f);
@@ -530,11 +530,11 @@ impl<'t> Module<'t> {
     }
 
     /// A callable's `FnInfo`: a lambda's or nested function's, as a function's.
-    pub fn function_of(&self, d: &Node, facet: Option<String>) -> FnInfo {
-        self.function(d, facet)
+    pub fn function_of(&self, d: &Node, component: Option<String>) -> FnInfo {
+        self.function(d, component)
     }
 
-    fn function(&self, d: &Node, facet: Option<String>) -> FnInfo {
+    fn function(&self, d: &Node, component: Option<String>) -> FnInfo {
         let name = d.str("name").unwrap().to_string();
         let rule = d.kind == "rule";
         let result = if rule { Some(("holds".to_string(), Ty::Bool)) } else { d.str("returns").map(|r| (r.to_string(), doc_type(d, r).unwrap_or(Ty::Unknown))) };
@@ -589,7 +589,7 @@ impl<'t> Module<'t> {
                 (o, bounds)
             })
             .collect();
-        FnInfo { name, facet, params, result, fails, rule, line: d.line, kind: d.kind.to_string(), me: None, native: d.str("native").map(str::to_string), generics }
+        FnInfo { name, component, params, result, fails, rule, line: d.line, kind: d.kind.to_string(), me: None, native: d.str("native").map(str::to_string), generics }
     }
 
     pub fn rust_type(&self, t: &Ty) -> String {
@@ -698,9 +698,9 @@ impl<'t> Module<'t> {
         }
     }
 
-    /// The Rust path of a member of the module, from the module's own file: its facet's module when it has one.
-    pub fn facet_of(&self, name: &str) -> Option<&str> {
-        self.types.get(name).and_then(|t| t.facet.as_deref()).or_else(|| self.fns.get(name).and_then(|f| f.facet.as_deref())).or_else(|| self.consts.get(name).and_then(|c| c.facet.as_deref()))
+    /// The Rust path of a member of the module, from the module's own file: its component's module when it has one.
+    pub fn component_of(&self, name: &str) -> Option<&str> {
+        self.types.get(name).and_then(|t| t.component.as_deref()).or_else(|| self.fns.get(name).and_then(|f| f.component.as_deref())).or_else(|| self.consts.get(name).and_then(|c| c.component.as_deref()))
     }
 }
 

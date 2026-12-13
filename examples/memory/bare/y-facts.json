@@ -21,13 +21,13 @@
       "rust": "src/main.rs"
     }
   ],
-  "facets": [
+  "components": [
     {
       "module": "memory",
-      "facet": "setup",
+      "component": "setup",
       "path": "memory.setup",
       "visible": "public",
-      "y": "y/src/memory.y:11",
+      "y": "y/src/memory.y:16",
       "rust": "memory_example::memory::setup",
       "members": [
         "board",
@@ -42,10 +42,10 @@
     },
     {
       "module": "memory",
-      "facet": "rules",
+      "component": "rules",
       "path": "memory.rules",
       "visible": "public",
-      "y": "y/src/memory.y:160",
+      "y": "y/src/memory.y:309",
       "rust": "memory_example::memory::rules",
       "members": [
         "choosable",
@@ -57,10 +57,10 @@
     },
     {
       "module": "memory",
-      "facet": "drawing",
+      "component": "drawing",
       "path": "memory.drawing",
       "visible": "public",
-      "y": "y/src/memory.y:307",
+      "y": "y/src/memory.y:166",
       "rust": "memory_example::memory::drawing",
       "members": [
         "layout",
@@ -71,10 +71,10 @@
     },
     {
       "module": "memory",
-      "facet": "window_play",
+      "component": "window_play",
       "path": "memory.window_play",
       "visible": "public",
-      "y": "y/src/memory.y:460",
+      "y": "y/src/memory.y:258",
       "rust": "memory_example::memory::window_play",
       "members": [
         "play"
@@ -87,21 +87,21 @@
       "unit": "duration",
       "literal": "1s",
       "lowered": "std::time::Duration::from_secs(1)",
-      "y": "y/src/memory.y:31"
+      "y": "y/src/memory.y:50"
     },
     {
       "subject": "memory_example::memory::setup::game_rules::FETCH_TIME",
       "unit": "duration",
       "literal": "20s",
       "lowered": "std::time::Duration::from_secs(20)",
-      "y": "y/src/memory.y:34"
+      "y": "y/src/memory.y:53"
     },
     {
       "subject": "memory_example::memory::setup::game_rules::PAR_TIME",
       "unit": "duration",
       "literal": "120s",
       "lowered": "std::time::Duration::from_secs(120)",
-      "y": "y/src/memory.y:46"
+      "y": "y/src/memory.y:65"
     }
   ],
   "capabilities": [
@@ -113,7 +113,7 @@
         "site as site"
       ],
       "lowered": "as the last three parameters, in order",
-      "y": "y/src/memory.y:129"
+      "y": "y/src/memory.y:135"
     },
     {
       "subject": "memory_example::memory::drawing::draw",
@@ -121,40 +121,7 @@
         "window as window"
       ],
       "lowered": "as the last parameter",
-      "y": "y/src/memory.y:381"
-    },
-    {
-      "subject": "memory_example::memory::draw_card",
-      "injected": [
-        "window as window"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/memory.y:406"
-    },
-    {
-      "subject": "memory_example::memory::fill_card",
-      "injected": [
-        "window as window"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/memory.y:426"
-    },
-    {
-      "subject": "memory_example::memory::draw_picture",
-      "injected": [
-        "window as window"
-      ],
-      "lowered": "as the last parameter",
-      "y": "y/src/memory.y:439"
-    },
-    {
-      "subject": "memory_example::memory::show_fetching",
-      "injected": [
-        "window as window",
-        "forever as forever"
-      ],
-      "lowered": "as the last two parameters, in order",
-      "y": "y/src/memory.y:450"
+      "y": "y/src/memory.y:241"
     },
     {
       "subject": "memory_example::memory::window_play::play",
@@ -166,7 +133,40 @@
         "forever as forever"
       ],
       "lowered": "as the last five parameters, in order",
-      "y": "y/src/memory.y:477"
+      "y": "y/src/memory.y:275"
+    },
+    {
+      "subject": "memory_example::memory::draw_card",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/memory.y:464"
+    },
+    {
+      "subject": "memory_example::memory::fill_card",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/memory.y:484"
+    },
+    {
+      "subject": "memory_example::memory::draw_picture",
+      "injected": [
+        "window as window"
+      ],
+      "lowered": "as the last parameter",
+      "y": "y/src/memory.y:497"
+    },
+    {
+      "subject": "memory_example::memory::show_fetching",
+      "injected": [
+        "window as window",
+        "forever as forever"
+      ],
+      "lowered": "as the last two parameters, in order",
+      "y": "y/src/memory.y:508"
     },
     {
       "subject": "memory_example::main",
@@ -174,7 +174,7 @@
         "system as system"
       ],
       "lowered": "System::root(), made by the entry point",
-      "y": "y/src/main.y:22"
+      "y": "y/src/main.y:29"
     }
   ],
   "claims": [],
@@ -184,7 +184,7 @@
       "point": "site.get(",
       "because": "the http capability may suspend (Y \u00a7 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/memory.y:137",
+      "y": "y/src/memory.y:143",
       "bare": "bare/src/memory.brs:149"
     },
     {
@@ -192,7 +192,7 @@
       "point": "window.next_frame()",
       "because": "the window capability may suspend (Y \u00a7 3.7)",
       "lowered": "async fn, and .await at the point",
-      "y": "y/src/memory.y:456",
+      "y": "y/src/memory.y:301",
       "bare": "bare/src/memory.brs:440"
     },
     {
@@ -200,7 +200,7 @@
       "point": "show_fetching()",
       "because": "show_fetching may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/memory.y:478",
+      "y": "y/src/memory.y:276",
       "bare": "bare/src/memory.brs:454"
     },
     {
@@ -208,7 +208,7 @@
       "point": "new_game()",
       "because": "new_game may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/memory.y:479",
+      "y": "y/src/memory.y:277",
       "bare": "bare/src/memory.brs:455"
     },
     {
@@ -216,7 +216,7 @@
       "point": "show_fetching()",
       "because": "show_fetching may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/memory.y:491",
+      "y": "y/src/memory.y:289",
       "bare": "bare/src/memory.brs:464"
     },
     {
@@ -224,7 +224,7 @@
       "point": "new_game()",
       "because": "new_game may suspend",
       "lowered": ".await at the call",
-      "y": "y/src/memory.y:492",
+      "y": "y/src/memory.y:290",
       "bare": "bare/src/memory.brs:465"
     },
     {
@@ -232,7 +232,7 @@
       "point": "window.next_frame()",
       "because": "the window capability may suspend (Y \u00a7 3.7)",
       "lowered": ".await at the point",
-      "y": "y/src/memory.y:503",
+      "y": "y/src/memory.y:514",
       "bare": "bare/src/memory.brs:475"
     },
     {
@@ -240,7 +240,7 @@
       "point": "play()",
       "because": "play may suspend",
       "lowered": "async fn entry, run on Macroquad's executor by y_window::run, and .await at the call",
-      "y": "y/src/main.y:31",
+      "y": "y/src/main.y:38",
       "bare": "bare/src/main.brs:52"
     }
   ],
@@ -253,7 +253,7 @@
         "branches": [
           {
             "name": "code",
-            "y": "y/src/memory.y:136",
+            "y": "y/src/memory.y:142",
             "bare": "bare/src/memory.brs:148"
           }
         ]
@@ -263,168 +263,8 @@
         "branches": [
           {
             "name": "number",
-            "y": "y/src/memory.y:142",
+            "y": "y/src/memory.y:148",
             "bare": "bare/src/memory.brs:157"
-          }
-        ]
-      }
-    ],
-    "memory.choosable": [
-      {
-        "kind": "conditional",
-        "label": "judged",
-        "y": "y/src/memory.y:173",
-        "branches": [
-          {
-            "name": "judged.off_cards",
-            "y": "y/src/memory.y:174",
-            "bare": "bare/src/memory.brs:190"
-          },
-          {
-            "name": "judged.waiting",
-            "y": "y/src/memory.y:176",
-            "bare": "bare/src/memory.brs:193"
-          },
-          {
-            "name": "judged.showing",
-            "y": "y/src/memory.y:178",
-            "bare": "bare/src/memory.brs:195"
-          },
-          {
-            "name": "judged.free",
-            "y": "y/src/memory.y:180",
-            "bare": "bare/src/memory.brs:197"
-          }
-        ]
-      }
-    ],
-    "memory.turn_over": [
-      {
-        "kind": "conditional",
-        "label": "turn",
-        "y": "y/src/memory.y:194",
-        "branches": [
-          {
-            "name": "turn.first",
-            "y": "y/src/memory.y:195",
-            "bare": "bare/src/memory.brs:210"
-          },
-          {
-            "name": "turn.matching",
-            "y": "y/src/memory.y:198",
-            "bare": "bare/src/memory.brs:213"
-          },
-          {
-            "name": "turn.different",
-            "y": "y/src/memory.y:203",
-            "bare": "bare/src/memory.brs:218"
-          }
-        ]
-      }
-    ],
-    "memory.turn_back": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "number",
-            "y": "y/src/memory.y:217",
-            "bare": "bare/src/memory.brs:231"
-          }
-        ]
-      }
-    ],
-    "memory.standing": [
-      {
-        "kind": "conditional",
-        "label": "judged",
-        "y": "y/src/memory.y:230",
-        "branches": [
-          {
-            "name": "judged.won",
-            "y": "y/src/memory.y:231",
-            "bare": "bare/src/memory.brs:242"
-          },
-          {
-            "name": "judged.lost",
-            "y": "y/src/memory.y:233",
-            "bare": "bare/src/memory.brs:244"
-          },
-          {
-            "name": "judged.playing",
-            "y": "y/src/memory.y:235",
-            "bare": "bare/src/memory.brs:246"
-          }
-        ]
-      }
-    ],
-    "memory.score": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "won",
-            "y": "y/src/memory.y:250",
-            "bare": "bare/src/memory.brs:258"
-          },
-          {
-            "name": "unfinished",
-            "y": "y/src/memory.y:252",
-            "bare": "bare/src/memory.brs:260"
-          }
-        ]
-      }
-    ],
-    "memory.time_bonus": [
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "quick",
-            "y": "y/src/memory.y:264",
-            "bare": "bare/src/memory.brs:271"
-          },
-          {
-            "name": "slow",
-            "y": "y/src/memory.y:266",
-            "bare": "bare/src/memory.brs:273"
-          }
-        ]
-      }
-    ],
-    "memory.card_at": [
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "row",
-            "y": "y/src/memory.y:280",
-            "bare": "bare/src/memory.brs:284"
-          }
-        ]
-      },
-      {
-        "kind": "for",
-        "branches": [
-          {
-            "name": "column",
-            "y": "y/src/memory.y:281",
-            "bare": "bare/src/memory.brs:285"
-          }
-        ]
-      },
-      {
-        "kind": "if",
-        "branches": [
-          {
-            "name": "inside",
-            "y": "y/src/memory.y:287",
-            "bare": "bare/src/memory.brs:290"
-          },
-          {
-            "name": "outside",
-            "y": "y/src/memory.y:289",
-            "bare": "bare/src/memory.brs:292"
           }
         ]
       }
@@ -433,21 +273,21 @@
       {
         "kind": "conditional",
         "label": "shown",
-        "y": "y/src/memory.y:355",
+        "y": "y/src/memory.y:215",
         "branches": [
           {
             "name": "shown.playing",
-            "y": "y/src/memory.y:356",
+            "y": "y/src/memory.y:216",
             "bare": "bare/src/memory.brs:355"
           },
           {
             "name": "shown.won",
-            "y": "y/src/memory.y:361",
+            "y": "y/src/memory.y:221",
             "bare": "bare/src/memory.brs:359"
           },
           {
             "name": "shown.lost",
-            "y": "y/src/memory.y:366",
+            "y": "y/src/memory.y:226",
             "bare": "bare/src/memory.brs:363"
           }
         ]
@@ -459,7 +299,7 @@
         "branches": [
           {
             "name": "row",
-            "y": "y/src/memory.y:385",
+            "y": "y/src/memory.y:245",
             "bare": "bare/src/memory.brs:378"
           }
         ]
@@ -469,32 +309,8 @@
         "branches": [
           {
             "name": "column",
-            "y": "y/src/memory.y:386",
+            "y": "y/src/memory.y:246",
             "bare": "bare/src/memory.brs:379"
-          }
-        ]
-      }
-    ],
-    "memory.draw_card": [
-      {
-        "kind": "conditional",
-        "label": "shown",
-        "y": "y/src/memory.y:407",
-        "branches": [
-          {
-            "name": "shown.face_down",
-            "y": "y/src/memory.y:408",
-            "bare": "bare/src/memory.brs:401"
-          },
-          {
-            "name": "shown.face_up",
-            "y": "y/src/memory.y:410",
-            "bare": "bare/src/memory.brs:402"
-          },
-          {
-            "name": "shown.matched",
-            "y": "y/src/memory.y:413",
-            "bare": "bare/src/memory.brs:406"
           }
         ]
       }
@@ -505,12 +321,12 @@
         "branches": [
           {
             "name": "open",
-            "y": "y/src/memory.y:483",
+            "y": "y/src/memory.y:281",
             "bare": "bare/src/memory.brs:458"
           },
           {
             "name": "closed_at_once",
-            "y": "y/src/memory.y:504",
+            "y": "y/src/memory.y:302",
             "bare": "bare/src/memory.brs:458"
           }
         ]
@@ -518,27 +334,211 @@
       {
         "kind": "conditional",
         "label": "moment",
-        "y": "y/src/memory.y:489",
+        "y": "y/src/memory.y:287",
         "branches": [
           {
             "name": "moment.again",
-            "y": "y/src/memory.y:490",
+            "y": "y/src/memory.y:288",
             "bare": "bare/src/memory.brs:463"
           },
           {
             "name": "moment.hiding",
-            "y": "y/src/memory.y:493",
+            "y": "y/src/memory.y:291",
             "bare": "bare/src/memory.brs:466"
           },
           {
             "name": "moment.picking",
-            "y": "y/src/memory.y:495",
+            "y": "y/src/memory.y:293",
             "bare": "bare/src/memory.brs:468"
           },
           {
             "name": "moment.over",
-            "y": "y/src/memory.y:498",
+            "y": "y/src/memory.y:296",
             "bare": "bare/src/memory.brs:471"
+          }
+        ]
+      }
+    ],
+    "memory.choosable": [
+      {
+        "kind": "conditional",
+        "label": "judged",
+        "y": "y/src/memory.y:322",
+        "branches": [
+          {
+            "name": "judged.off_cards",
+            "y": "y/src/memory.y:323",
+            "bare": "bare/src/memory.brs:190"
+          },
+          {
+            "name": "judged.waiting",
+            "y": "y/src/memory.y:325",
+            "bare": "bare/src/memory.brs:193"
+          },
+          {
+            "name": "judged.showing",
+            "y": "y/src/memory.y:327",
+            "bare": "bare/src/memory.brs:195"
+          },
+          {
+            "name": "judged.free",
+            "y": "y/src/memory.y:329",
+            "bare": "bare/src/memory.brs:197"
+          }
+        ]
+      }
+    ],
+    "memory.turn_over": [
+      {
+        "kind": "conditional",
+        "label": "turn",
+        "y": "y/src/memory.y:343",
+        "branches": [
+          {
+            "name": "turn.first",
+            "y": "y/src/memory.y:344",
+            "bare": "bare/src/memory.brs:210"
+          },
+          {
+            "name": "turn.matching",
+            "y": "y/src/memory.y:347",
+            "bare": "bare/src/memory.brs:213"
+          },
+          {
+            "name": "turn.different",
+            "y": "y/src/memory.y:352",
+            "bare": "bare/src/memory.brs:218"
+          }
+        ]
+      }
+    ],
+    "memory.turn_back": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "number",
+            "y": "y/src/memory.y:366",
+            "bare": "bare/src/memory.brs:231"
+          }
+        ]
+      }
+    ],
+    "memory.standing": [
+      {
+        "kind": "conditional",
+        "label": "judged",
+        "y": "y/src/memory.y:379",
+        "branches": [
+          {
+            "name": "judged.won",
+            "y": "y/src/memory.y:380",
+            "bare": "bare/src/memory.brs:242"
+          },
+          {
+            "name": "judged.lost",
+            "y": "y/src/memory.y:382",
+            "bare": "bare/src/memory.brs:244"
+          },
+          {
+            "name": "judged.playing",
+            "y": "y/src/memory.y:384",
+            "bare": "bare/src/memory.brs:246"
+          }
+        ]
+      }
+    ],
+    "memory.score": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "won",
+            "y": "y/src/memory.y:399",
+            "bare": "bare/src/memory.brs:258"
+          },
+          {
+            "name": "unfinished",
+            "y": "y/src/memory.y:401",
+            "bare": "bare/src/memory.brs:260"
+          }
+        ]
+      }
+    ],
+    "memory.time_bonus": [
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "quick",
+            "y": "y/src/memory.y:413",
+            "bare": "bare/src/memory.brs:271"
+          },
+          {
+            "name": "slow",
+            "y": "y/src/memory.y:415",
+            "bare": "bare/src/memory.brs:273"
+          }
+        ]
+      }
+    ],
+    "memory.card_at": [
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "row",
+            "y": "y/src/memory.y:429",
+            "bare": "bare/src/memory.brs:284"
+          }
+        ]
+      },
+      {
+        "kind": "for",
+        "branches": [
+          {
+            "name": "column",
+            "y": "y/src/memory.y:430",
+            "bare": "bare/src/memory.brs:285"
+          }
+        ]
+      },
+      {
+        "kind": "if",
+        "branches": [
+          {
+            "name": "inside",
+            "y": "y/src/memory.y:436",
+            "bare": "bare/src/memory.brs:290"
+          },
+          {
+            "name": "outside",
+            "y": "y/src/memory.y:438",
+            "bare": "bare/src/memory.brs:292"
+          }
+        ]
+      }
+    ],
+    "memory.draw_card": [
+      {
+        "kind": "conditional",
+        "label": "shown",
+        "y": "y/src/memory.y:465",
+        "branches": [
+          {
+            "name": "shown.face_down",
+            "y": "y/src/memory.y:466",
+            "bare": "bare/src/memory.brs:401"
+          },
+          {
+            "name": "shown.face_up",
+            "y": "y/src/memory.y:468",
+            "bare": "bare/src/memory.brs:402"
+          },
+          {
+            "name": "shown.matched",
+            "y": "y/src/memory.y:471",
+            "bare": "bare/src/memory.brs:406"
           }
         ]
       }
@@ -549,12 +549,12 @@
         "branches": [
           {
             "name": "place",
-            "y": "y/src/memory.y:516",
+            "y": "y/src/memory.y:525",
             "bare": "bare/src/memory.brs:487"
           },
           {
             "name": "no_clicks",
-            "y": "y/src/memory.y:523",
+            "y": "y/src/memory.y:532",
             "bare": "bare/src/memory.brs:487"
           }
         ]
@@ -564,12 +564,12 @@
         "branches": [
           {
             "name": "chosen",
-            "y": "y/src/memory.y:519",
+            "y": "y/src/memory.y:528",
             "bare": "bare/src/memory.brs:490"
           },
           {
             "name": "ignored",
-            "y": "y/src/memory.y:521",
+            "y": "y/src/memory.y:530",
             "bare": "bare/src/memory.brs:491"
           }
         ]
@@ -595,6 +595,58 @@
     },
     {
       "path": "new_game > code'many > number'many",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.playing",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.won",
+      "ends": "returns"
+    },
+    {
+      "path": "banner > shown.lost",
+      "ends": "returns"
+    },
+    {
+      "path": "draw > row'many > column'many",
+      "ends": "returns"
+    },
+    {
+      "path": "play > game'1'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > open'many > moment.again > game'2'fails",
+      "ends": "fails"
+    },
+    {
+      "path": "play > closed_at_once'2",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open > moment.picking",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > moment.again",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > moment.hiding'2eq",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > moment.hiding'2gt",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > moment.picking",
+      "ends": "returns"
+    },
+    {
+      "path": "play > open'many > moment.over",
       "ends": "returns"
     },
     {
@@ -690,22 +742,6 @@
       "ends": "returns"
     },
     {
-      "path": "banner > shown.playing",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.won",
-      "ends": "returns"
-    },
-    {
-      "path": "banner > shown.lost",
-      "ends": "returns"
-    },
-    {
-      "path": "draw > row'many > column'many",
-      "ends": "returns"
-    },
-    {
       "path": "draw_card > shown.face_down",
       "ends": "returns"
     },
@@ -727,42 +763,6 @@
     },
     {
       "path": "show_fetching",
-      "ends": "returns"
-    },
-    {
-      "path": "play > game'1'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > open'many > moment.again > game'2'fails",
-      "ends": "fails"
-    },
-    {
-      "path": "play > closed_at_once'2",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open > moment.picking",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > moment.again",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > moment.hiding'2eq",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > moment.hiding'2gt",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > moment.picking",
-      "ends": "returns"
-    },
-    {
-      "path": "play > open'many > moment.over",
       "ends": "returns"
     },
     {

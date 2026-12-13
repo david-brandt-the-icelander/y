@@ -1,5 +1,5 @@
-//! The purpose declarations (proposal `behaviour-in-the-language.md`): the module kinds, each construct with the tree
-//! it makes, a capability in a facet, and the malformed forms with their errors. Then every file of the Shatterbelt
+//! The purpose declarations (proposal `behaviour-in-the-language.md`): the file kinds, each construct with the tree
+//! it makes, a capability in a component, and the malformed forms with their errors. Then every file of the Shatterbelt
 //! example, which is written in them.
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -24,16 +24,16 @@ fn refused(src: &str, line: usize, says: &str) {
 }
 
 #[test]
-fn the_module_kinds() {
+fn the_file_kinds() {
     for (first, kind) in [("domain a.b", "domain"), ("terminology a.terms", "terminology"), ("citations a.refs", "citations"), ("stewards a.stewards", "stewards")] {
         let d = decls(&format!("{first}\n"));
-        assert_eq!((d[0].kind, s(&d[0], "construct")), ("module", kind));
+        assert_eq!((d[0].kind, s(&d[0], "construct")), ("header", kind));
         assert!(!d[0].flag("planned"));
     }
     let d = decls("planned domain together\n");
     assert_eq!((s(&d[0], "name"), d[0].flag("planned")), ("together", true));
-    // a code module's first line is as it was: no construct
-    assert!(decls("module a.b\n")[0].get("construct").is_none());
+    // a code file's first line is its component
+    assert_eq!(s(&decls("component a.b\n")[0], "construct"), "component");
 }
 
 #[test]
@@ -119,16 +119,16 @@ fn citations_and_stewards() {
 }
 
 #[test]
-fn a_capability_in_a_facet() {
-    let src = "module a\n\nfacet devices:\n    capability cockpit:\n        window is window\n\n        ---\n        Keys.\n\n        held: The keys, as list<element_type=key>.\n        ---\n        operation keys_held(me) returns held:\n            fail not_implemented\n";
-    let c = tree(src).nodes("decls")[1].nodes("decls")[0].clone();
+fn a_capability_in_a_component() {
+    let src = "component a\n\npublic:\n    capability cockpit:\n        window is window\n\n        ---\n        Keys.\n\n        held: The keys, as list<element_type=key>.\n        ---\n        operation keys_held(me) returns held:\n            fail not_implemented\n";
+    let c = tree(src).nodes("decls")[1].clone();
     assert_eq!((c.kind, s(&c, "name")), ("capability", "cockpit"));
     assert_eq!(s(c.nodes("fields")[0], "name"), "window");
     let op = c.nodes("operations")[0];
     assert_eq!((op.kind, s(op, "name"), s(op, "returns")), ("operation", "keys_held", "held"));
-    refused("module a\n\nfacet d:\n    capability c:\n        operation f(x):\n            fail no\n", 5, "takes `me` first");
-    // outside a facet, `capability` is no declaration
-    refused("module a\n\ncapability c:\n    x is y\n", 3, "expected a declaration");
+    refused("component a\n\npublic:\n    capability c:\n        operation f(x):\n            fail no\n", 5, "takes `me` first");
+    // in a purpose file, `capability` is no declaration
+    refused("domain a\n\ncapability c:\n    x is y\n", 3, "expected a declaration");
 }
 
 fn shatterbelt() -> Vec<PathBuf> {

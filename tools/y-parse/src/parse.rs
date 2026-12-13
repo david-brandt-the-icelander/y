@@ -61,13 +61,13 @@ pub fn unit_symbols(src: &str) -> Vec<String> {
         .collect()
 }
 
-/// Parses a Y source file: a module, its `main`, or its tests.
+/// Parses a Y source file: a component, its `main`, or its tests.
 pub fn parse(src: &str) -> Result<Node, Error> {
     parse_with_units(src, &[])
 }
 
 /// As `parse`, where the file may also write the quantities of units another file declares: a test file, those of its
-/// module (`crate::parse_file`).
+/// component (`crate::parse_file`).
 pub fn parse_with_units(src: &str, more: &[String]) -> Result<Node, Error> {
     UNITS.with(|u| *u.borrow_mut() = unit_symbols(src).into_iter().chain(more.iter().cloned()).collect());
     let (lines, comments) = lex::lines(src)?;
@@ -76,7 +76,7 @@ pub fn parse_with_units(src: &str, more: &[String]) -> Result<Node, Error> {
     if pos < lines.len() {
         return Err(Error::new(lines[pos].line, "indented less than its block, and more than the block that holds it"));
     }
-    let decls = decls(&entries, src, Context::File)?;
+    let decls = decls(&entries, src, Context::File, "private", false)?;
     let comments: Vec<Node> = comments.into_iter().map(|c| Node::new("comment", c.line).with("text", c.text).with("alone", c.alone).with("indent", c.indent).with("blank", c.blank).with("after", c.after)).collect();
     Ok(Node::new("file", 1).with("decls", decls).with("comments", comments))
 }
@@ -514,7 +514,8 @@ fn literal(line: usize, ty: &str, text: &str, value: Option<&str>) -> Node {
 #[derive(Clone, Copy, PartialEq)]
 enum Context {
     File,
-    Facet,
+    /// A component inside the file's: `component rounds:` (Y § 3.2).
+    Component,
     /// A trait's declarations: its methods' signatures, without bodies.
     Trait,
     /// An implementation's methods.
@@ -772,49 +773,139 @@ fn declared(mut n: Node, e: &Entry, public: Option<&str>) -> Node {
     n
 }
 
-fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error> {
-    let mut out = vec![];
+/// A declaration marked `export` says so (Y § 3.2).
+fn exported(mut n: Node, export: bool) -> Node {
+    if export {
+        n.set("export", true);
+    }
+    n
+}
+
+/// The imports of an `import:` block: a line ending in `:` is a branch, whose lines beneath continue its path; a line
+/// with names after its colon is a leaf, importing them from the component at the path so far and its own name
+/// (Y § 3.1). Each leaf is an `import` node, `from` the component's path, with its `names`.
+fn import_tree(entries: &[Entry], src: &str, prefix: &str, out: &mut Vec<Node>) -> Result<(), Error> {
+    for c in entries {
+        let mut q = P::new(c.line, src);
+        let line = q.here();
+        let segment = q.dotted()?;
+        let path = if prefix.is_empty() { segment } else { format!("{prefix}.{segment}") };
+        q.expect(":")?;
+        if q.done() {
+            import_tree(&c.children, src, &path, out)?;
+            continue;
+        }
+        if !c.children.is_empty() {
+            return Err(Error::new(line, "a leaf of the imports names what it imports, and holds no block"));
+        }
+        let mut names = vec![q.ident()?];
+        while q.eat(",") {
+            names.push(q.ident()?);
+        }
+        q.finish(false)?;
+        out.push(Node::new("import", line).with("from", path).with("names", names));
+    }
+    Ok(())
+}
+
+/// The declarations of a block: of the file, of a component, of a trait or of an implementation. `vis` is the
+/// visibility of what is under no section of its own: `private` at the file's level, and a component's own inside
+/// it (Y § 3.2). `section` says the block is a section's, which holds no section.
+fn decls(entries: &[Entry], src: &str, ctx: Context, vis: &str, section: bool) -> Result<Vec<Node>, Error> {
+    let mut out: Vec<Node> = vec![];
+    // whether a declaration other than the file's first line or its imports came before: `import:` opens its component
+    let mut declared_any = false;
     for e in entries {
         let mut p = P::new(e.line, src);
         let line = p.here();
-        let vis = if p.is("public") || p.is("private") { Some(p.next().text.clone()) } else { None };
+        // a purpose file (`domain a.b`, …) holds no code: no sections, components, imports or capabilities
+        let purpose_file = ctx == Context::File && out.first().is_some_and(|d| d.kind == "header" && d.str("construct") != Some("component"));
+        let code = matches!(ctx, Context::File | Context::Component) && !purpose_file;
+        // a section: `public:` or `private:`, whose declarations take its visibility
+        if code && (p.is("public") || p.is("private")) && p.is_at(1, ":") && p.t.len() == 2 {
+            if section {
+                return Err(Error::new(line, "a section holds declarations, and no section: end the one above first"));
+            }
+            if e.line.doc.is_some() {
+                return Err(Error::new(line, "a section has no documentation: document the declarations in it"));
+            }
+            let v = p.t[0].text.clone();
+            let inner = decls(&e.children, src, ctx, &v, true)?;
+            declared_any = true;
+            out.extend(inner);
+            continue;
+        }
+        // the forms Y had before components (Y § 7): each names what replaced it
+        if code && (p.is("module") || p.is("facet") || (p.is("from") && out.iter().all(|d| matches!(d.kind, "header" | "imports"))) || ((p.is("public") || p.is("private")) && p.ident_at(1))) {
+            let what = if p.is("module") {
+                "a file is a component: write `component a.b` under its documentation, not `module a.b` (Y § 3.1)"
+            } else if p.is("facet") || p.is_at(1, "facet") {
+                "a facet is now a component in a section: `public:` (or `private:`), and under it `component name:` (Y § 3.2)"
+            } else if p.is("from") {
+                "imports are one block, a tree: `import:`, then `standard:` and under it `time: clock, instant` (Y § 3.1)"
+            } else {
+                "visibility is a section: write the declaration under `public:` or `private:` (Y § 3.2)"
+            };
+            return Err(Error::new(line, what));
+        }
+        let export = code && p.is("export") && p.ident_at(1) && p.eat("export");
         let Some(word) = p.peek().filter(|t| t.kind == Kind::Ident).map(|t| t.text.as_str()) else { return p.err("a declaration") };
-        // a purpose module's first line, and the purpose declarations (proposal `behaviour-in-the-language.md`)
-        if ctx == Context::File && vis.is_none() {
-            if out.is_empty() && purpose::is_module_line(&p, e) {
+        // the file's first line: `component a.b`, or a purpose file's kind (proposal `behaviour-in-the-language.md`)
+        if ctx == Context::File && !section && out.is_empty() {
+            if !export && purpose::is_module_line(&p, e) {
                 out.push(declared(purpose::module_line(&mut p, line)?, e, None));
                 continue;
             }
-            if purpose::construct_at(&p).is_some() {
-                out.push(declared(purpose::declaration(&mut p, e, src, line)?, e, None));
+            if word == "component" && !e.line.opens_block() && e.children.is_empty() {
+                p.i += 1;
+                let name = p.dotted()?;
+                p.finish(false)?;
+                out.push(declared(Node::new("header", line).with("construct", "component").with("name", name).with("export", export), e, None));
                 continue;
             }
         }
-        let n = match word {
-            "capability" if ctx == Context::Facet && p.ident_at(1) => purpose::capability(&mut p, e, src, line)?,
-            "module" | "from" if vis.is_none() && ctx == Context::File => {
-                p.i += 1;
-                if word == "module" {
-                    let name = p.dotted()?;
-                    p.finish(false)?;
-                    Node::new("module", line).with("name", name)
-                } else {
-                    let from = p.dotted()?;
-                    p.expect("import")?;
-                    let mut names = vec![p.dotted()?];
-                    while p.eat(",") {
-                        names.push(p.dotted()?);
-                    }
-                    p.finish(false)?;
-                    Node::new("import", line).with("from", from).with("names", names)
-                }
+        if export && vis != "public" {
+            return Err(Error::new(line, "only a public declaration is exported: put it under `public:` (Y § 3.2)"));
+        }
+        if ctx == Context::File && !section && !export && purpose::construct_at(&p).is_some() {
+            out.push(declared(purpose::declaration(&mut p, e, src, line)?, e, None));
+            continue;
+        }
+        if word == "import" && code && p.is_at(1, ":") && p.t.len() == 2 {
+            if declared_any || section || out.iter().any(|d| d.kind == "imports") {
+                return Err(Error::new(line, "the `import:` block opens its component, once, before its declarations (Y § 3.1)"));
             }
-            "facet" if ctx == Context::File => {
+            let mut imports = vec![];
+            import_tree(&e.children, src, "", &mut imports)?;
+            out.push(Node::new("imports", line).with("imports", imports).with("end", e.end()));
+            continue;
+        }
+        declared_any = true;
+        let n = match word {
+            // `seconds_per_minute is constant int64 = 60`; without a value, the initializer gives it one (Y § 3.2)
+            _ if code && p.is_at(1, "is") && p.is_at(2, "constant") => {
+                let name = p.ident()?;
+                p.i += 2;
+                let ty = if p.is("=") { None } else { Some(p.ty()?) };
+                let value = if p.eat("=") { Some(p.expr()?) } else { None };
+                if ty.is_none() && value.is_none() {
+                    return p.err("the constant's type or its value");
+                }
+                p.finish(false)?;
+                Node::new("constant", line).with("name", name).with("type", ty).with("value", value)
+            }
+            "component" if code && e.line.opens_block() => {
                 p.i += 1;
                 let name = p.ident()?;
                 p.finish(true)?;
-                Node::new("facet", line).with("name", name).with("decls", decls(&e.children, src, Context::Facet)?)
+                Node::new("component", line).with("name", name).with("decls", decls(&e.children, src, Context::Component, vis, false)?)
             }
+            "component" if code => return Err(Error::new(line, "`component a.b` is the file's first declaration; a component inside it is `component name:` and a block")),
+            "initializer" if ctx == Context::File && p.is_at(1, ":") && p.t.len() == 2 => {
+                Node::new("initializer", line).with("body", stmts(&e.children, src)?)
+            }
+            "initializer" if p.is_at(1, ":") => return Err(Error::new(line, "an initializer is at the file's own level, never inside a component (Y § 3.2)")),
+            "capability" if code && p.ident_at(1) => purpose::capability(&mut p, e, src, line)?,
             "constants" | "service" => {
                 p.i += 1;
                 let name = p.ident()?;
@@ -841,7 +932,7 @@ fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error>
                     let because = p.string("the reason, a string")?;
                     p.finish(false)?;
                     let n = Node::new("type_decl", line).with("name", name).with("type", Value::Null).with("where", Vec::<Node>::new()).with("cases", Vec::<Node>::new()).with("native", because);
-                    out.push(declared(n, e, vis.as_deref()));
+                    out.push(exported(declared(n, e, code.then_some(vis)), export));
                     continue;
                 }
                 let ty = if p.eat("is") { Some(p.ty()?) } else { None };
@@ -859,7 +950,7 @@ fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error>
                         clauses.push(collection_clause(c, src, &shape)?);
                     }
                     let n = Node::new("type_decl", line).with("name", name).with("type", ty).with("where", Vec::<Node>::new()).with("cases", Vec::<Node>::new()).with("collection", clauses);
-                    out.push(declared(n, e, vis.as_deref()));
+                    out.push(exported(declared(n, e, code.then_some(vis)), export));
                     continue;
                 }
                 for c in &e.children {
@@ -883,9 +974,17 @@ fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error>
                 let name = p.ident()?;
                 let version = if word == "schema" { Some(p.ident()?) } else { None };
                 p.finish(true)?;
+                // fields under no section are private to the file's component; `public:` and `private:` say otherwise
                 let mut members = vec![];
                 for c in &e.children {
-                    members.push(declared(member(c, src)?, c, None));
+                    let q = P::new(c.line, src);
+                    if (q.is("public") || q.is("private")) && q.is_at(1, ":") && q.t.len() == 2 {
+                        for cc in &c.children {
+                            members.push(declared(member(cc, src)?, cc, Some(q.t[0].text.as_str())));
+                        }
+                    } else {
+                        members.push(declared(member(c, src)?, c, Some("private")));
+                    }
                 }
                 let mut n = Node::new(if word == "schema" { "schema" } else { "structure" }, line).with("name", name);
                 if word == "schema" {
@@ -951,7 +1050,7 @@ fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error>
                 p.i += 1;
                 let name = p.ident()?;
                 p.finish(true)?;
-                Node::new("trait", line).with("name", name).with("decls", decls(&e.children, src, Context::Trait)?)
+                Node::new("trait", line).with("name", name).with("decls", decls(&e.children, src, Context::Trait, "private", false)?)
             }
             // `implementation describable for shape:` and its methods
             "implementation" if ctx != Context::Trait && ctx != Context::Implementation => {
@@ -960,7 +1059,7 @@ fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error>
                 p.expect("for")?;
                 let ty = p.ident()?;
                 p.finish(true)?;
-                Node::new("implementation", line).with("trait", tr).with("type", ty).with("decls", decls(&e.children, src, Context::Implementation)?)
+                Node::new("implementation", line).with("trait", tr).with("type", ty).with("decls", decls(&e.children, src, Context::Implementation, "private", false)?)
             }
             // `unit metre symbol m is integer`, `unit kilometre symbol km is 1000 metre`
             "unit" => {
@@ -1012,7 +1111,7 @@ fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error>
                 p.finish(false)?;
                 Node::new("rule", line).with("name", name).with("params", params).with("value", value)
             }
-            "test" if ctx == Context::File => {
+            "test" if ctx == Context::File && !section => {
                 p.i += 1;
                 let name = p.ident()?;
                 let mut covers = None;
@@ -1042,9 +1141,9 @@ fn decls(entries: &[Entry], src: &str, ctx: Context) -> Result<Vec<Node>, Error>
                 }
                 Node::new("test", line).with("name", name).with("covers", covers).with("sections", sections)
             }
-            _ => return p.err(if ctx == Context::File { "a declaration" } else { "a declaration in a facet" }),
+            _ => return p.err(if ctx == Context::Component { "a declaration in a component" } else { "a declaration" }),
         };
-        out.push(declared(n, e, vis.as_deref()));
+        out.push(exported(declared(n, e, code.then_some(vis)), export));
     }
     Ok(out)
 }
@@ -1088,24 +1187,33 @@ fn member(e: &Entry, src: &str) -> Result<Node, Error> {
 
 /// The statements of a block. An `else` joins the `if`, `for` or `while` before it, and an `orelse region` the region
 /// before it.
+///
+/// A block with nothing to do is `pass`, alone (Y § 3.5): its statements are none.
 fn stmts(entries: &[Entry], src: &str) -> Result<Vec<Node>, Error> {
+    let pass = |e: &Entry| e.line.toks.len() == 1 && e.line.toks[0].kind == Kind::Ident && e.line.toks[0].text == "pass";
+    if entries.len() == 1 && pass(&entries[0]) && entries[0].children.is_empty() {
+        return Ok(vec![]);
+    }
     let mut out: Vec<Node> = vec![];
     for e in entries {
         let mut p = P::new(e.line, src);
         let line = p.here();
         let block = !e.children.is_empty();
+        if pass(e) {
+            return Err(Error::new(line, "`pass` is the whole of a block with nothing to do, and stands alone in it"));
+        }
         if p.is("else") {
             p.i += 1;
             p.else_named()?;
             let name = p.ident()?;
+            if !block && p.done() {
+                return Err(Error::new(line, &format!("an `else` opens a block: `else {name}:`, and `pass` in it when there is nothing to do")));
+            }
             p.finish(block)?;
             let els = Node::new("else", line).with("name", name).with("end", e.end()).with("body", stmts(&e.children, src)?);
             let Some(prev) = out.last_mut().filter(|n| matches!(n.kind, "if" | "for" | "while") && n.get("else") == Some(&Value::Null)) else {
                 return Err(Error::new(line, "an `else` that follows no `if`, `for` or `while` without one"));
             };
-            if prev.kind == "if" && !block {
-                return Err(Error::new(line, "an `if`'s `else` opens a block"));
-            }
             prev.set("else", els);
             prev.set("end", e.end());
             continue;

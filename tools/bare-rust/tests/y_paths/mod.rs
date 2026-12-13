@@ -335,9 +335,9 @@ pub struct Module {
     groups: HashSet<String>,
 }
 
-/// Each declaration of a file, in a facet or not.
+/// Each declaration of a file, in a component or not.
 fn declarations(tree: &Node) -> Vec<&Node> {
-    tree.nodes("decls").into_iter().flat_map(|d| if d.kind == "facet" { d.nodes("decls") } else { vec![d] }).collect()
+    tree.nodes("decls").into_iter().flat_map(|d| if d.kind == "component" { d.nodes("decls") } else { vec![d] }).collect()
 }
 
 impl Module {

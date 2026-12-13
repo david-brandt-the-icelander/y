@@ -1,8 +1,8 @@
-module shatterbelt.game.space
-
-
 -- The field, and the vectors everything in it moves by.
-public facet geometry:
+component shatterbelt.game.space
+
+
+public:
     -- The field the game is flown in, in pixels.
     constants field:
         width is float64 = 1280.0

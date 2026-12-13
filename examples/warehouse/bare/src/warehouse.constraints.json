@@ -203,7 +203,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:86" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:129" }]
     },
     {
       "kind": "function",
@@ -217,7 +217,7 @@
         }
       ],
       "result": { "type": "Net" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:96" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:139" }]
     },
     {
       "kind": "function",
@@ -231,7 +231,7 @@
         }
       ],
       "result": { "type": "Vat" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:107" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:150" }]
     },
     {
       "kind": "function",
@@ -245,7 +245,7 @@
         }
       ],
       "result": { "type": "Price" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:119" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:99" }]
     },
     {
       "kind": "function",
@@ -253,7 +253,7 @@
       "visible": "public",
       "params": [{ "name": "total", "type": "Price" }, { "name": "payers", "type": "Payers" }],
       "result": { "type": "list<element_type=Price> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:134" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:114" }]
     },
     {
       "kind": "module",
@@ -299,23 +299,23 @@
       "kind": "region",
       "name": "warehouse_example::warehouse::stock::reserve#take_from_shelf",
       "clauses": [
-        { "kind": "region", "text": "atomic", "source": "y/src/warehouse.y:172" },
+        { "kind": "region", "text": "atomic", "source": "y/src/warehouse.y:179" },
         {
           "kind": "region",
           "text": "waits until enough : holdings.on_shelf.count_of(wanted.sku) >= wanted.quantity",
-          "source": "y/src/warehouse.y:172"
+          "source": "y/src/warehouse.y:179"
         },
-        { "kind": "region", "text": "may run again", "source": "y/src/warehouse.y:172" },
-        { "kind": "region", "text": "on failure unchanged", "source": "y/src/warehouse.y:172" }
+        { "kind": "region", "text": "may run again", "source": "y/src/warehouse.y:179" },
+        { "kind": "region", "text": "on failure unchanged", "source": "y/src/warehouse.y:179" }
       ]
     },
     {
       "kind": "region",
       "name": "warehouse_example::warehouse::stock::reserve#put_on_backorder",
       "clauses": [
-        { "kind": "region", "text": "atomic", "source": "y/src/warehouse.y:175" },
-        { "kind": "region", "text": "may run again", "source": "y/src/warehouse.y:175" },
-        { "kind": "region", "text": "on failure unchanged", "source": "y/src/warehouse.y:175" }
+        { "kind": "region", "text": "atomic", "source": "y/src/warehouse.y:182" },
+        { "kind": "region", "text": "may run again", "source": "y/src/warehouse.y:182" },
+        { "kind": "region", "text": "on failure unchanged", "source": "y/src/warehouse.y:182" }
       ]
     },
     {
@@ -336,10 +336,10 @@
       "kind": "region",
       "name": "warehouse_example::warehouse::stock::units_on_shelf#counted",
       "clauses": [
-        { "kind": "region", "text": "atomic", "source": "y/src/warehouse.y:189" },
-        { "kind": "region", "text": "isolation snapshot", "source": "y/src/warehouse.y:189" },
-        { "kind": "region", "text": "may run again", "source": "y/src/warehouse.y:189" },
-        { "kind": "region", "text": "on failure unchanged", "source": "y/src/warehouse.y:189" }
+        { "kind": "region", "text": "atomic", "source": "y/src/warehouse.y:197" },
+        { "kind": "region", "text": "isolation snapshot", "source": "y/src/warehouse.y:197" },
+        { "kind": "region", "text": "may run again", "source": "y/src/warehouse.y:197" },
+        { "kind": "region", "text": "on failure unchanged", "source": "y/src/warehouse.y:197" }
       ]
     },
     {
@@ -371,7 +371,7 @@
         }
       ],
       "result": { "type": "list<element_type=Line> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:207" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:235" }]
     },
     {
       "kind": "function",
@@ -401,9 +401,9 @@
       "kind": "region",
       "name": "warehouse_example::warehouse::packing::pack_orders#count_sale",
       "clauses": [
-        { "kind": "region", "text": "atomic", "source": "y/src/warehouse.y:226" },
-        { "kind": "region", "text": "may run again", "source": "y/src/warehouse.y:226" },
-        { "kind": "region", "text": "on failure unchanged", "source": "y/src/warehouse.y:226" }
+        { "kind": "region", "text": "atomic", "source": "y/src/warehouse.y:254" },
+        { "kind": "region", "text": "may run again", "source": "y/src/warehouse.y:254" },
+        { "kind": "region", "text": "on failure unchanged", "source": "y/src/warehouse.y:254" }
       ]
     },
     {
@@ -435,11 +435,11 @@
       "kind": "region",
       "name": "warehouse_example::warehouse::packing::pack_day#packing",
       "clauses": [
-        { "kind": "region", "text": "within 10s", "source": "y/src/warehouse.y:247" },
+        { "kind": "region", "text": "within 10s", "source": "y/src/warehouse.y:222" },
         {
           "kind": "region",
           "text": "supervise(restart: restart_policy.each_failed, at_most: 2, per: 1min)",
-          "source": "y/src/warehouse.y:247"
+          "source": "y/src/warehouse.y:222"
         }
       ]
     },
@@ -549,7 +549,7 @@
         }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:274" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/warehouse.y:272" }]
     },
     {
       "kind": "function",
@@ -574,8 +574,8 @@
       "kind": "region",
       "name": "warehouse_example::warehouse::receipts::file_receipts#filing",
       "clauses": [
-        { "kind": "region", "text": "uncancellable", "source": "y/src/warehouse.y:298" },
-        { "kind": "region", "text": "within 50ms", "source": "y/src/warehouse.y:298" }
+        { "kind": "region", "text": "uncancellable", "source": "y/src/warehouse.y:297" },
+        { "kind": "region", "text": "within 50ms", "source": "y/src/warehouse.y:297" }
       ]
     }
   ],

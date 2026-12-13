@@ -1,9 +1,21 @@
-module library
-
-
 -- Operations of the standard library that the lowering has no rule of its own for: each is the runtime crate's
 -- method of the same name, as the crate declares it.
-public facet operations:
+component library
+
+
+public:
+    ------------------------------------------------------------------------------------------------------------------------
+    A letter in lower case.
+
+    letter: The letter, as rune.
+
+    lower: It in lower case, as rune.
+    ------------------------------------------------------------------------------------------------------------------------
+    function lowered(letter) returns lower:
+        return lower = letter.lowercased()
+
+
+private:
     ------------------------------------------------------------------------------------------------------------------------
     Empties a list.
 
@@ -34,17 +46,6 @@ public facet operations:
     ------------------------------------------------------------------------------------------------------------------------
     function first_of(items) returns first:
         return first = items.front()
-
-
-    ------------------------------------------------------------------------------------------------------------------------
-    A letter in lower case.
-
-    letter: The letter, as rune.
-
-    lower: It in lower case, as rune.
-    ------------------------------------------------------------------------------------------------------------------------
-    function lowered(letter) returns lower:
-        return lower = letter.lowercased()
 
 
     ------------------------------------------------------------------------------------------------------------------------

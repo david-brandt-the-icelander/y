@@ -88,7 +88,7 @@
       "visible": "public",
       "params": [],
       "result": { "type": "Game" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:38" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:19" }]
     },
     {
       "kind": "module",
@@ -119,7 +119,7 @@
         }
       ],
       "result": { "type": "u32", "fails": "MoveError" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:63" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:106" }]
     },
     {
       "kind": "function",
@@ -137,13 +137,13 @@
         {
           "kind": "require",
           "text": "require unmarked : game.squares[square - 1] is None",
-          "source": "y/src/tic_tac_toe.y:85",
+          "source": "y/src/tic_tac_toe.y:128",
           "status": { "lifted": "src/tic_tac_toe.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "no io", "source": "y/src/tic_tac_toe.y:84" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/tic_tac_toe.y:84" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/tic_tac_toe.y:84" },
-        { "kind": "access", "text": "mutates only game", "source": "y/src/tic_tac_toe.y:84" }
+        { "kind": "effects", "text": "no io", "source": "y/src/tic_tac_toe.y:127" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/tic_tac_toe.y:127" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/tic_tac_toe.y:127" },
+        { "kind": "access", "text": "mutates only game", "source": "y/src/tic_tac_toe.y:127" }
       ]
     },
     {
@@ -162,10 +162,10 @@
         {
           "kind": "require",
           "text": "require still_playing : not over(game)",
-          "source": "y/src/tic_tac_toe.y:99",
+          "source": "y/src/tic_tac_toe.y:142",
           "status": { "lifted": "src/tic_tac_toe.rs: y_runtime::require" }
         },
-        { "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:98" }
+        { "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:141" }
       ]
     },
     {
@@ -179,7 +179,7 @@
         }
       ],
       "result": { "type": "bool" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:129" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:172" }]
     },
     {
       "kind": "function",
@@ -192,14 +192,14 @@
         }
       ],
       "result": { "type": "Mark?" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:140" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:183" }]
     },
     {
       "kind": "function",
       "name": "tic_tac_toe_example::tic_tac_toe::other",
       "params": [{ "name": "player", "type": "Mark" }],
       "result": { "type": "Mark" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:160" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:203" }]
     },
     {
       "kind": "function",
@@ -212,7 +212,7 @@
         }
       ],
       "result": { "type": "list<element_type=u32> as 'List'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:175" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:218" }]
     },
     {
       "kind": "function",
@@ -229,10 +229,10 @@
         {
           "kind": "ensure",
           "text": "ensure bounded : result >= -10 and result <= 10",
-          "source": "y/src/tic_tac_toe.y:195",
+          "source": "y/src/tic_tac_toe.y:238",
           "status": { "lifted": "src/tic_tac_toe.rs: y_runtime::ensure" }
         },
-        { "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:194" }
+        { "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:237" }
       ]
     },
     {
@@ -246,7 +246,7 @@
         }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:221" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:264" }]
     },
     {
       "kind": "function",
@@ -260,7 +260,7 @@
         { "name": "number", "type": "u32" }
       ],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:242" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:285" }]
     },
     {
       "kind": "module",
@@ -318,9 +318,9 @@
       ],
       "result": { "type": "()", "fails": "PlayError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only console", "source": "y/src/tic_tac_toe.y:270" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/tic_tac_toe.y:270" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/tic_tac_toe.y:270" }
+        { "kind": "effects", "text": "effects only console", "source": "y/src/tic_tac_toe.y:68" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/tic_tac_toe.y:68" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/tic_tac_toe.y:68" }
       ]
     },
     {
@@ -347,9 +347,9 @@
       ],
       "result": { "type": "()", "fails": "PlayError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only console", "source": "y/src/tic_tac_toe.y:296" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/tic_tac_toe.y:296" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/tic_tac_toe.y:296" }
+        { "kind": "effects", "text": "effects only console", "source": "y/src/tic_tac_toe.y:304" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/tic_tac_toe.y:304" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/tic_tac_toe.y:304" }
       ]
     },
     {
@@ -357,7 +357,7 @@
       "name": "tic_tac_toe_example::tic_tac_toe::complaint",
       "params": [{ "name": "error", "type": "MoveError" }],
       "result": { "type": "string as 'YString'" },
-      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:319" }]
+      "clauses": [{ "kind": "effects", "text": "pure", "source": "y/src/tic_tac_toe.y:327" }]
     },
     {
       "kind": "function",
@@ -377,9 +377,9 @@
       ],
       "result": { "type": "()", "fails": "ConsoleError" },
       "clauses": [
-        { "kind": "effects", "text": "effects only console", "source": "y/src/tic_tac_toe.y:338" },
-        { "kind": "effects", "text": "no clock", "source": "y/src/tic_tac_toe.y:338" },
-        { "kind": "effects", "text": "no randomness", "source": "y/src/tic_tac_toe.y:338" }
+        { "kind": "effects", "text": "effects only console", "source": "y/src/tic_tac_toe.y:346" },
+        { "kind": "effects", "text": "no clock", "source": "y/src/tic_tac_toe.y:346" },
+        { "kind": "effects", "text": "no randomness", "source": "y/src/tic_tac_toe.y:346" }
       ]
     }
   ],

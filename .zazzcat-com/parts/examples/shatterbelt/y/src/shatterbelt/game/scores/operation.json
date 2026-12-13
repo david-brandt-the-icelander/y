@@ -1,27 +1,27 @@
 {
   "kind": "operation",
-  "title": "Operations of module shatterbelt.game.scores",
+  "title": "Operations of component shatterbelt.game.scores",
   "description": "The features' operations, which use-case steps bind, and the declared capabilities' operations.",
   "sources": [
     {
       "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
-      "symbol": "module shatterbelt.game.scores"
+      "symbol": "component shatterbelt.game.scores"
     }
   ],
   "entities": [
     {
-      "id": "a39raudq",
-      "name": "scores.show_best",
+      "id": "shatterbelt.game.scores.show_best",
+      "name": "show_best",
       "description": "Reads the best ten, best first, to show on the title screen.",
       "sources": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
-          "symbol": "shatterbelt.game.scores.scores.show_best"
+          "symbol": "shatterbelt.game.scores.show_best"
         }
       ],
       "entrypoint": {
         "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
-        "symbol": "shatterbelt.game.scores.scores.show_best"
+        "symbol": "shatterbelt.game.scores.show_best"
       },
       "action": "query",
       "transport": "An operation of the feature best_ten, bound by use-case steps.",
@@ -33,18 +33,18 @@
       "evidenceStatus": "proposed"
     },
     {
-      "id": "54jbj86q",
-      "name": "scores.keep_score",
+      "id": "shatterbelt.game.scores.keep_score",
+      "name": "keep_score",
       "description": "Keeps a game's score among the best ten, if it is above zero and beats the tenth best, and gives the best ten with its place among them.",
       "sources": [
         {
           "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
-          "symbol": "shatterbelt.game.scores.scores.keep_score"
+          "symbol": "shatterbelt.game.scores.keep_score"
         }
       ],
       "entrypoint": {
         "path": "examples/shatterbelt/y/src/shatterbelt/game/scores.y",
-        "symbol": "shatterbelt.game.scores.scores.keep_score"
+        "symbol": "shatterbelt.game.scores.keep_score"
       },
       "action": "command",
       "transport": "An operation of the feature best_ten, bound by use-case steps.",

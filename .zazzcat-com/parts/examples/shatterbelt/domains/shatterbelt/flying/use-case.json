@@ -10,7 +10,7 @@
   ],
   "entities": [
     {
-      "id": "y76msw9x",
+      "id": "shatterbelt.flying.launch_a_game",
       "name": "Launch a game",
       "description": "A player starts a game alone, from the title screen.",
       "sources": [
@@ -20,7 +20,7 @@
         }
       ],
       "actor": "Player, as an onlooker",
-      "actorRef": ".#actor/h9qxyb73",
+      "actorRef": ".#actor/shatterbelt.player",
       "goal": "A game starts.",
       "preconditions": [
         "The title screen is shown."
@@ -30,10 +30,10 @@
       ],
       "flow": [
         {
-          "id": "53226p3b",
+          "id": "shatterbelt.flying.launch_a_game.ask",
           "actor": "Player, as an onlooker",
           "participantKind": "actor",
-          "actorRef": ".#actor/h9qxyb73",
+          "actorRef": ".#actor/shatterbelt.player",
           "action": "Presses Space or Enter.",
           "sources": [
             {
@@ -43,10 +43,10 @@
           ]
         },
         {
-          "id": "pgk6cnmv",
+          "id": "shatterbelt.flying.launch_a_game.start",
           "actor": "The system",
           "participantKind": "system",
-          "action": "Starts a game from a new seed. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut): `shatterbelt.game.flight.flight.launch`)",
+          "action": "Starts a game from a new seed. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/shatterbelt.flying.solo_flight): `shatterbelt.game.flight.launch`)",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
@@ -67,7 +67,7 @@
       "details": "Every failure case of each bound operation has exactly one alternative."
     },
     {
-      "id": "3pbunr2d",
+      "id": "shatterbelt.flying.fly_a_game",
       "name": "Fly a game",
       "description": "A pilot flies a game until every ship is lost.",
       "sources": [
@@ -77,7 +77,7 @@
         }
       ],
       "actor": "Player, as a pilot",
-      "actorRef": ".#actor/h9qxyb73",
+      "actorRef": ".#actor/shatterbelt.player",
       "goal": "Break as much rock as possible before the last ship is lost.",
       "preconditions": [
         "A game is in progress, and the player is its pilot."
@@ -87,10 +87,10 @@
       ],
       "flow": [
         {
-          "id": "ca47tn8b",
+          "id": "shatterbelt.flying.fly_a_game.steer",
           "actor": "Player, as a pilot",
           "participantKind": "actor",
-          "actorRef": ".#actor/h9qxyb73",
+          "actorRef": ".#actor/shatterbelt.player",
           "action": "Turns, thrusts, fires and blinks with the keyboard, for as long as the game lasts.",
           "sources": [
             {
@@ -100,10 +100,10 @@
           ]
         },
         {
-          "id": "kfz4ujxr",
+          "id": "shatterbelt.flying.fly_a_game.play",
           "actor": "The system",
           "participantKind": "system",
-          "action": "Moves the game on in steps of 1/60 s, drawing each, until every ship is lost. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/6javneut): `shatterbelt.game.flight.flight.fly`)",
+          "action": "Moves the game on in steps of 1/60 s, drawing each, until every ship is lost. ([solo flight](examples/shatterbelt/domains/shatterbelt/flying#feature/shatterbelt.flying.solo_flight): `shatterbelt.game.flight.fly`)",
           "sources": [
             {
               "path": "examples/shatterbelt/y/src/shatterbelt/flying.y",
@@ -114,7 +114,7 @@
       ],
       "alternatives": [
         {
-          "atStep": "kfz4ujxr",
+          "atStep": "shatterbelt.flying.fly_a_game.play",
           "condition": "`flight_end.window_closed`: The window was closed during the game.",
           "outcome": "The window was closed during the game: play ends, and no score is kept.",
           "sources": [

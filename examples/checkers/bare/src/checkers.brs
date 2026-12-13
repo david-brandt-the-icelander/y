@@ -1,5 +1,5 @@
 //! Lowered from `y/src/checkers.y`, the Y module `checkers`.
-//! Each Y facet is a Rust module of the same name, so a member's path keeps the facet: `checkers::rules::apply`.
+//! Each Y component inside the file's is a Rust module of the same name, so a member's path keeps it: `checkers::rules::apply`.
 //! Each named decision of the Y source is marked `// y: #name` where its condition is tested, and each named `condition`
 //! of a `conditional` or a `compare` on its `match` arm or its `if`. A loop is marked with the name of a pass, and with
 //! its `else`, which names the case in which it never runs: `// y: #placed, else #no_pieces`. An `else` with a body is
@@ -15,7 +15,7 @@ use y_window::{Colour, Key, Point, Window};
 use self::{computer::*, drawing::*, rules::*, setup::*, window_play::*};
 #[cfg(test)]
 mod tests;
-/// The Y facet `setup`: the board, the pieces, the levels of play, and how a game starts.
+/// The Y component `setup`: the board, the pieces, the levels of play, and how a game starts.
 mod setup {
     use super::*;
 
@@ -193,7 +193,7 @@ fn starting_piece(square) {
     }
 }
 
-/// The Y facet `rules`: the moves a player may make, making them, and how a game ends and is scored.
+/// The Y component `rules`: the moves a player may make, making them, and how a game ends and is scored.
 mod rules {
     use super::*;
 
@@ -484,7 +484,7 @@ fn on_board(square) {
     rows && columns
 }
 
-/// The Y facet `computer`: how the computer chooses its moves.
+/// The Y component `computer`: how the computer chooses its moves.
 mod computer {
     use super::*;
 
@@ -700,7 +700,7 @@ fn material(game, owner) {
     total
 }
 
-/// The Y facet `drawing`: what the player sees.
+/// The Y component `drawing`: what the player sees.
 mod drawing {
     use super::*;
 
@@ -986,7 +986,7 @@ fn colours_of(piece) {
     }
 }
 
-/// The Y facet `window_play`: playing in a window, one game after another, until the window is closed.
+/// The Y component `window_play`: playing in a window, one game after another, until the window is closed.
 mod window_play {
     use super::*;
 

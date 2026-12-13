@@ -1,6 +1,9 @@
-module main
+-- The program: uses `library`, so that it is built and run.
+component main
 
-from library import operations.lowered
+
+import:
+    library: lowered
 
 
 ----------------------------------------------------------------------------

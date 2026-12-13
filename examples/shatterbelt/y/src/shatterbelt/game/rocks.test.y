@@ -1,6 +1,8 @@
-from shatterbelt.game.space import geometry.length, geometry.vector
-from shatterbelt.game.state import world.game, world.material, world.rock, world.rock_size, world.shot
-from shatterbelt.game.step import stepping.new_game
+import:
+    shatterbelt.game:
+        space: length, vector
+        state: game, material, rock, rock_size, shot
+        step: new_game
 
 
 ------------------------------------------------------------------------------------------------------------------------
